@@ -342,9 +342,11 @@ const authRateLimited = makeRateLimiter(30); // login/sair: 30/min
 
 // Página GET /login: botão oficial do Google (Google Identity
 // Services). Ao entrar, troca o idToken por uma sessão do jogo em
-// POST /auth/google, mostra "volte ao jogo" e tenta abrir o APK pelo
-// deep link cadernodebatalha://login?token=... (o APK ainda vai
-// aprender a receber isso; no navegador é só ignorado).
+// POST /auth/google, mostra "toca em Abrir o jogo pra voltar" e aponta
+// o botão "Abrir o jogo" pro deep link cadernodebatalha://login?token=...
+// (clique manual é o caminho confiável no Android; a tentativa automática
+// abaixo é só um atalho e pode ser bloqueada pelo navegador). O token vai
+// só no link, nunca em log.
 function loginPageHtml() {
   const clientIdJson = JSON.stringify(GOOGLE_CLIENT_ID);
   return `<!DOCTYPE html>
@@ -391,12 +393,14 @@ function loginPageHtml() {
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j.ok) throw new Error(j.erro || 'falhou');
       var nome = j.nome ? ', ' + j.nome.split(' ')[0] : '';
-      statusEl.textContent = 'Pronto' + nome + '! Volte ao jogo pra continuar.';
+      statusEl.textContent = 'Pronto' + nome + '! Toca em Abrir o jogo pra voltar.';
       var link = 'cadernodebatalha://login?token=' + encodeURIComponent(j.token);
       var botao = document.getElementById('abrir-jogo');
+      // Botão aponta pro deep link: o toque manual abre o APK já logado.
       botao.href = link;
       botao.style.display = 'inline-block';
-      // Tenta abrir o aplicativo do jogo (se estiver instalado).
+      // Atalho: tenta abrir sozinho também (o navegador pode bloquear;
+      // nesse caso o botão acima resolve).
       setTimeout(function () { window.location.href = link; }, 600);
     }).catch(function () {
       statusEl.textContent = 'Não deu pra entrar agora. Tente de novo.';

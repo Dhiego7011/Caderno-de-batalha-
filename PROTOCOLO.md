@@ -116,7 +116,7 @@ tabela `salvamentos` — o código do jogador continua valendo em paralelo.
 |---|---|---|
 | `POST /auth/google` | JSON `{ "idToken": "<JWT do Google>" }` | `{ "ok": true, "token": "cb_...", "nome": "...", "foto": "https://..." }` |
 | `POST /auth/sair` | `Authorization: Bearer <token da sessão>` | `{ "ok": true }` (revoga a sessão; idempotente) |
-| `GET /login` | — | Página simples pt-BR com o botão do Google; ao entrar mostra "volte ao jogo" e tenta o deep link `cadernodebatalha://login?token=...` (pro APK) |
+| `GET /login` | — | Página simples pt-BR com o botão do Google; ao entrar mostra "toca em Abrir o jogo pra voltar", o botão "Abrir o jogo" aponta pro deep link (toque manual) e a página também tenta abrir sozinha `cadernodebatalha://login?token=...` (pro APK) |
 | `POST /salvar` | `Authorization: Bearer <token>` + JSON `{ "dados": { ... } }` (sem código) | igual ao salvar com código |
 | `GET /carregar` | `Authorization: Bearer <token>` (sem `?codigo=`) | igual ao carregar com código |
 | `GET /health` | — | inclui `"loginGoogle": true` |

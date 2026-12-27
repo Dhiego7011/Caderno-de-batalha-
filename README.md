@@ -164,7 +164,7 @@ Pra ativar em produção, é o mesmo caminho do salvamento:
    - Abra `https://caderno-de-batalha.onrender.com/health` — tem que
      aparecer `"loginGoogle":true` (e `"salvamento":"postgres"`).
    - Abra `https://caderno-de-batalha.onrender.com/login` — aparece o
-     botão "Entrar com Google". Entrando, mostra "volte ao jogo".
+     botão "Entrar com Google". Entrando, mostra "toca em Abrir o jogo pra voltar" — o botão abre o APK já logado.
 
 No Google Cloud, o cliente OAuth (tipo "Aplicativo da Web") já está
 criado com as origens autorizadas `https://muse.ai` e
