@@ -9,6 +9,7 @@
 // Porta: process.env.PORT (a hospedagem define) ou 3000 localmente.
 
 const http = require('http');
+const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
@@ -50,15 +51,556 @@ const COVER_POINTS = [
   { x: -8, z: 0 }, { x: 8, z: 0 }, { x: 0, z: -6 }, { x: 0, z: 6 },
 ];
 
-// ---------- HTTP (health check + página simples) ----------
-const httpServer = http.createServer((req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
-  if (req.url === '/health') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ ok: true, jogo: 'Caderno de Batalha', salas: rooms.size }));
+// ---------- Salvamento na nuvem (código do jogador) ----------
+// O jogo gera um código tipo ABCD-EFGH-JKLM-NPQR (4 grupos de 4
+// letras/números) e salva o progresso com ele. Quem tem o código
+// recupera o progresso em qualquer aparelho — guarde como senha.
+//
+// Persistência: Postgres via variável DATABASE_URL (Neon gratuito).
+// Sem DATABASE_URL (ou se o banco falhar), salva na memória do servidor:
+// funciona pra testar, mas apaga quando o servidor reinicia/dorme.
+// O /health mostra "salvamento":"postgres" ou "memoria".
+const SAVE_MAX_BYTES = 64 * 1024; // dados do jogador: no máximo 64 KB
+const memorySaves = new Map();    // código normalizado -> { dados, atualizadoEm }
+let pgPool = null;
+let saveMode = 'memoria';
+
+if (process.env.DATABASE_URL) {
+  try {
+    const { Pool } = require('pg');
+    pgPool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: /localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL)
+        ? false
+        : { rejectUnauthorized: false }, // Neon exige SSL
+      max: 3,
+    });
+    pgPool.query(
+      'CREATE TABLE IF NOT EXISTS salvamentos (' +
+      ' codigo TEXT PRIMARY KEY,' +
+      ' dados JSONB NOT NULL,' +
+      ' atualizado_em TIMESTAMPTZ NOT NULL DEFAULT now())'
+    ).then(() => pgPool.query(
+      // Sessões do login Google: guardamos só o HASH do token de sessão,
+      // nunca o token em si. Se o banco vazar, ninguém entra com o hash.
+      'CREATE TABLE IF NOT EXISTS sessoes (' +
+      ' token_hash TEXT PRIMARY KEY,' +
+      ' google_sub TEXT NOT NULL,' +
+      ' nome TEXT,' +
+      ' foto TEXT,' +
+      ' criado_em TIMESTAMPTZ NOT NULL DEFAULT now(),' +
+      ' expira_em TIMESTAMPTZ NOT NULL)'
+    )).then(() => {
+      saveMode = 'postgres';
+      console.log('Salvamento na nuvem: Postgres conectado.');
+    }).catch((err) => {
+      console.error('Salvamento: Postgres falhou, usando memória.', err.message);
+      pgPool = null;
+      saveMode = 'memoria';
+    });
+  } catch (err) {
+    console.error('Salvamento: pacote pg indisponível, usando memória.', err.message);
+    pgPool = null;
   }
+}
+
+// Aceita com ou sem traços, maiúsculas ou minúsculas.
+// Formato válido: 16 letras/números (4 grupos de 4).
+function normalizeSaveCode(raw) {
+  if (typeof raw !== 'string') return null;
+  const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return /^[A-Z0-9]{16}$/.test(code) ? code : null;
+}
+
+async function saveProgress(code, dados) {
+  if (pgPool && saveMode === 'postgres') {
+    await pgPool.query(
+      'INSERT INTO salvamentos (codigo, dados, atualizado_em) VALUES ($1, $2, now()) ' +
+      'ON CONFLICT (codigo) DO UPDATE SET dados = EXCLUDED.dados, atualizado_em = now()',
+      [code, JSON.stringify(dados)]
+    );
+  } else {
+    memorySaves.set(code, { dados, atualizadoEm: new Date().toISOString() });
+  }
+}
+
+async function loadProgress(code) {
+  if (pgPool && saveMode === 'postgres') {
+    const r = await pgPool.query(
+      'SELECT dados, atualizado_em FROM salvamentos WHERE codigo = $1', [code]);
+    if (!r.rows.length) return null;
+    return { dados: r.rows[0].dados, atualizadoEm: r.rows[0].atualizado_em };
+  }
+  return memorySaves.get(code) || null;
+}
+
+// ---------- Login com Google ----------
+// O jogo usa o Google Identity Services (botão "Entrar com Google") e
+// manda pra cá o idToken (JWT assinado pelo Google). O servidor confere
+// a assinatura de verdade com as chaves públicas oficiais do Google
+// (JWKS), o emissor, o destinatário (nosso Client ID) e a validade.
+// NENHUM segredo de cliente é usado neste fluxo — só o Client ID, que
+// é público. Nunca peça nem cole o "client secret" em lugar nenhum.
+//
+// Depois de conferir, criamos uma sessão própria do jogo: token
+// aleatório de 180 dias, guardado só como hash (Postgres ou memória).
+// O progresso de quem loga fica na chave "google:<sub>" da mesma tabela
+// de salvamentos. O código do jogador continua funcionando em paralelo.
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID ||
+  '1092003779898-vb63337gsi2v7uqiml0a3biqlehrtrb6.apps.googleusercontent.com';
+// URL das chaves públicas do Google. A variável de ambiente só é aceita
+// em modo de teste (GOOGLE_AUTH_TEST_MODE=1), pra testar com chaves
+// locais; em produção vale sempre o endereço oficial.
+const GOOGLE_JWKS_URL = (process.env.GOOGLE_AUTH_TEST_MODE === '1' &&
+  process.env.GOOGLE_JWKS_URL) ||
+  'https://www.googleapis.com/oauth2/v3/certs';
+const SESSION_DAYS = 180;
+const memorySessions = new Map(); // hash do token -> { sub, nome, foto, expiraEm }
+
+let jwksCache = { keys: new Map(), expiresAt: 0, lastFetchAt: 0 };
+let jwksFetchPromise = null;
+
+async function fetchGoogleKeys() {
+  if (jwksFetchPromise) return jwksFetchPromise;
+  jwksFetchPromise = (async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    try {
+      const resp = await fetch(GOOGLE_JWKS_URL, { signal: controller.signal });
+      if (!resp.ok) throw new Error('JWKS respondeu ' + resp.status);
+      const body = await resp.json();
+      const keys = new Map();
+      for (const jwk of (body.keys || [])) {
+        if (jwk.kid && jwk.kty === 'RSA') {
+          keys.set(jwk.kid, crypto.createPublicKey({ key: jwk, format: 'jwk' }));
+        }
+      }
+      if (!keys.size) throw new Error('JWKS sem chaves RSA');
+      // Respeita o Cache-Control do Google; sem ele, 1 hora.
+      const cc = resp.headers.get('cache-control') || '';
+      const m = /max-age=(\d+)/.exec(cc);
+      const maxAgeMs = m ? Math.min(+m[1], 86400) * 1000 : 3600 * 1000;
+      jwksCache = { keys, expiresAt: Date.now() + maxAgeMs, lastFetchAt: Date.now() };
+      return keys;
+    } finally {
+      clearTimeout(timer);
+      jwksFetchPromise = null;
+    }
+  })();
+  return jwksFetchPromise;
+}
+
+async function googleKeyFor(kid) {
+  if (jwksCache.keys.has(kid) && Date.now() < jwksCache.expiresAt) {
+    return jwksCache.keys.get(kid);
+  }
+  // Chave desconhecida pode ser rotação de chaves do Google: busca de
+  // novo, mas no máximo uma busca forçada a cada 30s (anti-abuso).
+  const cacheFresh = Date.now() < jwksCache.expiresAt;
+  if (!cacheFresh || Date.now() - jwksCache.lastFetchAt > 30000) {
+    await fetchGoogleKeys();
+  }
+  return jwksCache.keys.get(kid) || null;
+}
+
+function base64UrlDecode(segment) {
+  return Buffer.from(segment.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+}
+
+// Confere o idToken do Google. Retorna { sub, nome, foto } ou lança
+// erro com a razão (pra log do servidor; pro cliente vai só 401 genérico).
+async function verifyGoogleIdToken(idToken) {
+  if (typeof idToken !== 'string' || idToken.length > 8192) {
+    throw new Error('idToken ausente ou grande demais');
+  }
+  const parts = idToken.split('.');
+  if (parts.length !== 3) throw new Error('idToken não é um JWT');
+  let header, payload;
+  try {
+    header = JSON.parse(base64UrlDecode(parts[0]).toString('utf8'));
+    payload = JSON.parse(base64UrlDecode(parts[1]).toString('utf8'));
+  } catch { throw new Error('idToken ilegível'); }
+
+  if (header.alg !== 'RS256' || !header.kid) throw new Error('alg/kid inesperado');
+  const key = await googleKeyFor(header.kid);
+  if (!key) throw new Error('chave do Google não encontrada (kid)');
+  const signatureOk = crypto.verify(
+    'RSA-SHA256',
+    Buffer.from(parts[0] + '.' + parts[1]),
+    key,
+    base64UrlDecode(parts[2])
+  );
+  if (!signatureOk) throw new Error('assinatura inválida');
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (payload.iss !== 'accounts.google.com' &&
+      payload.iss !== 'https://accounts.google.com') {
+    throw new Error('emissor não é o Google');
+  }
+  const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  if (!aud.includes(GOOGLE_CLIENT_ID)) throw new Error('token não é pra este jogo (aud)');
+  if (typeof payload.exp !== 'number' || payload.exp < nowSec - 60) {
+    throw new Error('token expirado');
+  }
+  if (typeof payload.iat === 'number' && payload.iat > nowSec + 300) {
+    throw new Error('token com data no futuro');
+  }
+  if (typeof payload.sub !== 'string' || !/^[^\s:]{1,128}$/.test(payload.sub)) {
+    throw new Error('token sem sub válido');
+  }
+  return {
+    sub: payload.sub,
+    nome: typeof payload.name === 'string' ? payload.name.slice(0, 200) : null,
+    foto: (typeof payload.picture === 'string' &&
+      payload.picture.startsWith('https://'))
+      ? payload.picture.slice(0, 500) : null,
+  };
+}
+
+function sessionTokenHash(token) {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+async function createSession(user) {
+  const token = 'cb_' + crypto.randomBytes(32).toString('base64url');
+  const hash = sessionTokenHash(token);
+  const expiraEm = new Date(Date.now() + SESSION_DAYS * 24 * 3600 * 1000);
+  if (pgPool && saveMode === 'postgres') {
+    try {
+      await pgPool.query(
+        'INSERT INTO sessoes (token_hash, google_sub, nome, foto, expira_em) ' +
+        'VALUES ($1, $2, $3, $4, $5)',
+        [hash, user.sub, user.nome, user.foto, expiraEm.toISOString()]);
+      // Limpeza ocasional das sessões vencidas (sem travar o login).
+      pgPool.query('DELETE FROM sessoes WHERE expira_em < now()').catch(() => {});
+      return token;
+    } catch (err) {
+      console.error('Sessão: Postgres falhou, usando memória.', err.message);
+    }
+  }
+  memorySessions.set(hash, { ...user, expiraEm: expiraEm.getTime() });
+  return token;
+}
+
+// Retorna { sub, nome, foto } da sessão ou null (inválida/expirada).
+async function findSession(token) {
+  if (typeof token !== 'string' || !/^cb_[A-Za-z0-9_-]{20,200}$/.test(token)) {
+    return null;
+  }
+  const hash = sessionTokenHash(token);
+  const inMemory = memorySessions.get(hash);
+  if (inMemory) {
+    if (inMemory.expiraEm > Date.now()) return inMemory;
+    memorySessions.delete(hash);
+    return null;
+  }
+  if (pgPool && saveMode === 'postgres') {
+    const r = await pgPool.query(
+      'SELECT google_sub, nome, foto, expira_em FROM sessoes WHERE token_hash = $1',
+      [hash]);
+    if (!r.rows.length) return null;
+    const row = r.rows[0];
+    if (new Date(row.expira_em).getTime() <= Date.now()) {
+      pgPool.query('DELETE FROM sessoes WHERE token_hash = $1', [hash]).catch(() => {});
+      return null;
+    }
+    return { sub: row.google_sub, nome: row.nome, foto: row.foto };
+  }
+  return null;
+}
+
+async function revokeSession(token) {
+  if (typeof token !== 'string') return;
+  const hash = sessionTokenHash(token);
+  memorySessions.delete(hash);
+  if (pgPool && saveMode === 'postgres') {
+    await pgPool.query('DELETE FROM sessoes WHERE token_hash = $1', [hash]);
+  }
+}
+
+// Extrai o token de "Authorization: Bearer <token>", ou null.
+function bearerToken(req) {
+  const header = req.headers.authorization || '';
+  const m = /^Bearer\s+(\S+)$/i.exec(header.trim());
+  return m ? m[1] : null;
+}
+
+// Rate limit simples por IP (janela de 1 minuto).
+function makeRateLimiter(limitPerMinute) {
+  const hitsByIp = new Map(); // ip -> [timestamps]
+  return (ip) => {
+    const now = Date.now();
+    const hits = (hitsByIp.get(ip) || []).filter(t => now - t < 60000);
+    hits.push(now);
+    hitsByIp.set(ip, hits);
+    if (hitsByIp.size > 5000) hitsByIp.clear(); // não crescer sem fim
+    return hits.length > limitPerMinute;
+  };
+}
+const saveRateLimited = makeRateLimiter(60); // salvar/carregar: 60/min
+const authRateLimited = makeRateLimiter(30); // login/sair: 30/min
+
+// Página GET /login: botão oficial do Google (Google Identity
+// Services). Ao entrar, troca o idToken por uma sessão do jogo em
+// POST /auth/google, mostra "volte ao jogo" e tenta abrir o APK pelo
+// deep link cadernodebatalha://login?token=... (o APK ainda vai
+// aprender a receber isso; no navegador é só ignorado).
+function loginPageHtml() {
+  const clientIdJson = JSON.stringify(GOOGLE_CLIENT_ID);
+  return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar — Caderno de Batalha</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #fdf6e3; color: #1a2a6c;
+         margin: 0; min-height: 100vh; display: flex; align-items: center;
+         justify-content: center; padding: 24px; box-sizing: border-box; }
+  main { background: #fffdf5; border: 2px solid #1a2a6c; border-radius: 12px;
+         box-shadow: 6px 6px 0 #1a2a6c; padding: 28px 24px; max-width: 360px;
+         width: 100%; text-align: center; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  p { margin: 8px 0 20px; color: #444; }
+  #botao-google { display: flex; justify-content: center; min-height: 44px; }
+  #status { margin-top: 18px; font-weight: 600; min-height: 24px; }
+  #abrir-jogo { display: none; margin-top: 14px; background: #1a2a6c; color: #fff;
+                text-decoration: none; padding: 12px 20px; border-radius: 8px;
+                font-weight: 700; }
+  small { display: block; margin-top: 20px; color: #777; }
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<main>
+  <h1>Caderno de Batalha</h1>
+  <p>Entre com sua conta Google pra guardar seu progresso na nuvem.</p>
+  <div id="botao-google"></div>
+  <div id="status"></div>
+  <a id="abrir-jogo" href="#">Abrir o jogo</a>
+  <small>Criado por Diego Freitas</small>
+</main>
+<script>
+  var statusEl = document.getElementById('status');
+  function aoReceberCredencial(resposta) {
+    statusEl.textContent = 'Entrando...';
+    fetch('/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: resposta.credential })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw new Error(j.erro || 'falhou');
+      var nome = j.nome ? ', ' + j.nome.split(' ')[0] : '';
+      statusEl.textContent = 'Pronto' + nome + '! Volte ao jogo pra continuar.';
+      var link = 'cadernodebatalha://login?token=' + encodeURIComponent(j.token);
+      var botao = document.getElementById('abrir-jogo');
+      botao.href = link;
+      botao.style.display = 'inline-block';
+      // Tenta abrir o aplicativo do jogo (se estiver instalado).
+      setTimeout(function () { window.location.href = link; }, 600);
+    }).catch(function () {
+      statusEl.textContent = 'Não deu pra entrar agora. Tente de novo.';
+    });
+  }
+  window.addEventListener('load', function () {
+    if (!window.google || !google.accounts) {
+      statusEl.textContent = 'O botão do Google não carregou. Confira sua internet e recarregue.';
+      return;
+    }
+    google.accounts.id.initialize({
+      client_id: ${clientIdJson},
+      callback: aoReceberCredencial
+    });
+    google.accounts.id.renderButton(
+      document.getElementById('botao-google'),
+      { theme: 'outline', size: 'large', text: 'signin_with', locale: 'pt-BR' }
+    );
+  });
+</script>
+</body>
+</html>`;
+}
+
+// ---------- HTTP (health check, salvamento e página simples) ----------
+const httpServer = http.createServer((req, res) => {
+  // CORS liberado: o jogo roda no link compartilhado e no APK (file://).
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+
+  const url = new URL(req.url, 'http://localhost');
+  const json = (status, obj) => {
+    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify(obj));
+  };
+
+  // Lê o corpo JSON com limite de tamanho. Chama cb(parsed) ou já
+  // responde o erro (400 JSON inválido / 413 grande demais).
+  const readJson = (limitBytes, cb, tooBigMessage) => {
+    let body = '';
+    let tooBig = false;
+    req.on('data', (chunk) => {
+      if (tooBig) return; // descarta o resto, mas deixa terminar pra responder 413
+      body += chunk;
+      if (body.length > limitBytes) { tooBig = true; body = ''; }
+    });
+    req.on('end', () => {
+      if (tooBig) return json(413, { ok: false, erro: tooBigMessage || 'Dados grandes demais.' });
+      let parsed;
+      try { parsed = JSON.parse(body || '{}'); } catch {
+        return json(400, { ok: false, erro: 'JSON inválido.' });
+      }
+      cb(parsed);
+    });
+    req.on('error', () => {
+      if (!res.headersSent) json(400, { ok: false, erro: 'Erro ao ler o pedido.' });
+    });
+  };
+
+  if (url.pathname === '/health') {
+    return json(200, {
+      ok: true, jogo: 'Caderno de Batalha', salas: rooms.size,
+      salvamento: saveMode, loginGoogle: true,
+    });
+  }
+
+  // POST /auth/google  { "idToken": "<JWT do Google>" }
+  // Confere o token no Google (JWKS) e devolve uma sessão do jogo:
+  // { ok, token, nome, foto } — o jogo guarda o token e usa como
+  // "Authorization: Bearer <token>" no salvar/carregar.
+  if (url.pathname === '/auth/google' && req.method === 'POST') {
+    if (authRateLimited(req.socket.remoteAddress || '?')) {
+      return json(429, { ok: false, erro: 'Muitos pedidos. Espere um minuto.' });
+    }
+    readJson(16 * 1024, async (parsed) => {
+      if (!parsed || typeof parsed.idToken !== 'string' || !parsed.idToken) {
+        return json(400, { ok: false, erro: 'Falta o idToken do Google.' });
+      }
+      let user;
+      try {
+        user = await verifyGoogleIdToken(parsed.idToken);
+      } catch (err) {
+        console.error('Login Google recusado:', err.message);
+        return json(401, { ok: false, erro: 'Login Google inválido ou expirado. Tente de novo.' });
+      }
+      try {
+        const token = await createSession(user);
+        return json(200, { ok: true, token, nome: user.nome, foto: user.foto });
+      } catch (err) {
+        console.error('Erro ao criar sessão:', err.message);
+        return json(500, { ok: false, erro: 'Erro no servidor ao entrar. Tente de novo.' });
+      }
+    });
+    return;
+  }
+
+  // POST /auth/sair  (Authorization: Bearer <token da sessão>)
+  // Revoga a sessão. Idempotente: token já inválido também responde ok.
+  if (url.pathname === '/auth/sair' && req.method === 'POST') {
+    if (authRateLimited(req.socket.remoteAddress || '?')) {
+      return json(429, { ok: false, erro: 'Muitos pedidos. Espere um minuto.' });
+    }
+    const token = bearerToken(req);
+    if (!token) return json(401, { ok: false, erro: 'Sessão não informada.' });
+    revokeSession(token)
+      .then(() => json(200, { ok: true }))
+      .catch((err) => {
+        console.error('Erro ao revogar sessão:', err.message);
+        json(500, { ok: false, erro: 'Erro no servidor ao sair. Tente de novo.' });
+      });
+    return;
+  }
+
+  // GET /login — página simples com o botão do Google, pra entrar pelo
+  // navegador (e, no futuro, voltar pro APK via deep link).
+  if (url.pathname === '/login' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    return res.end(loginPageHtml());
+  }
+
+  // POST /salvar
+  //   com código:  { "codigo": "ABCD-EFGH-JKLM-NPQR", "dados": { ... } }
+  //   com Google:  Authorization: Bearer <token da sessão> + { "dados": { ... } }
+  // Se vier Bearer, ele manda: sessão inválida = 401 (não cai pro código).
+  if (url.pathname === '/salvar' && req.method === 'POST') {
+    if (saveRateLimited(req.socket.remoteAddress || '?')) {
+      return json(429, { ok: false, erro: 'Muitos pedidos. Espere um minuto.' });
+    }
+    readJson(SAVE_MAX_BYTES + 4096, async (parsed) => {
+      const dados = parsed && parsed.dados;
+      if (!dados || typeof dados !== 'object' || Array.isArray(dados)) {
+        return json(400, { ok: false, erro: 'Campo "dados" precisa ser um objeto.' });
+      }
+      if (Buffer.byteLength(JSON.stringify(dados)) > SAVE_MAX_BYTES) {
+        return json(413, { ok: false, erro: 'Dados grandes demais (máx. 64 KB).' });
+      }
+      let key;
+      const token = bearerToken(req);
+      if (token) {
+        let session;
+        try { session = await findSession(token); } catch (err) {
+          console.error('Erro ao conferir sessão:', err.message);
+          return json(500, { ok: false, erro: 'Erro no servidor ao salvar. Tente de novo.' });
+        }
+        if (!session) {
+          return json(401, { ok: false, erro: 'Sessão inválida ou expirada. Entre com o Google de novo.' });
+        }
+        key = 'google:' + session.sub;
+      } else {
+        key = normalizeSaveCode(parsed.codigo);
+        if (!key) return json(400, { ok: false, erro: 'Código inválido. Use o formato ABCD-EFGH-JKLM-NPQR.' });
+      }
+      try {
+        await saveProgress(key, dados);
+        return json(200, { ok: true, salvamento: saveMode });
+      } catch (err) {
+        console.error('Erro ao salvar:', err.message);
+        return json(500, { ok: false, erro: 'Erro no servidor ao salvar. Tente de novo.' });
+      }
+    }, 'Dados grandes demais (máx. 64 KB).');
+    return;
+  }
+
+  // GET /carregar?codigo=ABCD-EFGH-JKLM-NPQR
+  //   ou com Authorization: Bearer <token da sessão> (sem código).
+  if (url.pathname === '/carregar' && req.method === 'GET') {
+    if (saveRateLimited(req.socket.remoteAddress || '?')) {
+      return json(429, { ok: false, erro: 'Muitos pedidos. Espere um minuto.' });
+    }
+    (async () => {
+      let key;
+      const token = bearerToken(req);
+      if (token) {
+        let session;
+        try { session = await findSession(token); } catch (err) {
+          console.error('Erro ao conferir sessão:', err.message);
+          return json(500, { ok: false, erro: 'Erro no servidor ao carregar. Tente de novo.' });
+        }
+        if (!session) {
+          return json(401, { ok: false, erro: 'Sessão inválida ou expirada. Entre com o Google de novo.' });
+        }
+        key = 'google:' + session.sub;
+      } else {
+        key = normalizeSaveCode(url.searchParams.get('codigo') || '');
+        if (!key) return json(400, { ok: false, erro: 'Código inválido. Use o formato ABCD-EFGH-JKLM-NPQR.' });
+      }
+      try {
+        const found = await loadProgress(key);
+        if (!found) {
+          return json(404, { ok: false, erro: token
+            ? 'Nenhum progresso salvo nesta conta ainda.'
+            : 'Nenhum progresso salvo com esse código.' });
+        }
+        return json(200, { ok: true, dados: found.dados, atualizadoEm: found.atualizadoEm });
+      } catch (err) {
+        console.error('Erro ao carregar:', err.message);
+        return json(500, { ok: false, erro: 'Erro no servidor ao carregar. Tente de novo.' });
+      }
+    })();
+    return;
+  }
+
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
   res.end('<h1>Caderno de Batalha — servidor no ar!</h1><p>Criado por Diego Freitas.</p><p>Conecte pelo jogo usando o endereço wss:// deste servidor.</p>');
 });

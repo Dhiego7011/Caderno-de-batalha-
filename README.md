@@ -79,10 +79,101 @@ o código. Nada disso custa dinheiro no plano free.
 
 ## Arquivos
 
-- `server.js` — o servidor inteiro (HTTP + WebSocket + bots).
-- `package.json` — dependência única: `ws`.
+- `server.js` — o servidor inteiro (HTTP + WebSocket + bots + login Google).
+- `package.json` — dependências: `ws` (multiplayer) e `pg` (banco do salvamento).
 - `PROTOCOLO.md` — mensagens cliente ⇄ servidor.
 - `test/teste-local.js` — teste automático com 2 clientes simulados.
+- `test/teste-salvamento.js` — teste do salvamento por código.
+- `test/teste-login-google.js` — teste do login Google (chaves locais).
 
 Sem senhas nem segredos no código. A porta vem de `process.env.PORT`
 (a hospedagem define sozinha; localmente é 3000).
+
+## Salvamento na nuvem (código do jogador) — ativar
+
+O servidor já sabe salvar o progresso do jogador com um código
+(`ABCD-EFGH-JKLM-NPQR`), mas pra não apagar quando ele dorme/reinicia,
+precisa de um banco de dados gratuito. Usamos o **Neon** (Postgres
+grátis, sem expiração). O banco gratuito do próprio Render expira em
+30 dias — não use ele.
+
+1. **Crie a conta no Neon**
+   - Entre em [neon.tech](https://neon.tech) e crie conta grátis
+     (dá pra entrar com o GitHub).
+   - Crie um projeto novo (ex.: `caderno-de-batalha`), região mais
+     perto que houver. Plano Free mesmo.
+
+2. **Copie a connection string**
+   - Na página do projeto, em **Connection string** (ou *Connect*),
+     copie o endereço que começa com `postgresql://...`.
+   - **Não mande esse endereço em conversa nenhuma** — ele é a senha
+     do banco. Ele vai direto no Render, no passo seguinte.
+
+3. **Cole no Render como variável de ambiente**
+   - Abra seu serviço `caderno-de-batalha` em [render.com](https://render.com).
+   - Vá em **Environment** (menu lateral) → **Add Environment Variable**.
+   - **Key:** `DATABASE_URL` — **Value:** cole a connection string do Neon.
+   - Salve. O Render reinicia o servidor sozinho.
+
+4. **Suba os arquivos novos no GitHub**
+   - No repositório `Caderno de batalha`, envie os arquivos atualizados
+     desta pasta (`server.js`, `package.json`, `package-lock.json`,
+     `README.md`, `PROTOCOLO.md` e a pasta `test`), substituindo os antigos.
+   - O Render percebe a mudança e publica sozinho (deploy automático).
+
+5. **Confira se ligou**
+   - Abra `https://caderno-de-batalha.onrender.com/health`.
+   - Tem que aparecer `"salvamento":"postgres"`. Se aparecer
+     `"memoria"`, a variável `DATABASE_URL` não chegou ou está errada —
+     o jogo continua funcionando, mas o progresso apaga quando o
+     servidor reinicia.
+
+Teste local do salvamento (sem banco, na memória):
+
+```bash
+npm run test:salvamento
+```
+
+## Login com Google — ativar
+
+O servidor já vem com o login Google ligado: o **Client ID público** do
+projeto `caderno-de-batalha` no Google Cloud está embutido no código
+(ele é público mesmo, aparece no botão de login de qualquer site).
+**O segredo do cliente ("client secret") NÃO é usado neste fluxo —
+não precisa pegar, colar nem mandar pra ninguém.** Se um dia trocar de
+projeto no Google Cloud, dá pra sobrescrever com a variável de
+ambiente `GOOGLE_CLIENT_ID` no Render.
+
+Pra ativar em produção, é o mesmo caminho do salvamento:
+
+1. **Suba os arquivos novos no GitHub**
+   - No repositório `Caderno de batalha`, envie os arquivos atualizados
+     desta pasta (`server.js`, `package.json`, `package-lock.json`,
+     `README.md`, `PROTOCOLO.md` e a pasta `test`), substituindo os antigos.
+   - O Render percebe a mudança e publica sozinho (deploy automático).
+
+2. **Confira o banco (pra sessão e progresso durarem)**
+   - O login funciona mesmo sem banco, mas as sessões e o progresso
+     ficam só na memória e **apagam quando o servidor dorme/reinicia**
+     (a pessoa precisa entrar de novo e o save da conta some).
+   - Com a variável `DATABASE_URL` do Neon configurada (passo a passo
+     na seção "Salvamento na nuvem" acima), sessão e progresso duram.
+     É a mesma variável — não precisa de outra.
+
+3. **Confira se ligou**
+   - Abra `https://caderno-de-batalha.onrender.com/health` — tem que
+     aparecer `"loginGoogle":true` (e `"salvamento":"postgres"`).
+   - Abra `https://caderno-de-batalha.onrender.com/login` — aparece o
+     botão "Entrar com Google". Entrando, mostra "volte ao jogo".
+
+No Google Cloud, o cliente OAuth (tipo "Aplicativo da Web") já está
+criado com as origens autorizadas `https://muse.ai` e
+`https://caderno-de-batalha.onrender.com` — é isso que permite o botão
+funcionar no link do jogo e na página `/login`. A URI de
+redirecionamento cadastrada não é usada neste fluxo; pode deixar.
+
+Teste local do login (sem rede, com chaves de mentira):
+
+```bash
+npm run test:login
+```

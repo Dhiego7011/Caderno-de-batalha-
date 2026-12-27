@@ -73,3 +73,65 @@ conferir se o servidor está no ar.
   (vantagem do servidor sobre o modo direto entre aparelhos).
 - **Mapas em rodízio:** Pátio da Escola → Quadra Coberta → Biblioteca →
   Telhado. A revanche de 5s já entra no mapa seguinte.
+
+## Salvamento na nuvem (HTTP, código do jogador)
+
+O jogo gera um código de jogador no formato `ABCD-EFGH-JKLM-NPQR`
+(4 grupos de 4 letras/números) e guarda o progresso com ele. Quem tem
+o código recupera o progresso em qualquer aparelho — tratar como senha.
+CORS liberado (jogo no link e no APK). Limite: dados até 64 KB,
+60 pedidos/minuto por IP.
+
+| rota | corpo / parâmetros | resposta |
+|---|---|---|
+| `POST /salvar` | JSON `{ "codigo": "ABCD-EFGH-JKLM-NPQR", "dados": { ... } }` | `{ "ok": true, "salvamento": "postgres" \| "memoria" }` |
+| `GET /carregar?codigo=ABCD-EFGH-JKLM-NPQR` | — | `{ "ok": true, "dados": { ... }, "atualizadoEm": "..." }` ou 404 se não houver save |
+| `GET /health` | — | inclui `"salvamento": "postgres"` ou `"memoria"` |
+
+Erros: 400 código malformado/JSON inválido, 404 sem save com esse
+código, 413 dados acima de 64 KB, 429 pedidos demais.
+O código é aceito com ou sem traços, maiúsculas ou minúsculas.
+Persistência em Postgres via `DATABASE_URL` (tabela `salvamentos`:
+`codigo`, `dados` JSONB, `atualizado_em`); sem a variável, salva na
+memória do servidor (apaga ao reiniciar).
+
+## Login com Google (HTTP)
+
+O jogo mostra o botão oficial do Google (Google Identity Services) e
+recebe um **idToken** (JWT assinado pelo Google). O cliente manda esse
+token pro servidor, que confere a assinatura com as chaves públicas
+oficiais do Google (JWKS em `https://www.googleapis.com/oauth2/v3/certs`,
+com cache), o emissor (`accounts.google.com`), o destinatário (`aud` =
+nosso Client ID público) e a validade (`exp`). **Nenhum segredo de
+cliente é usado** — só o Client ID, que é público e já vai embutido no
+servidor (a variável `GOOGLE_CLIENT_ID` pode sobrescrever).
+
+Conferido o token, o servidor cria uma **sessão própria do jogo**:
+token aleatório válido por **180 dias**, guardado no banco só como
+hash SHA-256 (tabela `sessoes`; sem `DATABASE_URL`, na memória).
+O progresso de quem está logado fica na chave `google:<sub>` da mesma
+tabela `salvamentos` — o código do jogador continua valendo em paralelo.
+
+| rota | corpo / cabeçalho | resposta |
+|---|---|---|
+| `POST /auth/google` | JSON `{ "idToken": "<JWT do Google>" }` | `{ "ok": true, "token": "cb_...", "nome": "...", "foto": "https://..." }` |
+| `POST /auth/sair` | `Authorization: Bearer <token da sessão>` | `{ "ok": true }` (revoga a sessão; idempotente) |
+| `GET /login` | — | Página simples pt-BR com o botão do Google; ao entrar mostra "volte ao jogo" e tenta o deep link `cadernodebatalha://login?token=...` (pro APK) |
+| `POST /salvar` | `Authorization: Bearer <token>` + JSON `{ "dados": { ... } }` (sem código) | igual ao salvar com código |
+| `GET /carregar` | `Authorization: Bearer <token>` (sem `?codigo=`) | igual ao carregar com código |
+| `GET /health` | — | inclui `"loginGoogle": true` |
+
+Regras:
+
+- Se vier `Authorization: Bearer`, ele manda: sessão inválida ou
+  expirada responde **401** e **não** cai pro código do jogador.
+- idToken inválido (assinatura, emissor, `aud`, expirado) = **401**
+  genérico; sem `idToken` = 400.
+- Rate limit: 30 pedidos/minuto por IP nas rotas `/auth/*`
+  (salvar/carregar seguem 60/min). CORS liberado, incluindo o
+  cabeçalho `Authorization`.
+- O jogo guarda o token da sessão no aparelho e manda no
+  salvar/carregar. Se receber 401, apaga o token e pede login de novo.
+- A URI de redirecionamento cadastrada no Google Cloud
+  (`/auth/google/callback`) **não é usada** neste fluxo (é o fluxo de
+  idToken, sem segredo); pode ficar cadastrada sem problema.
