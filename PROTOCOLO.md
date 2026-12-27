@@ -14,10 +14,10 @@ conferir se o servidor está no ar.
 
 | type | campos | o que faz |
 |---|---|---|
-| `create` | `name` | Cria sala, gera código de 4 letras. Quem cria é o host. |
-| `join` | `code`, `name` | Entra numa sala pelo código. Se a partida já roda com bots, assume o lugar de um bot. |
+| `create` | `name`, `skin` | Cria sala, gera código de 4 letras. Quem cria é o host. |
+| `join` | `code`, `name`, `skin` | Entra numa sala pelo código. Se a partida já roda com bots, assume o lugar de um bot. |
 | `start` | — | Host inicia a partida. Bots completam até 8 jogadores. |
-| `state` | `x,y,z,yaw,pitch,crouch,weapon` | Posição/rotação do jogador (enviar ~10–20x/s). |
+| `state` | `x,y,z,yaw,pitch,crouch,weapon,skin` | Posição/rotação do jogador (enviar ~10–20x/s). |
 | `shoot` | `weapon`, `targetId`, `zone` (`head`/`torso`/`limb`), `pellets` (escopeta) | Avisa o tiro e quem acertou. Servidor confere cadência e distância e aplica o dano oficial. Sem `targetId` = tiro no vazio (só efeito). |
 | `throw` | `kind` (`grenade`/`flash`), `vx,vy,vz` | Arremessa granada ou bomba de luz. 2 de cada por vida. Servidor simula o voo e a explosão. |
 | `ping` | `t` | Medir latência; servidor responde `pong` com o mesmo `t`. |
@@ -47,12 +47,27 @@ conferir se o servidor está no ar.
 ```json
 {
   "id": "p1", "name": "Diego", "bot": false, "color": "#2e86de",
+  "skin": "ninja",
   "x": 0, "y": 0, "z": 0, "yaw": 0, "pitch": 0,
   "crouch": false, "weapon": "caneta",
   "hp": 100, "alive": true, "kills": 0, "deaths": 0,
   "grenades": 2, "flashes": 2
 }
 ```
+
+## Personagem / skin
+
+O cliente manda o personagem equipado no campo **`skin`** ao criar
+(`create`), entrar (`join`) e pode trocar no meio da partida mandando
+`skin` no `state` (sem o campo, mantém o atual; `personagem` também é
+aceito como apelido). O servidor valida contra os 11 ids do jogo —
+`aluno`, `borracha`, `lapis`, `robo`, `ninja`, `pirata`, `astronauta`,
+`mago`, `roboflash`, `atleta`, `gigante` — e qualquer valor inválido ou
+ausente (cliente antigo) vira `aluno`. A skin de cada jogador vai em
+`players[].skin` no `room`, no `started` e em todo `snapshot`, então os
+amigos veem o personagem equipado. Bots do servidor vestem
+desbloqueáveis variados, sem repetir na mesma sala. É só visual: não
+muda dano, vida nem caixa de acerto.
 
 ## Regras aplicadas no servidor
 

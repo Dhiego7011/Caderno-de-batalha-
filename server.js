@@ -37,6 +37,19 @@ const WEAPONS = {
 const BOT_NAMES = ['Bia', 'Léo', 'Gabi', 'Rafa', 'Mila', 'Theo', 'Nina'];
 const BOT_COLORS = ['#d64541', '#2e86de', '#27ae60', '#8e44ad', '#e67e22', '#16a085', '#c0392b'];
 
+// Personagens (V2.1): ids iguais aos do cliente. O cliente manda o
+// equipado no campo `skin` (create/join/state) e lê `skin` de cada
+// jogador em room/started/snapshot. Inválido/ausente (cliente antigo)
+// vira 'aluno'. Cosmético: não muda dano, vida nem caixa de acerto.
+const SKINS = ['aluno', 'borracha', 'lapis', 'robo', 'ninja', 'pirata',
+  'astronauta', 'mago', 'roboflash', 'atleta', 'gigante'];
+const BOT_SKINS = SKINS.slice(1); // desbloqueáveis: sala mais viva
+
+function sanitizeSkin(raw) {
+  const s = (raw == null ? '' : String(raw)).toLowerCase().trim();
+  return SKINS.includes(s) ? s : 'aluno';
+}
+
 // Cantos + bordas: pontos de respawn longe uns dos outros.
 const SPAWNS = [
   { x: -26, z: -26 }, { x: 26, z: -26 }, { x: -26, z: 26 }, { x: 26, z: 26 },
@@ -622,12 +635,13 @@ function makeCode() {
   return code;
 }
 
-function newPlayer(ws, name) {
+function newPlayer(ws, name, skin) {
   return {
     id: 'p' + (nextId++),
     ws: ws || null,
     name: (name || 'Jogador').toString().slice(0, 16),
     bot: !ws,
+    skin: sanitizeSkin(skin),
     x: 0, y: 0, z: 0, yaw: 0, pitch: 0,
     crouch: false, weapon: 'caneta',
     hp: 100, alive: true, kills: 0, deaths: 0,
@@ -641,7 +655,7 @@ function newPlayer(ws, name) {
 
 function publicPlayer(p) {
   return {
-    id: p.id, name: p.name, bot: p.bot, color: p.color,
+    id: p.id, name: p.name, bot: p.bot, color: p.color, skin: p.skin || 'aluno',
     x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2),
     yaw: +p.yaw.toFixed(3), pitch: +p.pitch.toFixed(3),
     crouch: p.crouch, weapon: p.weapon,
@@ -686,10 +700,17 @@ function pickSpawn(room, player) {
 
 function fillWithBots(room) {
   let i = 0;
+  // Bots vestem desbloqueáveis variados, sem repetir na mesma sala
+  // (nem repetir a skin de um humano, se der pra evitar).
+  const skinsLivres = BOT_SKINS
+    .filter(s => ![...room.players.values()].some(p => p.skin === s))
+    .sort(() => Math.random() - 0.5);
   while (room.players.size < MAX_PLAYERS) {
     const used = new Set([...room.players.values()].map(p => p.name));
     while (used.has(BOT_NAMES[i % BOT_NAMES.length] + ' (bot)')) i++;
-    const bot = newPlayer(null, BOT_NAMES[i % BOT_NAMES.length] + ' (bot)');
+    const bot = newPlayer(null, BOT_NAMES[i % BOT_NAMES.length] + ' (bot)',
+      skinsLivres.length ? skinsLivres.pop()
+        : BOT_SKINS[Math.floor(Math.random() * BOT_SKINS.length)]);
     bot.weapon = ['caneta', 'metralhadora', 'escopeta', 'sniper'][Math.floor(Math.random() * 4)];
     room.players.set(bot.id, bot);
     i++;
@@ -904,7 +925,7 @@ wss.on('connection', (ws) => {
     switch (msg.type) {
       case 'create': {
         if (room) return fail('Você já está numa sala.');
-        me = newPlayer(ws, msg.name);
+        me = newPlayer(ws, msg.name, msg.skin || msg.personagem);
         room = {
           code: makeCode(), hostId: me.id, phase: 'lobby',
           mapIdx: 0, endsAt: 0, rematchAt: 0,
@@ -928,7 +949,7 @@ wss.on('connection', (ws) => {
           const bot = [...room.players.values()].find(p => p.bot);
           if (bot) room.players.delete(bot.id);
         }
-        me = newPlayer(ws, msg.name);
+        me = newPlayer(ws, msg.name, msg.skin || msg.personagem);
         const s = pickSpawn(room, me);
         me.x = s.x; me.z = s.z;
         room.players.set(me.id, me);
@@ -966,6 +987,10 @@ wss.on('connection', (ws) => {
         me.pitch = Math.max(-1.2, Math.min(1.2, +msg.pitch || 0));
         me.crouch = !!msg.crouch;
         if (WEAPONS[msg.weapon]) me.weapon = msg.weapon;
+        // Troca de personagem no meio da partida (cliente novo manda
+        // skin no state); sem o campo, mantém a atual.
+        if (msg.skin != null || msg.personagem != null)
+          me.skin = sanitizeSkin(msg.skin || msg.personagem);
         break;
       }
 

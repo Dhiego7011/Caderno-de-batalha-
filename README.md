@@ -4,6 +4,9 @@ Servidor dedicado do jogo **Caderno de Batalha**, criado por **Diego Freitas**
 (feito com a Muse). Salas com código de 4 letras, até 8 pessoas
 (celular e PC), bots no servidor completando as vagas, dano/placar/timer
 autoritativos no servidor. Protocolo completo em [PROTOCOLO.md](PROTOCOLO.md).
+O servidor também repassa o **personagem/skin** de cada jogador
+(campo `skin` no criar/entrar/estado; inválido vira `aluno`) e veste os
+bots com desbloqueáveis variados — os amigos veem o personagem equipado.
 
 ## Rodar no seu computador (teste local)
 
@@ -85,6 +88,7 @@ o código. Nada disso custa dinheiro no plano free.
 - `test/teste-local.js` — teste automático com 2 clientes simulados.
 - `test/teste-salvamento.js` — teste do salvamento por código.
 - `test/teste-login-google.js` — teste do login Google (chaves locais).
+- `test/teste-skin.js` — teste do personagem/skin repassado na sala.
 
 Sem senhas nem segredos no código. A porta vem de `process.env.PORT`
 (a hospedagem define sozinha; localmente é 3000).
