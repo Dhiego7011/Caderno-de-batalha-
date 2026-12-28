@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V3.8";
+      window.CADERNO_VERSION = "V4.0";
     </script>
     <style>
       :root{
@@ -3884,6 +3884,39 @@
                            "#7b3fa0", "#0e7c86", "#d6336c", "#8a6d1f"];
       var BOT_NAMES = ["Bia (bot)", "Léo (bot)", "Malu (bot)", "Rafa (bot)",
                        "Nina (bot)", "Theo (bot)", "Luna (bot)"];
+      /* V3.9 trava anti-bot no cliente: bot no multiplayer só
+         existe se o host selecionou o botão "Completar com
+         bots". Servidor antigo (ou host antigo) mandando bot
+         com o botão desligado é filtrado aqui: não entra na
+         lista, no snapshot, no placar nem na partida. */
+      function isBotEntry(p){
+        return !!p && (p.bot === true ||
+          /^bot[-_]/i.test(String(p.id || "")) ||
+          /\(bot\)\s*$/i.test(String(p.name || "")));
+      }
+      function stripBots(list){
+        if (ROOM.fillBots) return list;
+        return list.filter(function(p){
+          return !isBotEntry(p) || p.id === ROOM.myId;
+        });
+      }
+      /* escolha de bots anunciada: convidado adota a do host;
+         host NUNCA adota a do servidor (servidor antigo anuncia
+         ligado por padrão e ligava bot sem o host selecionar) —
+         em vez disso reenvia a escolha dele, com freio pra não
+         virar ping-pong com servidor que insiste */
+      function adoptFillBots(announced){
+        if (typeof announced !== "boolean") return;
+        if (!ROOM.isHost){ ROOM.fillBots = announced; return; }
+        if (announced !== ROOM.fillBots) resendFillBots();
+      }
+      function resendFillBots(){
+        if (!ROOM.viaServer || !ROOM.isHost) return;
+        var now = Date.now();
+        if (now - (ROOM.lastFillBotsSentAt || 0) < 1500) return;
+        ROOM.lastFillBotsSentAt = now;
+        srvSend({ type:"setFillBots", fillBots:ROOM.fillBots });
+      }
       /* Ondas: 19 bots únicos por onda — nome próprio pra cada um,
          sem repetir dentro da onda (eliminado não volta, nem o nome) */
       var WAVE_BOT_NAMES = ["Bia (bot)", "Léo (bot)", "Malu (bot)",
@@ -4439,7 +4472,7 @@
       var GAME_MS = 45000;
       var MAP_HALF = 22;           // paredes em ±22
       var EYE = 1.7;               // altura dos olhos em pé
-      var EYE_CROUCH = 1.02;       // altura dos olhos agachado
+      var EYE_CROUCH = 1.22;       // olhos agachado (cabeça da pose articulada)
       var MAG_SIZE = 12;           // tracinhos do HUD (proporção do pente)
       var GRAPPLE_RANGE = 36;      // alcance do gancho
       var GRAPPLE_COOLDOWN = 4000; // espera entre ganchos
@@ -5678,7 +5711,7 @@
       var colliders = [], solids = [], clouds = [], skylineGroup = null;
       var raycaster = null;
       var player = { x:0, z:17, feetY:0, vy:0, yaw:0, pitch:0, vx:0, vz:0, onGround:true,
-                     bobPhase:0, bobAmt:0, crouch:false, crouchKey:false, eyeCur:EYE,
+                     bobPhase:0, bobAmt:0, crouch:false, crouchKey:false, crouchAmt:0, eyeCur:EYE,
                      deadLift:0, jumpsUsed:0 };
       var recoil = 0, shake = 0;
       var sprayHeat = 0;   // metralhadora: dispersão abre segurando o gatilho
@@ -8285,15 +8318,22 @@
           player.bobAmt = Math.max(0, player.bobAmt - dt * 6);
         }
         var bobY = Math.sin(player.bobPhase * 2) * 0.045 * player.bobAmt *
-                   (player.crouch ? 0.45 : 1);
+                   (1 - 0.55 * player.crouchAmt);
         shake = Math.max(0, shake - dt * 4.2);
         var shakeY = reducedMotion ? 0 : (Math.random() - 0.5) * 0.055 * shake;
         var shakeX = reducedMotion ? 0 : (Math.random() - 0.5) * 0.04 * shake;
         var shakeRoll = reducedMotion ? 0 : (Math.random() - 0.5) * 0.035 * shake;
 
-        /* agachar abaixa a câmera suavemente */
-        var eyeTarget = player.crouch ? EYE_CROUCH : EYE;
-        player.eyeCur += (eyeTarget - player.eyeCur) * Math.min(1, dt * 11);
+        /* agachar abaixa a câmera suavemente em ~250ms, no mesmo
+           ritmo da pose articulada que os outros veem; a arma
+           acompanha sem encolher */
+        var crouchStep = dt / 0.25;
+        player.crouchAmt = player.crouch
+          ? Math.min(1, player.crouchAmt + crouchStep)
+          : Math.max(0, player.crouchAmt - crouchStep);
+        var crouchEase = player.crouchAmt * player.crouchAmt *
+                         (3 - 2 * player.crouchAmt);
+        player.eyeCur = EYE + (EYE_CROUCH - EYE) * crouchEase;
         /* morto esperando ressurgir: câmera sobe um pouco pra
            assistir o mapa (dá pra olhar ao redor enquanto espera) */
         var liftTarget = (G && G.deadUntil) ? 1.7 : 0;
@@ -8328,8 +8368,8 @@
           weapon.position.set(
             adsX + swayX * (1 - aimAmount) - reloadK * 0.07,
             adsY - swayY * (1 - aimAmount) + recoil * 0.03 +
-              reloadK * 0.03 - switchK * 0.3 +
-              (player.crouch ? -0.035 : 0),
+              reloadK * 0.03 - switchK * 0.3 -
+              0.035 * crouchEase,
             weaponBase.z + recoil * 0.09 + reloadK * 0.05 + switchK * 0.08
           );
           /* inclinação menor que antes: quem trabalha é a mão */
@@ -8770,15 +8810,21 @@
         var glowing = hp < maxHp && G.elapsed < (o.regenGlowUntil || 0);
         var frac = clamp(hp / maxHp, 0, 1);
         var ghostFrac = clamp(o.displayHp / maxHp, 0, 1);
-        o.barFg.scale.x = Math.max(0.001, frac);
-        o.barFg.position.x = -(1 - frac) * 0.48;
+        /* V4.0: barra com a largura da placa do nome (alinhada
+           embaixo dela) e o mesmo fator de escala por distância */
+        var innerW = o.barInnerW || 0.96;
+        o.barFg.scale.x = Math.max(0.001, innerW * frac);
+        o.barFg.position.x = -(1 - frac) * innerW / 2;
         o.barFg.material.color.setHex(glowing
           ? (Math.floor(G.elapsed / 180) % 2 ? 0x35d06f : 0x57e389)
           : hpBarHex(frac));
-        if (o.barGroup) o.barGroup.scale.set(1, glowing ? 1.45 : 1, 1);
+        if (o.barGroup){
+          var pf = o.plateLocalFactor || 1;
+          o.barGroup.scale.set(pf, pf * (glowing ? 1.45 : 1), 1);
+        }
         if (o.barGhost){
-          o.barGhost.scale.x = Math.max(0.001, ghostFrac);
-          o.barGhost.position.x = -(1 - ghostFrac) * 0.48;
+          o.barGhost.scale.x = Math.max(0.001, innerW * ghostFrac);
+          o.barGhost.position.x = -(1 - ghostFrac) * innerW / 2;
         }
       }
       /* aviso direcional: arco vermelho rabiscado na direção do ataque
@@ -9967,7 +10013,7 @@
         player.yaw = Math.atan2(startSp.x, startSp.z);
         player.pitch = -0.02; player.vx = 0; player.vz = 0; player.deadLift = 0;
         player.onGround = true; player.bobAmt = 0;
-        player.crouch = false; player.crouchKey = false; player.eyeCur = EYE;
+        player.crouch = false; player.crouchKey = false; player.crouchAmt = 0; player.eyeCur = EYE;
         recoil = 0; shake = 0; sprayHeat = 0;
         suspendHeldControls();   // revive quando a folha sair (B5)
         lookPointer = null;
@@ -10156,6 +10202,8 @@
           if (ROOM.isHost){
             /* revanche adiantada pelo toque: tela cheia no gesto */
             tryEnterFullscreen(true, true);
+            ROOM.lastFillBotsSentAt = Date.now();
+            srvSend({ type:"setFillBots", fillBots:ROOM.fillBots });
             srvSend({ type:"start", fillBots:ROOM.fillBots });
           }
           else if (matchLoadActive)
@@ -10638,7 +10686,7 @@
       }
       function renderRoom(){
         var roster = $("roster");
-        var display = ROOM.players.length ? ROOM.players
+        var display = ROOM.players.length ? stripBots(ROOM.players)
           : [{ id:ROOM.myId, name:myName(), host:true, bot:false }];
         var html = "";
         for (var i = 0; i < MAX_PLAYERS; i++){
@@ -12285,14 +12333,15 @@
               ROOM.hostId = action === "create" ? msg.id : null;
               ROOM.players = [{ id:msg.id, name:myName(),
                                 host:action === "create", bot:false }];
-              if (typeof msg.fillBots === "boolean" &&
-                  action !== "create")
-                ROOM.fillBots = msg.fillBots;
+              if (action !== "create")
+                adoptFillBots(msg.fillBots);
               ROOM.ping = {};
               startRoomTimers();
-              if (action === "create")
+              if (action === "create"){
+                ROOM.lastFillBotsSentAt = Date.now();
                 srvSend({ type:"setFillBots",
                           fillBots:ROOM.fillBots });
+              }
               srvSend({ type:"ping", t:Date.now() });
               renderRoom();
               updateSummary();
@@ -12543,7 +12592,7 @@
         ROOM.players.forEach(function(p){ prevIds[p.id] = true; });
         var humans = (Array.isArray(msg.players) ? msg.players : [])
           .filter(function(p){
-            return p && !p.bot && typeof p.id === "string" && p.id &&
+            return p && !isBotEntry(p) && typeof p.id === "string" && p.id &&
                    p.id.length <= 64;
           })
           .slice(0, MAX_PLAYERS);
@@ -12553,9 +12602,8 @@
         });
         if (typeof msg.hostId === "string" && msg.hostId)
           ROOM.hostId = msg.hostId;
-        if (typeof msg.fillBots === "boolean")
-          ROOM.fillBots = msg.fillBots;
         ROOM.isHost = ROOM.hostId === ROOM.myId;
+        adoptFillBots(msg.fillBots);
         if (["lobby", "playing", "ended"].indexOf(msg.phase) >= 0)
           ROOM.phase = msg.phase;
         if (validRoomCode(msg.code)) ROOM.code = msg.code;
@@ -12629,8 +12677,10 @@
       }
       function srvStarted(msg){
         ROOM.phase = "playing";
-        if (typeof msg.fillBots === "boolean")
-          ROOM.fillBots = msg.fillBots;
+        adoptFillBots(msg.fillBots);
+        /* começo/revanche: host reafirma a escolha pro servidor
+           (antigo pode ter religado os bots sozinho) */
+        resendFillBots();
         srvResetDedup();   // partida nova: dedup novo (B3/B4)
         /* reconexão no meio da mesma partida não conta de novo:
            só a primeira entrada nesta partida vale pro desafio */
@@ -12659,8 +12709,15 @@
                      skin:typeof (p.skin || p.personagem) === "string"
                        ? (p.skin || p.personagem) : null };
           });
-        if (entries.length < 2) return;
+        /* V3.9: com o botão desligado, bot que o servidor
+           mandou não entra — nem se sobrar só eu (amigo que
+           entrar no meio aparece pelo snapshot) */
+        entries = stripBots(entries);
+        if (!entries.length ||
+            !entries.some(function(p){ return p.id === ROOM.myId; }))
+          return;
         ROOM.match = { players:entries, arena:ARENAS[idx].id,
+                       fillBots:ROOM.fillBots,
                        diff:sel.diff, hostId:ROOM.hostId, seed:1 };
         /* meu spawn exato no servidor: o setupVersus manda um
            estado inicial dele pra validação de movimento não
@@ -12705,8 +12762,13 @@
           else if (Math.abs(drift) > 250)
             G.elapsed += drift * 0.4;
         }
+        adoptFillBots(msg.fillBots);
         var seen = {}, boardChanged = false;
         msg.players.slice(0, MAX_PLAYERS).forEach(function(p, idx){
+          if (!ROOM.fillBots && p.id !== ROOM.myId && isBotEntry(p)){
+            if (G.board[p.id]){ delete G.board[p.id]; boardChanged = true; }
+            return;   // sem seen: a limpeza abaixo remove o rival
+          }
           seen[p.id] = true;
           var cx = p.x * SRV_INV, cz = p.z * SRV_INV;
           p = Object.assign({}, p, {
@@ -12765,12 +12827,7 @@
           }
           if (r.name !== p.name){
             r.name = p.name;
-            if (r.nameSp && r.nameSp.material){
-              var oldMap = r.nameSp.material.map;
-              r.nameSp.material.map = nameTexture(r.name, r.colorIdx);
-              r.nameSp.material.needsUpdate = true;
-              if (oldMap) oldMap.dispose();
-            }
+            refreshNamePlate(r);
           }
           r.bot = !!p.bot;
           if (Math.hypot(cx - r.x, cz - r.z) > 7){ r.x = cx; r.z = cz; }
@@ -12832,6 +12889,10 @@
       }
       function srvHit(msg){
         if (!G || G.over) return;
+        if (!ROOM.fillBots && msg.byId && msg.byId !== ROOM.myId &&
+            isBotEntry({ id:msg.byId,
+                         name:G.board[msg.byId] && G.board[msg.byId].name }))
+          return;
         if (!finNum(msg.hp, 0, 100)) return;
         msg = Object.assign({}, msg, {
           hp:clampInt(msg.hp, 0, 100, 0),
@@ -12871,6 +12932,12 @@
       }
       function srvKill(msg){
         if (!G || G.over) return;
+        if (!ROOM.fillBots && msg.killerId &&
+            msg.killerId !== ROOM.myId &&
+            isBotEntry({ id:msg.killerId,
+                         name:G.board[msg.killerId] &&
+                              G.board[msg.killerId].name }))
+          return;
         var weaponId = CLI_WEAPON[msg.weapon] || msg.weapon;
         var zone = msg.headshot ? "head" : null;
         /* B3: o mesmo kill repetido (reenvio/reconexão) não
@@ -13169,6 +13236,7 @@
         ROOM.code = code;
         ROOM.isHost = true;
         ROOM.waiting = false;
+        ROOM.fillBots = false;   // V3.9: sala nova sem bots
         ROOM.hostId = ROOM.myId;
         ROOM.gotRoster = true;
         ROOM.players = [{ id:ROOM.myId, name:myName(), host:true, bot:false }];
@@ -13472,7 +13540,8 @@
           updateSummary();
         } else if (data.t === "roster"){
           if (ROOM.isHost) return;
-          ROOM.players = (Array.isArray(data.players)
+          adoptFillBots(data.fillBots);
+          ROOM.players = stripBots((Array.isArray(data.players)
             ? data.players.slice(0, MAX_PLAYERS) : [])
             .filter(function(p){
               return p && typeof p.id === "string" && p.id &&
@@ -13480,8 +13549,8 @@
             })
             .map(function(p){
               return { id:p.id, name:remoteName(p.name).slice(0, 12),
-                       host:p.id === data.from, bot:!!p.bot };
-            });
+                       host:p.id === data.from, bot:isBotEntry(p) };
+            }));
           if (data.ping && typeof data.ping === "object"){
             var cleanPing = {};
             Object.keys(data.ping).slice(0, 32).forEach(function(id){
@@ -13490,8 +13559,6 @@
             ROOM.ping = cleanPing;
           }
           ROOM.hostId = data.from;
-          if (typeof data.fillBots === "boolean")
-            ROOM.fillBots = data.fillBots;
           ROOM.lastHostSeen = Date.now();
           var wasWaiting = ROOM.waiting;
           ROOM.waiting = false;
@@ -13538,7 +13605,8 @@
           if (ROOM.isHost || !data.match ||
               typeof data.match !== "object" ||
               !Array.isArray(data.match.players)) return;
-          var cleanEntries = data.match.players
+          adoptFillBots(data.match.fillBots);
+          var cleanEntries = stripBots(data.match.players
             .slice(0, MAX_PLAYERS)
             .filter(function(p){
               return p && typeof p.id === "string" && p.id &&
@@ -13546,9 +13614,12 @@
             })
             .map(function(p){
               return { id:p.id, name:remoteName(p.name).slice(0, 12),
-                       host:p.id === data.from, bot:!!p.bot };
-            });
-          if (cleanEntries.length < 2) return;
+                       host:p.id === data.from, bot:isBotEntry(p) };
+            }));
+          if (cleanEntries.length < 2){
+            roomNote("O host começou <b>só com bots</b>, mas os bots estão <b>desligados</b> aqui — pede pra ele ligar o <b>Completar com bots</b> ou chamar mais um amigo.");
+            return;
+          }
           var cleanArena = null, cleanArenaIdx = -1;
           ARENAS.forEach(function(a, i){
             if (a.id === data.match.arena){
@@ -13556,8 +13627,6 @@
             }
           });
           if (!cleanArena) return;
-          if (typeof data.match.fillBots === "boolean")
-            ROOM.fillBots = data.match.fillBots;
           ROOM.match = { players:cleanEntries, arena:cleanArena.id,
             fillBots:ROOM.fillBots,
             diff:DIFFS[data.match.diff] ? data.match.diff : sel.diff,
@@ -13630,6 +13699,8 @@
           /* tela cheia já no toque do host: quando o servidor
              responder "started", o gesto já pode ter vencido */
           tryEnterFullscreen(true, true);
+          ROOM.lastFillBotsSentAt = Date.now();
+          srvSend({ type:"setFillBots", fillBots:ROOM.fillBots });
           srvSend({ type:"start", fillBots:ROOM.fillBots });
           return;
         }
@@ -13758,6 +13829,18 @@
           return;
         }
         ROOM.fillBots = !ROOM.fillBots;
+        /* desligou no meio da partida: bot que estava jogando
+           sai na hora da tela e do placar */
+        if (!ROOM.fillBots && G && G.versus && G.rivals){
+          G.rivals = G.rivals.filter(function(r){
+            if (!r.bot) return true;
+            removeRival(r);
+            if (G.board) delete G.board[r.id];
+            delete AUTH[r.id];
+            return false;
+          });
+          renderVersusBoard();
+        }
         /* escolha do anfitrião vale pra sala inteira: servidor
            (online/local) recebe na hora; no direto, o roster
            avisa os convidados e a lista deles reflete */
@@ -14334,11 +14417,26 @@
           /* Atleta de shorts: canela de fora; resto de calça */
           part(new THREE.BoxGeometry(0.17, 0.36, 0.17),
                def.id === "atleta" ? skinMat : pantsMat, 0, -0.17, 0, knee, false);
-          part(new THREE.BoxGeometry(0.22, 0.13, 0.36), shoeMat, 0, -0.38, 0.06, knee, true);
-          return { hip:hip, knee:knee };
+          var shoe = part(new THREE.BoxGeometry(0.22, 0.13, 0.36), shoeMat, 0, -0.38, 0.06, knee, true);
+          return { hip:hip, knee:knee, shoe:shoe };
         }
         var legL = makeLeg(-1), legR = makeLeg(1);
-        return { rig:rig, body:body, legL:legL, legR:legR,
+        /* cabeça articulada no pescoço (V3.9): tudo que foi desenhado
+           acima de 1.38 (cabeça, rosto, chapéu, acessórios) entra num
+           grupo próprio pra compensar a inclinação do tronco ao
+           agachar, mantendo o olhar pra frente */
+        var head = new THREE.Group();
+        head.position.set(0, 1.42, 0);
+        body.add(head);
+        body.children.slice().forEach(function(ch){
+          if (ch === head || ch === armL || ch === armR) return;
+          if (ch.position.y > 1.38){
+            body.remove(ch);
+            ch.position.y -= 1.42;
+            head.add(ch);
+          }
+        });
+        return { rig:rig, body:body, head:head, legL:legL, legR:legR,
                  armL:armL, armR:armR, flashMats:flashMats, guns:guns,
                  skinId:def.id };
       }
@@ -14382,7 +14480,9 @@
         if (!c) return;
         var ampTarget = airborne ? 0 : clamp(speed / 4.6, 0, 1);
         r.walkAmp += (ampTarget - r.walkAmp) * Math.min(1, dt * 7);
-        if (!airborne && speed > 0.05) r.walkPhase += dt * speed * 2.35;
+        /* agachado anda em passinhos: cadência maior, passo curto */
+        if (!airborne && speed > 0.05)
+          r.walkPhase += dt * speed * 2.35 * (1 + 0.55 * (r.crouchAmt || 0));
         var amp = r.walkAmp, ph = r.walkPhase;
         var sn = Math.sin(ph), cs = Math.cos(ph);
         var pose;
@@ -14402,7 +14502,99 @@
                    armLz:-0.12, armRz:0.08,
                    bob:Math.abs(cs) * 0.075 * amp, lean:0.11 * amp, roll:sn * 0.05 * amp };
         }
-        var k = Math.min(1, dt * 13);
+        /* V3.9 agachar articulado (nada de encolher a escala):
+           em ~250ms o quadril desce e recua, os joelhos dobram
+           (IK de duas juntas com os pés plantados no chão), as
+           coxas inclinam pra frente, o tronco inclina, a cabeça
+           compensa olhando pra frente e os braços acompanham —
+           o da arma sobe pra mira continuar reta. Andando
+           agachado, os pés fazem passinhos curtos alternados.
+           Levantar é o mesmo caminho de volta. Vale pra bot,
+           amigo online/local (estado crouch sincronizado) e
+           pro jogador visto pelos outros. */
+        var crouchTarget = (r.crouch && !r.boss) ? 1 : 0;
+        if (r.crouchAmt == null) r.crouchAmt = 0;
+        if (r.crouchAmt !== crouchTarget){
+          var step = dt / 0.25;
+          r.crouchAmt = crouchTarget > r.crouchAmt
+            ? Math.min(crouchTarget, r.crouchAmt + step)
+            : Math.max(crouchTarget, r.crouchAmt - step);
+        }
+        var ck = r.crouchAmt;
+        var e = ck * ck * (3 - 2 * ck);   // smoothstep do agachamento
+        var idle = (1 - amp) * Math.sin(G.elapsed / 620 + r.phase) * 0.012;
+        var bodyY = pose.bob + idle;
+        var bodyZ = 0;
+        var lean = pose.lean;
+        var roll = pose.roll;
+        var shoeLx = 0, shoeRx = 0;
+        if (e > 0.001){
+          var crouchBob = -0.36 + Math.abs(cs) * 0.02 * amp;
+          bodyY = bodyY * (1 - e) + crouchBob * e;
+          bodyZ = -0.46 * e;
+          lean = lean * (1 - e) + 0.35 * e;
+          roll = roll * (1 - e) + sn * 0.03 * amp * e;
+          /* IK: alvo do tornozelo interpola entre onde a passada
+             normal colocaria o pé e o pé plantado do agachamento
+             (com passinho quando anda), e as juntas resolvem —
+             o pé nunca afunda nem encolhe no meio do movimento */
+          var cosL = Math.cos(lean), sinL = Math.sin(lean);
+          var walkCos = Math.cos(pose.lean), walkSin = Math.sin(pose.lean);
+          var hipWalkY = 0.84 * walkCos + pose.bob + idle;
+          var hipWalkZ = 0.84 * walkSin;
+          function solveLeg(hipX, kneeX, phaseSign){
+            var relY = -0.4 * Math.cos(hipX) -
+                       0.38 * Math.cos(hipX + kneeX);
+            var relZ = -0.4 * Math.sin(hipX) -
+                       0.38 * Math.sin(hipX + kneeX);
+            var footWalkY = hipWalkY + relY * walkCos - relZ * walkSin;
+            var footWalkZ = hipWalkZ + relY * walkSin + relZ * walkCos;
+            var lift = Math.max(0, phaseSign * cs) * 0.07 * amp;
+            var footZ = footWalkZ * (1 - e) +
+                        (phaseSign * sn * 0.16 * amp) * e;
+            function ik(footY){
+              /* alvo no espaço do corpo (quadril local y=0.84) */
+              var dy = footY - bodyY, dz = footZ - bodyZ;
+              var vy = dy * cosL + dz * sinL - 0.84;
+              var vz = -dy * sinL + dz * cosL;
+              var d = clamp(Math.hypot(vy, vz), 0.15, 0.779);
+              var thetaV = Math.atan2(-vz, -vy);
+              var alpha = Math.acos(clamp(
+                (0.16 + d * d - 0.1444) / (0.8 * d), -1, 1));
+              var beta = Math.acos(clamp(
+                (0.3044 - d * d) / 0.304, -1, 1));
+              return { hip:thetaV - alpha, knee:Math.PI - beta };
+            }
+            /* altura do tornozelo pra sola ficar no chão com o
+               tênis plano (depende da inclinação da canela: uma
+               segunda passada ajusta) + arco leve no meio da
+               transição pra ponta do tênis não cavar o chão */
+            var arc = Math.sin(e * Math.PI) * 0.03;
+            var sol = ik(footWalkY * (1 - e) + (0.1 + lift) * e + arc);
+            var shinW = lean + sol.hip + sol.knee;
+            var footY = footWalkY * (1 - e) +
+              (0.065 + 0.06 * Math.sin(shinW) + lift) * e + arc;
+            sol = ik(footY);
+            /* tênis plano agachado, inclinação da passada em pé */
+            var walkTilt = pose.lean + hipX + kneeX;
+            return { hip:sol.hip, knee:sol.knee,
+                     shoe:walkTilt * (1 - e) -
+                          (lean + sol.hip + sol.knee) };
+          }
+          var legL = solveLeg(pose.legLx, pose.kneeL, 1);
+          var legR = solveLeg(pose.legRx, pose.kneeR, -1);
+          pose.legLx = legL.hip; pose.kneeL = legL.knee; shoeLx = legL.shoe;
+          pose.legRx = legR.hip; pose.kneeR = legR.knee; shoeRx = legR.shoe;
+          /* braços acompanham: arma continua apontada pra frente,
+             braço livre desce em direção ao joelho pra equilibrar */
+          pose.armRx = pose.armRx * (1 - e) +
+                       (-1.53 + sn * 0.08 * amp) * e;
+          pose.armLx = pose.armLx * (1 - e) +
+                       (-0.62 - sn * 0.18 * amp) * e;
+          pose.armLz = pose.armLz * (1 - e) + (-0.3) * e;
+          pose.armRz = pose.armRz * (1 - e) + 0.02 * e;
+        }
+        var k = Math.min(1, dt * 13 + e);
         function ap(rot, axis, target){ rot[axis] += (target - rot[axis]) * k; }
         ap(c.legL.hip.rotation, "x", pose.legLx);
         ap(c.legR.hip.rotation, "x", pose.legRx);
@@ -14412,27 +14604,127 @@
         ap(c.armR.rotation, "x", pose.armRx);
         ap(c.armL.rotation, "z", pose.armLz);
         ap(c.armR.rotation, "z", pose.armRz);
-        var idle = (1 - amp) * Math.sin(G.elapsed / 620 + r.phase) * 0.012;
-        c.body.position.y += ((pose.bob + idle) - c.body.position.y) * k;
-        ap(c.body.rotation, "x", pose.lean);
-        ap(c.body.rotation, "z", pose.roll);
+        if (c.legL.shoe) c.legL.shoe.rotation.x = shoeLx;
+        if (c.legR.shoe) c.legR.shoe.rotation.x = shoeRx;
+        if (c.head) c.head.rotation.x = -0.24 * e;
+        c.body.position.y += (bodyY - c.body.position.y) * k;
+        c.body.position.z += (bodyZ - c.body.position.z) * k;
+        ap(c.body.rotation, "x", lean);
+        ap(c.body.rotation, "z", roll);
+        /* caixas de acerto, barra de vida e nome descem junto
+           com a pose: tiro por cima da cabeça agachada erra */
+        if (r.hitboxes){
+          for (var hi = 0; hi < r.hitboxes.length; hi++){
+            var hb = r.hitboxes[hi];
+            if (hb.userData.baseY == null) continue;
+            hb.position.y = hb.userData.baseY + hb.userData.crouchDY * e;
+            hb.position.z = hb.userData.baseZ + hb.userData.crouchDZ * e;
+          }
+        }
+        /* placa do nome + barra descem junto também — quem
+           posiciona é updateNamePlate (escala por distância),
+           usando o mesmo crouchAmt da pose */
       }
-      function nameTexture(name, colorIdx){
-        return makeTexture(512, 96, function(ctx, w, h){
-          ctx.fillStyle = "rgba(255,253,241,.95)";
-          inkStroke(ctx, 7);
-          ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(8, 12, w - 16, h - 24, 34);
-          else ctx.rect(8, 12, w - 16, h - 24);
+      /* V4.0: placa do nome legível na partida — papel sólido,
+         contorno grosso de caneta, letra clara e bem negrita
+         (nada de cursiva miúda), largura sob medida pro nome
+         pra letra nunca encolher espremida. Chefão ganha
+         placa amarela de destaque. As medidas em unidades do
+         mundo vão em userData pra escala por distância. */
+      function nameTexture(name, colorIdx, boss){
+        var label = String(name || "?");
+        var probe = document.createElement("canvas").getContext("2d");
+        var fontPx = 96;
+        function fontOf(px){
+          return "900 " + px + "px system-ui,'Segoe UI',Arial,sans-serif";
+        }
+        probe.font = fontOf(fontPx);
+        var textW = probe.measureText(label).width;
+        /* nome comprido (chefão Turbo): encolhe só o bastante */
+        while (textW > 1180 && fontPx > 62){
+          fontPx -= 4;
+          probe.font = fontOf(fontPx);
+          textW = probe.measureText(label).width;
+        }
+        var h = 196;
+        var w = Math.round(clamp(textW + 196, 470, 1420));
+        var tex = makeTexture(w, h, function(ctx){
+          function plate(x, y, pw, ph, r){
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(x, y, pw, ph, r);
+            else ctx.rect(x, y, pw, ph);
+          }
+          /* sombra dura de adesivo colado no caderno */
+          ctx.fillStyle = boss ? "#d63a2f" : INK;
+          plate(26, 30, w - 44, h - 52, 52); ctx.fill();
+          ctx.fillStyle = boss ? "#ffd93b" : "#fffdf1";
+          inkStroke(ctx, 15);
+          plate(14, 16, w - 44, h - 52, 52);
           ctx.fill(); ctx.stroke();
+          /* bolinha da cor do jogador */
           ctx.fillStyle = PLAYER_COLORS[colorIdx] || PLAYER_COLORS[0];
-          ctx.beginPath(); ctx.arc(52, h / 2, 19, 0, Math.PI * 2); ctx.fill();
-          inkStroke(ctx, 5); ctx.stroke();
-          ctx.fillStyle = INK;
-          ctx.font = "700 42px 'Comic Sans MS','Chalkboard SE',cursive";
+          ctx.beginPath();
+          ctx.arc(88, h / 2 - 10, 34, 0, Math.PI * 2);
+          ctx.fill();
+          inkStroke(ctx, 9); ctx.stroke();
+          ctx.fillStyle = "#10275c";
+          ctx.font = fontOf(fontPx);
           ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillText(name, w / 2 + 26, h / 2 + 2, w - 130);
+          ctx.fillText(label, (w + 92) / 2, h / 2 - 6);
         });
+        var plateH = boss ? 0.54 : 0.47;
+        var plateW = plateH * w / h;
+        if (plateW > 3.15){ plateW = 3.15; plateH = plateW * h / w; }
+        tex.userData.plateW = plateW;
+        tex.userData.plateH = plateH;
+        return tex;
+      }
+      /* troca a placa quando o nome muda (amigo renomeou na
+         sala): novas medidas valem pra placa e pra barra */
+      function refreshNamePlate(r){
+        if (!r.nameSp || !r.nameSp.material) return;
+        var oldMap = r.nameSp.material.map;
+        var tex = nameTexture(r.name, r.colorIdx, r.boss);
+        r.nameSp.material.map = tex;
+        r.nameSp.material.needsUpdate = true;
+        if (oldMap) oldMap.dispose();
+        r.plateW = tex.userData.plateW;
+        r.plateH = tex.userData.plateH;
+        r.barW = clamp(r.plateW * 0.94, 0.98, 2.35);
+        r.barInnerW = r.barW - 0.1;
+        if (r.barBg) r.barBg.scale.x = r.barW;
+      }
+      /* escala por distância: de perto a placa encolhe pra não
+         virar cartaz nem cobrir a mira; de longe cresce pra
+         continuar lendo. Compensação parcial (expoente < 1):
+         longe lê, mas não finge estar perto. A luneta (FOV
+         menor) também entra, senão a placa estoura no zoom. */
+      function updateNamePlate(r){
+        if (!r.nameSp || !camera) return;
+        var dx = r.x - camera.position.x;
+        var dy = (r.feetY + 2.3) - camera.position.y;
+        var dz = r.z - camera.position.z;
+        var dist = Math.max(0.6, Math.hypot(dx, dy, dz));
+        var fovK = Math.sqrt(Math.tan(camera.fov * Math.PI / 360) /
+                             Math.tan(72 * Math.PI / 360));
+        var factor = clamp(Math.pow(dist / 9, 0.62), 0.62, 2.35) *
+                     clamp(fovK, 0.55, 1);
+        var local = factor / (r.baseScale || 1);
+        r.plateFactor = factor;
+        r.plateLocalFactor = local;
+        /* pilha ancorada logo acima da cabeça, crescendo pra
+           cima: barra de vida colada embaixo da placa, os dois
+           centrados no mesmo eixo; agachado desce junto */
+        var ck = clamp(r.crouchAmt || 0, 0, 1);
+        var e = ck * ck * (3 - 2 * ck);
+        var anchorY = (r.boss ? 2.16 : 2.12) - 0.42 * e;
+        var barH = 0.19, gap = 0.07;
+        if (r.barGroup)
+          r.barGroup.position.y = anchorY + barH * local / 2;
+        r.nameSp.scale.set((r.plateW || 1.8) * local,
+                           (r.plateH || 0.47) * local, 1);
+        r.nameSp.position.y = anchorY + (barH + gap) * local +
+                              (r.plateH || 0.47) * local / 2;
       }
       function createRival(entry, idx, pos){
         var sp = pos || pickSpawnPoint(idx);
@@ -14452,11 +14744,17 @@
         var hitMat = new THREE.MeshBasicMaterial({ transparent:true, opacity:0,
           depthWrite:false, colorWrite:false });
         var hitboxes = [];
-        function hitbox(zone, w, h, d, x, y, z){
+        function hitbox(zone, w, h, d, x, y, z, crouchDY, crouchDZ){
           var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), hitMat);
           m.position.set(x, y, z);
           m.visible = false;   // fora do render; o raycast acerta igual
           m.userData.zone = zone;
+          /* V3.9: a caixa desce/avança junto com a pose agachada
+             (cabeça 1.72->1.25, tronco 1.12->0.72 etc.) */
+          m.userData.baseY = y;
+          m.userData.baseZ = z;
+          m.userData.crouchDY = crouchDY || 0;
+          m.userData.crouchDZ = crouchDZ || 0;
           char.rig.add(m);
           hitboxes.push(m);
           return m;
@@ -14470,37 +14768,47 @@
           hitbox("limb", 0.36, 0.8, 0.4, -0.22, 0.4, 0);
           hitbox("limb", 0.36, 0.8, 0.4, 0.22, 0.4, 0);
         } else {
-          hitbox("head", 0.62, 0.62, 0.62, 0, 1.72, 0);
-          hitbox("torso", 0.72, 0.82, 0.46, 0, 1.12, 0);
-          hitbox("limb", 0.26, 0.9, 0.34, -0.5, 1.1, 0);
-          hitbox("limb", 0.26, 0.9, 0.34, 0.5, 1.1, 0);
-          hitbox("limb", 0.32, 0.86, 0.38, -0.2, 0.42, 0);
-          hitbox("limb", 0.32, 0.86, 0.38, 0.2, 0.42, 0);
+          hitbox("head", 0.62, 0.62, 0.62, 0, 1.72, 0, -0.47, 0.06);
+          hitbox("torso", 0.72, 0.82, 0.46, 0, 1.12, 0, -0.4, -0.06);
+          hitbox("limb", 0.26, 0.9, 0.34, -0.5, 1.1, 0, -0.24, 0.04);
+          hitbox("limb", 0.26, 0.9, 0.34, 0.5, 1.1, 0, -0.24, 0.04);
+          hitbox("limb", 0.32, 0.86, 0.38, -0.2, 0.42, 0, -0.04, 0.05);
+          hitbox("limb", 0.32, 0.86, 0.38, 0.2, 0.42, 0, -0.04, 0.05);
         }
+        /* V4.0: placa do nome + barra de vida como um conjunto
+           só acima da cabeça (bot, amigo e chefão igual — a
+           barra do topo do chefão continua também). Geometria
+           de largura 1: a largura real vem da placa. */
+        var nameTex = nameTexture(entry.name, idx, !!entry.bossInfo);
+        var plateW = nameTex.userData.plateW;
+        var plateH = nameTex.userData.plateH;
+        var barW = clamp(plateW * 0.94, 0.98, 2.35);
         var barGroup = new THREE.Group();
-        barGroup.position.y = 2.16;
-        var barBg = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 0.17),
-          new THREE.MeshBasicMaterial({ color:0x173a7d, side:THREE.DoubleSide }));
+        barGroup.position.y = 2.22;
+        var barBg = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.19),
+          new THREE.MeshBasicMaterial({ color:0x173a7d, side:THREE.DoubleSide,
+            depthWrite:false }));
+        barBg.scale.x = barW;
+        barBg.renderOrder = 4;
         barGroup.add(barBg);
-        var barGhost = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.1),
-          new THREE.MeshBasicMaterial({ color:0xff8a7a, side:THREE.DoubleSide }));
+        var barGhost = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.115),
+          new THREE.MeshBasicMaterial({ color:0xff8a7a, side:THREE.DoubleSide,
+            depthWrite:false }));
         barGhost.position.z = 0.006;
+        barGhost.renderOrder = 5;
         barGroup.add(barGhost);
-        var barFg = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.1),
-          new THREE.MeshBasicMaterial({ color:0x2e8b57, side:THREE.DoubleSide }));
+        var barFg = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.115),
+          new THREE.MeshBasicMaterial({ color:0x2e8b57, side:THREE.DoubleSide,
+            depthWrite:false }));
         barFg.position.z = 0.012;
+        barFg.renderOrder = 6;
         barGroup.add(barFg);
-        if (entry.bossInfo) barGroup.visible = false;   // vida do chefão vai na barra do topo
         group.add(barGroup);
         var nameSp = new THREE.Sprite(new THREE.SpriteMaterial({
-          map:nameTexture(entry.name, idx), transparent:true, depthWrite:false }));
-        if (entry.bossInfo){
-          nameSp.scale.set(1.3, 0.25, 1);
-          nameSp.position.y = 2.38;
-        } else {
-          nameSp.scale.set(1.75, 0.33, 1);
-          nameSp.position.y = 2.52;
-        }
+          map:nameTex, transparent:true, depthWrite:false }));
+        nameSp.renderOrder = 7;
+        nameSp.scale.set(plateW, plateH, 1);
+        nameSp.position.y = 2.62;
         group.add(nameSp);
         scene.add(group);
         /* corda do gancho do bot (escondida até ele fugir por ela) */
@@ -14523,9 +14831,13 @@
           skin:entry.bossInfo ? null : (entry.skin || "aluno"),
           group:group, char:char, hitboxes:hitboxes, shadow:shadow,
           weapon:botWeapon, botAmmo:WEAPONS[botWeapon].mag, botReloadUntil:0,
-          barGroup:barGroup, barFg:barFg, barGhost:barGhost,
+          barGroup:barGroup, barBg:barBg, barFg:barFg, barGhost:barGhost,
+          barW:barW, barInnerW:barW - 0.1,
+          plateW:plateW, plateH:plateH,
+          plateFactor:1, plateLocalFactor:1,
           displayHp:entry.bossInfo ? entry.bossInfo.hp : 100, rope:rope,
-          nameSp:nameSp, crouch:false, grappleRemote:false,
+          nameSp:nameSp, crouch:false, crouchAmt:0, grappleRemote:false,
+          barBaseY:2.22, nameBaseY:nameSp.position.y,
           ropeAnchor:new THREE.Vector3(),
           x:sp[0], z:sp[1], tx:sp[0], tz:sp[1], feetY:0, tFeetY:0, yaw:0,
           faceYaw:Math.atan2(-sp[0], -sp[1]),
@@ -14597,12 +14909,23 @@
         };
       }
       function setupVersus(){
-        var entries = (ROOM.match && ROOM.match.players && ROOM.match.players.length >= 2)
-          ? ROOM.match.players.slice(0, MAX_PLAYERS)
-          : [{ id:ROOM.myId, name:myName(), host:true, bot:false }].concat(
-              BOT_NAMES.map(function(n, i){
-                return { id:"bot-" + (i + 1), name:n, host:false, bot:true };
-              }));
+        var entries;
+        if (ROOM.match && ROOM.match.players && ROOM.match.players.length){
+          /* partida de sala: quem veio é quem joga — com bots
+             desligados, nenhum bot entra nem de reserva, mesmo
+             se sobrar só eu aguardando amigo */
+          entries = stripBots(ROOM.match.players.slice(0, MAX_PLAYERS));
+          if (!entries.length)
+            entries = [{ id:ROOM.myId, name:myName(), host:true, bot:false }];
+        } else if (ROOM.code){
+          entries = [{ id:ROOM.myId, name:myName(), host:ROOM.isHost, bot:false }];
+        } else {
+          /* versus de treino sem sala: bots como sempre */
+          entries = [{ id:ROOM.myId, name:myName(), host:true, bot:false }].concat(
+            BOT_NAMES.map(function(n, i){
+              return { id:"bot-" + (i + 1), name:n, host:false, bot:true };
+            }));
+        }
         var myIdx = 0;
         entries.forEach(function(e, i){ if (e.id === ROOM.myId) myIdx = i; });
         /* cada um nasce num canto diferente do mapa (cantos
@@ -17508,12 +17831,7 @@
           r.protectedUntil = G.elapsed + 600;
           r.protRemote = false;
           r.grappleReadyAt = G.elapsed + rand(4000, 8000);
-          if (r.nameSp && r.nameSp.material){
-            var oldMap = r.nameSp.material.map;
-            r.nameSp.material.map = nameTexture(r.name, r.colorIdx);
-            r.nameSp.material.needsUpdate = true;
-            if (oldMap) oldMap.dispose();
-          }
+          refreshNamePlate(r);
           showMatchBanner(escapeHtml(baseName) + " caiu — um bot assumiu o lugar dele",
                           2400);
           addKillFeed({ killerName:baseName + " caiu", killerColor:null,
@@ -17702,6 +18020,7 @@
           }
         } else if (data.t === "shot"){
           if (G.over || data.from === ROOM.myId) return;
+          if (!ROOM.fillBots && isBotEntry({ id:data.from })) return;
           if (!finNum(data.x, -40, 40) || !finNum(data.z, -40, 40) ||
               !finNum(data.tx, -40, 40) || !finNum(data.tz, -40, 40) ||
               !finNum(data.y, -2, 15) || !finNum(data.ty, -2, 15))
@@ -17909,6 +18228,7 @@
         }
         G.rivals.forEach(function(r){
           if (r.dead){
+            r.crouchAmt = 0;
             r.group.visible = false;
             if (r.rope) r.rope.visible = false;
             if (r.bot && rivalAuthority() && G.elapsed >= r.respawnAt &&
@@ -18000,8 +18320,8 @@
           r.faceYaw += faceDiff * Math.min(1, dt * 9);
           r.char.rig.rotation.y = r.faceYaw;
           r.group.position.set(r.x, r.feetY, r.z);
-          var targetScaleY = (r.baseScale || 1) * (r.crouch ? 0.76 : 1);
-          r.group.scale.y += (targetScaleY - r.group.scale.y) * Math.min(1, dt * 10);
+          /* V3.9: agachar é pose articulada (animateCharacter),
+             nunca escala — o personagem não encolhe */
           animateCharacter(r, dt, r.speedCur, airborne, grappling);
           if (r.boss){
             /* braço do chefão: balança andando e levanta pra bater/jogar */
@@ -18028,6 +18348,7 @@
             pos.needsUpdate = true;
           }
           r.barGroup.quaternion.copy(camera.quaternion);
+          updateNamePlate(r);
           paintOverheadBar(r, clamp(r.hp, 0, r.maxHp || MAX_HP), r.maxHp || MAX_HP, dt);
           var flashHex = G.elapsed < r.flashUntil ? 0x8f1d14 : 0x000000;
           if (r.flashHexShown !== flashHex){
