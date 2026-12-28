@@ -83,6 +83,14 @@ function weaponDef(name) {
     Object.prototype.hasOwnProperty.call(WEAPONS, canonical)) ? WEAPONS[canonical] : null;
 }
 
+// Katana rebate bala: alvo de katana equipada OLHANDO pro atirador
+// (cone frontal) nega o dano e devolve o tiro com precisão reduzida:
+// chance de acertar quem atirou cai com a distância e com o
+// desalinhamento, e a zona é sorteada de novo (cabeça rara). De
+// costas/lado, sem katana ou contra corpo a corpo/granada: dano normal.
+const KATANA_REFLECT_CONE = 0.7; // ~40° pra cada lado da mira do alvo
+const KATANA_REFLECT_RETURN_MS = 300; // entre devoluções (nega sempre)
+
 const BOT_NAMES = ['Bia', 'Léo', 'Gabi', 'Rafa', 'Mila', 'Theo', 'Nina'];
 const BOT_COLORS = ['#d64541', '#2e86de', '#27ae60', '#8e44ad', '#e67e22', '#16a085', '#c0392b'];
 
@@ -861,7 +869,7 @@ function newPlayer(ws, name, skin) {
     x: 0, y: 0, z: 0, yaw: 0, pitch: 0,
     crouch: false, weapon: 'caneta',
     hp: 100, alive: true, kills: 0, deaths: 0,
-    lastDamageAt: 0, lastShotAt: 0, respawnAt: 0,
+    lastDamageAt: 0, lastShotAt: 0, respawnAt: 0, lastReflectAt: 0,
     moveCredit: 4, yCredit: 2, // baldes anti-teleporte (ciclo 2)
     grenades: 2, flashes: 2,
     // estado dos bots
@@ -997,7 +1005,7 @@ function startMatch(room) {
     p.x = s.x; p.z = s.z; p.y = 0;
     p.hp = 100; p.alive = true; p.kills = 0; p.deaths = 0;
     p.grenades = 2; p.flashes = 2; p.blindUntil = 0;
-    p.lastStateAt = Date.now(); p.lastShotAt = 0; p.lastDamageAt = 0;
+    p.lastStateAt = Date.now(); p.lastShotAt = 0; p.lastDamageAt = 0; p.lastReflectAt = 0;
   }
   broadcast(room, {
     type: 'started', map: MAPS[room.mapIdx], goal: GOAL_KILLS, fillBots: room.fillBots===true, completarBots: room.fillBots===true,
@@ -1024,7 +1032,7 @@ function endMatch(room, winner) {
   room.rematchAt = Date.now() + REMATCH_SECONDS * 1000;
 }
 
-function applyDamage(room, attacker, victim, damage, weapon, zone) {
+function applyDamage(room, attacker, victim, damage, weapon, zone, reflected) {
   if (!victim.alive || room.phase !== 'playing') return;
   if (!Number.isFinite(damage)) return; // dano NaN deixaria a vítima imortal
   victim.hp -= damage;
@@ -1032,6 +1040,7 @@ function applyDamage(room, attacker, victim, damage, weapon, zone) {
   broadcast(room, {
     type: 'hit', targetId: victim.id, byId: attacker ? attacker.id : null,
     damage, zone, weapon, hp: Math.max(0, Math.round(victim.hp)),
+    ...(reflected ? { reflected: true } : {}),
   });
   if (victim.hp <= 0) {
     victim.alive = false;
@@ -1045,6 +1054,54 @@ function applyDamage(room, attacker, victim, damage, weapon, zone) {
     });
     if (attacker && attacker.kills >= GOAL_KILLS) endMatch(room, attacker);
   }
+}
+
+// Alvo de katana de frente pro atirador? Devolve o desalinhamento
+// (rad) ou null. Yaw humano: frente = (-sin,-cos), igual ao cone de
+// mira do shoot. Yaw de bot nasce na convenção oposta (botThink),
+// então o desejado do bot é o inverso.
+function katanaFacingGap(attacker, victim) {
+  if (!attacker || !victim || attacker === victim) return null;
+  if (victim.weapon !== 'katana' || !victim.alive || !attacker.alive) return null;
+  const desired = victim.bot
+    ? Math.atan2(attacker.x - victim.x, attacker.z - victim.z)
+    : Math.atan2(-(attacker.x - victim.x), -(attacker.z - victim.z));
+  let gap = Math.abs(desired - victim.yaw) % (Math.PI * 2);
+  if (gap > Math.PI) gap = Math.PI * 2 - gap;
+  return gap <= KATANA_REFLECT_CONE ? gap : null;
+}
+
+// Tenta rebater um tiro de bala já validado. true = bala negada no
+// alvo (com ou sem devolução acertando o atirador).
+function tryKatanaReflect(room, attacker, victim, weaponName, zone, damage, dist) {
+  if (weaponName === 'katana' || weaponName === 'granada') return false;
+  const gap = katanaFacingGap(attacker, victim);
+  if (gap === null) return false;
+  const now = Date.now();
+  let reflectedHit = false, reflectedZone = null, reflectedDamage = 0;
+  if (now - (victim.lastReflectAt || 0) >= KATANA_REFLECT_RETURN_MS) {
+    victim.lastReflectAt = now;
+    // Precisão reduzida: 75% colado e alinhado, caindo com distância
+    // e desalinhamento, piso de 25%.
+    const chance = Math.max(0.25, Math.min(0.75,
+      (0.75 - dist * 0.012) * (1 - (gap / KATANA_REFLECT_CONE) * 0.35)));
+    if (Math.random() < chance) {
+      reflectedHit = true;
+      const roll = Math.random();
+      reflectedZone = roll < 0.08 ? 'head' : roll < 0.6 ? 'torso' : 'limb';
+      const w = WEAPONS[weaponName];
+      reflectedDamage = Math.max(1, Math.round(damage * w[reflectedZone] / w[zone]));
+    }
+  }
+  broadcast(room, {
+    type: 'reflect', byId: victim.id, targetId: attacker.id,
+    weapon: weaponName, hit: reflectedHit,
+    damage: reflectedDamage, zone: reflectedZone,
+  });
+  if (reflectedHit) {
+    applyDamage(room, victim, attacker, reflectedDamage, weaponName, reflectedZone, true);
+  }
+  return true;
 }
 
 // ---------- Bots (versão enxuta, com cobertura) ----------
@@ -1096,7 +1153,9 @@ function botThink(room, bot, now) {
     if (Math.random() < accuracy) {
       const zone = Math.random() < 0.12 ? 'head' : (Math.random() < 0.65 ? 'torso' : 'limb');
       const pellets = bot.weapon === 'escopeta' ? 1 + Math.floor(Math.random() * 4) : 1;
-      applyDamage(room, bot, target, w[zone] * pellets, bot.weapon, zone);
+      if (!tryKatanaReflect(room, bot, target, bot.weapon, zone, w[zone] * pellets, targetDist)) {
+        applyDamage(room, bot, target, w[zone] * pellets, bot.weapon, zone);
+      }
     } else {
       broadcast(room, { type: 'shot', byId: bot.id, weapon: bot.weapon, hit: false });
     }
@@ -1436,9 +1495,6 @@ wss.on('connection', (ws, req) => {
             Math.atan2(1.2, Math.max(1, dist));
           validHit = dist <= w.range && dyaw <= cone;
         }
-        // hit só é verdade depois de validar vítima/alcance/mira.
-        broadcast(room, { type: 'shot', byId: me.id, weapon: weaponName, hit: validHit });
-        if (!validHit) return;
         const zone = ['head', 'torso', 'limb'].includes(msg.zone) ? msg.zone : 'torso';
         let damage = w[zone];
         if (weaponName === 'escopeta') {
@@ -1446,6 +1502,15 @@ wss.on('connection', (ws, req) => {
           // Escopeta perde força com a distância.
           damage = Math.round(w[zone] * pellets * Math.max(0.25, 1 - dist / 45));
         }
+        // Katana de frente rebate: shot sai com reflected:true e o
+        // dano não entra no alvo (reflect/hit contam a devolução).
+        const willReflect = validHit && weaponName !== 'katana' &&
+          katanaFacingGap(me, victim) !== null;
+        // hit só é verdade depois de validar vítima/alcance/mira.
+        broadcast(room, { type: 'shot', byId: me.id, weapon: weaponName, hit: validHit,
+          ...(willReflect ? { reflected: true } : {}) });
+        if (!validHit) return;
+        if (tryKatanaReflect(room, me, victim, weaponName, zone, damage, dist)) return;
         applyDamage(room, me, victim, damage, weaponName, zone);
         break;
       }

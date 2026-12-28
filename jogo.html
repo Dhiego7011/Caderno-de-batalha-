@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V4.5";
+      window.CADERNO_VERSION = "V4.6";
     </script>
     <style>
       :root{
@@ -3134,7 +3134,7 @@
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 15 Q27 6 41 3 Q29 12 16 18 Z" fill="#cfe4fb"/><path d="M13 15 L16 18" stroke="#f2b83b" stroke-width="3.4"/><path d="M12 16 L4 21" stroke="#d63a2f" stroke-width="4"/><path d="M9 14.5 l2 3 M6.5 16.5 l2 3" stroke-width="1.8"/></g></svg>
                   <h4><span class="w-num">5</span>Katana</h4>
-                  <p><b>Corte em arco</b> corpo a corpo: dano alto de perto, sem pente. Chega junto e corta!</p>
+                  <p><b>Corte em arco</b> corpo a corpo, sem pente. <b>Segure a MIRA pra defender:</b> rebate bala da frente de volta em quem atirou, com precisão e dano menores!</p>
                 </div>
               </div>
               <span class="how-small">Troca na barra embaixo (PC: Q volta pra última arma usada, roda do mouse troca, 1–5 direto) • R recarrega (katana não precisa)</span>
@@ -3502,6 +3502,7 @@
           <span><b>Atirar</b> — clique / segure ATIRAR e arraste o dedo pra mirar atirando</span>
           <span><b>Trocar de arma</b> — Q volta pra última arma usada (ex.: escopeta → pistola, Q = escopeta), roda do mouse troca, 1 2 3 4 5 / barra de armas (5 = katana, corte de perto)</span>
           <span><b>Mirar (luneta)</b> — botão direito ou Shift / botão MIRA no celular</span>
+          <span><b>Defesa da katana</b> — com a katana na mão, segure a MIRA: ela rebate bala que vem da frente de volta em quem atirou (precisão e dano reduzidos). De costas, não protege!</span>
           <span><b>Recarregar</b> — R / botão (cada arma tem seu pente)</span>
           <span><b>Granada / flash</b> — G / F (2 de cada por vida); flash cega quem olhar</span>
           <span><b>Agachar</b> — segurar C ou V / botão</span>
@@ -4659,6 +4660,22 @@
       var MG_DAMAGE = { head:20, torso:10, limb:5 };
       /* katana: dano alto de perto (cabeça continua fatal) */
       var KATANA_DAMAGE = { head:100, torso:60, limb:35 };
+      /* V4.6 defesa da katana: segurando a MIRA com ela na mão
+         (ou no meio do corte), bala que vem da FRENTE pode ser
+         rebatida de volta em quem atirou — mas com precisão
+         reduzida (chance de acertar cai com a distância e o
+         desvio aparece no rastro) e dano reduzido (metade,
+         teto 40, nunca na cabeça). Bot de katana também levanta
+         a guarda de vez em quando e rebate às vezes. Granada,
+         flash e corte não se rebatem. */
+      var KATANA_REFLECT = {
+        frontDot:0.3,          // cone frontal (~72 graus pra cada lado)
+        playerChance:0.8,      // chance de rebater segurando a defesa
+        botChance:0.7,         // bot só rebate com a guarda levantada
+        bossChance:0.45,
+        cooldownMs:220,        // entre um rebate e outro (metralhadora!)
+        damageMul:0.5, damageCap:40
+      };
       function damageForZone(weapon, zone, dist){
         if (weapon && weapon.melee) return KATANA_DAMAGE[zone];
         if (weapon && weapon.id === "mg")
@@ -4887,6 +4904,10 @@
         grapplePull:   function(){ tone(300, 0.3, "sine", 0.06, 720); },
         grappleFail:   function(){ tone(340, 0.14, "triangle", 0.07, 180); },
         botHit:    function(){ tone(880, 0.09, "square", 0.06, 520); },
+        /* V4.6: ping metálico da bala rebatendo na lâmina */
+        reflect:   function(){ tone(3400, 0.16, "sine", 0.1, 2600);
+                               tone(5100, 0.1, "triangle", 0.06, 3900, 0.015);
+                               tone(1900, 0.07, "square", 0.035, 1200); },
         botDie:    function(){ tone(620, 0.2, "sawtooth", 0.07, 110); tone(990, 0.12, "triangle", 0.08, 1400, 0.05); },
         hurt:  function(){ tone(160, 0.22, "sawtooth", 0.12, 70); tone(90, 0.26, "sine", 0.14, 55, 0.02); },
         crouch:function(){ tone(260, 0.08, "sine", 0.04, 190); },
@@ -5439,7 +5460,12 @@
         draw(c.getContext("2d"), w, h);
         var tex = new THREE.CanvasTexture(c);
         if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = 4;
+        /* V4.6: filtro suave + anisotropia alta — textura de
+           perto (katana na mão!) não pode ficar pixelada */
+        tex.anisotropy = 16;
+        tex.magFilter = THREE.LinearFilter;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.generateMipmaps = true;
         return tex;
       }
       function inkStroke(ctx, width){
@@ -5862,6 +5888,180 @@
       var burstTex = null, dotTex = null;
 
       function lambert(opts){ return new THREE.MeshLambertMaterial(opts); }
+      /* ===== V4.6 katana nítida (1ª e 3ª pessoa) =====
+         Antes: 6 caixinhas segmentadas + ponta em cone de 4
+         lados, sem textura — de perto ficava pixelada/serrilhada.
+         Agora: lâmina única extrudada de curva suave (64
+         segmentos, bevel), textura 1024x256 desenhada (aço,
+         hamon ondulado, brilho diagonal, contorno de caneta),
+         fio e dorso em tubo suave, guarda/cabo com muitos lados
+         e cabo com textura de enrolamento 512x256. Orientação:
+         ponta pra -z, cabo pra +z (3ª pessoa gira 180 graus). */
+      var katanaTexCache = null;
+      function katanaTextures(){
+        if (katanaTexCache) return katanaTexCache;
+        var blade = makeTexture(1024, 256, function(ctx, w, h){
+          var g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, "#7fa8d4");    // dorso
+          g.addColorStop(0.35, "#cfe4fb");
+          g.addColorStop(0.72, "#eef7ff");
+          g.addColorStop(1, "#ffffff");    // fio
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+          /* brilho diagonal correndo pela lâmina */
+          ctx.save();
+          ctx.globalAlpha = 0.5; ctx.fillStyle = "#ffffff";
+          [[120, 90], [430, 150], [760, 70]].forEach(function(b){
+            ctx.beginPath();
+            ctx.moveTo(b[0], h); ctx.lineTo(b[0] + b[1], 0);
+            ctx.lineTo(b[0] + b[1] + 46, 0); ctx.lineTo(b[0] + 46, h);
+            ctx.closePath(); ctx.fill();
+          });
+          ctx.restore();
+          /* sulco (fuller) perto do dorso */
+          ctx.strokeStyle = "rgba(23,58,125,.45)"; ctx.lineWidth = 7;
+          ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(26, 52);
+          ctx.quadraticCurveTo(w * 0.55, 40, w - 90, 66); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(26, 62);
+          ctx.quadraticCurveTo(w * 0.55, 50, w - 90, 76); ctx.stroke();
+          /* hamon: linha ondulada do fio temperado */
+          ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 9;
+          ctx.beginPath();
+          for (var x = 0; x <= w; x += 8){
+            var y = h - 42 + Math.sin(x / 46) * 13 +
+                    Math.sin(x / 17) * 4;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(23,58,125,.5)"; ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (var x2 = 0; x2 <= w; x2 += 8){
+            var y2 = h - 30 + Math.sin(x2 / 46) * 13 +
+                     Math.sin(x2 / 17) * 4;
+            if (x2 === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
+          }
+          ctx.stroke();
+          /* rabisco fino ao longo do aço + ponta mais clara */
+          ctx.strokeStyle = "rgba(23,58,125,.10)"; ctx.lineWidth = 2;
+          for (var ly = 84; ly < h - 70; ly += 17){
+            ctx.beginPath(); ctx.moveTo(14, ly);
+            ctx.lineTo(w - 30, ly - 12); ctx.stroke();
+          }
+          var tg = ctx.createLinearGradient(w - 220, 0, w, 0);
+          tg.addColorStop(0, "rgba(255,255,255,0)");
+          tg.addColorStop(1, "rgba(255,255,255,.65)");
+          ctx.fillStyle = tg; ctx.fillRect(w - 220, 0, 220, h);
+        });
+        var wrap = makeTexture(512, 256, function(ctx, w, h){
+          ctx.fillStyle = "#26355c"; ctx.fillRect(0, 0, w, h);
+          ctx.lineWidth = 26; ctx.lineCap = "round";
+          for (var i = -4; i < 12; i++){
+            ctx.strokeStyle = i % 2 ? "#d63a2f" : "#a3271f";
+            ctx.beginPath();
+            ctx.moveTo(i * 64, h + 20); ctx.lineTo(i * 64 + 128, -20);
+            ctx.stroke();
+            ctx.strokeStyle = "rgba(23,58,125,.55)";
+            ctx.beginPath();
+            ctx.moveTo(i * 64 + 128, h + 20); ctx.lineTo(i * 64, -20);
+            ctx.stroke();
+          }
+          ctx.fillStyle = "#f2b83b";
+          for (var dx = 32; dx < w; dx += 64)
+            for (var dy = 32; dy < h; dy += 64){
+              ctx.beginPath(); ctx.arc(dx, dy, 7, 0, 7); ctx.fill();
+            }
+        });
+        wrap.wrapS = wrap.wrapT = THREE.RepeatWrapping;
+        wrap.repeat.set(2, 1);
+        katanaTexCache = { blade:blade, wrap:wrap };
+        return katanaTexCache;
+      }
+      function buildKatanaMesh(firstPerson){
+        var tex = katanaTextures();
+        var grp = new THREE.Group();
+        var bladeMat = new THREE.MeshPhongMaterial({
+          map:tex.blade, shininess:110, specular:0xeaf6ff,
+          emissive:0x33506e,
+          emissiveIntensity:firstPerson ? 0.38 : 0.16,
+          depthTest:!firstPerson });
+        var shape = new THREE.Shape();
+        shape.moveTo(0, -0.045);
+        shape.quadraticCurveTo(0.45, -0.038, 0.78, 0.05);
+        shape.quadraticCurveTo(0.93, 0.1, 0.98, 0.195);
+        shape.quadraticCurveTo(0.87, 0.165, 0.72, 0.135);
+        shape.quadraticCurveTo(0.38, 0.072, 0, 0.055);
+        shape.closePath();
+        var geo = new THREE.ExtrudeGeometry(shape, {
+          depth:0.016, steps:1, curveSegments:64,
+          bevelEnabled:true, bevelThickness:0.005,
+          bevelSize:0.005, bevelSegments:3 });
+        var posA = geo.attributes.position, uvA = geo.attributes.uv;
+        for (var vi = 0; vi < posA.count; vi++)
+          uvA.setXY(vi, clamp(posA.getX(vi) / 0.98, 0, 1),
+                    clamp((posA.getY(vi) + 0.05) / 0.25, 0, 1));
+        geo.rotateY(Math.PI / 2);       // comprimento -> -z
+        geo.translate(-0.008, 0.005, 0);
+        grp.add(new THREE.Mesh(geo, bladeMat));
+        function tube(pts, r, mat){
+          var curve = new THREE.CatmullRomCurve3(pts.map(function(pt){
+            return new THREE.Vector3(0, pt[1] + 0.005, -pt[0]);
+          }));
+          var m = new THREE.Mesh(
+            new THREE.TubeGeometry(curve, 80, r, 10, false), mat);
+          grp.add(m); return m;
+        }
+        /* fio branco brilhante + dorso de caneta, sem degrau */
+        tube([[0, -0.045], [0.25, -0.04], [0.5, -0.012],
+              [0.75, 0.045], [0.9, 0.12], [0.978, 0.193]], 0.007,
+             new THREE.MeshPhongMaterial({ color:0xffffff,
+               emissive:0xbfd9f2, emissiveIntensity:0.55,
+               shininess:120, depthTest:!firstPerson }));
+        tube([[0, 0.055], [0.35, 0.078], [0.65, 0.122],
+              [0.85, 0.16], [0.978, 0.193]], 0.006,
+             new THREE.MeshPhongMaterial({ color:0x173a7d,
+               emissive:0x173a7d, emissiveIntensity:0.25,
+               depthTest:!firstPerson }));
+        var goldMatK = new THREE.MeshPhongMaterial({ color:0xf2b83b,
+          emissive:0x8a5f10, emissiveIntensity:0.35, shininess:90,
+          depthTest:!firstPerson });
+        var guard = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.088, 0.088, 0.03, 48), goldMatK);
+        guard.rotation.x = Math.PI / 2;
+        guard.scale.x = 1.3;
+        guard.position.set(0, 0.01, 0.018);
+        grp.add(guard);
+        var rim = new THREE.Mesh(
+          new THREE.TorusGeometry(0.088, 0.009, 12, 48), goldMatK);
+        rim.scale.x = 1.3;
+        rim.position.set(0, 0.01, 0.034);
+        grp.add(rim);
+        var handle = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.037, 0.041, 0.42, 40),
+          new THREE.MeshPhongMaterial({ map:tex.wrap, shininess:35,
+            emissive:0x2a1626, emissiveIntensity:0.3,
+            depthTest:!firstPerson }));
+        handle.rotation.x = Math.PI / 2;
+        handle.position.set(0, -0.005, 0.25);
+        grp.add(handle);
+        [0.07, 0.25, 0.43].forEach(function(z){
+          var ring = new THREE.Mesh(
+            new THREE.TorusGeometry(0.043, 0.008, 10, 40), goldMatK);
+          ring.position.set(0, -0.005, z);
+          grp.add(ring);
+        });
+        var pommel = new THREE.Mesh(
+          new THREE.SphereGeometry(0.047, 28, 20), goldMatK);
+        pommel.position.set(0, -0.005, 0.475);
+        grp.add(pommel);
+        grp.traverse(function(m){
+          if (!m.isMesh) return;
+          m.castShadow = !firstPerson;
+          if (firstPerson) m.renderOrder = 20;
+        });
+        return grp;
+      }
+
       function addEdges(mesh, opacity){
         var edges = new THREE.LineSegments(
           new THREE.EdgesGeometry(mesh.geometry),
@@ -6876,37 +7076,14 @@
         weaponReloadParts.shotgun = { pump:pump, pumpBaseZ:-0.34, shell:shell };
         addMuzzle("shotgun", 0, 0.03, -0.8);
 
-        /* --- 5: katana rabiscada (lâmina curva, cabo enrolado) ---
-           Lâmina em segmentos que curvam pra cima, fio claro,
-           guarda dourada e cabo escuro com voltas vermelhas;
-           as duas mãos seguram o cabo. O corte anima no loop
-           (katanaSwingAt): arco rápido alternando o lado. */
+        /* --- 5: katana (V4.6 lâmina lisa em alta resolução,
+           ver buildKatanaMesh) — as duas mãos seguram o cabo.
+           O corte anima no loop (katanaSwingAt); segurar a MIRA
+           levanta a defesa que rebate bala (tryKatanaReflect). */
         makeModel("katana");
-        var bladeW = wmat(0xcfe4fb), edgeW = wmat(0xffffff);
-        var bladeSegs = 6;
-        for (var bs = 0; bs < bladeSegs; bs++){
-          var bt = bs / bladeSegs;
-          var bz = -0.08 - bs * 0.12;
-          var by = 0.03 + bt * bt * 0.16;
-          var seg = box(0.016, 0.085 - bt * 0.03, 0.19, bladeW, 0, by, bz);
-          seg.rotation.x = -bt * 0.34;
-          var edge = box(0.018, 0.02, 0.19, edgeW, 0, by - 0.038 + bt * 0.012, bz);
-          edge.rotation.x = -bt * 0.34;
-          var spine = box(0.02, 0.018, 0.19, darkW, 0, by + 0.045 - bt * 0.014, bz);
-          spine.rotation.x = -bt * 0.34;
-        }
-        var tip = part(new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.18, 4), bladeW),
-                       0, 0.215, -0.9);
-        tip.rotation.x = -Math.PI / 2 - 0.3;
-        tip.scale.x = 0.28;
-        var guardK = cyl(0.085, 0.085, 0.03, goldW, 0, 0.02, 0.02);
-        guardK.scale.x = 1.25;
-        var handle = cyl(0.037, 0.04, 0.42, darkW, 0, -0.01, 0.25);
-        [-0.1, 0.02, 0.14, 0.26].forEach(function(dz){
-          var wrap = cyl(0.045, 0.045, 0.045, redW, 0, -0.01 - dz * 0.07, 0.25 + dz);
-          wrap.rotation.x = 0.5;
-        });
-        ball(0.045, goldW, 0, -0.045, 0.48);
+        var katanaFp = buildKatanaMesh(true);
+        katanaFp.position.set(0, 0.02, 0);
+        model.add(katanaFp);
         addArms("katana", [0.015, -0.03, 0.18], [-0.02, -0.05, 0.36]);
         addMuzzle("katana", 0, 0.22, -0.95);
 
@@ -8656,6 +8833,17 @@
             weapon.rotation.y += katanaSwingDir * (0.7 - travel * 1.4) * sweep;
             weapon.rotation.x += sweep * 0.35;
           }
+          /* V4.6 defesa da katana: segurando a MIRA, a lâmina
+             sobe na diagonal na frente do rosto — é essa pose
+             que rebate bala frontal (tryKatanaReflect) */
+          if (cw.melee && aimAmount > 0.02 &&
+              !(G && G.elapsed - katanaSwingAt < 300)){
+            weapon.position.x -= aimAmount * 0.16;
+            weapon.position.y += aimAmount * 0.14;
+            weapon.rotation.z += aimAmount * 0.85;
+            weapon.rotation.y -= aimAmount * 0.35;
+            weapon.rotation.x -= aimAmount * 0.12;
+          }
           animateWeaponHands(cw, reloadP);
         }
       }
@@ -9173,6 +9361,9 @@
           authorityApplyHit(ROOM.myId, amount, attacker, fromX, fromZ);
           return;
         }
+        /* V4.6: defesa da katana rebate a bala (solo/ondas) */
+        if (tryKatanaReflect(ROOM.myId, amount, attacker, fromX, fromZ))
+          return;
         G.invulnUntil = G.elapsed + 650;
         G.hp = Math.max(0, G.hp - amount);
         G.lastDamageAt = G.elapsed;
@@ -12956,6 +13147,7 @@
         else if (msg.type === "thrown") srvThrown(msg);
         else if (msg.type === "explosion") srvExplosion(msg);
         else if (msg.type === "blind") srvBlind(msg);
+        else if (msg.type === "reflect") srvReflect(msg);
       }
       function srvRoom(msg){
         var prevPhase = ROOM.phase;
@@ -13211,6 +13403,7 @@
           r.yaw = p.bot ? (p.yaw || 0) - Math.PI : (p.yaw || 0);
           r.pitch = p.pitch || 0;
           r.crouch = !!p.crouch;
+          r.guard = !!p.guard;   // V4.6 defesa da katana (servidor)
           var wId = CLI_WEAPON[p.weapon];
           if (wId && wId !== r.weapon){
             r.weapon = wId;
@@ -13289,6 +13482,27 @@
             fromZ = srvLastExplosion.z;
           }
           playerHitFeedback(msg.damage, fromX, fromZ, attacker);
+          /* V4.6 protocolo reflect (servidor dedicado): tomei o
+             tiro segurando a defesa da katana e o atirador estava
+             na minha frente — aviso o rebate e o SERVIDOR valida
+             (guard+weapon+yaw do meu state, cone frontal,
+             cooldown, chance) e, se aceitar, anula/refaz o dano
+             e devolve dano reduzido com precisão reduzida em
+             quem atirou, transmitindo {type:"reflect",
+             defenderId, attackerId, hit, damage} pra sala.
+             Até o servidor aceitar, vale o dano que ele mandou. */
+          var atkDist = Math.hypot(fromX - player.x, fromZ - player.z);
+          if (katanaGuardingMe() && atkDist > 0.4 &&
+              ["pistol", "sniper", "mg", "shotgun"].indexOf(weaponId) >= 0 &&
+              ((fromX - player.x) * -Math.sin(player.yaw) +
+               (fromZ - player.z) * -Math.cos(player.yaw)) / atkDist >
+                KATANA_REFLECT.frontDot &&
+              G.elapsed >= (G.reflectClaimAt || 0)){
+            G.reflectClaimAt = G.elapsed + KATANA_REFLECT.cooldownMs;
+            srvSend({ type:"reflect", attackerId:msg.byId,
+                      weapon:SRV_WEAPON[weaponId] || weaponId,
+                      zone:msg.zone, damage:msg.damage });
+          }
         } else {
           var rv = rivalById(msg.targetId);
           if (!rv) return;
@@ -13398,6 +13612,40 @@
           SFX.shoot(w.id);
         }
       }
+      /* V4.6: rebate validado pelo servidor — visual pra todo
+         mundo (faísca/rastro/som); vida/placar vêm nos eventos
+         hit/kill/snapshot dele, como sempre. */
+      function srvReflect(msg){
+        if (!G || G.over) return;
+        var defR = msg.defenderId === ROOM.myId ? null
+          : rivalById(msg.defenderId);
+        var atkR = msg.attackerId === ROOM.myId ? null
+          : rivalById(msg.attackerId);
+        var defX = msg.defenderId === ROOM.myId ? player.x
+          : defR ? defR.x : null;
+        var defZ = msg.defenderId === ROOM.myId ? player.z
+          : defR ? defR.z : null;
+        var atkX = msg.attackerId === ROOM.myId ? player.x
+          : atkR ? atkR.x : null;
+        var atkZ = msg.attackerId === ROOM.myId ? player.z
+          : atkR ? atkR.z : null;
+        if (defX == null || atkX == null) return;
+        var defFeet = msg.defenderId === ROOM.myId ? player.feetY
+          : defR.feetY;
+        var atkFeet = msg.attackerId === ROOM.myId ? player.feetY
+          : atkR.feetY;
+        if (defR) defR.swingUntil = G.elapsed + 300;
+        reflectFx(msg.defenderId, defX, defFeet + 1.25, defZ,
+                  atkX, atkFeet + 1.15, atkZ, !!msg.hit,
+                  clampInt(msg.damage, 0, 99, 0));
+        if (msg.attackerId === ROOM.myId &&
+            msg.defenderId !== ROOM.myId){
+          var defRow2 = G.board[msg.defenderId];
+          scorePop((defRow2 ? defRow2.name : "Rival") +
+                   " rebateu sua bala! ⚔️", true);
+        }
+      }
+
       function srvThrown(msg){
         if (msg.byId === ROOM.myId || !G || G.over) return;
         if (msg.kind !== "grenade" && msg.kind !== "flash") return;
@@ -14020,6 +14268,7 @@
                    data.t === "grapplePull" || data.t === "hooked" ||
                    data.t === "throw" || data.t === "throwReq" ||
                    data.t === "explode" || data.t === "blind" ||
+                   data.t === "reflect" ||
                    data.t === "matchEnd"){
           handleVersusMessage(data);
         }
@@ -15252,31 +15501,12 @@
           });
         });
         makeGun("katana", function(g){
-          /* lâmina curva pra frente, guarda dourada, cabo enrolado */
-          var bladeMat = lambert({ color:0xcfe4fb });
-          for (var bs2 = 0; bs2 < 5; bs2++){
-            var bt2 = bs2 / 5;
-            var seg2 = gunPart(new THREE.BoxGeometry(
-              0.018, 0.09 - bt2 * 0.035, 0.16), bladeMat,
-              0, 0.02 + bt2 * bt2 * 0.13, 0.16 + bs2 * 0.14, g);
-            seg2.rotation.x = bt2 * 0.32;
-          }
-          var tip2 = gunPart(new THREE.ConeGeometry(0.04, 0.16, 4),
-                             bladeMat, 0, 0.17, 0.92, g);
-          tip2.rotation.x = Math.PI / 2 + 0.3;
-          tip2.scale.x = 0.3;
-          var guard2 = gunPart(new THREE.CylinderGeometry(
-            0.085, 0.085, 0.03, 14), goldMat, 0, 0.01, 0.06, g);
-          guard2.rotation.x = Math.PI / 2;
-          guard2.scale.x = 1.25;
-          var handle2 = gunPart(new THREE.CylinderGeometry(
-            0.035, 0.038, 0.4, 10), inkMat, 0, -0.01, -0.16, g);
-          handle2.rotation.x = Math.PI / 2;
-          [-0.26, -0.16, -0.06].forEach(function(z){
-            var wrap2 = gunPart(new THREE.CylinderGeometry(
-              0.043, 0.043, 0.04, 10), redMat2, 0, -0.01, z, g);
-            wrap2.rotation.x = Math.PI / 2 + 0.4;
-          });
+          /* V4.6: mesma lâmina lisa de alta resolução da 1ª
+             pessoa, girada pra ponta ir pra frente (+z) */
+          var katanaTp = buildKatanaMesh(false);
+          katanaTp.rotation.y = Math.PI;
+          katanaTp.position.set(0, 0.01, 0.03);
+          g.add(katanaTp);
         });
         makeGun("shotgun", function(g){
           [-0.05, 0.05].forEach(function(x){
@@ -15523,6 +15753,20 @@
             pose.elbowL = pose.elbowL * (1 - e) + (-0.28) * e;
           pose.armLz = pose.armLz * (1 - e) + (-0.3) * e;
           pose.armRz = pose.armRz * (1 - e) + 0.02 * e;
+        }
+        /* V4.6 guarda da katana: bot levanta a defesa de vez em
+           quando (é quando ele pode rebater sua bala); amigo
+           online manda o guard no estado. Pose: braços erguidos
+           com a lâmina na diagonal na frente do corpo. */
+        /* só quem simula o bot decide a guarda; convidado e
+           cliente do servidor usam o guard que veio no estado */
+        if (r.bot && rivalAuthority())
+          r.guard = r.weapon === "katana" && !r.dead &&
+            Math.sin(G.elapsed / 1500 + (r.phase || 0) * 9) > 0.5;
+        if (r.guard && r.weapon === "katana" &&
+            !(r.swingUntil && G.elapsed < r.swingUntil)){
+          pose.armRx = -1.6; pose.armRz = -0.55; pose.elbowR = -0.35;
+          pose.armLx = -1.3; pose.armLz = 0.35; pose.elbowL = -0.5;
         }
         /* corte de katana do rival: os dois braços varrem em
            arco por ~300ms (bot atacando ou amigo pelo shot) */
@@ -17179,6 +17423,131 @@
           updateWaveHud();
         }
       }
+
+      /* ===== V4.6 defesa da katana: rebater bala =====
+         Quem decide é a autoridade local (solo/ondas: este
+         aparelho; versus direto: o host, usando weapon+guard do
+         estado de cada um). No servidor dedicado o cliente só
+         avisa a guarda no state e manda o evento "reflect" ao
+         tomar o tiro — quem valida/aplica é o servidor (ver
+         srvHit e o protocolo anotado lá). */
+      function katanaGuardingMe(){
+        return !!(G && !G.deadUntil && !G.over &&
+          normalizeWeaponId(G.weapon) === "katana" &&
+          (aiming || G.elapsed - katanaSwingAt < 320));
+      }
+      function reflectFx(defId, defX, defY, defZ, atkX, atkY, atkZ,
+                         hit, dmg){
+        if (!scene) return;
+        var from = new THREE.Vector3(defX, defY, defZ);
+        spawnBurst(from, 0xffd93b);
+        spawnBurst(from, 0xffffff);
+        var to;
+        if (hit){
+          to = new THREE.Vector3(atkX, atkY, atkZ);
+        } else {
+          /* precisão reduzida: o desvio aparece no rastro */
+          var dx = atkX - defX, dz = atkZ - defZ;
+          var d = Math.max(0.001, Math.hypot(dx, dz));
+          var side = Math.random() < 0.5 ? -1 : 1;
+          var off = rand(0.9, 1.8) * side;
+          to = new THREE.Vector3(atkX - dz / d * off,
+                                 atkY + rand(-0.4, 0.9),
+                                 atkZ + dx / d * off);
+        }
+        spawnTracerFrom(from, to, 0x9fd0ff, 0.02);
+        SFX.reflect();
+        if (defId === ROOM.myId){
+          katanaSwingAt = G.elapsed;   // flick visual da defesa
+          katanaSwingDir = -katanaSwingDir;
+          shake = Math.min(1, shake + 0.18);
+          scorePop(hit ? "REBATEU! ⚔️ -" + dmg + " em quem atirou"
+                       : "REBATEU! ⚔️ (desviou)", false);
+        }
+      }
+      /* devolve true se a bala foi rebatida (dano original não
+         entra); false = segue o dano normal */
+      function tryKatanaReflect(targetId, dmg, attacker, fromX, fromZ){
+        if (!G || G.over || !attacker || !attacker.id ||
+            attacker.id === targetId) return false;
+        var atkWeapon = normalizeWeaponId(attacker.weapon);
+        if (["pistol", "sniper", "mg", "shotgun"].indexOf(atkWeapon) < 0)
+          return false;   // katana/granada/flash não se rebatem
+        var def = null;
+        if (targetId === ROOM.myId){
+          if (G.deadUntil || G.elapsed < G.invulnUntil ||
+              G.elapsed < (G.spawnProtectUntil || 0)) return false;
+          def = { id:targetId, x:player.x, z:player.z,
+                  feetY:player.feetY, name:myName(), bot:false,
+                  fx:-Math.sin(player.yaw), fz:-Math.cos(player.yaw),
+                  guarding:katanaGuardingMe(),
+                  chance:KATANA_REFLECT.playerChance,
+                  readyAt:G.reflectReadyAt || 0 };
+        } else {
+          var r = rivalById(targetId);
+          if (!r || r.dead || r.weapon !== "katana") return false;
+          if (r.bot ? G.elapsed < r.protectedUntil : r.protRemote)
+            return false;
+          def = { id:targetId, x:r.x, z:r.z, feetY:r.feetY,
+                  name:r.name, bot:!!r.bot, rival:r,
+                  fx:r.bot ? Math.sin(r.faceYaw) : -Math.sin(r.yaw),
+                  fz:r.bot ? Math.cos(r.faceYaw) : -Math.cos(r.yaw),
+                  guarding:r.bot ? !!r.guard
+                    : !!r.guard ||
+                      (r.swingUntil && G.elapsed < r.swingUntil),
+                  chance:r.boss ? KATANA_REFLECT.bossChance
+                    : r.bot ? KATANA_REFLECT.botChance
+                    : KATANA_REFLECT.playerChance,
+                  readyAt:r.reflectReadyAt || 0 };
+        }
+        if (!def.guarding || G.elapsed < def.readyAt) return false;
+        var dx = fromX - def.x, dz = fromZ - def.z;
+        var dist = Math.hypot(dx, dz);
+        if (dist < 0.4) return false;
+        /* só bala da FRENTE: de costas/lado a katana não protege */
+        if ((dx * def.fx + dz * def.fz) / dist <
+            KATANA_REFLECT.frontDot) return false;
+        if (Math.random() > def.chance) return false;
+        if (def.rival) def.rival.reflectReadyAt =
+          G.elapsed + KATANA_REFLECT.cooldownMs;
+        else G.reflectReadyAt = G.elapsed + KATANA_REFLECT.cooldownMs;
+        /* volta com precisão reduzida: longe, desvia mais */
+        var hitChance = clamp(0.8 - dist * 0.025, 0.3, 0.75);
+        var hit = Math.random() < hitChance;
+        var refDmg = Math.max(1, Math.min(KATANA_REFLECT.damageCap,
+          Math.round(dmg * KATANA_REFLECT.damageMul)));
+        var zone = Math.random() < 0.75 ? "torso" : "limb";
+        var atkRival = rivalById(attacker.id);
+        var atkY = (attacker.id === ROOM.myId ? player.feetY
+          : atkRival ? atkRival.feetY : def.feetY) + 1.15;
+        var defY = def.feetY + 1.25;
+        var fxX = def.x + def.fx * 0.55, fxZ = def.z + def.fz * 0.55;
+        reflectFx(def.id, fxX, defY, fxZ, fromX, atkY, fromZ,
+                  hit, refDmg);
+        if (attacker.id === ROOM.myId && def.id !== ROOM.myId)
+          scorePop(def.name + " rebateu sua bala! ⚔️", true);
+        if (hit && attacker.id !== ROOM.myId)
+          damagePop(new THREE.Vector3(fromX, atkY + 0.25, fromZ),
+                    refDmg, zone, WEAPONS.katana);
+        /* versus direto: host avisa o rebate pra todo mundo ver
+           faísca/rastro/som (o dano vai no evento damage) */
+        if (G.versus && ROOM.code && versusAuthority())
+          channelSend({ t:"reflect", defenderId:def.id,
+                        attackerId:attacker.id, hit:hit, dmg:refDmg,
+                        x:roundTo(fxX, 2), y:roundTo(defY, 2),
+                        z:roundTo(fxZ, 2), tx:roundTo(fromX, 2),
+                        ty:roundTo(atkY, 2), tz:roundTo(fromZ, 2) });
+        if (hit){
+          var refAttacker = { id:def.id, name:def.name,
+                              weapon:"katana", zone:zone };
+          if (attacker.id === ROOM.myId && !G.versus)
+            damagePlayer(refDmg, def.x, def.z, refAttacker);
+          else
+            authorityApplyHit(attacker.id, refDmg, refAttacker,
+                              def.x, def.z);
+        }
+        return true;
+      }
       /* ===== autoridade do host: dano, morte, placar =====
          Quem atira só avisa o acerto; o host valida (vivo, sem
          proteção, janela de invulnerabilidade), calcula a vida e
@@ -17190,6 +17559,9 @@
         dmg = Math.max(1, Math.round(dmg || 0));
         var target = G.board[targetId];
         if (!target) return;
+        /* V4.6: katana em guarda rebate a bala antes do dano */
+        if (tryKatanaReflect(targetId, dmg, attacker, fromX, fromZ))
+          return;
         var hpAfter;
         if (target.bot){
           var r = rivalById(targetId);
@@ -18706,6 +19078,10 @@
                     yaw:roundTo(player.yaw, 3),
                     pitch:roundTo(player.pitch, 3),
                     crouch:!!player.crouch,
+                    /* V4.6 protocolo reflect: guard=true enquanto
+                       seguro a MIRA com a katana — o servidor usa
+                       isso (+weapon/yaw) pra validar o rebate */
+                    guard:katanaGuardingMe(),
                     weapon:SRV_WEAPON[G.weapon] || "caneta" };
           /* skin so trafega quando muda */
           if (G.lastSkinSent !== charState.equipped){
@@ -18724,6 +19100,7 @@
                       crouch:!!player.crouch,
                       hp:clampInt(G.hp, 0, 100, 0), dead:!!G.deadUntil,
                       prot:G.elapsed < G.spawnProtectUntil, weapon:G.weapon,
+                      guard:katanaGuardingMe(),
                       grapple:grapple.phase && grapple.point
                         ? [roundTo(grapple.point.x, 2),
                            roundTo(grapple.point.y, 2),
@@ -18745,6 +19122,7 @@
                           crouch:!!r.crouch,
                           hp:clampInt(r.hp, 0, 100, 0), dead:r.dead,
                           prot:G.elapsed < r.protectedUntil, weapon:r.weapon,
+                          guard:!!r.guard,
                           grapple:r.rope && r.rope.visible
                             ? [roundTo(r.ropeAnchor.x, 2),
                                roundTo(r.ropeAnchor.y, 2),
@@ -18901,6 +19279,7 @@
             r.dead = true;
           }
           r.protRemote = !!data.prot;
+          r.guard = !!data.guard;   // V4.6 defesa da katana
           if (data.grapple){
             r.ropeAnchor.set(data.grapple[0], data.grapple[1], data.grapple[2]);
             r.grappleRemote = true;
@@ -19033,6 +19412,23 @@
           }
           var dShot = Math.hypot(data.x - player.x, data.z - player.z);
           if (dShot < 26) SFX.shoot(w.id);
+        } else if (data.t === "reflect"){
+          /* V4.6: host decidiu o rebate — aqui é só o visual
+             (faísca, rastro desviado, som); dano vem no damage */
+          if (!fromHost || G.over) return;
+          if (!finNum(data.x, -40, 40) || !finNum(data.z, -40, 40) ||
+              !finNum(data.tx, -40, 40) || !finNum(data.tz, -40, 40) ||
+              !finNum(data.y, -2, 15) || !finNum(data.ty, -2, 15))
+            return;
+          reflectFx(data.defenderId, data.x, data.y, data.z,
+                    data.tx, data.ty, data.tz, !!data.hit,
+                    clampInt(data.dmg, 0, 99, 0));
+          if (data.attackerId === ROOM.myId &&
+              data.defenderId !== ROOM.myId){
+            var defRow = G.board[data.defenderId];
+            scorePop((defRow ? defRow.name : "Rival") +
+                     " rebateu sua bala! ⚔️", true);
+          }
         } else if (data.t === "grapple"){
           var gr = rivalById(data.from);
           if (!gr) return;

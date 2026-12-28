@@ -30,8 +30,9 @@ conferir se o servidor está no ar.
 | `room` | `code`, `hostId`, `phase` (`lobby`/`playing`/`ended`), `map`, `players[]` | Lista da sala mudou. |
 | `started` | `map`, `goal` (20), `seconds` (600), `players[]` | Partida começou (ou você entrou no meio). |
 | `snapshot` | `timeLeft`, `players[]` | 10x/s durante a partida: posição, vida, placar de todos. |
-| `shot` | `byId`, `weapon`, `hit` | Alguém atirou (para som/efeito). |
-| `hit` | `targetId`, `byId`, `damage`, `zone`, `weapon`, `hp` | Dano aplicado pelo servidor. |
+| `shot` | `byId`, `weapon`, `hit`, `reflected?` | Alguém atirou (para som/efeito). `reflected:true` = alvo de katana rebateu. |
+| `reflect` | `byId` (quem rebateu), `targetId` (atirador), `weapon`, `hit`, `damage`, `zone` | Katana rebateu a bala: `hit:true` = devolução acertou o atirador (vem `hit` em seguida com `reflected:true`). |
+| `hit` | `targetId`, `byId`, `damage`, `zone`, `weapon`, `hp`, `reflected?` | Dano aplicado pelo servidor. `reflected:true` = dano da bala rebatida pela katana (crédito de quem rebateu). |
 | `kill` | `killerId`, `victimId`, `weapon`, `headshot`, `scores[]` | Eliminação (kill feed + placar). |
 | `respawn` | `id`, `x`, `z` | Jogador renasceu num canto longe dos adversários. |
 | `thrown` | `kind`, `byId` | Granada/flash arremessada. |
@@ -163,3 +164,5 @@ Regras:
 
 ## Katana (corpo a corpo)
 `weapon: "katana"` (alias `"catana"` aceito, canonizado pra `katana`) no `state`/`shoot`: alcance curto **2,8**, dano alto cabeça 100 / tronco 70 / membros 40, cadência mínima 450ms, cone de mira mais aberto. Longe = sem dano (shot hit:false).
+
+**Rebater bala:** alvo com katana equipada **olhando pro atirador** (cone frontal de ~40° pra cada lado) nega o dano de bala (pistola/sniper/metralhadora/escopeta) e devolve o tiro com **precisão reduzida**: chance de acertar quem atirou de 75% (colado e alinhado) caindo com distância/desalinhamento até piso de 25%, zona sorteada de novo (cabeça 8% / tronco 52% / membros 40%, dano pela tabela da arma original), no máximo uma devolução a cada 300ms por defensor (a negação vale sempre). De costas/lado, sem katana, contra katana ou granada: dano normal. Servidor manda `shot` com `reflected:true`, depois `reflect` e, se a devolução acertar, `hit` com `reflected:true` no atirador (eliminação conta pra quem rebateu). Vale também contra tiro de bot.
