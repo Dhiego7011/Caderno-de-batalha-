@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V4.4";
+      window.CADERNO_VERSION = "V4.5";
     </script>
     <style>
       :root{
@@ -1145,7 +1145,9 @@
         .hud-hits{display:none}
         .timer-wrap{flex:1 1 64px;min-width:56px}
         .hud-ammo{min-width:0}
-        .ammo-pips,.ammo-sub{display:none}
+        .ammo-pips{display:none}
+        /* V4.5: a recarga do gancho aparece no HUD mesmo em tela pequena */
+        #grappleStatus{font-size:.62rem}
         .hud-health{min-width:108px}
         .hud-health .hp-value{font-size:1.05rem}
         .versus-board{max-width:62vw}
@@ -3156,7 +3158,7 @@
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46 q16-3 22-17" stroke-dasharray="1 4.5"/><path d="M30 29 L42 10" stroke-width="3.2"/><path d="M42 10 q6.5 2 4.8 8.2 q-1.5 5.4-7.6 4.4" stroke="#d63a2f" stroke-width="3.2"/><circle cx="8" cy="46" r="3" fill="#173a7d" stroke="none"/><path d="M12 14 l1.6 3.6 3.9.5 -2.9 2.7 .8 3.8 -3.4-1.9 -3.4 2 .7-3.9 -2.9-2.6 3.9-.5 Z" fill="#ffd93b"/></g></svg>
               <h3>Gancho pra todo lado!</h3>
               <p>Mire pra <b>qualquer direção</b> — alto, lado ou chão — e voe até lá. Acertou um <b>bot</b>? Ele é <b>puxado pra perto de você</b>, atordoado. Vem cá!</p>
-              <span class="how-small">PC: E lança o gancho (botão do meio do mouse também) • C ou V agacha (mira firme)</span>
+              <span class="how-small">PC: E lança o gancho (botão do meio do mouse também), recarga de 1s • C ou V agacha (mira firme)</span>
             </article>
 
             <article class="how-card">
@@ -3392,7 +3394,7 @@
           <div class="score-pops" id="scorePops" aria-live="polite"></div>
           <div class="wave-banner" id="waveBanner" hidden></div>
           <div class="lock-prompt" id="lockPrompt" hidden>Clique no mapa pra mirar com o mouse</div>
-          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta pra última arma, roda/1–5: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G: granada &nbsp;•&nbsp; F: flash &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço pula 2× = pulo duplo &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
+          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta pra última arma, roda/1–5: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G: granada &nbsp;•&nbsp; F: flash &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho, recarga 1s (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço pula 2× = pulo duplo &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
           <div class="fps-counter" id="fpsCounter" hidden aria-hidden="true">-- FPS</div>
           <div class="fps-error" id="fpsError" hidden></div>
 
@@ -3432,7 +3434,7 @@
                 </button>
               </div>
               <div class="touch-col">
-                <button class="act-btn grapple-btn" id="grappleBtn" type="button" aria-label="Lançar o gancho com corda — qualquer direção; se acertar um bot, puxa ele pra perto">
+                <button class="act-btn grapple-btn" id="grappleBtn" type="button" aria-label="Lançar o gancho com corda — qualquer direção, recarga de 1 segundo; se acertar um bot, puxa ele pra perto">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 q7-1 9-7" stroke-dasharray="1 3.4"/><path d="M13 13 L19 4"/><path d="M19 4 q3.5 1 2.6 4.4 q-.8 3-4.1 2.4" stroke="#d63a2f"/><circle cx="4" cy="20" r="1.8" fill="#173a7d" stroke="none"/></g></svg>
                   GANCHO
                 </button>
@@ -3503,7 +3505,7 @@
           <span><b>Recarregar</b> — R / botão (cada arma tem seu pente)</span>
           <span><b>Granada / flash</b> — G / F (2 de cada por vida); flash cega quem olhar</span>
           <span><b>Agachar</b> — segurar C ou V / botão</span>
-          <span><b>Gancho</b> — E ou botão do meio do mouse / GANCHO, pra qualquer direção; acertou um bot, ele vem pra perto atordoado</span>
+          <span><b>Gancho</b> — E ou botão do meio do mouse / GANCHO (recarga de 1s, o HUD mostra), pra qualquer direção; acertou um bot, ele vem pra perto atordoado</span>
           <span><b>Correr</b> — joystick de andar no fundo / no PC, toque duplo no W (Shift é mirar)</span>
           <span><b>No celular</b> — esquerda anda, direita arrasta pra mirar; mira verde forte = acompanhando o alvo</span>
           <span><b>Pular</b> — Espaço / botão; toque de novo no ar pro pulo duplo, mais alto</span>
@@ -4589,7 +4591,7 @@
       var EYE_CROUCH = 1.22;       // olhos agachado (cabeça da pose articulada)
       var MAG_SIZE = 12;           // tracinhos do HUD (proporção do pente)
       var GRAPPLE_RANGE = 36;      // alcance do gancho
-      var GRAPPLE_COOLDOWN = 4000; // espera entre ganchos
+      var GRAPPLE_COOLDOWN = 1000; // V4.5: recarga de 1s do gancho — vale pra todos os controles (E, botão do meio e GANCHO), que chamam o mesmo tryGrapple
 
       /* ----- armas rabiscadas -----
          Cada arma tem pente/recarga/cadência/dispersão próprios, mas
@@ -8257,7 +8259,7 @@
           scorePop(!hit ? "sem ponto pro gancho!" :
                            "perto demais pro gancho!", true);
           SFX.grappleFail();
-          G.grappleReadyAt = G.elapsed + 550;
+          G.grappleReadyAt = G.elapsed + GRAPPLE_COOLDOWN;
           updateGrappleUi(true);
           return;
         }
@@ -9883,20 +9885,30 @@
       }
       function updateGrappleUi(force){
         if (!G) return;
+        /* V4.5: HUD mostra a recarga de 1s em qualquer estado —
+           texto no quadro de munição (contagem de 0,1 em 0,1s,
+           inclusive com o gancho na corda) e varredura no botão
+           GANCHO do celular, proporcional ao tempo que falta. */
         var remain = Math.max(0, G.grappleReadyAt - G.elapsed);
-        var key = grapple.phase ? "usando" :
-                  remain > 0 ? "cd" + Math.ceil(remain / 100) : "pronto";
+        var key = (grapple.phase ? "usando" : "") +
+                  (remain > 0 ? "cd" + Math.ceil(remain / 100) : "pronto");
         if (!force && key === lastGrappleShown) return;
         lastGrappleShown = key;
         var st = $("grappleStatus");
         var btn = $("grappleBtn");
-        if (grapple.phase){
+        var secs = (remain / 1000).toFixed(1).replace(".", ",") + "s";
+        if (grapple.phase && remain > 0){
+          st.textContent = "gancho na corda • " + secs;
+          st.classList.remove("ready");
+          btn.style.setProperty("--cd", String(Math.round(remain / GRAPPLE_COOLDOWN * 100)));
+          btn.classList.add("cooling");
+        } else if (grapple.phase){
           st.textContent = "gancho na corda!";
           st.classList.remove("ready");
-          btn.style.setProperty("--cd", "100");
-          btn.classList.add("cooling");
+          btn.style.setProperty("--cd", "0");
+          btn.classList.remove("cooling");
         } else if (remain > 0){
-          st.textContent = "gancho em " + (remain / 1000).toFixed(1).replace(".", ",") + "s";
+          st.textContent = "gancho em " + secs;
           st.classList.remove("ready");
           btn.style.setProperty("--cd", String(Math.round(remain / GRAPPLE_COOLDOWN * 100)));
           btn.classList.add("cooling");
