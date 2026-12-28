@@ -166,3 +166,20 @@ Regras:
 `weapon: "katana"` (alias `"catana"` aceito, canonizado pra `katana`) no `state`/`shoot`: alcance curto **2,8**, dano alto cabeça 100 / tronco 70 / membros 40, cadência mínima 450ms, cone de mira mais aberto. Longe = sem dano (shot hit:false).
 
 **Rebater bala:** alvo com katana equipada **olhando pro atirador** (cone frontal de ~40° pra cada lado) nega o dano de bala (pistola/sniper/metralhadora/escopeta) e devolve o tiro com **precisão reduzida**: chance de acertar quem atirou de 75% (colado e alinhado) caindo com distância/desalinhamento até piso de 25%, zona sorteada de novo (cabeça 8% / tronco 52% / membros 40%, dano pela tabela da arma original), no máximo uma devolução a cada 300ms por defensor (a negação vale sempre). De costas/lado, sem katana, contra katana ou granada: dano normal. Servidor manda `shot` com `reflected:true`, depois `reflect` e, se a devolução acertar, `hit` com `reflected:true` no atirador (eliminação conta pra quem rebateu). Vale também contra tiro de bot.
+
+## Escolha de mapa (multiplayer)
+- 7 mapas, ids: `patio`, `sala`, `cantina`, `biblioteca`, `quadra`,
+  `corredor`, `telhado` (Pátio da Escola, Sala de Aula, Cantina,
+  Biblioteca, Quadra Coberta, Corredor da Escola, Telhado).
+- Host escolhe em `create`/`start` ou no lobby com
+  `{type:"setMap", map:"cantina"}` (aliases `setMapa`/`map`/`mapa`/
+  `arena`/`chooseMap`/`escolherMapa`; `config` também aceita mapa).
+  Valor: id, nome (com ou sem acento/caixa) ou índice 0–6, nos campos
+  `map`/`mapa`/`mapId`/`arena`/`arenaId`/`mapIdx`/`mapIndex`.
+  Inválido não troca (setMap responde erro); convidado não troca;
+  durante a partida não troca.
+- Servidor ecoa `map` (nome), `mapId`, `mapIdx` e `mapChosen` em
+  `welcome`, `room`, `started` e `snapshot`; `matchEnd` traz
+  `nextMap`/`nextMapId`.
+- Mapa escolhido pelo host: a revanche automática mantém o mesmo mapa.
+  Sem escolha (padrão Pátio): revanche segue o rodízio dos 7 mapas.

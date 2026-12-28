@@ -44,7 +44,13 @@ const REMATCH_SECONDS = 5;
 const RESPAWN_SECONDS = 3;
 const REGEN_DELAY_MS = 4000;   // 4s sem dano começa a regenerar
 const REGEN_PER_SECOND = 20;   // 20 pontos por segundo
-const MAPS = ['Pátio da Escola', 'Quadra Coberta', 'Biblioteca', 'Telhado'];
+// 7 mapas do jogo (mesma ordem/ids das ARENAS do cliente).
+const MAPS = ['Pátio da Escola', 'Sala de Aula', 'Cantina', 'Biblioteca',
+  'Quadra Coberta', 'Corredor da Escola', 'Telhado'];
+const MAP_IDS = ['patio', 'sala', 'cantina', 'biblioteca', 'quadra', 'corredor', 'telhado'];
+const MAP_ALIASES = { patio:0, 'patio da escola':0, sala:1, 'sala de aula':1,
+  cantina:2, biblioteca:3, quadra:4, 'quadra coberta':4,
+  corredor:5, 'corredor da escola':5, telhado:6 };
 const MAP_BOUND = 30;          // mapa de -30..30 nos eixos x/z
 const MAX_SPEED = 14;          // unidades/s (validação leve de movimento)
 // Tetos anti-DoS simples: sem eles, um script abre centenas de salas
@@ -936,10 +942,40 @@ function broadcast(room, msg) {
 }
 
 function parseFillBots(msg, fallback=false){ for(const k of ['fillBots','completarBots','bots']) if(typeof msg?.[k]==='boolean') return msg[k]; return fallback; }
+// Escolha de mapa do host: aceita id ('cantina'), nome ('Cantina',
+// 'Pátio da Escola', sem acento/caixa também) ou índice 0..6, nos
+// campos map/mapa/mapId/arena/arenaId/mapIdx/mapIndex. Ausente = null
+// (mantém o atual); presente mas inválido = -1 (não troca).
+function parseMapIdx(msg){
+  for(const k of ['map','mapa','mapId','arena','arenaId','mapIdx','mapIndex','indiceMapa']){
+    const v = msg?.[k];
+    if(v===undefined || v===null || v==='') continue;
+    if(typeof v==='number') return (Number.isInteger(v) && v>=0 && v<MAPS.length) ? v : -1;
+    if(typeof v==='string'){
+      const norm = v.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      if(norm in MAP_ALIASES) return MAP_ALIASES[norm];
+      if(/^\d+$/.test(norm)){ const n=+norm; return n<MAPS.length ? n : -1; }
+      return -1;
+    }
+    return -1;
+  }
+  return null;
+}
+function applyMapChoice(room, msg){
+  const idx = parseMapIdx(msg);
+  if(idx===null || idx<0) return false;
+  room.mapIdx = idx; room.mapChosen = true; // revanche mantém o escolhido
+  return true;
+}
+function mapFields(room){
+  return { map: MAPS[room.mapIdx], mapa: MAPS[room.mapIdx],
+    mapId: MAP_IDS[room.mapIdx], arena: MAP_IDS[room.mapIdx],
+    mapIdx: room.mapIdx, mapChosen: room.mapChosen===true };
+}
 function roomState(room) {
   return {
     type: 'room', code: room.code, hostId: room.hostId, fillBots: room.fillBots===true, completarBots: room.fillBots===true,
-    phase: room.phase, map: MAPS[room.mapIdx],
+    phase: room.phase, ...mapFields(room),
     players: [...room.players.values()].map(publicPlayer),
   };
 }
@@ -1008,7 +1044,7 @@ function startMatch(room) {
     p.lastStateAt = Date.now(); p.lastShotAt = 0; p.lastDamageAt = 0; p.lastReflectAt = 0;
   }
   broadcast(room, {
-    type: 'started', map: MAPS[room.mapIdx], goal: GOAL_KILLS, fillBots: room.fillBots===true, completarBots: room.fillBots===true,
+    type: 'started', ...mapFields(room), goal: GOAL_KILLS, fillBots: room.fillBots===true, completarBots: room.fillBots===true,
     seconds: MATCH_SECONDS, players: [...room.players.values()].map(publicPlayer),
   });
   broadcast(room, roomState(room));
@@ -1022,12 +1058,12 @@ function endMatch(room, winner) {
     .sort((a, b) => b.kills - a.kills);
   const top = scores[0];
   const tied = scores.filter(s => s.kills === top.kills).length > 1;
-  room.mapIdx = (room.mapIdx + 1) % MAPS.length; // próximo mapa do rodízio
+  if(room.mapChosen!==true) room.mapIdx = (room.mapIdx + 1) % MAPS.length; // sem escolha: rodízio; escolhido: revanche mantém
   broadcast(room, {
     type: 'matchEnd',
     winnerId: winner ? winner.id : (tied ? null : top.id),
     tie: !winner && tied,
-    scores, nextMap: MAPS[room.mapIdx], rematchIn: REMATCH_SECONDS,
+    scores, nextMap: MAPS[room.mapIdx], nextMapId: MAP_IDS[room.mapIdx], ...mapFields(room), rematchIn: REMATCH_SECONDS,
   });
   room.rematchAt = Date.now() + REMATCH_SECONDS * 1000;
 }
@@ -1222,7 +1258,7 @@ setInterval(() => {
     }
 
     broadcast(room, {
-      type: 'snapshot',
+      type: 'snapshot', ...mapFields(room),
       timeLeft: Math.max(0, Math.round((room.endsAt - now) / 1000)),
       players: [...room.players.values()].map(publicPlayer),
     });
@@ -1321,13 +1357,16 @@ wss.on('connection', (ws, req) => {
           return fail('Servidor lotado de salas agora. Tente de novo já já.');
         }
         me = newPlayer(ws, msg.name, msg.skin || msg.personagem);
+        const chosenIdx = parseMapIdx(msg);
         room = {
           code: makeCode(), hostId: me.id, phase: 'lobby', createdAt: now, fillBots: parseFillBots(msg,false),
-          mapIdx: 0, endsAt: 0, rematchAt: 0,
+          mapIdx: (chosenIdx!==null && chosenIdx>=0) ? chosenIdx : 0,
+          mapChosen: chosenIdx!==null && chosenIdx>=0,
+          endsAt: 0, rematchAt: 0,
           players: new Map([[me.id, me]]), projectiles: new Set(),
         };
         rooms.set(room.code, room);
-        send(me, { type: 'welcome', id: me.id, code: room.code, fillBots: room.fillBots===true, completarBots: room.fillBots===true });
+        send(me, { type: 'welcome', id: me.id, code: room.code, fillBots: room.fillBots===true, completarBots: room.fillBots===true, ...mapFields(room) });
         broadcast(room, roomState(room));
         break;
       }
@@ -1385,10 +1424,10 @@ wss.on('connection', (ws, req) => {
             room.players.delete(bot.id);
           }
         }
-        send(me, { type: 'welcome', id: me.id, code: room.code, fillBots: room.fillBots===true, completarBots: room.fillBots===true });
+        send(me, { type: 'welcome', id: me.id, code: room.code, fillBots: room.fillBots===true, completarBots: room.fillBots===true, ...mapFields(room) });
         if (room.phase === 'playing') {
           send(me, {
-            type: 'started', map: MAPS[room.mapIdx], goal: GOAL_KILLS, fillBots: room.fillBots===true, completarBots: room.fillBots===true,
+            type: 'started', ...mapFields(room), goal: GOAL_KILLS, fillBots: room.fillBots===true, completarBots: room.fillBots===true,
             seconds: Math.max(0, Math.round((room.endsAt - now) / 1000)),
             players: [...room.players.values()].map(publicPlayer),
           });
@@ -1402,6 +1441,16 @@ wss.on('connection', (ws, req) => {
         if (room.hostId !== me.id) return fail('Só quem criou a sala pode mudar os bots.');
         room.fillBots = parseFillBots(msg, room.fillBots===true);
         if (room.fillBots===false) for (const [id,p] of room.players) if (p.bot) room.players.delete(id);
+        if (room.phase !== 'playing') applyMapChoice(room, msg);
+        broadcast(room, roomState(room));
+        break;
+      }
+      case 'setMap': case 'setMapa': case 'map': case 'mapa':
+      case 'arena': case 'chooseMap': case 'escolherMapa': {
+        if (!room || !me) return fail('Entre numa sala primeiro.');
+        if (room.hostId !== me.id) return fail('Só quem criou a sala pode escolher o mapa.');
+        if (room.phase === 'playing') return fail('Troque o mapa no lobby, antes de começar.');
+        if (!applyMapChoice(room, msg)) return fail('Mapa inválido. Escolha um dos 7 mapas.');
         broadcast(room, roomState(room));
         break;
       }
@@ -1410,6 +1459,7 @@ wss.on('connection', (ws, req) => {
         if (room.hostId !== me.id) return fail('Só quem criou a sala pode começar.');
         if (room.phase === 'playing') return fail('A partida já começou.');
         room.fillBots = parseFillBots(msg, room.fillBots===true);
+        applyMapChoice(room, msg);
         startMatch(room);
         break;
       }

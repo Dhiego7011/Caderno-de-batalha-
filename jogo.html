@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V4.6";
+      window.CADERNO_VERSION = "V4.7";
     </script>
     <style>
       :root{
@@ -1282,7 +1282,7 @@
       .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
       .overlay-card .stamp{position:absolute;top:14px;right:14px}
       .verdict{font-weight:700;line-height:1.5;margin:10px 0 0}
-      /* próximo mapa do rodízio, colado no botão de revanche:
+      /* mapa da revanche (escolhido pelo host), colado no botão:
          tem que aparecer sem rolar a tela de resultado */
       .next-map{
         margin:14px 0 0;padding:10px 14px;background:var(--yellow);
@@ -2764,6 +2764,95 @@
          na paisagem curta, sem empurrar o botão de começar. */
       #multiplayer.local-hosting .room-note{-webkit-line-clamp:2}
       #multiplayer.local-hosting #scanLocalBtn{font-size:.8rem}
+
+      /* ---------- V4.7: mapa do multiplayer (host escolhe) ----------
+         Fileira única de 7 chips com miniatura + nome dentro da
+         caixa multiplayer: host toca e troca; convidado só vê o
+         escolhido aceso. Compacto pra caber na tela única. */
+      .mp-map-block{flex:none;min-width:0}
+      .mp-map-head{
+        display:flex;align-items:baseline;gap:6px;min-width:0;
+        margin:0 0 4px;font-family:var(--hand);font-weight:700;
+        font-size:.92rem;line-height:1.1;white-space:nowrap;
+      }
+      .mp-map-head .mp-map-chosen{
+        color:var(--red);overflow:hidden;text-overflow:ellipsis;
+      }
+      .mp-map-head small{
+        margin-left:auto;font-family:var(--body);font-weight:800;
+        font-size:.68rem;color:var(--ink-soft);
+        overflow:hidden;text-overflow:ellipsis;
+      }
+      .mp-map-grid{
+        display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;
+      }
+      .mp-map-chip{
+        position:relative;min-width:0;padding:3px 2px 2px;cursor:pointer;
+        background:#fff;color:var(--ink);border:2.5px solid var(--ink);
+        border-radius:10px 4px 11px 5px;box-shadow:2px 2px 0 var(--ink);
+        font-family:var(--hand);font-weight:700;line-height:1.05;
+      }
+      .mp-map-chip svg{width:100%;height:24px;display:block}
+      .mp-map-chip .mp-map-name{
+        display:block;font-size:.68rem;white-space:nowrap;
+        overflow:hidden;text-overflow:ellipsis;
+      }
+      .mp-map-chip .mp-map-check{
+        position:absolute;top:-8px;right:-5px;width:19px;height:19px;
+        display:none;place-items:center;border:2.5px solid var(--ink);
+        border-radius:50%;background:var(--yellow);
+        font-size:.72rem;line-height:1;
+      }
+      .mp-map-chip[aria-pressed="true"]{
+        background:var(--yellow-soft);transform:translateY(-1px);
+        box-shadow:3px 3px 0 var(--ink);
+      }
+      .mp-map-chip[aria-pressed="true"] .mp-map-check{display:grid}
+      .mp-map-chip:disabled{cursor:default;opacity:.72}
+      .mp-map-chip[aria-pressed="true"]:disabled{opacity:1}
+      @media(orientation:landscape) and (max-height:560px){
+        .mp-map-head{font-size:.82rem;margin-bottom:3px}
+        .mp-map-chip{padding:2px 1px 1px;border-width:2px}
+        .mp-map-chip svg{height:15px}
+        .mp-map-chip .mp-map-name{font-size:.6rem}
+        .mp-map-chip .mp-map-check{width:16px;height:16px;top:-7px;font-size:.62rem}
+      }
+      @media(orientation:portrait) and (max-width:899px) and (max-height:840px){
+        .mp-map-head{font-size:.84rem;margin-bottom:3px}
+        .mp-map-chip svg{height:17px}
+        .mp-map-chip .mp-map-name{font-size:.62rem}
+      }
+      /* celular em pé: a fileira de mapas entra apertando o
+         resto da caixa (grade, chips de jogador e botões) pra
+         o Começar versus continuar na tela única */
+      @media(orientation:portrait) and (max-width:899px) and (max-height:840px){
+        .lobby-main{grid-template-rows:minmax(0,.9fr) minmax(0,1.1fr)}
+      }
+      @media(orientation:portrait) and (max-width:899px){
+        #jogar-sozinho{gap:4px}
+        #jogar-sozinho .preview-strip{min-height:54px}
+        #multiplayer .room-panel{gap:5px}
+        #multiplayer .room-grid input,
+        #multiplayer .room-grid .room-btn{min-height:34px}
+        .mp-map-head{font-size:.8rem;margin-bottom:2px}
+        .mp-map-chip{padding:2px 1px 1px;border-width:2px}
+        .mp-map-chip svg{height:13px}
+        .mp-map-chip .mp-map-name{font-size:.58rem}
+        #multiplayer .roster{gap:4px}
+        #multiplayer .roster li{
+          min-height:22px;padding:1px 7px;font-size:.68rem;
+        }
+        #multiplayer .room-btns #fillBotsBtn{min-height:30px}
+        #multiplayer .versus-cta{min-height:40px;font-size:1rem}
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        #multiplayer .room-panel{gap:5px}
+        #multiplayer .roster{gap:4px}
+        #multiplayer .roster li{
+          min-height:22px;padding:1px 7px;font-size:.68rem;
+        }
+        #multiplayer .versus-cta{min-height:40px;font-size:1rem}
+      }
     </style>
   </head>
   <body class="booting">
@@ -3058,6 +3147,10 @@
                 <label for="copyFallbackText" id="copyFallbackLabel">Não consegui copiar — segure o texto abaixo e copie:</label>
                 <textarea id="copyFallbackText" readonly rows="4" aria-label="Texto para copiar manualmente"></textarea>
               </div>
+              <div class="mp-map-block">
+                <p class="mp-map-head">Mapa <span class="mp-map-chosen" id="mpMapChosen"></span><small id="mpMapHint">você escolhe</small></p>
+                <div class="mp-map-grid" id="mpMapGrid" role="group" aria-label="Mapa do multiplayer"></div>
+              </div>
               <div class="roster-block">
                 <ul class="roster" id="roster" aria-label="Jogadores na sala"></ul>
               </div>
@@ -3170,7 +3263,7 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="18" r="7" fill="#f2c49b"/><path d="M11 15 q6-6 12 0" stroke="#d63a2f" stroke-width="3.2"/><path d="M17 25 v12 M17 30 l-8 5 M17 37 l-6 10 M17 37 l7 9" stroke-width="3.2"/><circle cx="38" cy="18" r="7" fill="#f2c49b"/><path d="M32 15 q6-6 12 0" stroke="#2e8b57" stroke-width="3.2"/><path d="M38 25 v12 M38 30 l8-4 M38 37 l-6 10 M38 37 l7 9" stroke-width="3.2"/></g></svg>
               <h3>Multiplayer online</h3>
-              <p>Crie a sala e mande o <b>link ou código</b>. Até <b>8 pessoas</b> — por padrão é <b>só entre amigos, sem bots</b>; quem cria a sala pode ligar o <b>Completar com bots</b> se quiser bots completando as vagas. O lobby aguarda jogadores <b>sem limite de tempo</b>.</p>
+              <p>Crie a sala e mande o <b>link ou código</b>. Até <b>8 pessoas</b> — por padrão é <b>só entre amigos, sem bots</b>; quem cria a sala pode ligar o <b>Completar com bots</b> se quiser bots completando as vagas e <b>escolhe o mapa</b> nos chips da sala — a revanche fica no mesmo mapa até o host trocar. O lobby aguarda jogadores <b>sem limite de tempo</b>.</p>
               <span class="how-big">Primeiro a 20 eliminações vence!</span>
               <span class="how-small">Até 10 min • caiu? ressurge em 3s</span>
             </article>
@@ -3764,7 +3857,7 @@
       var MODES = {
         solo:  { name:"Solo",  desc:"Poucos bots, calma e mira — ideal pra treinar." },
         ondas: { name:"Ondas", desc:"Sem tempo: 20 inimigos por onda, chefão da papelaria por último, cada onda num lugar da escola." },
-        amigos:{ name:"Multiplayer", desc:"Até 8 pessoas, primeiro a 20 eliminações. Mapa muda a cada partida." }
+        amigos:{ name:"Multiplayer", desc:"Até 8 pessoas, primeiro a 20 eliminações. O host escolhe o mapa." }
       };
       var DIFFS = {
         facil:   { name:"Fácil",   desc:"Bots lentos e de mira fraca. Sem pressa.",
@@ -3959,16 +4052,79 @@
          ganha quem tiver mais eliminações. */
       var VERSUS_KILL_TARGET = 20;
       var VERSUS_MS = 10 * 60 * 1000;
-      /* o mapa NÃO muda no meio da partida: fica o mesmo até o fim
-         (10 minutos ou 20 eliminações) e a próxima partida entra no
-         mapa seguinte do rodízio das 4 arenas. versusNextIdx é a
-         arena da próxima partida do versus a começar (null = vale a
-         arena escolhida no lobby): durante a partida ele aponta pro
-         mapa em jogo e só avança no endGame, quando a partida
-         termina de verdade — revanche, lobby e jogar de novo já
-         entram no mapa seguinte, sem repetir o que acabou. Escolher
-         uma arena na mão no lobby redefine o rodízio a partir dela. */
-      var versusNextIdx = null;
+      /* V4.7: quem escolhe o mapa do multiplayer é o HOST, nos
+         chips da caixa multiplayer (miniatura + nome); convidado
+         só vê o escolhido aceso. O mapa NÃO muda no meio da
+         partida nem na revanche: fica o escolhido até o host
+         trocar no lobby (acabou o rodízio automático).
+         versusMapId é a escolha vigente da sala (antes de criar,
+         é a pré-escolha de quem vai hospedar; convidado adota a
+         do host). versusNextIdx segue existindo como a arena da
+         próxima partida a começar — na prática, a escolhida;
+         durante a partida ele aponta pro mapa em jogo (se um
+         servidor antigo abrir noutro mapa, a tela joga no dele
+         e a escolha do host volta a valer na revanche). */
+      var versusMapId = ARENAS[0].id;
+      var versusNextIdx = 0;
+      function versusArena(){ return arenaById(versusMapId); }
+      function versusMapIdx(){
+        for (var i = 0; i < ARENAS.length; i++)
+          if (ARENAS[i].id === versusMapId) return i;
+        return 0;
+      }
+      /* mapa vindo da rede: aceita id ("cantina") ou nome
+         ("Cantina"); fora da lista, -1 (ignora, não chuta) */
+      function arenaIdxFromWire(mapId, mapName){
+        for (var i = 0; i < ARENAS.length; i++){
+          if (ARENAS[i].id === mapId || ARENAS[i].name === mapName)
+            return i;
+        }
+        return -1;
+      }
+      function canChooseVersusMap(){
+        if (ROOM.code && !ROOM.isHost) return false;   // convidado só vê
+        if (ROOM.viaServer && ROOM.phase === "playing") return false;
+        return true;
+      }
+      /* troca a escolha e repinta os chips; announce avisa a sala
+         (servidor online/local via setMap, direto via roster) */
+      function setVersusMap(id, announce){
+        var idx = arenaIdxFromWire(id, null);
+        if (idx < 0) return false;
+        versusMapId = ARENAS[idx].id;
+        versusNextIdx = idx;
+        renderVersusMapPicker();
+        if (announce && ROOM.isHost){
+          if (ROOM.viaServer){
+            ROOM.lastMapSentAt = Date.now();
+            srvSend({ type:"setMap", map:ARENAS[idx].name,
+                      mapId:ARENAS[idx].id });
+          } else if (ROOM.code) broadcastRoster();
+        }
+        return true;
+      }
+      /* host nunca adota mapa que o servidor anuncia diferente do
+         escolhido (servidor antigo gira o rodízio sozinho): em
+         vez disso reenvia a escolha, com freio anti ping-pong —
+         mesmo padrão do setFillBots */
+      function resendVersusMap(){
+        if (!ROOM.viaServer || !ROOM.isHost) return;
+        var now = Date.now();
+        if (now - (ROOM.lastMapSentAt || 0) < 1500) return;
+        ROOM.lastMapSentAt = now;
+        var a = versusArena();
+        srvSend({ type:"setMap", map:a.name, mapId:a.id });
+      }
+      function adoptVersusMap(mapId, mapName){
+        var idx = arenaIdxFromWire(mapId, mapName);
+        if (idx < 0) return;
+        if (ROOM.isHost){
+          if (ARENAS[idx].id !== versusMapId &&
+              ROOM.phase !== "playing") resendVersusMap();
+          return;
+        }
+        setVersusMap(ARENAS[idx].id, false);
+      }
 
       var elCache = {};
       function $(id){
@@ -3993,11 +4149,62 @@
         b.innerHTML = '<span class="check" aria-hidden="true">✓</span>' + SCENES[a.id] +
           '<span class="name">' + (a.short || a.name) + '</span><span class="tag">' + a.tag + "</span>";
         b.addEventListener("click", function(){
-          versusNextIdx = ARENAS.indexOf(a);
+          /* mapa do Jogar sozinho não mexe no do multiplayer:
+             esse tem chips próprios na caixa da sala (V4.7) */
           selectArena(a);
         });
         arenaGrid.appendChild(b);
       });
+
+      /* chips do mapa do multiplayer (V4.7): miniatura + nome,
+         um por arena; host toca pra trocar, convidado só vê */
+      var mpMapGrid = $("mpMapGrid");
+      ARENAS.forEach(function(a){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "mp-map-chip";
+        b.dataset.arena = a.id;
+        b.title = a.name;
+        b.setAttribute("aria-label", "Mapa do multiplayer: " + a.name);
+        b.innerHTML = '<span class="mp-map-check" aria-hidden="true">✓</span>' +
+          SCENES[a.id] +
+          '<span class="mp-map-name">' +
+          (a.id === "biblioteca" ? "Biblio"
+           : a.id === "corredor" ? "Corred."
+           : (a.short || a.name)) + "</span>";
+        b.addEventListener("click", function(){
+          ensureAudio();
+          if (!canChooseVersusMap()){
+            roomNote(ROOM.code && !ROOM.isHost
+              ? "Quem escolhe o mapa é o <b>host</b> — a partida é no <b>" +
+                escapeHtml(versusArena().name) + "</b>."
+              : "A partida já começou — troca o mapa no <b>lobby</b>, antes da próxima.");
+            return;
+          }
+          if (a.id === versusMapId) return;
+          setVersusMap(a.id, true);
+          SFX.tick(2);
+          if (ROOM.code)
+            roomNote("Mapa da partida: <b>" + escapeHtml(a.name) +
+              "</b> — fica esse até você trocar.");
+        });
+        mpMapGrid.appendChild(b);
+      });
+      function renderVersusMapPicker(){
+        var chosen = versusArena();
+        var can = canChooseVersusMap();
+        mpMapGrid.querySelectorAll(".mp-map-chip").forEach(function(c){
+          c.setAttribute("aria-pressed",
+            c.dataset.arena === chosen.id ? "true" : "false");
+          c.disabled = !can;
+        });
+        $("mpMapChosen").textContent = chosen.name;
+        $("mpMapHint").textContent =
+          ROOM.code && !ROOM.isHost ? "host escolhe"
+          : ROOM.viaServer && ROOM.phase === "playing" ? "troca no lobby"
+          : "você escolhe";
+      }
+      renderVersusMapPicker();
 
       function selectArena(a){
         sel.arena = a;
@@ -10553,8 +10760,10 @@
           return;
         }
         var versusStart = sel.mode === "amigos";
-        var matchArena = versusStart && versusNextIdx != null
-          ? ARENAS[versusNextIdx] : sel.arena;
+        var matchArena = versusStart
+          ? (ROOM.match && ROOM.match.arena
+              ? arenaById(ROOM.match.arena) : versusArena())
+          : sel.arena;
         /* projetil do chefao da partida anterior nao vaza pra
            esta invisivel e letal */
         clearBossProjectiles();
@@ -10600,10 +10809,10 @@
         };
         clearProjectiles();
         if (versus){
-          /* o rodízio só avança quando esta partida TERMINAR
-             (endGame): até lá versusNextIdx segue neste mapa, então
-             recomeçar ou sair e voltar não pula nem repete mapa */
-          G.nextArenaIdx = (G.arenaIdx + 1) % ARENAS.length;
+          /* V4.7: revanche fica no mapa escolhido pelo host até
+             ele trocar no lobby — nada de rodízio automático.
+             versusNextIdx segue neste mapa durante a partida. */
+          G.nextArenaIdx = versusMapIdx();
           versusNextIdx = G.arenaIdx;
           sel.arena = matchArena;
           setupVersus();
@@ -10730,7 +10939,7 @@
       /* revanche automática do versus: na tela de resultado, o
          botão conta 5 segundos (número no rótulo + barrinha
          rabiscada esvaziando) e entra sozinho na próxima partida,
-         já no próximo mapa do rodízio. Tocar entra na hora;
+         no mesmo mapa escolhido pelo host. Tocar entra na hora;
          voltar ao lobby, sair da tela ou fechar cancela a
          contagem pra não iniciar partida fantasma. Vale pros dois
          finais: 20 eliminações ou fim dos 10 minutos. */
@@ -10750,16 +10959,21 @@
       function pressAgain(){
         cancelRematchCountdown();
         if (G && G.versus && ROOM.viaServer){
-          /* a revanche é do servidor (5s, próximo mapa): o host
-             pode adiantar pedindo o start; o convidado só espera
-             a partida abrir sozinha na tela dele */
+          /* a revanche é do servidor (5s, mesmo mapa escolhido):
+             o host pode adiantar pedindo o start (reafirmando
+             bots e mapa); o convidado só espera a partida abrir
+             sozinha na tela dele */
           if (!G.over) return;
           if (ROOM.isHost){
             /* revanche adiantada pelo toque: tela cheia no gesto */
             tryEnterFullscreen(true, true);
             ROOM.lastFillBotsSentAt = Date.now();
             srvSend({ type:"setFillBots", fillBots:ROOM.fillBots });
-            srvSend({ type:"start", fillBots:ROOM.fillBots });
+            ROOM.lastMapSentAt = Date.now();
+            srvSend({ type:"setMap", map:versusArena().name,
+                      mapId:versusMapId });
+            srvSend({ type:"start", fillBots:ROOM.fillBots,
+                      map:versusArena().name, mapId:versusMapId });
           }
           else if (matchLoadActive)
             setMatchLoadStatus("Aguardando a revanche do servidor…");
@@ -10785,9 +10999,9 @@
              contagem: a revanche não ganha espera extra */
           if (remaining <= MATCH_LOAD_MIN_MS + 150 && G && G.versus){
             if (!matchLoadActive)
-              showMatchLoad(ARENAS[G.nextArenaIdx != null ? G.nextArenaIdx : 0], "Revanche");
+              showMatchLoad(versusArena(), "Revanche");
             setMatchLoadStatus("Revanche em " + Math.ceil(remaining / 1000) +
-              "… preparando o próximo mapa");
+              "… preparando o mapa");
           }
           var sec = Math.ceil(remaining / 1000);
           if (sec !== shownSec){
@@ -10823,7 +11037,9 @@
         if (G.versus && ROOM.code && ROOM.isHost && !ROOM.viaServer)
           channelSend({ t:"matchEnd", reason:reason || "tempo",
                         board:boardSnapshot(),
-                        nextArenaIdx:(G.arenaIdx + 1) % ARENAS.length });
+                        /* V4.7: revanche no mapa escolhido */
+                        nextArenaIdx:versusMapIdx(),
+                        map:versusArena().name, mapId:versusMapId });
         G.deathReason = reason || "tempo";
         suspendHeldControls();   // dedo guardado pra revanche (B5)
         resetGrapple();
@@ -10907,24 +11123,22 @@
               return (i + 1) + "º " + row.name + " (" + row.kills + " eliminações, " +
                 row.deaths + " quedas)";
             }).join(" • ") + ".";
-          /* a partida terminou (20 eliminações ou fim dos 10 min):
-             o rodízio avança AGORA pro mapa seguinte das 4 arenas,
-             nunca o que acabou de jogar. Revanche, voltar ao lobby
-             e jogar de novo entram todos nesse próximo mapa. */
-          var nextIdx = (G.arenaIdx + 1) % ARENAS.length;
+          /* V4.7: a partida terminou e a revanche fica no mapa
+             escolhido pelo host — só muda se ele trocar nos
+             chips do lobby. Revanche, voltar ao lobby e jogar de
+             novo entram todos nesse mapa. */
+          var nextIdx = versusMapIdx();
           G.nextArenaIdx = nextIdx;
           versusNextIdx = nextIdx;
-          sel.arena = ARENAS[nextIdx];
-          selectArena(sel.arena);
           var nextMap = $("overNextMap");
-          nextMap.innerHTML = "Próximo mapa: " + ARENAS[nextIdx].name +
+          nextMap.innerHTML = "Mapa da revanche: " + ARENAS[nextIdx].name +
             " <small>— entra nele em 5 segundos</small>";
           nextMap.hidden = false;
           setAgainLabel(ROOM.viaServer && !ROOM.isHost
-            ? "Revanche automática do servidor — próximo mapa: " + ARENAS[nextIdx].name
+            ? "Revanche automática do servidor — mapa: " + ARENAS[nextIdx].name
             : ROOM.code && !ROOM.isHost
-            ? "Voltar e aguardar o host — próximo mapa: " + ARENAS[nextIdx].name
-            : "Revanche no próximo mapa: " + ARENAS[nextIdx].name);
+            ? "Voltar e aguardar o host — mapa: " + ARENAS[nextIdx].name
+            : "Revanche no mapa: " + ARENAS[nextIdx].name);
         } else {
           var isRecord = G.score > best;
           if (isRecord) best = G.score;
@@ -10987,7 +11201,7 @@
           if (card) card.scrollTop = 0;
           $("againBtn").focus({ preventScroll:true });
           /* versus: a revanche conta 5 segundos a partir da tela
-             de resultado aberta e entra sozinha no próximo mapa */
+             de resultado aberta e entra sozinha no mesmo mapa */
           if (G.versus) startRematchCountdown();
         }, 550);
       }
@@ -11044,12 +11258,12 @@
         if (G) G.blindUntil = 0;
         updateFlashOverlay();
         syncCrouchUi();
-        /* lobby reflete o mapa da próxima partida do versus já
-           selecionado (o seguinte do rodízio, se a partida acabou;
-           o mesmo, se saiu no meio) — voltar não reseta o rodízio */
-        if (sel.mode === "amigos" && versusNextIdx != null){
-          selectArena(ARENAS[versusNextIdx]);
-        }
+        /* lobby reflete o mapa escolhido do versus nos chips da
+           sala (fica até o host trocar) e o mapa do Jogar
+           sozinho como estava — voltar não reseta nada */
+        versusNextIdx = versusMapIdx();
+        selectArena(sel.arena);
+        renderVersusMapPicker();
         renderRoom();
         updateSummary();
         if (ROOM.localHost && ROOM.code && ROOM.phase === "lobby")
@@ -11297,6 +11511,7 @@
            caminho (servidor online, local e direto) e nasce
            desligada em toda sala nova. Convidado só vê a
            escolha do host — o interruptor dele fica travado. */
+        renderVersusMapPicker();
         var fb = $("fillBotsBtn");
         fb.setAttribute("aria-pressed", ROOM.fillBots ? "true" : "false");
         fb.textContent = "Completar com bots";
@@ -11541,6 +11756,9 @@
       function broadcastRoster(){
         channelSend({ t:"roster", players:ROOM.players, ping:ROOM.ping,
                       hostId:ROOM.myId, fillBots:ROOM.fillBots,
+                      /* V4.7 direto: mapa escolhido pelo host vai
+                         no roster; convidado acende o chip dele */
+                      map:versusArena().name, mapId:versusMapId,
                       inMatch:!!(G && G.versus && gameVisible() && !G.over) });
       }
       function destroyPeer(){
@@ -11731,7 +11949,7 @@
       }
       /* ---------- servidor dedicado (caminho principal) ----------
          Sala, bots, dano, vida/regeneração, placar, relógio,
-         mapa/rodízio, respawn, granada/flash e revanche são do
+         mapa escolhido pelo host, respawn, granada/flash e revanche são do
          servidor (WebSocket + JSON, ver PROTOCOLO.md dele). A
          conexão direta entre aparelhos (PeerJS + abas do mesmo
          aparelho) continua como reserva automática: se o
@@ -12658,6 +12876,26 @@
         });
       }
 
+      /* ===== V4.7 PROTOCOLO DO MAPA (servidor online/local) =====
+         O host escolhe o mapa nos chips do lobby; a partida e a
+         revanche ficam nele até o host trocar (sem rodízio).
+         Cliente -> servidor:
+           create { map:"Cantina", mapId:"cantina" }  (pré-escolha)
+           setMap { map, mapId }  só host, no lobby/ended: troca a
+                                  escolha e o servidor rebroadcast
+           start  { fillBots, map, mapId }  reafirma na largada
+         Servidor -> clientes:
+           welcome/room { map, mapId }  escolha vigente da sala
+           started { map, mapId }       mapa da partida que abriu
+           matchEnd { nextMap, nextMapId }  = escolha vigente
+                                  (revanche no mesmo mapa)
+         Servidor valida mapId contra a lista de arenas, ignora
+         setMap de convidado e no meio da partida, e usa a escolha
+         no start e na revanche automática. Cliente antigo/servidor
+         antigo: host reenvia setMap se o room anunciar outro mapa
+         (adoptVersusMap) e a tela sempre joga no mapa do started.
+         Direto (sem servidor): roster { map, mapId } do host,
+         start.match.arena e matchEnd { nextArenaIdx, map, mapId }. */
       function srvSend(obj){
         if (ROOM.ws && ROOM.ws.readyState === 1){
           try{ ROOM.ws.send(JSON.stringify(obj)); }catch(e){}
@@ -12848,7 +13086,8 @@
             ws.send(JSON.stringify(action === "create"
               ? { type:"create", name:myName(),
                   skin:charState.equipped, aguardarSemLimite:true,
-                  fillBots:ROOM.fillBots }
+                  fillBots:ROOM.fillBots,
+                  map:versusArena().name, mapId:versusMapId }
               : { type:"join", code:code, name:myName(),
                   skin:charState.equipped,
                   aguardarSemLimite:true }));
@@ -12895,14 +13134,20 @@
               ROOM.hostId = action === "create" ? msg.id : null;
               ROOM.players = [{ id:msg.id, name:myName(),
                                 host:action === "create", bot:false }];
-              if (action !== "create")
+              if (action !== "create"){
                 adoptFillBots(msg.fillBots);
+                adoptVersusMap(msg.mapId, msg.map);
+              }
               ROOM.ping = {};
               startRoomTimers();
               if (action === "create"){
                 ROOM.lastFillBotsSentAt = Date.now();
                 srvSend({ type:"setFillBots",
                           fillBots:ROOM.fillBots });
+                /* pré-escolha dos chips vale já na sala nova */
+                ROOM.lastMapSentAt = Date.now();
+                srvSend({ type:"setMap", map:versusArena().name,
+                          mapId:versusMapId });
               }
               srvSend({ type:"ping", t:Date.now() });
               renderRoom();
@@ -13177,12 +13422,10 @@
         if (ROOM.phase === "lobby"){
           srvMatchCounted = false; srvWinCounted = false;
         }
-        /* no lobby, o mapa que vale é o do rodízio do servidor */
-        if (ROOM.phase === "lobby" && msg.map &&
-            ARENAS.some(function(a){ return a.name === msg.map; })){
-          versusNextIdx = arenaIdxByName(msg.map);
-          selectArena(ARENAS[versusNextIdx]);
-        }
+        /* V4.7: convidado adota o mapa que o host escolheu (vem
+           no room); host nunca adota outro — reenvia a escolha */
+        if (ROOM.phase === "lobby" || ROOM.phase === "ended")
+          adoptVersusMap(msg.mapId, msg.map);
         renderRoom();
         updateSummary();
         if ($("lobby").hidden !== false) return;
@@ -13252,7 +13495,11 @@
           srvWinCounted = false;
           charAddProgress("online", 1);   // Robô de Papel (servidor)
         }
-        var idx = arenaIdxByName(msg.map);
+        var wireIdx = arenaIdxFromWire(msg.mapId, msg.map);
+        var idx = wireIdx >= 0 ? wireIdx : versusMapIdx();
+        if (ROOM.isHost){
+          if (ARENAS[idx].id !== versusMapId) resendVersusMap();
+        } else setVersusMap(ARENAS[idx].id, false);
         var entries = (Array.isArray(msg.players) ? msg.players : [])
           .filter(function(p){
             return p && typeof p.id === "string" && p.id &&
@@ -13727,8 +13974,11 @@
       function srvMatchEnd(msg){
         ROOM.phase = "ended";
         srvMatchCounted = false;
-        if (typeof msg.nextMap === "string")
-          versusNextIdx = arenaIdxByName(msg.nextMap);
+        /* V4.7: nextMap é a escolha vigente (revanche no mesmo
+           mapa). Convidado adota; host mantém a dele e reafirma
+           pro servidor não girar o rodízio na revanche. */
+        adoptVersusMap(msg.nextMapId, msg.nextMap);
+        versusNextIdx = versusMapIdx();
         if (!G || !G.versus || !gameVisible() || G.over){
           /* fim chegou comigo no lobby: a vitória conta igual
              (uma vez só, mesmo se o evento repetir) */
@@ -14161,6 +14411,7 @@
         } else if (data.t === "roster"){
           if (ROOM.isHost) return;
           adoptFillBots(data.fillBots);
+          adoptVersusMap(data.mapId, data.map);
           ROOM.players = stripBots((Array.isArray(data.players)
             ? data.players.slice(0, MAX_PLAYERS) : [])
             .filter(function(p){
@@ -14258,7 +14509,7 @@
           sel.mode = "amigos";
           sel.diff = ROOM.match.diff;
           sel.arena = cleanArena;
-          versusNextIdx = cleanArenaIdx;
+          setVersusMap(cleanArena.id, false);
           syncModeUi();
           requestStart();
         } else if (data.t === "state" || data.t === "hit" ||
@@ -14303,7 +14554,8 @@
           }
           if (!ROOM.isHost){
             roomNote(ROOM.phase === "ended"
-              ? "A <b>revanche automática</b> do servidor entra já já no próximo mapa — a partida abre sozinha aqui."
+              ? "A <b>revanche automática</b> do servidor entra já já no mapa <b>" +
+                escapeHtml(versusArena().name) + "</b> — a partida abre sozinha aqui."
               : "Só o <b>host</b> começa a partida — a sua tela entra sozinha quando ele tocar em Começar versus.");
             if (gameVisible()) scorePop("só o host recomeça!", true);
             return;
@@ -14322,7 +14574,11 @@
           tryEnterFullscreen(true, true);
           ROOM.lastFillBotsSentAt = Date.now();
           srvSend({ type:"setFillBots", fillBots:ROOM.fillBots });
-          srvSend({ type:"start", fillBots:ROOM.fillBots });
+          ROOM.lastMapSentAt = Date.now();
+          srvSend({ type:"setMap", map:versusArena().name,
+                    mapId:versusMapId });
+          srvSend({ type:"start", fillBots:ROOM.fillBots,
+                    map:versusArena().name, mapId:versusMapId });
           return;
         }
         if (ROOM.code && !ROOM.isHost){
@@ -14350,7 +14606,7 @@
           return;
         }
         ROOM.match = { players:entries, fillBots:ROOM.fillBots,
-                       arena:(versusNextIdx != null ? ARENAS[versusNextIdx] : sel.arena).id,
+                       arena:versusMapId,
                        diff:sel.diff, hostId:ROOM.myId,
                        seed:Math.floor(Math.random() * 1e9) };
         if (ROOM.code && ROOM.isHost) channelSend({ t:"start", match:ROOM.match });
@@ -17074,9 +17330,8 @@
       function showVersusBanner(){
         var b = $("waveBanner");
         b.innerHTML = "Valendo!<small>primeiro a " + VERSUS_KILL_TARGET +
-          " eliminações ou mais em 10:00 • próximo mapa: " +
-          ARENAS[G.nextArenaIdx != null ? G.nextArenaIdx : (G.arenaIdx + 1) % ARENAS.length].name +
-          "</small>";
+          " eliminações ou mais em 10:00 • revanche neste mapa: " +
+          versusArena().name + "</small>";
         b.hidden = false;
         clearTimeout(waveTimeout);
         waveTimeout = setTimeout(function(){ if (!G || !G.deadUntil) b.hidden = true; }, 1700);
@@ -19581,8 +19836,12 @@
         } else if (data.t === "matchEnd"){
           if (!fromHost || ROOM.isHost) return;
           applyBoardSnapshot(data.board);
-          if (finNum(data.nextArenaIdx, 0, ARENAS.length - 1))
-            versusNextIdx = Math.floor(data.nextArenaIdx);
+          /* V4.7: revanche no mapa escolhido pelo host */
+          var endIdx = arenaIdxFromWire(data.mapId, data.map);
+          if (endIdx < 0 &&
+              finNum(data.nextArenaIdx, 0, ARENAS.length - 1))
+            endIdx = Math.floor(data.nextArenaIdx);
+          if (endIdx >= 0) setVersusMap(ARENAS[endIdx].id, false);
           if (!G.over)
             endGame(data.reason === "meta" ? "meta" : "tempo");
         }
@@ -19859,8 +20118,10 @@
       }
       function showMatchLoadForStart(){
         var versusStart = sel.mode === "amigos";
-        var arena = versusStart && versusNextIdx != null
-          ? ARENAS[versusNextIdx] : sel.arena;
+        var arena = versusStart
+          ? (ROOM.match && ROOM.match.arena
+              ? arenaById(ROOM.match.arena) : versusArena())
+          : sel.arena;
         showMatchLoad(arena, matchLoadModeLabel());
       }
       function finishMatchLoad(){
