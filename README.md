@@ -89,6 +89,8 @@ o código. Nada disso custa dinheiro no plano free.
 - `test/teste-salvamento.js` — teste do salvamento por código.
 - `test/teste-login-google.js` — teste do login Google (chaves locais).
 - `test/teste-skin.js` — teste do personagem/skin repassado na sala.
+- `test/teste-edge-cases.js` — casos limite/anti-crash (payloads malformados,
+  sala cheia, rate limit, nome de bot, arma inválida).
 
 Sem senhas nem segredos no código. A porta vem de `process.env.PORT`
 (a hospedagem define sozinha; localmente é 3000).

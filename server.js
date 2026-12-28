@@ -43,6 +43,15 @@ const WEAPONS = {
   escopeta:    { head: 34,  torso: 20, limb: 10, minIntervalMs: 800, pellets: 6 },
 };
 
+// Só arma da tabela oficial: WEAPONS['constructor']/'toString'/etc.
+// são herdados do protótipo do objeto e passariam num teste simples
+// de verdade — o dano viraria undefined, o hp da vítima NaN (null no
+// snapshot) e ela nunca mais morreria. Nome fora da tabela = sem arma.
+function weaponDef(name) {
+  return (typeof name === 'string' &&
+    Object.prototype.hasOwnProperty.call(WEAPONS, name)) ? WEAPONS[name] : null;
+}
+
 const BOT_NAMES = ['Bia', 'Léo', 'Gabi', 'Rafa', 'Mila', 'Theo', 'Nina'];
 const BOT_COLORS = ['#d64541', '#2e86de', '#27ae60', '#8e44ad', '#e67e22', '#16a085', '#c0392b'];
 
@@ -55,7 +64,9 @@ const SKINS = ['aluno', 'borracha', 'lapis', 'robo', 'ninja', 'pirata',
 const BOT_SKINS = SKINS.slice(1); // desbloqueáveis: sala mais viva
 
 function sanitizeSkin(raw) {
-  const s = (raw == null ? '' : String(raw)).toLowerCase().trim();
+  // Só texto: String() num array aninhado milhares de níveis estoura
+  // a pilha (RangeError) — skin que não é texto é inválida = 'aluno'.
+  const s = (typeof raw === 'string' ? raw : '').toLowerCase().trim();
   return SKINS.includes(s) ? s : 'aluno';
 }
 
@@ -752,7 +763,10 @@ function newPlayer(ws, name, skin) {
   return {
     id: 'p' + (nextId++),
     ws: ws || null,
-    name: (name || 'Jogador').toString().slice(0, 16),
+    // Só texto/número: nome em array aninhado milhares de níveis
+    // estourava a pilha no toString() e prendia a conexão no join.
+    name: ((typeof name === 'string' && name) ||
+      typeof name === 'number' ? String(name) : 'Jogador').slice(0, 16),
     bot: !ws,
     skin: sanitizeSkin(skin),
     x: 0, y: 0, z: 0, yaw: 0, pitch: 0,
@@ -776,7 +790,8 @@ function publicPlayer(p) {
     x: finiteRounded(p.x, 2), y: finiteRounded(p.y, 2), z: finiteRounded(p.z, 2),
     yaw: finiteRounded(p.yaw, 3), pitch: finiteRounded(p.pitch, 3),
     crouch: p.crouch, weapon: p.weapon,
-    hp: Math.max(0, Math.round(p.hp)), alive: p.alive,
+    hp: Number.isFinite(p.hp) ? Math.max(0, Math.round(p.hp)) : 0,
+    alive: p.alive,
     kills: p.kills, deaths: p.deaths,
     grenades: p.grenades, flashes: p.flashes,
   };
@@ -890,6 +905,7 @@ function endMatch(room, winner) {
 
 function applyDamage(room, attacker, victim, damage, weapon, zone) {
   if (!victim.alive || room.phase !== 'playing') return;
+  if (!Number.isFinite(damage)) return; // dano NaN deixaria a vítima imortal
   victim.hp -= damage;
   victim.lastDamageAt = Date.now();
   broadcast(room, {
@@ -1105,20 +1121,25 @@ wss.on('connection', (ws) => {
 
       case 'join': {
         if (room) return fail('Você já está numa sala.');
-        const code = (msg.code || '').toString().toUpperCase().trim();
+        const code = (typeof msg.code === 'string' ? msg.code : '')
+          .toUpperCase().trim();
         // Só vira "minha sala" depois de passar nas conferências: se a
         // sala está cheia, o jogador precisa poder tentar outra.
         const target = rooms.get(code);
         if (!target) return fail('Sala não encontrada. Confira o código.');
         const humans = [...target.players.values()].filter(p => !p.bot);
         if (humans.length >= MAX_PLAYERS) return fail('Sala cheia (8 pessoas).');
+        // Monta o jogador ANTES de marcar a sala como minha: se algo
+        // aqui lançasse erro, a conexão ficava presa em "já está numa
+        // sala" sem estar em sala nenhuma.
+        const player = newPlayer(ws, msg.name, msg.skin || msg.personagem);
         room = target;
+        me = player;
         // Se a partida já está rolando com bots, o amigo assume o lugar de um bot.
         if (room.players.size >= MAX_PLAYERS) {
           const bot = [...room.players.values()].find(p => p.bot);
           if (bot) room.players.delete(bot.id);
         }
-        me = newPlayer(ws, msg.name, msg.skin || msg.personagem);
         const s = pickSpawn(room, me);
         me.x = s.x; me.z = s.z;
         room.players.set(me.id, me);
@@ -1157,11 +1178,11 @@ wss.on('connection', (ws) => {
         me.yaw = Number.isFinite(yawRaw) ? yawRaw % (Math.PI * 2) : 0;
         me.pitch = Math.max(-1.2, Math.min(1.2, +msg.pitch || 0));
         me.crouch = !!msg.crouch;
-        if (WEAPONS[msg.weapon]) me.weapon = msg.weapon;
+        if (weaponDef(msg.weapon)) me.weapon = msg.weapon;
         // Troca de personagem no meio da partida (cliente novo manda
         // skin no state); sem o campo (ou vazio), mantém a atual.
         const rawSkin = msg.skin || msg.personagem;
-        if (rawSkin != null && String(rawSkin).trim() !== '')
+        if (typeof rawSkin === 'string' && rawSkin.trim() !== '')
           me.skin = sanitizeSkin(rawSkin);
         break;
       }
@@ -1170,7 +1191,7 @@ wss.on('connection', (ws) => {
         // O cliente informa quem acertou e em que zona; o servidor confere
         // cadência, distância e aplica o dano da tabela oficial.
         if (!room || !me || room.phase !== 'playing' || !me.alive) return;
-        const w = WEAPONS[msg.weapon];
+        const w = weaponDef(msg.weapon);
         if (!w) return;
         if (now - me.lastShotAt < w.minIntervalMs) return; // cadência máxima
         me.lastShotAt = now;
