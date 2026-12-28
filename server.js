@@ -44,13 +44,13 @@ const REMATCH_SECONDS = 5;
 const RESPAWN_SECONDS = 3;
 const REGEN_DELAY_MS = 4000;   // 4s sem dano começa a regenerar
 const REGEN_PER_SECOND = 20;   // 20 pontos por segundo
-// 7 mapas do jogo (mesma ordem/ids das ARENAS do cliente).
+// 8 mapas do jogo (mesma ordem/ids das ARENAS do cliente).
 const MAPS = ['Pátio da Escola', 'Sala de Aula', 'Cantina', 'Biblioteca',
-  'Quadra Coberta', 'Corredor da Escola', 'Telhado'];
-const MAP_IDS = ['patio', 'sala', 'cantina', 'biblioteca', 'quadra', 'corredor', 'telhado'];
+  'Quadra Coberta', 'Corredor da Escola', 'Telhado', 'Farmácia'];
+const MAP_IDS = ['patio', 'sala', 'cantina', 'biblioteca', 'quadra', 'corredor', 'telhado', 'farmacia'];
 const MAP_ALIASES = { patio:0, 'patio da escola':0, sala:1, 'sala de aula':1,
   cantina:2, biblioteca:3, quadra:4, 'quadra coberta':4,
-  corredor:5, 'corredor da escola':5, telhado:6 };
+  corredor:5, 'corredor da escola':5, telhado:6, farmacia:7, 'almoxarifado farmacia':7, almoxarifado:7 };
 const MAP_BOUND = 30;          // mapa de -30..30 nos eixos x/z
 const MAX_SPEED = 14;          // unidades/s (validação leve de movimento)
 // Tetos anti-DoS simples: sem eles, um script abre centenas de salas

@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V4.8";
+      window.CADERNO_VERSION = "V4.9";
     </script>
     <style>
       :root{
@@ -2570,7 +2570,7 @@
          do conteúdo, a descrição truncava e a 3ª etiqueta caía
          pra segunda fileira, escondida na borda. Agora a faixa
          tem altura mínima garantida, as etiquetas ficam numa
-         fileira só (rótulos curtos nos 7 mapas), a descrição é
+         fileira só (rótulos curtos nos 8 mapas), a descrição é
          curta o bastante pra caber e o desenho não é ampliado
          além da caixinha. */
       .preview-strip .preview-scene svg{transform:none}
@@ -2769,7 +2769,7 @@
       #multiplayer.local-hosting #scanLocalBtn{font-size:.8rem}
 
       /* ---------- V4.7: mapa do multiplayer (host escolhe) ----------
-         Fileira única de 7 chips com miniatura + nome dentro da
+         Fileira única de 8 chips com miniatura + nome dentro da
          caixa multiplayer: host toca e troca; convidado só vê o
          escolhido aceso. Compacto pra caber na tela única. */
       .mp-map-block{flex:none;min-width:0}
@@ -2787,7 +2787,7 @@
         overflow:hidden;text-overflow:ellipsis;
       }
       .mp-map-grid{
-        display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;
+        display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;
       }
       .mp-map-chip{
         position:relative;min-width:0;padding:3px 2px 2px;cursor:pointer;
@@ -3798,6 +3798,22 @@
           '<path d="M200 44 v22 M186 66 h28" stroke-width="3"/><circle cx="200" cy="76" r="11" fill="' + YEL + '"/>' +
           '<path d="M140 212 l60-26 60 26 M16 224 h368" stroke-width="2.4"/>',
           "Desenho do corredor da escola, com armários e porta de sala"),
+        farmacia: svgWrap(
+          '<path d="M24 34 h352 v172 H24 Z" fill="#f2fbf6"/>' +
+          '<path d="M360 34 h16 v172 h-16 Z" fill="rgba(255,217,59,.55)"/>' +
+          '<path d="M24 34 h118 v34 H24 M68 34 v34 M104 68 v104 M104 188 v18" stroke-width="2.8"/>' +
+          '<path d="M70 41 h11 v7 h7 v11 h-7 v7 h-11 v-7 h-7 v-11 h7 Z" fill="' + RED + '" stroke="' + RED + '"/>' +
+          '<path d="M152 39 h92 v25 h-92 Z M258 39 h66 v25 h-66 Z" fill="#bfe3ff"/>' +
+          '<path d="M175 39 v25 M198 39 v25 M221 39 v25 M280 39 v25 M302 39 v25" stroke-width="2.2"/>' +
+          '<path d="M36 92 h38 v17 H36 Z M36 124 h38 v17 H36 Z M36 156 h38 v17 H36 Z" fill="#fff"/>' +
+          '<path d="M128 92 h32 v17 h-32 Z M166 92 h32 v17 h-32 Z M128 117 h32 v17 h-32 Z M166 117 h32 v17 h-32 Z" fill="#fff"/>' +
+          '<path d="M224 88 h32 v17 h-32 Z M262 88 h32 v17 h-32 Z M224 113 h32 v17 h-32 Z M262 113 h32 v17 h-32 Z" fill="#fff"/>' +
+          '<path d="M306 84 h26 v15 h-26 Z M306 106 h26 v15 h-26 Z" fill="#fff"/>' +
+          '<path d="M196 152 h17 v17 h-17 Z" fill="' + YEL + '"/>' +
+          '<path d="M318 166 h17 v17 h-17 Z" fill="' + YEL + '"/>' +
+          '<path d="M118 188 h82 v18 h-82 Z M216 188 h66 v18 h-66 Z M296 188 h58 v18 h-58 Z" fill="#cdeeda"/>' +
+          '<path d="M16 222 h368" stroke-width="2.4"/>',
+          "Desenho da planta da farmácia, com geladeiras, mesas, armários e dois pilares"),
         telhado: svgWrap(
           '<path d="M322 30 a26 26 0 1 0 18 44 a32 32 0 1 1-18-44Z" fill="' + YEL + '"/>' +
           '<path d="M52 40 l2.5 6.5 7 .7 -5.3 4.7 1.5 6.9 -5.7-3.5 -5.6 3.6 1.3-7 -5.4-4.6 7-.8 Z" fill="#fff"/>' +
@@ -3842,15 +3858,19 @@
           desc:"Armários e esquinas.",
           meta:["Armários","Esquinas","Pontos +20%"],
           size:0.95, life:1, points:1.2 },
+        { id:"farmacia", name:"Farmácia", short:"Farmácia", tag:"remédio pra mira",
+          desc:"Geladeiras, mesas e pilares.",
+          meta:["Pilares","Geladeiras","Pontos +18%"],
+          size:0.97, life:1, points:1.18 },
         { id:"telhado", name:"Telhado", short:"Telhado", tag:"só pros corajosos",
           desc:"Noite, chaminés e gato vigia.",
           meta:["Somem rápido","Gato vigia","Pontos +40%"],
           size:0.95, life:0.82, points:1.4 }
       ];
-      /* rotação das Ondas: cada onda num ambiente da escola,
-         na ordem, voltando ao começo depois do Telhado */
+      /* rotação das Ondas: cada onda num mapa, na ordem,
+         voltando ao começo depois do Telhado */
       var WAVE_ARENA_IDS = ["patio", "sala", "cantina", "biblioteca",
-                            "quadra", "corredor", "telhado"];
+                            "quadra", "corredor", "farmacia", "telhado"];
       function arenaById(id){
         for (var i = 0; i < ARENAS.length; i++)
           if (ARENAS[i].id === id) return ARENAS[i];
@@ -3859,7 +3879,7 @@
 
       var MODES = {
         solo:  { name:"Solo",  desc:"Poucos bots, calma e mira — ideal pra treinar." },
-        ondas: { name:"Ondas", desc:"Sem tempo: 20 inimigos por onda, chefão da papelaria por último, cada onda num lugar da escola." },
+        ondas: { name:"Ondas", desc:"Sem tempo: 20 inimigos por onda, chefão da papelaria por último, cada onda num mapa." },
         amigos:{ name:"Multiplayer", desc:"Até 8 pessoas, primeiro a 20 eliminações. O host escolhe o mapa." }
       };
       var DIFFS = {
@@ -4186,6 +4206,9 @@
           '<span class="mp-map-name">' +
           (a.id === "biblioteca" ? "Biblio"
            : a.id === "corredor" ? "Corred."
+           : a.id === "farmacia" ? "Farmác."
+           : a.id === "cantina" ? "Cant."
+           : a.id === "telhado" ? "Telh."
            : (a.short || a.name)) + "</span>";
         b.addEventListener("click", function(){
           ensureAudio();
@@ -4985,6 +5008,9 @@
         corredor:   { sky:0xe3ecfa, fog:0xe3ecfa, ground:"#e8eef7", wall:"#eef3fb", accent:0x2c4f9e,
                       hemiSky:0xeaf2ff, hemiGround:0xd8dfeb, hemi:1.0, sun:0xfff2cf, sunI:1.7, sunPos:[14,30,8],
                       skyline:"#a8c8e8", cloud:"#ffffff" },
+        farmacia:   { sky:0xe2f4ec, fog:0xe2f4ec, ground:"#eefaf2", wall:"#f4fbf5", accent:0x1f9d8a,
+                      hemiSky:0xf2fff8, hemiGround:0xd4e8dc, hemi:1.0, sun:0xfff2cf, sunI:1.7, sunPos:[14,30,8],
+                      skyline:"#a8d8c8", cloud:"#ffffff" },
         telhado:    { sky:0x27355f, fog:0x2c3c68, ground:"#4a568a", wall:"#3a4776", accent:0xffd93b,
                       hemiSky:0x8fa8e8, hemiGround:0x2c3358, hemi:0.75, sun:0xbdd2ff, sunI:1.25, sunPos:[-20,26,-12],
                       skyline:"#1d2748", cloud:"#54679c" }
@@ -5746,10 +5772,11 @@
             ctx.fillStyle = "rgba(120,84,40,.35)";
             for (i = 0; i < 130; i++){ ctx.fillRect(Math.random() * w, Math.random() * h, rand(14, 44), 4); }
           } else if (arenaId === "sala" || arenaId === "cantina" ||
-                     arenaId === "corredor"){
+                     arenaId === "corredor" || arenaId === "farmacia"){
             /* piso de lajota da escola */
             var tile = arenaId === "corredor" ? "rgba(92,144,224,.16)"
                      : arenaId === "cantina" ? "rgba(224,123,36,.14)"
+                     : arenaId === "farmacia" ? "rgba(31,157,138,.15)"
                      : "rgba(46,93,79,.13)";
             for (y = 0; y < 8; y++) for (x = 0; x < 8; x++){
               if ((x + y) % 2) continue;
@@ -5766,6 +5793,19 @@
               ctx.setLineDash([42, 30]);
               ctx.beginPath(); ctx.moveTo(w / 2, 30); ctx.lineTo(w / 2, h - 30); ctx.stroke();
               ctx.setLineDash([]);
+            }
+            if (arenaId === "farmacia"){
+              /* salão comprido da planta: faixas no sentido do
+                 comprimento + cruz da farmácia no chão */
+              ctx.strokeStyle = "rgba(31,157,138,.6)"; ctx.lineWidth = 7;
+              ctx.setLineDash([46, 30]);
+              [300, 724].forEach(function(ly){
+                ctx.beginPath(); ctx.moveTo(36, ly); ctx.lineTo(w - 36, ly); ctx.stroke();
+              });
+              ctx.setLineDash([]);
+              ctx.fillStyle = "rgba(214,58,47,.5)";
+              ctx.fillRect(w / 2 - 22, 606, 44, 132);
+              ctx.fillRect(w / 2 - 66, 650, 132, 44);
             }
             if (arenaId === "cantina"){
               ctx.strokeStyle = "rgba(224,123,36,.55)"; ctx.lineWidth = 6;
@@ -5930,6 +5970,45 @@
             ctx.beginPath(); ctx.arc(x + 88, y + 162, 9, 0, Math.PI * 2); ctx.fill();
             inkStroke(ctx, 3); ctx.stroke();
           }
+        });
+      }
+      function signTexture(label, color){
+        return makeTexture(640, 160, function(ctx, w, h){
+          ctx.fillStyle = "#fffdf1"; ctx.fillRect(0, 0, w, h);
+          ruledLines(ctx, w, h, 40, 0.35);
+          ctx.fillStyle = color; ctx.fillRect(0, h - 26, w, 26);
+          ctx.fillStyle = INK;
+          ctx.font = "700 " + (label.length > 12 ? 46 : label.length > 8 ? 56 : 66) +
+                     "px 'Comic Sans MS','Chalkboard SE',cursive";
+          ctx.textAlign = "center";
+          ctx.fillText(label, w / 2, 96);
+          inkStroke(ctx, 9); ctx.strokeRect(5, 5, w - 10, h - 10);
+        });
+      }
+      function fridgeTexture(){
+        return makeTexture(512, 512, function(ctx, w, h){
+          ctx.fillStyle = "#e8f2f8"; ctx.fillRect(0, 0, w, h);
+          hatch(ctx, w, h, 44, 0.08);
+          var cols = ["#d63a2f", "#2e8b57", "#f2b83b", "#2c4f9e", "#e07b24"];
+          for (var door = 0; door < 3; door++){
+            var x = 16 + door * 166;
+            ctx.fillStyle = "#bfe3ff"; ctx.fillRect(x, 26, 148, 420);
+            for (var shelf = 0; shelf < 4; shelf++){
+              var y = 92 + shelf * 104;
+              for (var b = 0; b < 4; b++){
+                ctx.fillStyle = cols[(door + shelf + b) % cols.length];
+                ctx.fillRect(x + 14 + b * 34, y - 52, 22, 52);
+                ctx.fillStyle = "#fffdf1";
+                ctx.fillRect(x + 14 + b * 34, y - 38, 22, 16);
+              }
+              ctx.fillStyle = "rgba(255,255,255,.75)";
+              ctx.fillRect(x + 4, y, 140, 8);
+            }
+            inkStroke(ctx, 7); ctx.strokeRect(x, 26, 148, 420);
+            ctx.fillStyle = INK; ctx.fillRect(x + 128, 210, 10, 92);
+          }
+          ctx.fillStyle = "#1f9d8a"; ctx.fillRect(0, 462, w, 50);
+          inkStroke(ctx, 9); ctx.strokeRect(5, 5, w - 10, h - 10);
         });
       }
       function menuTexture(){
@@ -6343,7 +6422,7 @@
         var theme = THEMES[arena.id];
         var night = arena.id === "telhado";
         var indoor = arena.id === "sala" || arena.id === "cantina" ||
-                     arena.id === "corredor";
+                     arena.id === "corredor" || arena.id === "farmacia";
         scene = new THREE.Scene();
         scene.background = new THREE.Color(theme.sky);
         scene.fog = new THREE.Fog(theme.fog, 34, 95);
@@ -6771,6 +6850,141 @@
           plantPot(18.6, 4.5);
           crate(-13, -17.5, 1.5); crate(13.5, 17.5, 1.5);
           addBox(0, -17.8, 5.5, 1.1, 1.15, accentMat);
+        }
+        else if (arena.id === "farmacia"){
+          /* V4.9 Farmácia/Almoxarifado, da planta da foto: salão
+             retangular comprido (oeste->leste), Casa de Máquinas
+             no canto noroeste, Farmacêutica à esquerda, mesas do
+             CDU no centro, mesas do Almoxarifado à direita,
+             geladeiras na parede de cima, armários na de baixo,
+             parede amarela no fundo leste e os DOIS quadradinhos
+             da planta como pilares-coluna de cobertura. Portas =
+             vãos largos nas divisórias + portas nas paredes.
+             Spawns nos cantos/bordas livres (SPAWN_POINTS). */
+          hangingLamps();
+          var partMat = lambert({ color:0xe9f6ee });
+          var deskMat = lambert({ color:0xf3ead2 });
+          var chairMat2 = lambert({ color:0x1f9d8a });
+          var screenMat = lambert({ color:0x2c4f9e });
+          function partition(x, z, w, d){
+            addBox(x, z, w, d, 4.6, partMat);
+            addBox(x, z, w === 0.7 ? 0.95 : w, d === 0.7 ? 0.95 : d, 0.35,
+              accentMat, { baseY:4.6, collide:false });
+          }
+          function pillar(x, z){
+            /* o quadradinho da planta: coluna quadrada até o teto */
+            addBox(x, z, 1.5, 1.5, 5.15, whiteMat);
+            addBox(x, z, 1.85, 1.85, 0.55, accentMat, { collide:false });
+            addBox(x, z, 1.85, 1.85, 0.4, accentMat,
+              { baseY:4.75, collide:false });
+          }
+          function desk(x, z, dir){
+            /* mesa de trabalho com monitor, teclado e cadeira;
+               dir = lado da cadeira (+1 sul, -1 norte) */
+            addBox(x, z, 2.6, 1.5, 0.92, deskMat);
+            addBox(x, z - dir * 0.42, 1.05, 0.1, 0.66, screenMat,
+              { baseY:0.98, collide:false });
+            addBox(x, z - dir * 0.42, 0.16, 0.3, 0.1, inkMat,
+              { baseY:0.92, collide:false, cast:false });
+            addBox(x, z + dir * 0.28, 0.95, 0.36, 0.06, whiteMat,
+              { baseY:0.92, collide:false, cast:false });
+            addBox(x, z + dir * 1.32, 0.9, 0.9, 0.58, chairMat2);
+            addBox(x, z + dir * 1.72, 0.9, 0.16, 0.62, chairMat2,
+              { baseY:0.58, collide:false });
+          }
+          function deskSide(x, z, dir){
+            /* mesa encostada, cadeira do lado (dir +1 leste) */
+            addBox(x, z, 1.5, 2.6, 0.92, deskMat);
+            addBox(x - dir * 0.42, z, 0.1, 1.05, 0.66, screenMat,
+              { baseY:0.98, collide:false });
+            addBox(x + dir * 0.28, z, 0.36, 0.95, 0.06, whiteMat,
+              { baseY:0.92, collide:false, cast:false });
+            addBox(x + dir * 1.32, z, 0.9, 0.9, 0.58, chairMat2);
+            addBox(x + dir * 1.72, z, 0.16, 0.9, 0.62, chairMat2,
+              { baseY:0.58, collide:false });
+          }
+          /* parede amarela do fundo leste (a da foto) */
+          var yellowWall = new THREE.Mesh(new THREE.PlaneGeometry(30, 5.6),
+            lambert({ color:0xf7d154 }));
+          yellowWall.position.set(21.92, 2.8, 3);
+          yellowWall.rotation.y = -Math.PI / 2;
+          yellowWall.receiveShadow = true;
+          scene.add(yellowWall);
+          solids.push(yellowWall);
+          wallClock(21.9, 4.3, 10, -Math.PI / 2);
+
+          /* Casa de Máquinas: canto noroeste, porta larga pro sul */
+          partition(-17.5, -18, 0.7, 8);
+          partition(-21, -14, 2, 0.7);
+          wallPlane(signTexture("CASA DE MÁQUINAS", "#2c4f9e"),
+            4.8, 1.2, -20.3, 3.7, -13.6, 0);
+          addBox(-20.7, -19.5, 2.2, 3.4, 2.1, lambert({ color:0x8fa3c8 }));
+          addBox(-20.7, -16.2, 2.2, 2.2, 1.5, lambert({ color:0x6f87b0 }));
+          addCylinder(-18.9, -20.6, 0.34, 3.6, inkMat);
+          addCylinder(-18.9, -19.6, 0.26, 3.6, redMat);
+
+          /* Farmacêutica à esquerda: divisória com porta no meio,
+             mesas encostadas na parede oeste */
+          partition(-13.8, -7, 0.7, 12);
+          partition(-13.8, 8, 0.7, 10);
+          wallPlane(signTexture("FARMACÊUTICA", "#1f9d8a"),
+            6.4, 1.6, -21.9, 4.1, 1, Math.PI / 2);
+          deskSide(-20.2, -6, 1); deskSide(-20.2, 0.5, 1);
+          deskSide(-20.2, 7, 1);
+          desk(-17.6, -10.6, 1);
+          addBox(-20.4, 12.6, 2.4, 4.6, 2.6, lambert({ map:booksTexture() }));
+          plantPot(-15.6, 11.8);
+
+          /* parede de cima: prateleiras da Farmácia + geladeiras */
+          wallPlane(signTexture("FARMÁCIA", "#d63a2f"),
+            7.2, 1.8, -7.5, 4.35, -21.9, 0);
+          addBox(-10.5, -20.8, 5.6, 2.2, 3.2, lambert({ map:booksTexture() }));
+          addBox(-4.4, -20.8, 5.6, 2.2, 3.2, lambert({ map:lockerTexture("#bfe8d8") }));
+          var fridgeMat = lambert({ map:fridgeTexture() });
+          addBox(4.8, -20.8, 11.6, 2.2, 3.4, fridgeMat);
+          addBox(15.9, -20.8, 7.4, 2.2, 3.4, fridgeMat);
+          wallPlane(signTexture("GELADEIRAS", "#2c4f9e"),
+            7.2, 1.8, 9.5, 4.35, -21.9, 0);
+
+          /* mesas do CDU no centro + placa na divisória */
+          wallPlane(signTexture("CDU", "#e07b24"),
+            3.2, 1.5, -13.35, 3.5, -3.1, Math.PI / 2);
+          desk(-6.4, -4.6, -1); desk(-3.6, -4.6, -1);
+          desk(-6.4, -1.6, 1);  desk(-3.6, -1.6, 1);
+          deskSide(-0.4, -3.1, 1);
+
+          /* mesas do Almoxarifado à direita (dois blocos) */
+          desk(4.6, -5.2, -1); desk(7.4, -5.2, -1);
+          desk(4.6, -2.2, 1);  desk(7.4, -2.2, 1);
+          deskSide(10.4, -3.7, 1);
+          desk(13.6, -7.6, -1); desk(16.4, -7.6, -1); desk(19.2, -7.6, -1);
+          desk(13.6, -4.6, 1);  desk(16.4, -4.6, 1);  desk(19.2, -4.6, 1);
+          wallPlane(signTexture("ALMOXARIFADO", "#1f9d8a"),
+            8.4, 1.8, 10.5, 4.35, 21.9, Math.PI);
+
+          /* os dois pilares quadradinhos da planta */
+          pillar(0.8, 6.8);
+          pillar(15, 12.2);
+
+          /* parede de baixo: armários compridos com vãos/portas */
+          var cabMat = lambert({ map:lockerTexture("#bfe8d8") });
+          [[-7, 9], [4.5, 10], [15.8, 9.6]].forEach(function(c){
+            addBox(c[0], 20.6, c[1], 1.9, 2.3, cabMat);
+            addBox(c[0] - c[1] / 4, 20.6, 1.15, 0.95, 0.8, whiteMat,
+              { baseY:2.3, collide:false });
+            addBox(c[0] + c[1] / 4, 20.6, 0.95, 0.8, 0.62, redMat,
+              { baseY:2.3, collide:false });
+          });
+          wallPlane(doorTexture("ENTRADA", "#1f9d8a"), 3.2, 5.2, -1.2, 2.6, 21.9, Math.PI);
+          wallPlane(doorTexture("DEPÓSITO", "#2c4f9e"), 3.2, 5.2, 10.2, 2.6, 21.9, Math.PI);
+
+          /* caixas de remédio, extintor e planta nos corredores */
+          crateStack(6.2, 13.6); crateStack(-6.4, 14.6);
+          crate(11.8, 6.4, 1.5); crate(-10.6, 4.6, 1.5);
+          addCylinder(2.6, 6.8, 0.3, 1.05, redMat, { rTop:0.2 });
+          plantPot(-11.8, -11.6);
+          plantPot(19.6, 16.8);
+          addBox(-3.4, 10.8, 5.2, 1.1, 1.12, accentMat);
         }
         else { /* telhado */
           var brickMat = lambert({ map: brickTexture() });
@@ -13057,7 +13271,12 @@
          antigo: host reenvia setMap se o room anunciar outro mapa
          (adoptVersusMap) e a tela sempre joga no mapa do started.
          Direto (sem servidor): roster { map, mapId } do host,
-         start.match.arena e matchEnd { nextArenaIdx, map, mapId }. */
+         start.match.arena e matchEnd { nextArenaIdx, map, mapId }.
+         V4.9: mapa novo mapId "farmacia" (nome "Farmácia") — o
+         servidor online (Render) e o local (APK) precisam incluir
+         "farmacia" na lista de arenas que ele valida, senão o
+         setMap/start da Farmácia é rejeitado e a sala volta pro
+         mapa anterior. O cliente já manda map+mapId em tudo. */
       function srvSend(obj){
         if (ROOM.ws && ROOM.ws.readyState === 1){
           try{ ROOM.ws.send(JSON.stringify(obj)); }catch(e){}
