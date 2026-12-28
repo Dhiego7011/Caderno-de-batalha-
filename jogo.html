@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V4.0";
+      window.CADERNO_VERSION = "V4.1";
     </script>
     <style>
       :root{
@@ -7195,23 +7195,77 @@
           try{ stage.setPointerCapture(ev.pointerId); }catch(e){}
           return;
         }
-        if (ev.button === 2){
+        mouseButtonDown(ev.button, ev);
+      });
+      /* V4.1: o segundo botão do mouse não gera pointerdown/up
+         (eles só disparam na transição sem-botão <-> com-botão),
+         então segurar o direito mirando escondia o esquerdo de
+         atirar, e soltar um com o outro segurado não avisava.
+         mousedown/up disparam por botão: os dois caminhos chamam
+         o mesmo tratador, e a máscara deduplica o primeiro botão
+         (que chega como pointer + mouse). */
+      var mouseButtonsHeld = 0;   // bit 1 = esquerdo, bit 2 = direito
+      var mouseFireHeld = false;  // esquerdo apertado atirando (não só pedindo o lock)
+      function syncAimingFromHolds(){
+        aiming = aimBtnHeld || aimRightHeld ||
+                 !!(keys.ShiftLeft || keys.ShiftRight);
+      }
+      function mouseButtonDown(button, ev){
+        if (button !== 0 && button !== 2) return;
+        var bit = button === 0 ? 1 : 2;
+        if (mouseButtonsHeld & bit) return;
+        mouseButtonsHeld |= bit;
+        if (!playing()) return;
+        ensureAudio();
+        if (button === 2){
           /* botão direito segura a mira (luneta na sniper) */
           aimRightHeld = true;
           if (!aiming && currentWeapon().zoomFov) SFX.scope();
           aiming = true;
+          if (!locked && !dragMode && !isTouch) requestLock();
           return;
         }
-        if (ev.button !== 0) return;
-        if (locked){
+        if (locked || aimRightHeld){
+          /* mirando com o direito, o esquerdo atira na hora
+             (semiautomática um tiro por clique, automática
+             enquanto segurar) — também no modo arrastar, onde
+             o clique solto é olhar e atirar ao soltar */
+          mouseFireHeld = true;
           firing = true; fireSpent = false; fireSuppress = false;
           pullTrigger();
+          if (!locked && !dragMode && !isTouch) requestLock();
         } else if (!dragMode && !isTouch){
           requestLock();
         } else {
           lookPointer = { id:ev.pointerId, x:ev.clientX, y:ev.clientY,
                           t:performance.now(), moved:0, type:"mouse" };
         }
+      }
+      function mouseButtonUp(button){
+        if (button !== 0 && button !== 2) return;
+        var bit = button === 0 ? 1 : 2;
+        if (!(mouseButtonsHeld & bit)) return;
+        mouseButtonsHeld &= ~bit;
+        if (button === 0){
+          /* soltou o esquerdo: para de atirar, a mira do
+             direito (se segurada) continua */
+          if (mouseFireHeld){
+            mouseFireHeld = false;
+            firing = false; fireSpent = false; fireSuppress = false;
+          }
+        } else {
+          /* soltou o direito: desmira sem mexer no gatilho —
+             se o esquerdo segue segurado, a rajada continua */
+          aimRightHeld = false;
+          syncAimingFromHolds();
+        }
+      }
+      stage.addEventListener("mousedown", function(ev){
+        if (playing()) ev.preventDefault();
+        mouseButtonDown(ev.button, ev);
+      });
+      document.addEventListener("mouseup", function(ev){
+        mouseButtonUp(ev.button);
       });
       stage.addEventListener("pointermove", function(ev){
         if (moveJoy.id !== null && ev.pointerId === moveJoy.id){
@@ -7272,14 +7326,9 @@
         if (lookPointer && ev.pointerId === lookPointer.id) lookPointer = null;
       });
       document.addEventListener("pointerup", function(ev){
-        if (ev.pointerType === "mouse" && ev.button === 0 && locked){
-          firing = false; fireSpent = false; fireSuppress = false;
-        }
-        if (ev.pointerType === "mouse" && ev.button === 2){
-          aimRightHeld = false;
-          aiming = aimBtnHeld || aimRightHeld ||
-                   !!(keys.ShiftLeft || keys.ShiftRight);
-        }
+        /* mouse: quem manda é a máscara (mouseup já tratou cada
+           botão; este pointerup do último botão é deduplicado) */
+        if (ev.pointerType === "mouse") mouseButtonUp(ev.button);
         /* soltou fora do palco: a mira arrastada nao fica presa */
         if (lookPointer && ev.pointerId === lookPointer.id)
           lookPointer = null;
@@ -7299,10 +7348,10 @@
         if (lookPointer && ev.pointerId === lookPointer.id)
           lookPointer = null;
         if (ev.pointerType === "mouse"){
+          mouseButtonsHeld = 0; mouseFireHeld = false;
           firing = false; fireSpent = false; fireSuppress = false;
           aimRightHeld = false;
-          aiming = aimBtnHeld ||
-                   !!(keys.ShiftLeft || keys.ShiftRight);
+          syncAimingFromHolds();
         }
       });
       /* captura perdida no meio do arrasto (gesto do sistema,
@@ -7324,7 +7373,10 @@
         lastWheelAt = now;
         cycleWeapon(ev.deltaY > 0 ? 1 : -1);
       }, { passive:false });
-      $("game").addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
+      /* botão direito é mirar: menu de contexto nunca abre na partida */
+      document.addEventListener("contextmenu", function(ev){
+        if (gameVisible()) ev.preventDefault();
+      });
 
       /* joystick de andar flutuante: a base nasce onde o polegar
          esquerdo toca (metade esquerda) e, empurrando além da borda,
@@ -7479,6 +7531,18 @@
           joyUpdateAt(moveJoy.lastX, moveJoy.lastY);
         if (firePointerId !== null){
           fireBtn.classList.add("held");
+          fireSpent = false; fireSuppress = false;
+          firing = true;
+          pullTrigger();
+        }
+        /* mouse segurado através de pausa/morte/revanche volta
+           igual ao dedo: direito ainda mirando, esquerdo ainda
+           atirando, sem precisar soltar e apertar de novo */
+        if (mouseButtonsHeld & 2){
+          aimRightHeld = true;
+          aiming = true;
+        }
+        if (mouseFireHeld && (mouseButtonsHeld & 1)){
           fireSpent = false; fireSuppress = false;
           firing = true;
           pullTrigger();
@@ -7665,6 +7729,7 @@
       window.addEventListener("blur", function(){
         keys = {}; firing = false; aiming = false;
         lookPointer = null; sprintHeld = false;
+        mouseButtonsHeld = 0; mouseFireHeld = false;
         aimRightHeld = false; joyReset();
         if (firePointerId !== null) fireBtnRelease();
         collapseVersusBoard();
