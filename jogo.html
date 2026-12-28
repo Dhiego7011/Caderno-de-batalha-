@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V4.1";
+      window.CADERNO_VERSION = "V4.2";
     </script>
     <style>
       :root{
@@ -4048,56 +4048,67 @@
         { id:"aluno", name:"Aluno", short:"Aluno",
           challenge:"Sempre liberado", counter:null, goal:0,
           shirt:"#2c4f9e", pants:"#24427c", shoe:"#d63a2f",
-          skin:"#f2c49b", accent:"#ffd93b", hat:"#2c4f9e" },
+          skin:"#f2c49b", accent:"#ffd93b", hat:"#2c4f9e",
+          outfit:"camiseta", hair:"curto", hairColor:"#3a2a1c" },
         { id:"borracha", name:"Borracha Chefona", short:"Borracha",
           challenge:"Vencer a onda 3", counter:"ondasVencidas", goal:3,
           shirt:"#f6a8c1", pants:"#2c4f9e", shoe:"#173a7d",
-          skin:"#f9c6d8", accent:"#ffd93b", hat:"#f2b83b" },
+          skin:"#f6c9a0", accent:"#ffd93b", hat:"#f2b83b",
+          outfit:"vestido", hair:"longo", hairColor:"#7a4a21" },
         { id:"lapis", name:"Lápis Dourado", short:"Lápis Dourado",
           challenge:"20 eliminações numa partida",
           counter:"melhorPartida", goal:20,
           shirt:"#f2b83b", pants:"#8a5a33", shoe:"#d63a2f",
-          skin:"#f2c49b", accent:"#f6a8c1", hat:"#e8c39a" },
+          skin:"#e8b088", accent:"#f6a8c1", hat:"#e8c39a",
+          outfit:"terno", hair:"curto", hairColor:"#4a3220" },
         { id:"robo", name:"Robô de Papel", short:"Robô de Papel",
           challenge:"Jogar 3 partidas online",
           counter:"online", goal:3,
           shirt:"#bcd6f5", pants:"#5b7ba8", shoe:"#173a7d",
-          skin:"#dfe9f5", accent:"#d63a2f", hat:"#8fb4dd" },
+          skin:"#c98a5a", accent:"#d63a2f", hat:"#8fb4dd",
+          outfit:"tech", hair:"curto", hairColor:"#141e30"  },
         { id:"ninja", name:"Ninja da Régua", short:"Ninja",
           challenge:"10 headshots no total",
           counter:"headshots", goal:10,
           shirt:"#22304d", pants:"#141e30", shoe:"#0e1626",
-          skin:"#f2c49b", accent:"#d63a2f", hat:"#d63a2f" },
+          skin:"#f2c49b", accent:"#d63a2f", hat:"#d63a2f",
+          outfit:"ninja", hair:"curto", hairColor:"#141e30"  },
         { id:"pirata", name:"Pirata do Caderno", short:"Pirata",
           challenge:"Vencer 5 partidas Versus",
           counter:"versusVitorias", goal:5,
           shirt:"#d63a2f", pants:"#22304d", shoe:"#141e30",
-          skin:"#f2c49b", accent:"#ffd93b", hat:"#141e30" },
+          skin:"#d99a68", accent:"#ffd93b", hat:"#141e30",
+          outfit:"casaco", hair:"longo", hairColor:"#241a12"  },
         { id:"astronauta", name:"Astronauta de Papel", short:"Astronauta",
           challenge:"Usar o gancho 30 vezes",
           counter:"ganchos", goal:30,
           shirt:"#f4f6f8", pants:"#dfe9f5", shoe:"#d63a2f",
-          skin:"#f2c49b", accent:"#2c4f9e", hat:"#9fd0ff" },
+          skin:"#8a5a3b", accent:"#2c4f9e", hat:"#9fd0ff",
+          outfit:"espacial", hair:"curto", hairColor:"#2c1e12"  },
         { id:"mago", name:"Mago da Cola", short:"Mago da Cola",
           challenge:"Eliminar 5 com granada",
           counter:"granadaKills", goal:5,
           shirt:"#7b3fa0", pants:"#4a2570", shoe:"#2c1545",
-          skin:"#f2c49b", accent:"#ffd93b", hat:"#5b2d85" },
+          skin:"#e8b088", accent:"#ffd93b", hat:"#5b2d85",
+          outfit:"manto", hair:"branco", hairColor:"#f4f6f8"  },
         { id:"roboflash", name:"Robô Flash", short:"Robô Flash",
           challenge:"Cegar 10 inimigos com flash",
           counter:"flashCegou", goal:10,
           shirt:"#fff3cf", pants:"#f2b83b", shoe:"#173a7d",
-          skin:"#fff8e6", accent:"#ffd93b", hat:"#ffd93b" },
+          skin:"#6e4525", accent:"#ffd93b", hat:"#ffd93b",
+          outfit:"moletom", hair:"cacheado", hairColor:"#141e30"  },
         { id:"atleta", name:"Atleta da Quadra", short:"Atleta",
           challenge:"Pulo duplo 50 vezes",
           counter:"pulosDuplos", goal:50,
           shirt:"#2e8b57", pants:"#173a7d", shoe:"#ffffff",
-          skin:"#c98a5a", accent:"#ffd93b", hat:"#2e8b57" },
+          skin:"#c98a5a", accent:"#ffd93b", hat:"#2e8b57",
+          outfit:"esporte", hair:"coque", hairColor:"#141e30"  },
         { id:"gigante", name:"Caderno Gigante", short:"Caderno Gigante",
           challenge:"Chegar à onda 8",
           counter:"maiorOnda", goal:8,
           shirt:"#fffdf1", pants:"#2c4f9e", shoe:"#d63a2f",
-          skin:"#f2c49b", accent:"#d63a2f", hat:"#2c4f9e" }
+          skin:"#f2c49b", accent:"#d63a2f", hat:"#2c4f9e",
+          outfit:"uniforme", hair:"penteado", hairColor:"#3a2a1c"  }
       ];
       var CHAR_LOCAL_KEY = "cadernoDeBatalhaPersonagensV1";
       var charState = { equipped:"aluno", unlocked:{ aluno:true },
@@ -4279,105 +4290,162 @@
       }
       /* prévia rabiscada de cada personagem (botão + painel) */
       function charPreviewSvg(def){
+        /* V4.2: prévia humana de caderno — cabeça oval, cabelo,
+           pescoço, tronco com roupa, braços com mão, pernas e
+           tênis; o acessório de cada personagem continua */
         var ink = INK;
-        var extra = "", behind = "";
-        if (def.id === "aluno"){
-          extra = '<path d="M27 20 q13-13 26 0 l7 2 q-20 5-40 0 Z" fill="' +
-            def.hat + '"/>';
-        } else if (def.id === "borracha"){
-          extra = '<path d="M29 13 l3-8 5 6 3-9 4 9 5-6 3 8 Z" fill="' +
-            def.hat + '"/>' +
-            '<rect x="24" y="57" width="32" height="7" fill="#2c4f9e"/>';
-        } else if (def.id === "lapis"){
-          extra = '<path d="M29 14 L40 1 L51 14 Z" fill="' + def.hat + '"/>' +
-            '<path d="M37 5 L40 1 L43 5 L40 9 Z" fill="#173a7d"/>' +
-            '<rect x="27" y="13" width="26" height="6" fill="' +
-            def.accent + '"/>';
-        } else if (def.id === "robo"){
-          extra = '<path d="M40 11 V3"/><circle cx="40" cy="3" r="3.4" fill="' +
-            def.accent + '"/>' +
-            '<rect x="23" y="18" width="5" height="10" fill="' + def.hat + '"/>' +
-            '<rect x="52" y="18" width="5" height="10" fill="' + def.hat + '"/>' +
-            '<rect x="30" y="19" width="20" height="7" rx="3" fill="#173a7d"/>' +
-            '<circle cx="34" cy="50" r="2.6" fill="#d63a2f" stroke="none"/>' +
-            '<circle cx="41" cy="50" r="2.6" fill="#2e8b57" stroke="none"/>' +
-            '<circle cx="48" cy="50" r="2.6" fill="#ffd93b" stroke="none"/>';
-        } else if (def.id === "ninja"){
-          extra = '<rect x="26" y="14" width="28" height="7" fill="' +
-            def.accent + '"/>' +
-            '<path d="M54 16 q9 2 8 12 M54 20 q7 4 5 12" stroke="' +
-            def.accent + '" stroke-width="4"/>' +
-            '<rect x="28" y="27" width="24" height="9" fill="#22304d"/>' +
-            '<rect x="24" y="58" width="32" height="6" fill="' +
-            def.accent + '"/>';
-        } else if (def.id === "pirata"){
-          extra = '<ellipse cx="40" cy="15" rx="19" ry="5" fill="' +
-            def.hat + '"/><path d="M28 15 q2-12 12-12 q10 0 12 12 Z" fill="' +
-            def.hat + '"/>' +
-            '<path d="M30 13 L50 27" stroke="#141e30" stroke-width="3"/>' +
-            '<circle cx="46" cy="23" r="5" fill="#141e30"/>' +
-            '<rect x="24" y="47" width="32" height="5" fill="#fff"/>' +
-            '<rect x="24" y="58" width="32" height="5" fill="#fff"/>';
-        } else if (def.id === "astronauta"){
-          behind = '<rect x="15" y="38" width="9" height="26" rx="3" fill="#bcd6f5"/>' +
-            '<rect x="56" y="38" width="9" height="26" rx="3" fill="#bcd6f5"/>';
-          extra = '<circle cx="40" cy="23" r="17" fill="rgba(159,208,255,.35)"/>' +
-            '<rect x="32" y="46" width="16" height="13" rx="2" fill="#dfe9f5"/>' +
-            '<circle cx="37" cy="51" r="2.2" fill="#d63a2f" stroke="none"/>' +
-            '<circle cx="44" cy="51" r="2.2" fill="#2c4f9e" stroke="none"/>' +
-            '<rect x="24" y="62" width="32" height="5" fill="' +
-            def.accent + '"/>';
-        } else if (def.id === "mago"){
-          extra = '<path d="M40 0 L52 20 L28 20 Z" fill="' + def.hat + '"/>' +
-            '<path d="M40 0 q7 3 6 10" stroke="' + def.hat +
-            '" stroke-width="5"/>' +
-            '<ellipse cx="40" cy="20" rx="18" ry="4.5" fill="' +
-            def.hat + '"/>' +
-            '<path d="M31 31 q9 16 18 0 l-4 15 q-5 5-10 0 Z" fill="#fff"/>' +
-            '<path d="M40 44 l1.8 4 4.2.4 -3.2 2.8 1 4.1 -3.8-2.3 -3.7 2.3 1-4.1 -3.2-2.8 4.2-.4 Z" fill="' +
-            def.accent + '"/>';
-        } else if (def.id === "roboflash"){
-          extra = '<path d="M40 11 V5"/><circle cx="40" cy="4" r="4" fill="' +
-            def.accent + '"/>' +
-            '<rect x="30" y="19" width="20" height="7" rx="3" fill="#173a7d"/>' +
-            '<path d="M43 40 L34 55 h6 L37 68 L49 50 h-7 Z" fill="' +
-            def.accent + '"/>';
-        } else if (def.id === "atleta"){
-          extra = '<rect x="26" y="14" width="28" height="7" fill="' +
-            def.hat + '"/>' +
-            '<rect x="24" y="48" width="32" height="6" fill="#fff"/>' +
-            '<rect x="28" y="74" width="9" height="11" fill="' +
-            def.skin + '"/><rect x="43" y="74" width="9" height="11" fill="' +
-            def.skin + '"/>';
-        } else if (def.id === "gigante"){
-          extra = '<path d="M31 40 v28" stroke="#d63a2f"/>' +
-            '<path d="M27 48 h26 M27 55 h26 M27 62 h20" stroke="#8fb4dd" stroke-width="2"/>' +
-            '<circle cx="24" cy="45" r="3" fill="none"/>' +
-            '<circle cx="24" cy="54" r="3" fill="none"/>' +
-            '<circle cx="24" cy="63" r="3" fill="none"/>';
+        var outfit = def.outfit || "camiseta";
+        var hairC = def.hairColor || "#3a2a1c";
+        var longSleeve = ["moletom","terno","casaco","manto","espacial",
+                          "ninja","tech","uniforme"].indexOf(outfit) >= 0;
+        var bareLegs = ["vestido","manto","esporte"].indexOf(outfit) >= 0;
+        var behind = "", extra = "", hair = "", torsoDetail = "";
+        if (def.id === "astronauta")
+          behind = '<rect x="14" y="38" width="9" height="27" rx="3" fill="#bcd6f5"/>' +
+            '<rect x="57" y="38" width="9" height="27" rx="3" fill="#bcd6f5"/>';
+        if (def.hair === "longo")
+          behind += '<path d="M27 16 q-3 26 2 40 l7 0 q-3-22-1-38 Z" fill="' + hairC + '"/>' +
+            '<path d="M53 16 q3 26-2 40 l-7 0 q3-22 1-38 Z" fill="' + hairC + '"/>';
+        /* cabelo */
+        if (def.hair === "cacheado"){
+          hair = [30,36,42,48,33,45].map(function(cx,i){
+            return '<circle cx="' + cx + '" cy="' + (13 + (i % 2) * 4) +
+              '" r="6" fill="' + hairC + '"/>';
+          }).join("");
+        } else if (def.hair === "coque"){
+          hair = '<circle cx="40" cy="6" r="6" fill="' + hairC + '"/>' +
+            '<path d="M28 22 q0-14 12-14 q12 0 12 14 q-6-7-12-7 q-6 0-12 7 Z" fill="' + hairC + '"/>';
+        } else if (def.hair === "penteado"){
+          hair = '<path d="M28 23 q-1-15 13-15 q13 0 11 13 q-8-8-15-6 q-6 1-9 8 Z" fill="' + hairC + '"/>';
+        } else if (def.hair === "branco"){
+          hair = '<path d="M28 18 q-3 14 2 24 l5-2 q-3-12-2-20 Z" fill="' + hairC + '"/>' +
+            '<path d="M52 18 q3 14-2 24 l-5-2 q3-12 2-20 Z" fill="' + hairC + '"/>';
+        } else if (def.hair === "longo"){
+          hair = '<path d="M27 24 q-2-16 13-16 q15 0 13 16 q-4-9-13-9 q-9 0-13 9 Z" fill="' + hairC + '"/>';
+        } else {
+          hair = '<path d="M28 22 q0-14 12-14 q12 0 12 14 q-5-6-12-6 q-7 0-12 6 Z" fill="' + hairC + '"/>';
         }
-        var head = (def.id === "robo" || def.id === "roboflash")
-          ? '<rect x="27" y="11" width="26" height="26" rx="5" fill="' +
-            def.skin + '"/>'
-          : '<circle cx="40" cy="24" r="13" fill="' + def.skin + '"/>';
-        var face = (def.id === "robo" || def.id === "roboflash")
-          ? '<path d="M34 32 q6 4 12 0"/>'
-          : '<circle cx="35" cy="23" r="1.7" fill="' + ink +
-            '" stroke="none"/><circle cx="45" cy="23" r="1.7" fill="' +
-            ink + '" stroke="none"/><path d="M35 29 q5 4 10 0"/>';
+        /* detalhe da roupa no tronco */
+        if (outfit === "camiseta"){
+          torsoDetail = '<path d="M40 46 l2.2 4.6 5 .6 -3.7 3.4 1 4.9 -4.5-2.5 -4.4 2.5 1-4.9 -3.7-3.4 5-.6 Z" fill="' +
+            def.accent + '"/>';
+        } else if (outfit === "moletom"){
+          torsoDetail = '<path d="M33 40 q7 6 14 0" stroke="' + def.accent + '" stroke-width="3"/>' +
+            '<path d="M36 43 v7 M44 43 v7" stroke="#fff" stroke-width="2.4"/>' +
+            '<rect x="32" y="56" width="16" height="8" rx="2" fill="none"/>';
+        } else if (outfit === "terno" || outfit === "uniforme" || outfit === "casaco"){
+          torsoDetail = '<path d="M34 39 L40 52 L46 39 L44 64 L36 64 Z" fill="#fffdf1"/>' +
+            '<path d="M38.4 42 h3.2 l1 4 -2.6 12 -2.6-12 Z" fill="' + def.accent + '"/>' +
+            '<path d="M29 40 L36 64 M51 40 L44 64"/>' +
+            '<circle cx="31" cy="55" r="1.8" fill="' + def.accent + '" stroke="none"/>' +
+            '<circle cx="49" cy="55" r="1.8" fill="' + def.accent + '" stroke="none"/>';
+          if (def.id === "gigante")
+            torsoDetail += '<path d="M29 47 h6 M29 53 h6 M45 47 h6 M45 53 h6" stroke="#8fb4dd" stroke-width="2"/>';
+        } else if (outfit === "vestido"){
+          torsoDetail = '<rect x="28" y="52" width="24" height="6" fill="' + def.accent + '"/>' +
+            '<circle cx="35" cy="46" r="2" fill="#fff" stroke="none"/>' +
+            '<circle cx="45" cy="48" r="2" fill="#fff" stroke="none"/>';
+        } else if (outfit === "esporte"){
+          torsoDetail = '<rect x="27" y="48" width="26" height="6" fill="#fff"/>' +
+            '<path d="M40 42 l2 4.2 4.6.6 -3.4 3.1 .9 4.5 -4.1-2.3 -4 2.3 .9-4.5 -3.4-3.1 4.6-.6 Z" fill="' +
+            def.accent + '"/>';
+        } else if (outfit === "ninja"){
+          torsoDetail = '<path d="M28 42 L52 60" stroke="' + def.accent + '" stroke-width="5"/>' +
+            '<rect x="27" y="59" width="26" height="5" fill="' + def.accent + '"/>';
+        } else if (outfit === "manto"){
+          torsoDetail = '<path d="M40 46 l2.2 4.6 5 .6 -3.7 3.4 1 4.9 -4.5-2.5 -4.4 2.5 1-4.9 -3.7-3.4 5-.6 Z" fill="' +
+            def.accent + '"/><rect x="27" y="59" width="26" height="5" fill="' + def.accent + '"/>';
+        } else if (outfit === "espacial"){
+          torsoDetail = '<rect x="32" y="45" width="16" height="14" rx="2" fill="#dfe9f5"/>' +
+            '<circle cx="37" cy="50" r="2.2" fill="#d63a2f" stroke="none"/>' +
+            '<circle cx="44" cy="50" r="2.2" fill="#2c4f9e" stroke="none"/>' +
+            '<rect x="27" y="61" width="26" height="5" fill="' + def.accent + '"/>';
+        } else if (outfit === "tech"){
+          torsoDetail = '<path d="M40 40 v24" stroke="' + def.accent + '" stroke-width="3"/>' +
+            '<circle cx="34" cy="49" r="2.6" fill="#d63a2f" stroke="none"/>' +
+            '<circle cx="46" cy="49" r="2.6" fill="#2e8b57" stroke="none"/>' +
+            '<circle cx="34" cy="57" r="2.6" fill="#ffd93b" stroke="none"/>' +
+            '<circle cx="46" cy="57" r="2.6" fill="#2c4f9e" stroke="none"/>';
+        }
+        /* acessório de cada personagem */
+        if (def.id === "aluno" || def.id === "gigante"){
+          extra = '<path d="M28 15 q12-10 24 0 l8 3 q-20 5-40 0 Z" fill="' + def.hat + '"/>';
+        } else if (def.id === "borracha"){
+          extra = '<path d="M29 11 l3-8 5 6 3-9 4 9 5-6 3 8 Z" fill="' + def.hat + '"/>';
+        } else if (def.id === "lapis"){
+          extra = '<path d="M29 13 L40 0 L51 13 Z" fill="' + def.hat + '"/>' +
+            '<path d="M37 4 L40 0 L43 4 L40 8 Z" fill="#173a7d"/>' +
+            '<rect x="27" y="12" width="26" height="6" fill="' + def.accent + '"/>';
+        } else if (def.id === "robo" || def.id === "roboflash"){
+          extra = '<path d="M40 9 V3"/><circle cx="40" cy="3" r="3.4" fill="' + def.accent + '"/>' +
+            '<rect x="29" y="17" width="22" height="7" rx="3.5" fill="#173a7d"/>' +
+            '<path d="M32 20.5 h16" stroke="#9fd0ff" stroke-width="2.4"/>';
+          if (def.id === "roboflash")
+            extra += '<path d="M43 42 L35 55 h5.5 L38 66 L49 50 h-6.5 Z" fill="' + def.accent + '"/>';
+        } else if (def.id === "ninja"){
+          extra = '<rect x="27" y="12" width="26" height="7" fill="' + def.accent + '"/>' +
+            '<path d="M53 14 q9 2 8 12 M53 18 q7 4 5 12" stroke="' + def.accent + '" stroke-width="4"/>' +
+            '<path d="M29 27 q11 5 22 0 l-1 9 q-10 4-20 0 Z" fill="#22304d"/>';
+        } else if (def.id === "pirata"){
+          extra = '<ellipse cx="40" cy="13" rx="19" ry="5" fill="' + def.hat + '"/>' +
+            '<path d="M28 13 q2-12 12-12 q10 0 12 12 Z" fill="' + def.hat + '"/>' +
+            '<path d="M30 12 L50 25" stroke="#141e30" stroke-width="3"/>' +
+            '<circle cx="46" cy="21" r="5" fill="#141e30"/>' +
+            '<path d="M31 31 q9 9 18 0 l-3 8 q-6 4-12 0 Z" fill="#241a12"/>';
+        } else if (def.id === "astronauta"){
+          extra = '<circle cx="40" cy="22" r="17" fill="rgba(159,208,255,.32)"/>';
+        } else if (def.id === "mago"){
+          extra = '<path d="M40 0 L52 18 L28 18 Z" fill="' + def.hat + '"/>' +
+            '<ellipse cx="40" cy="18" rx="18" ry="4.5" fill="' + def.hat + '"/>' +
+            '<path d="M31 29 q9 15 18 0 l-4 15 q-5 5-10 0 Z" fill="#fff"/>';
+        } else if (def.id === "atleta"){
+          extra = '<rect x="27" y="12" width="26" height="7" fill="' + def.hat + '"/>';
+        }
+        var legs = bareLegs
+          ? '<path d="M31 64 h8 l-1 21 h-7 Z" fill="' + def.skin + '"/>' +
+            '<path d="M42 64 h8 l1 21 h-7 Z" fill="' + def.skin + '"/>'
+          : '<path d="M29 62 h10 l-1 23 h-8 Z" fill="' + def.pants + '"/>' +
+            '<path d="M42 62 h10 l-1 23 h-8 Z" fill="' + def.pants + '"/>';
+        if (outfit === "esporte")
+          legs = '<rect x="28" y="60" width="11" height="13" fill="' + def.pants + '"/>' +
+            '<rect x="42" y="60" width="11" height="13" fill="' + def.pants + '"/>' +
+            '<path d="M31 72 h7 l-1 13 h-6 Z" fill="' + def.skin + '"/>' +
+            '<path d="M43 72 h7 l1 13 h-6 Z" fill="' + def.skin + '"/>';
+        var skirt = outfit === "vestido"
+          ? '<path d="M29 52 L51 52 L58 74 L22 74 Z" fill="' + def.shirt + '"/>'
+          : outfit === "manto"
+          ? '<path d="M28 58 L52 58 L57 78 L23 78 Z" fill="' + def.shirt + '"/>' : "";
+        var armTop = longSleeve ? def.shirt : def.shirt;
+        var armLow = longSleeve ? def.shirt : def.skin;
+        if (outfit === "esporte" || outfit === "vestido") armTop = def.skin;
         return '<svg viewBox="0 0 80 96" aria-hidden="true">' +
           '<g fill="none" stroke="' + ink + '" stroke-width="2.6" ' +
           'stroke-linecap="round" stroke-linejoin="round">' + behind +
-          '<path d="M26 44 L15 59" stroke="' + def.shirt +
-          '" stroke-width="8"/><path d="M54 44 L65 59" stroke="' +
-          def.shirt + '" stroke-width="8"/>' +
-          '<rect x="28" y="66" width="9" height="19" fill="' +
-          def.pants + '"/><rect x="43" y="66" width="9" height="19" fill="' +
-          def.pants + '"/>' +
-          '<rect x="24" y="38" width="32" height="32" rx="5" fill="' +
-          def.shirt + '"/>' + head + face + extra +
-          '<path d="M25 88 h14 M41 88 h14" stroke="' + def.shoe +
-          '" stroke-width="6"/></g></svg>';
+          legs +
+          '<path d="M24 88 q7-4 14 0 l0 4 l-14 0 Z" fill="' + def.shoe + '"/>' +
+          '<path d="M42 88 q7-4 14 0 l0 4 l-14 0 Z" fill="' + def.shoe + '"/>' +
+          '<path d="M28 43 L18 56" stroke="' + armTop + '" stroke-width="8"/>' +
+          '<path d="M52 43 L62 56" stroke="' + armTop + '" stroke-width="8"/>' +
+          '<path d="M18 56 L15 67" stroke="' + armLow + '" stroke-width="6.5"/>' +
+          '<path d="M62 56 L65 67" stroke="' + armLow + '" stroke-width="6.5"/>' +
+          '<circle cx="15" cy="69" r="3.6" fill="' + def.skin + '"/>' +
+          '<circle cx="65" cy="69" r="3.6" fill="' + def.skin + '"/>' +
+          '<path d="M28 39 Q40 35 52 39 L51 64 Q40 68 29 64 Z" fill="' + def.shirt + '"/>' +
+          skirt + torsoDetail +
+          '<rect x="36" y="32" width="8" height="9" fill="' + def.skin + '"/>' +
+          '<circle cx="28.5" cy="23" r="2.6" fill="' + def.skin + '"/>' +
+          '<circle cx="51.5" cy="23" r="2.6" fill="' + def.skin + '"/>' +
+          '<ellipse cx="40" cy="22" rx="11.5" ry="13.5" fill="' + def.skin + '"/>' +
+          hair +
+          '<path d="M32 19 q3-2 6 0 M42 19 q3-2 6 0" stroke-width="2"/>' +
+          '<ellipse cx="35" cy="23" rx="2.6" ry="3" fill="#fff"/>' +
+          '<ellipse cx="45" cy="23" rx="2.6" ry="3" fill="#fff"/>' +
+          '<circle cx="35" cy="23" r="1.4" fill="' + ink + '" stroke="none"/>' +
+          '<circle cx="45" cy="23" r="1.4" fill="' + ink + '" stroke="none"/>' +
+          '<path d="M40.8 24 q1.6 3-.6 4.4" stroke-width="1.8"/>' +
+          '<path d="M36 31 q4 3 8 0" stroke="#b03a30"/>' +
+          extra +
+          '</g></svg>';
       }
       var CHAR_LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
         '<g fill="none" stroke="#173a7d" stroke-width="2.4" ' +
@@ -14170,19 +14238,36 @@
       var faceTexCache = null, starTexCache = null;
       function faceTexture(){
         if (faceTexCache) return faceTexCache;
-        faceTexCache = makeTexture(256, 224, function(ctx){
+        /* V4.2: rosto humano rabiscado — sobrancelha, olho com
+           branco/íris, nariz e boca de caneta */
+        faceTexCache = makeTexture(256, 256, function(ctx){
           ctx.lineCap = "round"; ctx.lineJoin = "round";
-          ctx.fillStyle = INK;
-          ctx.beginPath(); ctx.arc(88, 92, 11, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(168, 92, 11, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#fff";
-          ctx.beginPath(); ctx.arc(92, 88, 3.6, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(172, 88, 3.6, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = INK; ctx.lineWidth = 9;
-          ctx.beginPath(); ctx.arc(128, 118, 34, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke();
-          ctx.fillStyle = "rgba(214,58,47,.5)";
-          ctx.beginPath(); ctx.arc(52, 130, 17, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(204, 130, 17, 0, Math.PI * 2); ctx.fill();
+          /* sobrancelhas */
+          inkStroke(ctx, 10);
+          ctx.beginPath(); ctx.moveTo(46, 66); ctx.quadraticCurveTo(82, 50, 114, 62); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(142, 62); ctx.quadraticCurveTo(174, 50, 210, 66); ctx.stroke();
+          /* olhos amendoados com íris e brilho */
+          [82, 174].forEach(function(cx){
+            ctx.fillStyle = "#fffdf1";
+            ctx.beginPath(); ctx.ellipse(cx, 104, 32, 23, 0, 0, Math.PI * 2); ctx.fill();
+            inkStroke(ctx, 7); ctx.stroke();
+            ctx.fillStyle = "#2c4f9e";
+            ctx.beginPath(); ctx.arc(cx, 105, 14, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = INK;
+            ctx.beginPath(); ctx.arc(cx, 105, 7, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#fff";
+            ctx.beginPath(); ctx.arc(cx + 4, 100, 3.4, 0, Math.PI * 2); ctx.fill();
+          });
+          /* nariz desenhado + boca */
+          inkStroke(ctx, 8);
+          ctx.beginPath(); ctx.moveTo(130, 112);
+          ctx.quadraticCurveTo(140, 140, 126, 148); ctx.stroke();
+          ctx.strokeStyle = "#b03a30"; ctx.lineWidth = 11;
+          ctx.beginPath(); ctx.moveTo(92, 184);
+          ctx.quadraticCurveTo(128, 208, 164, 184); ctx.stroke();
+          ctx.fillStyle = "rgba(246,168,193,.45)";
+          ctx.beginPath(); ctx.ellipse(48, 152, 20, 12, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(208, 152, 20, 12, 0, 0, Math.PI * 2); ctx.fill();
         });
         faceTexCache.userData.shared = true;
         return faceTexCache;
@@ -14208,214 +14293,542 @@
          Aluno mantém a cor do jogador; os outros têm corpo,
          cabeça e acessório próprios — mesmo tamanho/caixa de
          acerto pra ninguém ganhar vantagem */
+      /* V4.2: textura de rabisco por tecido (cache compartilhado):
+         hachura de caneta, listras, xadrez, jeans, risca de giz
+         e bolinhas — tingida pela cor da roupa, custo zero por
+         personagem depois da primeira */
+      var charPatternCache = {};
+      function charPatternTexture(kind){
+        if (charPatternCache[kind]) return charPatternCache[kind];
+        var tex = makeTexture(128, 128, function(ctx, w, h){
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = "rgba(23,58,125,.20)"; ctx.lineWidth = 2;
+          ctx.lineCap = "round";
+          var i;
+          if (kind === "listras"){
+            for (i = 8; i < w; i += 22){
+              ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + 3, h); ctx.stroke();
+            }
+          } else if (kind === "xadrez"){
+            for (i = 0; i < w; i += 26){
+              ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke();
+            }
+          } else if (kind === "jeans"){
+            ctx.strokeStyle = "rgba(23,58,125,.26)";
+            for (i = -h; i < w; i += 9){
+              ctx.beginPath(); ctx.moveTo(i, h); ctx.lineTo(i + h * 0.5, 0); ctx.stroke();
+            }
+            ctx.strokeStyle = "rgba(255,217,59,.55)"; ctx.lineWidth = 2.4;
+            ctx.setLineDash([7, 6]);
+            ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(10, h); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(w - 10, 0); ctx.lineTo(w - 10, h); ctx.stroke();
+            ctx.setLineDash([]);
+          } else if (kind === "risca"){
+            ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 2.4;
+            for (i = 10; i < w; i += 20){
+              ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke();
+            }
+            hatch(ctx, w, h, 15, 0.10);
+          } else if (kind === "bolinhas"){
+            ctx.fillStyle = "rgba(255,255,255,.75)";
+            for (var y = 14; y < h; y += 30)
+              for (var x = 14; x < w; x += 30){
+                ctx.beginPath();
+                ctx.arc(x + ((y / 30) % 2) * 13, y, 4.6, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            hatch(ctx, w, h, 17, 0.08);
+          } else if (kind === "circuito"){
+            ctx.strokeStyle = "rgba(23,58,125,.34)"; ctx.lineWidth = 2.6;
+            for (i = 16; i < w; i += 34){
+              ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 52);
+              ctx.lineTo(i + 18, 52); ctx.lineTo(i + 18, h); ctx.stroke();
+              ctx.fillStyle = "rgba(23,58,125,.4)";
+              ctx.beginPath(); ctx.arc(i, 30, 3.6, 0, Math.PI * 2); ctx.fill();
+            }
+          } else {
+            hatch(ctx, w, h, 13, 0.13);
+          }
+          /* papel: linhas de caderno bem fraquinhas por cima */
+          ruledLines(ctx, w, h, 26, 0.16);
+        });
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.userData.shared = true;
+        charPatternCache[kind] = tex;
+        return tex;
+      }
+      /* V4.2: quem veste "Aluno" (bots e amigos sem desbloqueável)
+         ganha um figurino por vaga, do simples ao sofisticado —
+         camiseta+jeans, moletom, uniforme, jaqueta, terno com
+         gravata, vestido, camisa social e esporte — com tom de
+         pele e cabelo próprios. A cor do jogador continua sendo
+         a cor principal da roupa. */
+      var ALUNO_VARIANTS = [
+        { outfit:"camiseta", hair:"curto",    hairColor:"#3a2a1c",
+          skin:"#f2c49b", pants:"#24427c", shoe:"#d63a2f", accent:"#ffd93b" },
+        { outfit:"moletom",  hair:"cacheado", hairColor:"#141e30",
+          skin:"#8a5a3b", pants:"#22304d", shoe:"#ffffff", accent:"#ffd93b" },
+        { outfit:"uniforme", hair:"coque",    hairColor:"#141e30",
+          skin:"#c98a5a", pants:"#24427c", shoe:"#141e30", accent:"#d63a2f" },
+        { outfit:"jaqueta",  hair:"curto",    hairColor:"#141e30",
+          skin:"#e8b088", pants:"#1c2738", shoe:"#ffffff", accent:"#ffd93b" },
+        { outfit:"terno",    hair:"penteado", hairColor:"#4a3220",
+          skin:"#f2c49b", pants:"#2b2f38", shoe:"#141e30", accent:"#d63a2f" },
+        { outfit:"vestido",  hair:"longo",    hairColor:"#5b3a1e",
+          skin:"#f6c9a0", pants:"#f6c9a0", shoe:"#173a7d", accent:"#ffd93b" },
+        { outfit:"social",   hair:"curto",    hairColor:"#b8863b",
+          skin:"#f2c49b", pants:"#8a7a5a", shoe:"#5b3a1e", accent:"#2c4f9e" },
+        { outfit:"esporte",  hair:"coque",    hairColor:"#141e30",
+          skin:"#6e4525", pants:"#173a7d", shoe:"#ffffff", accent:"#ffd93b" }
+      ];
+      /* V4.2: personagem humano desenhado no caderno — proporções
+         de gente (cabeça oval com rosto/cabelo/orelhas/nariz,
+         pescoço, tronco afunilado com roupa de verdade, braços
+         com cotovelo e mão com dedos, pernas com joelho, tênis
+         com sola e cadarço), mesma altura, mesma caixa de acerto
+         e mesmas juntas de sempre: andar/correr/pular/agachar/
+         mirar continuam coerentes e leves pro celular. */
       function buildCharacter(colorIdx, skinId){
         var def = charDef(skinId || "aluno");
-        function hex(s){ return parseInt(String(s).slice(1), 16); }
+        function hex(s2){ return parseInt(String(s2).slice(1), 16); }
+        var variant = def.id === "aluno"
+          ? ALUNO_VARIANTS[((colorIdx % 8) + 8) % 8] : null;
+        var outfit = variant ? variant.outfit : (def.outfit || "camiseta");
+        var hairStyle = variant ? variant.hair : (def.hair || "curto");
+        var hairHex = hex(variant ? variant.hairColor
+                                  : (def.hairColor || "#3a2a1c"));
         var shirtHex = def.id === "aluno"
           ? hex(PLAYER_COLORS[colorIdx] || PLAYER_COLORS[0])
           : hex(def.shirt);
-        var shirtMat = lambert({ color:shirtHex });
-        var skinMat = lambert({ color:hex(def.skin) });
-        var pantsMat = lambert({ color:hex(def.pants) });
-        var shoeMat = lambert({ color:hex(def.shoe) });
-        var accentMat = lambert({ color:hex(def.accent) });
+        var pattern = { camiseta:"hachura", moletom:"hachura",
+          uniforme:"xadrez", jaqueta:"jeans", terno:"risca",
+          vestido:"bolinhas", social:"listras", esporte:"listras",
+          tech:"circuito", ninja:"hachura", casaco:"hachura",
+          espacial:"hachura", manto:"bolinhas" }[outfit] || "hachura";
+        var pantsPattern = outfit === "terno" || outfit === "social"
+          ? "risca" : "jeans";
+        var shirtMat = lambert({ color:shirtHex,
+                                 map:charPatternTexture(pattern) });
+        var skinMat = lambert({ color:hex(variant ? variant.skin : def.skin) });
+        var pantsMat = lambert({
+          color:hex(variant ? variant.pants : def.pants),
+          map:charPatternTexture(pantsPattern) });
+        var shoeMat = lambert({ color:hex(variant ? variant.shoe : def.shoe) });
+        var accentMat = lambert({ color:hex(variant ? variant.accent
+                                                     : def.accent) });
         var hatMat = lambert({ color:hex(def.hat) });
+        var hairMat = lambert({ color:hairHex });
         var inkMat = lambert({ color:0x173a7d });
         var goldMat = lambert({ color:0xf2b83b });
-        var whiteMat = lambert({ color:0xffffff });
+        var whiteMat = lambert({ color:0xfffdf1,
+                                 map:charPatternTexture("hachura") });
         var darkMat = lambert({ color:0x141e30 });
         var flashMats = [shirtMat, skinMat, pantsMat, accentMat];
-        function part(geo, mat, x, y, z, parent, edges){
+        function part(geo, mat, x, y, z, parent, edges, shadow){
           var mesh = new THREE.Mesh(geo, mat);
           mesh.position.set(x, y, z);
-          mesh.castShadow = true;
-          if (edges) addEdges(mesh, 0.55);
+          mesh.castShadow = shadow !== false;
+          if (edges) addEdges(mesh, 0.5);
           parent.add(mesh);
           return mesh;
         }
-        var rig = new THREE.Group();          // gira pra direção do corpo
-        var body = new THREE.Group();         // quique/inclinação da passada
+        function box(w, h, d, mat, x, y, z, parent, edges, shadow){
+          return part(new THREE.BoxGeometry(w, h, d), mat, x, y, z,
+                      parent, edges, shadow);
+        }
+        function ball(r, mat, x, y, z, parent, sx, sy, sz){
+          var m = part(new THREE.SphereGeometry(r, 14, 11), mat,
+                       x, y, z, parent, false, false);
+          if (sx) m.scale.set(sx, sy || 1, sz || 1);
+          return m;
+        }
+        function cyl(rt, rb, h, mat, x, y, z, parent, seg, shadow){
+          return part(new THREE.CylinderGeometry(rt, rb, h, seg || 12),
+                      mat, x, y, z, parent, false, shadow);
+        }
+        var rig = new THREE.Group();
+        var body = new THREE.Group();
         rig.add(body);
-        /* tronco (Caderno Gigante é folha larga; Mago tem saia) */
-        var torsoW = def.id === "gigante" ? 0.72 : 0.62;
-        part(new THREE.BoxGeometry(torsoW, 0.66, 0.34), shirtMat, 0, 1.14, 0, body, true);
-        part(new THREE.BoxGeometry(torsoW + 0.02, 0.1, 0.36),
-             def.id === "aluno" ? inkMat : accentMat, 0, 0.84, 0, body, false);
-        if (def.id === "aluno" || def.id === "mago" || def.id === "atleta"){
-          [0.176, -0.176].forEach(function(z){
-            var star = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.36),
-              new THREE.MeshBasicMaterial({ map:starTexture(), transparent:true }));
-            star.position.set(0, 1.16, z);
+        var openCoat = outfit === "jaqueta" || outfit === "terno" ||
+                       outfit === "casaco" || outfit === "uniforme";
+        var dressLike = outfit === "vestido" || outfit === "manto";
+        var shorts = outfit === "esporte";
+        /* ----- tronco com roupa ----- */
+        var torso = cyl(0.275, 0.215, 0.58, shirtMat,
+                        0, 1.15, 0, body, 14);
+        torso.scale.z = 0.66;
+        var chest = ball(0.27, shirtMat,
+                         0, 1.4, 0, body, 1.06, 0.55, 0.66);
+        chest.castShadow = true;
+        var pelvis = cyl(0.225, 0.2, 0.24,
+                         dressLike ? shirtMat : pantsMat, 0, 0.9, 0, body, 14);
+        pelvis.scale.z = 0.7;
+        if (openCoat){
+          /* casaco/blazer aberto: lapelas, camisa, gravata, botões */
+          box(0.22, 0.52, 0.035, whiteMat, 0, 1.16, 0.16, body, false, false);
+          [-1, 1].forEach(function(sd){
+            var panel = box(0.21, 0.54, 0.045, shirtMat,
+                            sd * 0.155, 1.15, 0.145, body, true);
+            panel.rotation.z = -sd * 0.1;
+            panel.rotation.y = sd * 0.32;
+            var lapel = box(0.09, 0.3, 0.03, shirtMat,
+                            sd * 0.1, 1.3, 0.175, body, false, false);
+            lapel.rotation.z = sd * 0.42;
+            ball(0.028, outfit === "casaco" ? goldMat : accentMat,
+                 sd * 0.21, 1.02, 0.155, body);
+            ball(0.028, outfit === "casaco" ? goldMat : accentMat,
+                 sd * 0.225, 1.18, 0.14, body);
+          });
+          var back = box(0.5, 0.56, 0.05, shirtMat, 0, 1.15, -0.155, body, true);
+          back.rotation.x = 0.04;
+          if (outfit !== "jaqueta"){
+            box(0.07, 0.09, 0.035, accentMat, 0, 1.4, 0.185, body, false, false);
+            var tie = box(0.085, 0.34, 0.025, accentMat, 0, 1.18, 0.19,
+                          body, false, false);
+            tie.rotation.x = 0.05;
+            var tieTip = part(new THREE.ConeGeometry(0.045, 0.1, 4),
+                              accentMat, 0, 0.98, 0.19, body, false, false);
+            tieTip.rotation.x = Math.PI;
+            tieTip.scale.z = 0.4;
+          } else {
+            box(0.035, 0.5, 0.03, accentMat, 0, 1.16, 0.185, body, false, false);
+            box(0.16, 0.1, 0.03, shirtMat, -0.16, 0.98, 0.16, body, true, false);
+            box(0.16, 0.1, 0.03, shirtMat, 0.16, 0.98, 0.16, body, true, false);
+          }
+          if (outfit === "terno")
+            box(0.09, 0.05, 0.02, whiteMat, 0.2, 1.32, 0.17, body, false, false);
+          if (outfit === "casaco"){
+            [-1, 1].forEach(function(sd){
+              var tail = box(0.2, 0.42, 0.04, shirtMat,
+                             sd * 0.13, 0.72, -0.19, body, true);
+              tail.rotation.x = 0.14;
+              box(0.2, 0.045, 0.045, goldMat, sd * 0.13, 0.53, -0.22,
+                  body, false, false);
+            });
+          }
+          if (def.id === "gigante"){
+            [0.185, -0.185].forEach(function(z){
+              [1.3, 1.18, 1.06].forEach(function(y){
+                box(0.34, 0.022, 0.012, lambert({ color:0x8fb4dd }),
+                    0, y, z, body, false, false);
+              });
+              box(0.022, 0.42, 0.012, accentMat, -0.14, 1.16, z,
+                  body, false, false);
+            });
+          }
+        }
+        /* gola / colarinho */
+        var collar = cyl(0.13, 0.16, 0.09,
+                         outfit === "camiseta" || outfit === "moletom"
+                           ? accentMat : shirtMat,
+                         0, 1.455, 0, body, 12, false);
+        collar.scale.z = 0.82;
+        if (outfit === "camiseta" || outfit === "esporte"){
+          [0.185, -0.185].forEach(function(z){
+            var star = new THREE.Mesh(new THREE.PlaneGeometry(0.27, 0.27),
+              new THREE.MeshBasicMaterial({ map:starTexture(),
+                                            transparent:true }));
+            star.position.set(0, 1.18, z);
             if (z < 0) star.rotation.y = Math.PI;
             body.add(star);
           });
-        }
-        /* cabeça: robôs têm cabeça de caixa, resto esfera */
-        var boxyHead = def.id === "robo" || def.id === "roboflash";
-        if (boxyHead)
-          part(new THREE.BoxGeometry(0.54, 0.54, 0.5), skinMat, 0, 1.7, 0, body, true);
-        else
-          part(new THREE.SphereGeometry(0.3, 20, 15), skinMat, 0, 1.7, 0, body, false);
-        var face = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.4),
-          new THREE.MeshBasicMaterial({ map:faceTexture(), transparent:true }));
-        face.position.set(0, 1.68, boxyHead ? 0.256 : 0.285);
-        body.add(face);
-        /* acessório desenhado de cada personagem */
-        if (def.id === "aluno"){
-          var cap = part(new THREE.SphereGeometry(0.325, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.52),
-            shirtMat, 0, 1.79, 0, body, false);
-          cap.scale.y = 0.72;
-          part(new THREE.BoxGeometry(0.46, 0.05, 0.3), shirtMat, 0, 1.81, 0.34, body, true);
-        } else if (def.id === "borracha"){
-          /* coroa de chefona + faixa azul da borracha */
-          part(new THREE.CylinderGeometry(0.24, 0.27, 0.14, 14), goldMat, 0, 2.0, 0, body, true);
-          [-0.16, 0, 0.16].forEach(function(x){
-            part(new THREE.ConeGeometry(0.09, 0.24, 8), goldMat, x, 2.16, 0, body, false);
+          box(0.46, 0.06, 0.3, accentMat, 0, 0.9, 0, body, false, false);
+        } else if (outfit === "moletom"){
+          var hood = ball(0.17, shirtMat, 0, 1.47, -0.14, body, 1.05, 0.8, 0.7);
+          hood.castShadow = true;
+          box(0.3, 0.16, 0.05, shirtMat, 0, 0.98, 0.16, body, true, false);
+          [-0.06, 0.06].forEach(function(x){
+            var cord = cyl(0.014, 0.014, 0.2, whiteMat, x, 1.3, 0.19,
+                           body, 6, false);
+            cord.rotation.x = 0.1;
+            ball(0.025, accentMat, x, 1.19, 0.2, body);
           });
-          part(new THREE.BoxGeometry(0.64, 0.2, 0.36), inkMat, 0, 0.98, 0, body, false);
-        } else if (def.id === "lapis"){
-          /* ponta de lápis de madeira com grafite + borrachinha */
-          part(new THREE.ConeGeometry(0.3, 0.52, 16), hatMat, 0, 2.12, 0, body, false);
-          part(new THREE.ConeGeometry(0.11, 0.22, 12), darkMat, 0, 2.36, 0, body, false);
-          var eraserBand = part(new THREE.CylinderGeometry(0.315, 0.315, 0.13, 16),
-            accentMat, 0, 1.88, 0, body, false);
-          eraserBand.scale.z = 0.92;
-        } else if (def.id === "robo" || def.id === "roboflash"){
-          /* antena (bolinha / lâmpada), visor e orelhas */
-          part(new THREE.CylinderGeometry(0.025, 0.025, 0.3, 8), inkMat, 0, 2.1, 0, body, false);
-          var bulb = part(new THREE.SphereGeometry(
-            def.id === "roboflash" ? 0.13 : 0.09, 14, 11),
-            accentMat, 0, 2.3, 0, body, false);
-          if (def.id === "roboflash")
-            bulb.material = lambert({ color:0xffd93b,
-              emissive:0xffd93b, emissiveIntensity:0.85 });
-          part(new THREE.BoxGeometry(0.44, 0.16, 0.05), darkMat, 0, 1.76, 0.26, body, false);
-          [-1, 1].forEach(function(sd){
-            var ear = part(new THREE.CylinderGeometry(0.1, 0.1, 0.07, 12),
-              hatMat, sd * 0.3, 1.7, 0, body, false);
-            ear.rotation.z = Math.PI / 2;
-          });
-          if (def.id === "robo"){
-            [[-0.14, 0xd63a2f], [0, 0x2e8b57], [0.14, 0xffd93b]]
-              .forEach(function(b){
-                var btn = part(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 12),
-                  lambert({ color:b[1] }), b[0], 1.22, 0.18, body, false);
-                btn.rotation.x = Math.PI / 2;
-              });
-          } else {
-            /* raio no peito, frente e costas */
-            [0.185, -0.185].forEach(function(z){
-              var boltA = part(new THREE.BoxGeometry(0.13, 0.42, 0.03),
-                accentMat, 0.03, 1.24, z, body, false);
+          if (def.id === "roboflash"){
+            [0.19, -0.19].forEach(function(z){
+              var boltA = box(0.11, 0.34, 0.025, accentMat, 0.03, 1.26, z,
+                              body, false, false);
               boltA.rotation.z = 0.42;
-              var boltB = part(new THREE.BoxGeometry(0.13, 0.36, 0.03),
-                accentMat, -0.05, 0.98, z, body, false);
+              var boltB = box(0.11, 0.3, 0.025, accentMat, -0.04, 1.04, z,
+                              body, false, false);
               boltB.rotation.z = 0.42;
             });
           }
-        } else if (def.id === "ninja"){
-          /* faixa vermelha com pontas + máscara */
-          var band = part(new THREE.CylinderGeometry(0.315, 0.315, 0.14, 16),
-            accentMat, 0, 1.88, 0, body, false);
-          band.scale.z = 0.94;
-          [-0.08, 0.08].forEach(function(x){
-            var tail = part(new THREE.BoxGeometry(0.09, 0.42, 0.03),
-              accentMat, x, 1.66, -0.32, body, false);
-            tail.rotation.x = 0.35;
+        } else if (outfit === "social"){
+          [1.32, 1.2, 1.08].forEach(function(y){
+            ball(0.024, whiteMat, 0, y, 0.185, body);
           });
-          part(new THREE.BoxGeometry(0.46, 0.2, 0.06), shirtMat, 0, 1.56, 0.26, body, false);
-        } else if (def.id === "pirata"){
-          /* chapéu de aba larga, tapa-olho e listras */
-          part(new THREE.CylinderGeometry(0.46, 0.48, 0.06, 18), darkMat, 0, 1.94, 0, body, true);
-          part(new THREE.SphereGeometry(0.3, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
-            darkMat, 0, 1.94, 0, body, false);
-          part(new THREE.SphereGeometry(0.09, 12, 9), darkMat, 0.13, 1.72, 0.27, body, false);
-          var strap = part(new THREE.BoxGeometry(0.55, 0.05, 0.03),
-            darkMat, 0, 1.82, 0.26, body, false);
-          strap.rotation.z = -0.5;
-          [1.28, 1.02].forEach(function(y){
-            part(new THREE.BoxGeometry(0.63, 0.11, 0.35), whiteMat, 0, y, 0, body, false);
+          box(0.13, 0.11, 0.03, shirtMat, -0.15, 1.26, 0.165, body, true, false);
+          box(0.05, 0.5, 0.02, whiteMat, 0, 1.16, 0.178, body, false, false);
+        } else if (outfit === "ninja"){
+          var strap = box(0.62, 0.11, 0.04, accentMat, 0, 1.18, 0.16,
+                          body, false, false);
+          strap.rotation.z = 0.55;
+          var strapB = box(0.62, 0.11, 0.04, accentMat, 0, 1.18, -0.16,
+                           body, false, false);
+          strapB.rotation.z = -0.55;
+        } else if (outfit === "tech"){
+          box(0.04, 0.52, 0.03, accentMat, 0, 1.15, 0.185, body, false, false);
+          [[-0.13, 0xd63a2f], [0.13, 0x2e8b57],
+           [-0.13, 0xffd93b], [0.13, 0x2c4f9e]].forEach(function(b, i){
+            var btn = cyl(0.042, 0.042, 0.035, lambert({ color:b[1] }),
+                          b[0], i < 2 ? 1.26 : 1.1, 0.175, body, 10, false);
+            btn.rotation.x = Math.PI / 2;
           });
-          var earring = part(new THREE.TorusGeometry(0.06, 0.018, 8, 16),
-            goldMat, -0.3, 1.58, 0, body, false);
-          earring.rotation.y = Math.PI / 2;
-        } else if (def.id === "astronauta"){
-          /* capacete de vidro, mochila e painel no peito */
-          var helmet = new THREE.Mesh(new THREE.SphereGeometry(0.39, 20, 15),
-            lambert({ color:0x9fd0ff, transparent:true, opacity:0.32,
-                      depthWrite:false }));
-          helmet.position.set(0, 1.72, 0);
-          body.add(helmet);
-          part(new THREE.BoxGeometry(0.5, 0.62, 0.24),
-               lambert({ color:0xbcd6f5 }), 0, 1.16, -0.3, body, true);
-          part(new THREE.BoxGeometry(0.34, 0.3, 0.05),
-               lambert({ color:0xdfe9f5 }), 0, 1.2, 0.19, body, true);
-          [[-0.08, 0xd63a2f], [0.08, 0x2c4f9e]].forEach(function(b){
-            var btn2 = part(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 12),
-              lambert({ color:b[1] }), b[0], 1.24, 0.22, body, false);
+        } else if (outfit === "espacial"){
+          box(0.46, 0.56, 0.2, lambert({ color:0xbcd6f5 }),
+              0, 1.16, -0.26, body, true);
+          box(0.3, 0.26, 0.05, lambert({ color:0xdfe9f5 }),
+              0, 1.2, 0.175, body, true, false);
+          [[-0.07, 0xd63a2f], [0.07, 0x2c4f9e]].forEach(function(b){
+            var btn2 = cyl(0.04, 0.04, 0.04, lambert({ color:b[1] }),
+                           b[0], 1.24, 0.21, body, 10, false);
             btn2.rotation.x = Math.PI / 2;
           });
-        } else if (def.id === "mago"){
-          /* chapéu pontudo torto, barba branca e saia do manto */
-          part(new THREE.CylinderGeometry(0.44, 0.46, 0.06, 18), hatMat, 0, 1.92, 0, body, true);
-          var wizardHat = part(new THREE.ConeGeometry(0.32, 0.72, 16),
-            hatMat, 0.04, 2.28, 0, body, false);
-          wizardHat.rotation.z = -0.16;
-          var beard = part(new THREE.ConeGeometry(0.22, 0.52, 14),
-            whiteMat, 0, 1.34, 0.2, body, false);
-          beard.rotation.x = Math.PI;
-          beard.scale.z = 0.55;
-          part(new THREE.CylinderGeometry(0.34, 0.48, 0.34, 16),
-               shirtMat, 0, 0.82, 0, body, false);
-        } else if (def.id === "atleta"){
-          /* faixa na cabeça e listra da camisa */
-          var sweat = part(new THREE.CylinderGeometry(0.315, 0.315, 0.13, 16),
-            hatMat, 0, 1.88, 0, body, false);
-          sweat.scale.z = 0.94;
-          part(new THREE.BoxGeometry(0.63, 0.12, 0.35), whiteMat, 0, 1.2, 0, body, false);
-        } else if (def.id === "gigante"){
-          /* folha de caderno: linhas, margem e espiral */
-          [0.176, -0.176].forEach(function(z){
-            [1.34, 1.2, 1.06].forEach(function(y){
-              part(new THREE.BoxGeometry(0.58, 0.025, 0.012),
-                   lambert({ color:0x8fb4dd }), 0.03, y, z, body, false);
-            });
-            part(new THREE.BoxGeometry(0.025, 0.6, 0.012),
-                 accentMat, -0.22, 1.14, z, body, false);
-          });
-          [1.36, 1.18, 1.0].forEach(function(y){
-            var ring = part(new THREE.TorusGeometry(0.07, 0.018, 8, 16),
-              inkMat, -0.38, y, 0, body, false);
-            ring.rotation.y = Math.PI / 2;
-          });
-          var coverCap = part(new THREE.SphereGeometry(0.325, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.52),
-            hatMat, 0, 1.79, 0, body, false);
-          coverCap.scale.y = 0.72;
-          part(new THREE.BoxGeometry(0.46, 0.05, 0.3), hatMat, 0, 1.81, 0.34, body, true);
+          box(0.44, 0.07, 0.32, accentMat, 0, 0.94, 0, body, false, false);
         }
-        /* braços com ombro articulado; o direito segura a arma */
+        /* cinto com fivela / faixa da saia */
+        if (!dressLike && outfit !== "espacial"){
+          var belt = cyl(0.235, 0.225, 0.075,
+                         outfit === "ninja" ? accentMat : darkMat,
+                         0, 0.965, 0, body, 14, false);
+          belt.scale.z = 0.7;
+          box(0.1, 0.06, 0.03, goldMat, 0, 0.965, 0.165, body, false, false);
+        }
+        if (dressLike){
+          var skirt = cyl(0.24, outfit === "manto" ? 0.42 : 0.38,
+                          outfit === "manto" ? 0.5 : 0.42, shirtMat,
+                          0, outfit === "manto" ? 0.72 : 0.78, 0, body, 16);
+          skirt.scale.z = 0.78;
+          var sash = cyl(0.235, 0.225, 0.09, accentMat, 0, 0.98, 0,
+                         body, 14, false);
+          sash.scale.z = 0.72;
+          if (outfit === "manto"){
+            var star2 = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24),
+              new THREE.MeshBasicMaterial({ map:starTexture(),
+                                            transparent:true }));
+            star2.position.set(0, 1.2, 0.19);
+            body.add(star2);
+          }
+        }
+        /* ----- pescoço e cabeça humana ----- */
+        cyl(0.075, 0.09, 0.18, skinMat, 0, 1.47, 0, body, 10, false);
+        var headBall = ball(0.26, skinMat, 0, 1.71, 0, body, 0.78, 0.94, 0.86);
+        headBall.castShadow = true;
+        ball(0.09, skinMat, 0, 1.55, 0.06, body, 0.85, 0.7, 0.8); // queixo
+        [-1, 1].forEach(function(sd){
+          ball(0.05, skinMat, sd * 0.2, 1.7, 0, body, 0.45, 0.8, 0.65);
+        });
+        var nose = ball(0.04, skinMat, 0, 1.665, 0.215, body, 0.75, 1.05, 0.8);
+        nose.castShadow = false;
+        var face = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.36),
+          new THREE.MeshBasicMaterial({ map:faceTexture(),
+                                        transparent:true }));
+        face.position.set(0, 1.71, 0.212);
+        body.add(face);
+        /* cabelo desenhado */
+        function hairCap(y, z, sy){
+          var cap = part(new THREE.SphereGeometry(0.27, 16, 10, 0,
+                         Math.PI * 2, 0, Math.PI * 0.46),
+                         hairMat, 0, y || 1.76, z || -0.02, body, false, false);
+          cap.scale.set(0.82, sy || 0.92, 0.9);
+          return cap;
+        }
+        if (hairStyle === "cacheado"){
+          [[-0.13,1.9,0.05],[0,1.96,0.03],[0.13,1.9,0.05],
+           [-0.17,1.8,-0.04],[0.17,1.8,-0.04],[0,1.9,-0.13],
+           [-0.09,1.94,-0.08],[0.09,1.94,-0.08]].forEach(function(p2){
+            ball(0.085, hairMat, p2[0], p2[1], p2[2], body);
+          });
+        } else if (hairStyle === "longo"){
+          hairCap();
+          var backHair = ball(0.24, hairMat, 0, 1.52, -0.16, body,
+                              0.88, 1.45, 0.5);
+          backHair.castShadow = true;
+          [-1, 1].forEach(function(sd){
+            ball(0.11, hairMat, sd * 0.185, 1.58, -0.03, body,
+                 0.55, 1.7, 0.8);
+          });
+        } else if (hairStyle === "coque"){
+          hairCap(1.77, -0.02, 0.85);
+          ball(0.095, hairMat, 0, 1.99, -0.1, body);
+          var tail = cyl(0.04, 0.065, 0.34, hairMat, 0, 1.8, -0.22,
+                         body, 8, false);
+          tail.rotation.x = 0.25;
+        } else if (hairStyle === "penteado"){
+          var swept = hairCap(1.76, -0.03, 0.82);
+          swept.rotation.z = -0.1;
+          var fringe = box(0.3, 0.07, 0.06, hairMat, 0.04, 1.87, 0.16,
+                           body, false, false);
+          fringe.rotation.z = -0.18;
+        } else if (hairStyle === "branco"){
+          [-1, 1].forEach(function(sd){
+            ball(0.1, hairMat, sd * 0.19, 1.72, -0.05, body, 0.5, 1.5, 0.8);
+          });
+        } else {
+          hairCap();
+          [-0.1, 0, 0.1].forEach(function(x, i){
+            var spike = part(new THREE.ConeGeometry(0.055, 0.16, 7),
+                             hairMat, x, 1.97, -0.02 + (i % 2) * 0.04,
+                             body, false, false);
+            spike.rotation.z = -x * 1.6;
+          });
+        }
+        /* barba do pirata e do mago */
+        if (def.id === "pirata" || def.id === "mago"){
+          var beardMat = def.id === "mago" ? whiteMat : hairMat;
+          var beard = part(new THREE.ConeGeometry(0.15, 0.42, 12),
+                           beardMat, 0, 1.42, 0.13, body, false, false);
+          beard.rotation.x = Math.PI - 0.18;
+          beard.scale.z = 0.55;
+          ball(0.07, beardMat, 0, 1.6, 0.19, body, 1.5, 0.55, 0.6);
+        }
+        /* ----- acessório de cada personagem ----- */
+        if (variant && outfit === "camiseta" || def.id === "gigante"){
+          var capTop = part(new THREE.SphereGeometry(0.28, 16, 9, 0,
+                            Math.PI * 2, 0, Math.PI * 0.46),
+                            def.id === "gigante" ? hatMat : shirtMat,
+                            0, 1.8, -0.01, body, false, false);
+          capTop.scale.set(0.84, 0.8, 0.92);
+          var brim = box(0.34, 0.035, 0.24,
+                         def.id === "gigante" ? hatMat : shirtMat,
+                         0, 1.85, 0.3, body, true, false);
+          brim.rotation.x = 0.1;
+        } else if (def.id === "borracha"){
+          cyl(0.17, 0.19, 0.11, goldMat, 0, 1.99, 0, body, 12, false);
+          [-0.12, 0, 0.12].forEach(function(x){
+            part(new THREE.ConeGeometry(0.06, 0.18, 7), goldMat,
+                 x, 2.11, 0, body, false, false);
+          });
+          ball(0.04, accentMat, 0, 1.99, 0.18, body);
+        } else if (def.id === "lapis"){
+          part(new THREE.ConeGeometry(0.21, 0.4, 14), hatMat,
+               0, 2.1, 0, body, false, false);
+          part(new THREE.ConeGeometry(0.08, 0.17, 10), darkMat,
+               0, 2.32, 0, body, false, false);
+          var eraserBand = cyl(0.22, 0.22, 0.1, accentMat, 0, 1.9, 0,
+                               body, 14, false);
+          eraserBand.scale.z = 0.9;
+        } else if (def.id === "robo" || def.id === "roboflash"){
+          cyl(0.018, 0.018, 0.2, inkMat, 0, 2.04, -0.04, body, 6, false);
+          var bulb = ball(def.id === "roboflash" ? 0.085 : 0.06,
+                          accentMat, 0, 2.17, -0.04, body);
+          if (def.id === "roboflash")
+            bulb.material = lambert({ color:0xffd93b, emissive:0xffd93b,
+                                      emissiveIntensity:0.85 });
+          box(0.34, 0.1, 0.04, darkMat, 0, 1.76, 0.2, body, false, false);
+          box(0.28, 0.03, 0.045, lambert({ color:0x9fd0ff }),
+              0, 1.76, 0.205, body, false, false);
+          [-1, 1].forEach(function(sd){
+            var earCup = cyl(0.075, 0.075, 0.05, hatMat,
+                             sd * 0.22, 1.7, 0, body, 10, false);
+            earCup.rotation.z = Math.PI / 2;
+          });
+        } else if (def.id === "ninja"){
+          var band = cyl(0.225, 0.225, 0.11, accentMat, 0, 1.86, 0,
+                         body, 14, false);
+          band.scale.z = 0.9;
+          [-0.06, 0.06].forEach(function(x){
+            var tail2 = box(0.07, 0.36, 0.025, accentMat, x, 1.66, -0.24,
+                            body, false, false);
+            tail2.rotation.x = 0.35;
+          });
+          var mask = box(0.32, 0.17, 0.05, shirtMat, 0, 1.585, 0.185,
+                         body, false, false);
+          mask.rotation.x = 0.12;
+        } else if (def.id === "pirata"){
+          cyl(0.38, 0.4, 0.045, darkMat, 0, 1.92, 0, body, 16, false);
+          var pirateTop = part(new THREE.SphereGeometry(0.26, 16, 9, 0,
+                               Math.PI * 2, 0, Math.PI * 0.55),
+                               darkMat, 0, 1.92, 0, body, false, false);
+          pirateTop.scale.set(0.85, 0.85, 0.9);
+          ball(0.065, darkMat, 0.085, 1.72, 0.21, body, 1, 1, 0.45);
+          var strap2 = box(0.42, 0.04, 0.025, darkMat, 0, 1.8, 0.2,
+                           body, false, false);
+          strap2.rotation.z = -0.5;
+          var earring = part(new THREE.TorusGeometry(0.045, 0.014, 7, 14),
+                             goldMat, -0.22, 1.6, 0, body, false, false);
+          earring.rotation.y = Math.PI / 2;
+        } else if (def.id === "astronauta"){
+          var helmet = new THREE.Mesh(new THREE.SphereGeometry(0.315, 18, 13),
+            lambert({ color:0x9fd0ff, transparent:true, opacity:0.3,
+                      depthWrite:false }));
+          helmet.position.set(0, 1.72, 0);
+          helmet.scale.y = 1.05;
+          body.add(helmet);
+          var helmetRing = cyl(0.24, 0.26, 0.07, whiteMat, 0, 1.45, 0,
+                               body, 14, false);
+          helmetRing.scale.z = 0.88;
+        } else if (def.id === "mago"){
+          cyl(0.36, 0.38, 0.045, hatMat, 0, 1.9, 0, body, 16, false);
+          var wizardHat = part(new THREE.ConeGeometry(0.24, 0.58, 14),
+                               hatMat, 0.03, 2.18, 0, body, false, false);
+          wizardHat.rotation.z = -0.15;
+          ball(0.05, goldMat, 0.12, 2.42, 0, body);
+        } else if (def.id === "atleta" || outfit === "esporte"){
+          var sweat = cyl(0.225, 0.225, 0.1, accentMat, 0, 1.86, 0,
+                          body, 14, false);
+          sweat.scale.z = 0.9;
+        }
+        /* ----- braços com ombro, cotovelo e mão ----- */
+        var longSleeve = ["moletom","terno","casaco","manto","espacial",
+                          "ninja","tech","uniforme","social"]
+                          .indexOf(outfit) >= 0;
+        var sleeveless = outfit === "esporte" || outfit === "vestido";
         function makeArm(side){
           var shoulder = new THREE.Group();
-          shoulder.position.set(side * 0.39, 1.4, 0);
+          shoulder.position.set(side * 0.335, 1.405, 0);
           body.add(shoulder);
-          part(new THREE.BoxGeometry(0.19, 0.26, 0.19), shirtMat, 0, -0.1, 0, shoulder, true);
-          part(new THREE.BoxGeometry(0.15, 0.36, 0.15), skinMat, 0, -0.38, 0, shoulder, false);
-          if (def.id === "atleta" || def.id === "astronauta")
-            part(new THREE.BoxGeometry(0.18, 0.09, 0.18), accentMat, 0, -0.5, 0, shoulder, false);
-          part(new THREE.SphereGeometry(0.09, 12, 9), skinMat, 0, -0.58, 0, shoulder, false);
-          return shoulder;
+          ball(0.105, sleeveless ? skinMat : shirtMat, 0, 0, 0,
+               shoulder, 0.9, 1, 0.95);
+          cyl(0.085, 0.068, 0.3, sleeveless ? skinMat : shirtMat,
+              0, -0.15, 0, shoulder, 10);
+          if (!longSleeve && !sleeveless)
+            cyl(0.082, 0.078, 0.07, accentMat, 0, -0.27, 0, shoulder, 10, false);
+          var elbow = new THREE.Group();
+          elbow.position.y = -0.3;
+          shoulder.add(elbow);
+          ball(0.062, longSleeve ? shirtMat : skinMat, 0, 0, 0, elbow);
+          cyl(0.06, 0.048, 0.26, longSleeve ? shirtMat : skinMat,
+              0, -0.13, 0, elbow, 10);
+          if (longSleeve)
+            cyl(0.062, 0.058, 0.06,
+                outfit === "terno" || outfit === "uniforme"
+                  ? whiteMat : accentMat,
+                0, -0.25, 0, elbow, 10, false);
+          if (outfit === "esporte" || outfit === "espacial")
+            cyl(0.066, 0.062, 0.07, accentMat, 0, -0.22, 0, elbow, 10, false);
+          /* mão com palma, dedos e polegar */
+          var hand = new THREE.Group();
+          hand.position.y = -0.3;
+          elbow.add(hand);
+          ball(0.065, skinMat, 0, -0.02, 0.01, hand, 0.85, 1.1, 0.55);
+          [-0.035, 0, 0.035].forEach(function(x){
+            var finger = cyl(0.014, 0.012, 0.075, skinMat,
+                             x, -0.1, 0.025, hand, 6, false);
+            finger.rotation.x = 0.5;
+          });
+          var thumb = cyl(0.015, 0.013, 0.07, skinMat,
+                          -side * 0.055, -0.05, 0.03, hand, 6, false);
+          thumb.rotation.z = side * 0.7;
+          thumb.rotation.x = 0.4;
+          return { shoulder:shoulder, elbow:elbow, hand:hand };
         }
-        var armL = makeArm(-1), armR = makeArm(1);
-        /* arma na mão direita: um modelo pra cada arma, troca visível */
+        var armPartsL = makeArm(-1), armPartsR = makeArm(1);
+        var armL = armPartsL.shoulder, armR = armPartsR.shoulder;
+        /* arma na mão direita: um modelo pra cada arma, troca visível.
+           O pulso compensa a dobra do cotovelo pra arma apontar
+           pra frente na pose de mira. */
         var gunHolder = new THREE.Group();
-        gunHolder.position.set(0, -0.58, 0.02);
-        armR.add(gunHolder);
+        gunHolder.position.set(0, -0.32, 0.05);
+        gunHolder.rotation.x = 1.4;
+        armPartsR.elbow.add(gunHolder);
         var woodMat2 = lambert({ color:0x8a5a33 });
         var orangeMat2 = lambert({ color:0xe07b24 });
         var redMat2 = lambert({ color:0xd63a2f });
         var guns = {};
         function gunPart(geo, mat, x, y, z, parent){
-          var m = part(geo, mat, x, y, z, parent, false);
+          var m = part(geo, mat, x, y, z, parent, false, false);
           return m;
         }
         function makeGun(id, build){
@@ -14427,7 +14840,6 @@
           return g;
         }
         makeGun("pistol", function(g){
-          /* pistola rabiscada do bot: ferrolho, cano, cabo e pente */
           gunPart(new THREE.BoxGeometry(0.1, 0.13, 0.46), inkMat, 0, 0.04, 0.18, g);
           gunPart(new THREE.BoxGeometry(0.11, 0.05, 0.2), goldMat, 0, 0.12, 0.3, g);
           var mz2 = gunPart(new THREE.CylinderGeometry(0.045, 0.045, 0.1, 10), redMat2, 0, 0.04, 0.44, g);
@@ -14452,9 +14864,9 @@
           var mz = gunPart(new THREE.CylinderGeometry(0.08, 0.08, 0.12, 12), redMat2, 0, 0.03, 0.7, g);
           mz.rotation.x = Math.PI / 2;
           var mgMag2 = gunPart(new THREE.BoxGeometry(0.07, 0.3, 0.12), orangeMat2, 0, -0.2, 0.14, g);
-          mgMag2.rotation.x = -0.35;                              // pente curvo
+          mgMag2.rotation.x = -0.35;
           gunPart(new THREE.BoxGeometry(0.09, 0.13, 0.28), woodMat2, 0, -0.05, -0.22, g);
-          [-1, 1].forEach(function(sd){                           // bipé
+          [-1, 1].forEach(function(sd){
             var leg = gunPart(new THREE.CylinderGeometry(0.014, 0.014, 0.36, 8), inkMat,
               sd * 0.11, -0.18, 0.55, g);
             leg.rotation.z = sd * 0.55;
@@ -14470,26 +14882,58 @@
           gunPart(new THREE.BoxGeometry(0.16, 0.12, 0.26), woodMat2, 0, -0.03, 0.02, g);
           gunPart(new THREE.BoxGeometry(0.14, 0.09, 0.22), orangeMat2, 0, -0.09, 0.3, g);
         });
-        /* pernas com quadril e joelho */
+        /* ----- pernas com quadril, joelho, meia e tênis ----- */
+        var dressShoe = outfit === "terno" || outfit === "social" ||
+                        outfit === "casaco";
         function makeLeg(side){
           var hip = new THREE.Group();
-          hip.position.set(side * 0.17, 0.84, 0);
+          hip.position.set(side * 0.155, 0.84, 0);
           body.add(hip);
-          part(new THREE.BoxGeometry(0.21, 0.4, 0.21), pantsMat, 0, -0.19, 0, hip, true);
+          cyl(0.105, 0.082, 0.4,
+              dressLike ? skinMat : pantsMat, 0, -0.2, 0, hip, 11);
+          if (shorts)
+            cyl(0.115, 0.105, 0.2, pantsMat, 0, -0.1, 0, hip, 11);
+          if (dressLike && outfit === "vestido")
+            cyl(0.11, 0.1, 0.14, shirtMat, 0, -0.06, 0, hip, 11, false);
           var knee = new THREE.Group();
           knee.position.y = -0.4;
           hip.add(knee);
-          /* Atleta de shorts: canela de fora; resto de calça */
-          part(new THREE.BoxGeometry(0.17, 0.36, 0.17),
-               def.id === "atleta" ? skinMat : pantsMat, 0, -0.17, 0, knee, false);
-          var shoe = part(new THREE.BoxGeometry(0.22, 0.13, 0.36), shoeMat, 0, -0.38, 0.06, knee, true);
+          ball(0.072, dressLike || shorts ? skinMat : pantsMat,
+               0, 0, 0.01, knee, 0.95, 0.9, 0.95);
+          cyl(0.068, 0.052, 0.34,
+              dressLike || shorts ? skinMat : pantsMat,
+              0, -0.17, 0, knee, 11);
+          if (!dressShoe && outfit !== "vestido")
+            cyl(0.058, 0.055, 0.08, whiteMat, 0, -0.315, 0, knee, 10, false);
+          var shoe = new THREE.Group();
+          shoe.position.set(0, -0.365, 0);
+          knee.add(shoe);
+          if (outfit === "vestido"){
+            box(0.15, 0.045, 0.3, shoeMat, 0, -0.055, 0.05, shoe, true, false);
+            ball(0.075, shoeMat, 0, -0.03, 0.13, shoe, 0.95, 0.55, 1.15);
+            box(0.13, 0.05, 0.06, shoeMat, 0, -0.07, -0.07, shoe, false, false);
+          } else if (dressShoe){
+            box(0.16, 0.04, 0.33, darkMat, 0, -0.06, 0.05, shoe, true, false);
+            ball(0.085, shoeMat, 0, -0.025, 0.04, shoe, 0.92, 0.62, 1.85);
+            box(0.14, 0.06, 0.07, shoeMat, 0, -0.065, -0.08, shoe, false, false);
+          } else {
+            box(0.175, 0.05, 0.34, whiteMat, 0, -0.055, 0.05, shoe, true, false);
+            ball(0.09, shoeMat, 0, -0.02, 0.03, shoe, 0.95, 0.68, 1.8);
+            ball(0.07, whiteMat, 0, -0.035, 0.17, shoe, 1.05, 0.55, 0.9);
+            [0.02, 0.08].forEach(function(z){
+              var lace = box(0.11, 0.018, 0.03, whiteMat, 0, 0.035, z,
+                             shoe, false, false);
+              lace.rotation.x = -0.35;
+            });
+            box(0.16, 0.07, 0.05, accentMat, 0, -0.01, -0.11, shoe,
+                false, false);
+          }
           return { hip:hip, knee:knee, shoe:shoe };
         }
         var legL = makeLeg(-1), legR = makeLeg(1);
-        /* cabeça articulada no pescoço (V3.9): tudo que foi desenhado
-           acima de 1.38 (cabeça, rosto, chapéu, acessórios) entra num
-           grupo próprio pra compensar a inclinação do tronco ao
-           agachar, mantendo o olhar pra frente */
+        /* cabeça articulada no pescoço (V3.9): tudo acima de 1.38
+           entra num grupo próprio pra compensar a inclinação do
+           tronco ao agachar, mantendo o olhar pra frente */
         var head = new THREE.Group();
         head.position.set(0, 1.42, 0);
         body.add(head);
@@ -14502,8 +14946,10 @@
           }
         });
         return { rig:rig, body:body, head:head, legL:legL, legR:legR,
-                 armL:armL, armR:armR, flashMats:flashMats, guns:guns,
-                 skinId:def.id };
+                 armL:armL, armR:armR,
+                 elbowL:armPartsL.elbow, elbowR:armPartsR.elbow,
+                 flashMats:flashMats, guns:guns, skinId:def.id,
+                 outfit:outfit };
       }
       /* troca o visual de um rival já em cena (amigo equipou
          outro personagem): modelo novo, mesmas caixas de acerto */
@@ -14554,16 +15000,21 @@
         if (grappling){
           pose = { legLx:0.55, legRx:0.38, kneeL:0.3, kneeR:0.55,
                    armLx:-0.55, armRx:-2.75, armLz:-0.35, armRz:0.15,
+                   elbowL:-0.35, elbowR:-0.25,
                    bob:0, lean:0.32, roll:0 };
         } else if (airborne){
           pose = { legLx:-0.78, legRx:0.5, kneeL:0.95, kneeR:0.35,
-                   armLx:-2.45, armRx:-1.65, armLz:-0.55, armRz:0.4,
+                   armLx:-2.45, armRx:-1.35, armLz:-0.55, armRz:0.4,
+                   elbowL:-0.7, elbowR:-0.55,
                    bob:0, lean:0.14, roll:0 };
         } else {
           pose = { legLx:sn * 0.8 * amp, legRx:-sn * 0.8 * amp,
                    kneeL:0.06 + Math.max(0, cs) * 0.85 * amp,
                    kneeR:0.06 + Math.max(0, -cs) * 0.85 * amp,
-                   armLx:-sn * 0.7 * amp, armRx:-1.18 + sn * 0.14 * amp,
+                   armLx:-sn * 0.62 * amp - 0.06,
+                   armRx:-0.92 + sn * 0.1 * amp,
+                   elbowL:-0.34 - Math.max(0, -sn) * 0.42 * amp,
+                   elbowR:-0.48 + sn * 0.06 * amp,
                    armLz:-0.12, armRz:0.08,
                    bob:Math.abs(cs) * 0.075 * amp, lean:0.11 * amp, roll:sn * 0.05 * amp };
         }
@@ -14653,9 +15104,13 @@
           /* braços acompanham: arma continua apontada pra frente,
              braço livre desce em direção ao joelho pra equilibrar */
           pose.armRx = pose.armRx * (1 - e) +
-                       (-1.53 + sn * 0.08 * amp) * e;
+                       (-0.98 + sn * 0.08 * amp) * e;
           pose.armLx = pose.armLx * (1 - e) +
                        (-0.62 - sn * 0.18 * amp) * e;
+          if (pose.elbowR != null)
+            pose.elbowR = pose.elbowR * (1 - e) + (-0.5) * e;
+          if (pose.elbowL != null)
+            pose.elbowL = pose.elbowL * (1 - e) + (-0.28) * e;
           pose.armLz = pose.armLz * (1 - e) + (-0.3) * e;
           pose.armRz = pose.armRz * (1 - e) + 0.02 * e;
         }
@@ -14669,13 +15124,22 @@
         ap(c.armR.rotation, "x", pose.armRx);
         ap(c.armL.rotation, "z", pose.armLz);
         ap(c.armR.rotation, "z", pose.armRz);
+        if (c.elbowL && pose.elbowL != null)
+          ap(c.elbowL.rotation, "x", pose.elbowL);
+        if (c.elbowR && pose.elbowR != null)
+          ap(c.elbowR.rotation, "x", pose.elbowR);
         if (c.legL.shoe) c.legL.shoe.rotation.x = shoeLx;
         if (c.legR.shoe) c.legR.shoe.rotation.x = shoeRx;
-        if (c.head) c.head.rotation.x = -0.24 * e;
+        if (c.head){
+          c.head.rotation.x = -0.24 * e +
+            (1 - amp) * Math.sin(G.elapsed / 900 + r.phase) * 0.025;
+          c.head.rotation.z = -roll * 0.45;
+        }
         c.body.position.y += (bodyY - c.body.position.y) * k;
         c.body.position.z += (bodyZ - c.body.position.z) * k;
         ap(c.body.rotation, "x", lean);
         ap(c.body.rotation, "z", roll);
+        ap(c.body.rotation, "y", sn * 0.07 * amp * (1 - e));
         /* caixas de acerto, barra de vida e nome descem junto
            com a pose: tiro por cima da cabeça agachada erra */
         if (r.hitboxes){
