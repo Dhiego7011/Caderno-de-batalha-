@@ -9,6 +9,7 @@
 // Porta: process.env.PORT (a hospedagem define) ou 3000 localmente.
 
 const http = require('http');
+const net = require('net');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 
@@ -25,6 +26,14 @@ const REGEN_PER_SECOND = 20;   // 20 pontos por segundo
 const MAPS = ['Pátio da Escola', 'Quadra Coberta', 'Biblioteca', 'Telhado'];
 const MAP_BOUND = 30;          // mapa de -30..30 nos eixos x/z
 const MAX_SPEED = 14;          // unidades/s (validação leve de movimento)
+// Tetos anti-DoS simples: sem eles, um script abre centenas de salas
+// com bots (cada uma gera snapshot 10x/s) e derruba o plano gratuito.
+// O jogo real usa ~15 state/s + até 20 shoot/s por cliente, então
+// 120 mensagens/s por conexão é folga de sobra. Ajustável por env.
+const MAX_ROOMS = Math.max(1, +process.env.MAX_ROOMS || 100);
+const MAX_WS_CONNECTIONS = Math.max(1, +process.env.MAX_WS_CONNECTIONS || 500);
+const WS_MAX_MSGS_PER_SECOND = 120;
+const WS_MAX_BUFFERED_BYTES = 1024 * 1024; // cliente lento demais: corta
 
 // Dano por zona: cabeça / tronco / membros. minInterval = cadência máxima.
 const WEAPONS = {
@@ -75,8 +84,13 @@ const COVER_POINTS = [
 // O /health mostra "salvamento":"postgres" ou "memoria".
 const SAVE_MAX_BYTES = 64 * 1024; // dados do jogador: no máximo 64 KB
 const memorySaves = new Map();    // código normalizado -> { dados, atualizadoEm }
+const MEMORY_SAVES_MAX = 5000;    // teto do modo memória (anti-DoS)
 let pgPool = null;
 let saveMode = 'memoria';
+// Promessa da inicialização do banco: salvar/carregar esperam ela
+// terminar. Sem isso, um pedido que chega enquanto o CREATE TABLE
+// ainda roda cai na memória e "some" quando o modo vira postgres.
+let dbReady = Promise.resolve();
 
 if (process.env.DATABASE_URL) {
   try {
@@ -87,8 +101,16 @@ if (process.env.DATABASE_URL) {
         ? false
         : { rejectUnauthorized: false }, // Neon exige SSL
       max: 3,
+      connectionTimeoutMillis: 10000,
+      query_timeout: 10000,
     });
-    pgPool.query(
+    // Sem este ouvinte, um erro numa conexão ociosa do pool (ex.: o
+    // Neon derruba a conexão) vira 'error' não tratado e DERRUBA o
+    // processo inteiro. Com ele, só registra e o pool se recupera.
+    pgPool.on('error', (err) => {
+      console.error('Postgres: erro em conexão ociosa (pool segue).', err.message);
+    });
+    dbReady = pgPool.query(
       'CREATE TABLE IF NOT EXISTS salvamentos (' +
       ' codigo TEXT PRIMARY KEY,' +
       ' dados JSONB NOT NULL,' +
@@ -129,6 +151,7 @@ function normalizeSaveCode(raw) {
 }
 
 async function saveProgress(code, dados) {
+  await dbReady;
   if (pgPool && saveMode === 'postgres') {
     await pgPool.query(
       'INSERT INTO salvamentos (codigo, dados, atualizado_em) VALUES ($1, $2, now()) ' +
@@ -136,11 +159,16 @@ async function saveProgress(code, dados) {
       [code, JSON.stringify(dados)]
     );
   } else {
+    memorySaves.delete(code); // reinsere no fim (ordem de uso)
     memorySaves.set(code, { dados, atualizadoEm: new Date().toISOString() });
+    while (memorySaves.size > MEMORY_SAVES_MAX) {
+      memorySaves.delete(memorySaves.keys().next().value); // mais antigo sai
+    }
   }
 }
 
 async function loadProgress(code) {
+  await dbReady;
   if (pgPool && saveMode === 'postgres') {
     const r = await pgPool.query(
       'SELECT dados, atualizado_em FROM salvamentos WHERE codigo = $1', [code]);
@@ -237,6 +265,9 @@ async function verifyGoogleIdToken(idToken) {
     payload = JSON.parse(base64UrlDecode(parts[1]).toString('utf8'));
   } catch { throw new Error('idToken ilegível'); }
 
+  if (!header || typeof header !== 'object' || !payload || typeof payload !== 'object') {
+    throw new Error('idToken ilegível');
+  }
   if (header.alg !== 'RS256' || !header.kid) throw new Error('alg/kid inesperado');
   const key = await googleKeyFor(header.kid);
   if (!key) throw new Error('chave do Google não encontrada (kid)');
@@ -278,6 +309,7 @@ function sessionTokenHash(token) {
 }
 
 async function createSession(user) {
+  await dbReady;
   const token = 'cb_' + crypto.randomBytes(32).toString('base64url');
   const hash = sessionTokenHash(token);
   const expiraEm = new Date(Date.now() + SESSION_DAYS * 24 * 3600 * 1000);
@@ -295,6 +327,9 @@ async function createSession(user) {
     }
   }
   memorySessions.set(hash, { ...user, expiraEm: expiraEm.getTime() });
+  while (memorySessions.size > 5000) {
+    memorySessions.delete(memorySessions.keys().next().value);
+  }
   return token;
 }
 
@@ -303,6 +338,7 @@ async function findSession(token) {
   if (typeof token !== 'string' || !/^cb_[A-Za-z0-9_-]{20,200}$/.test(token)) {
     return null;
   }
+  await dbReady;
   const hash = sessionTokenHash(token);
   const inMemory = memorySessions.get(hash);
   if (inMemory) {
@@ -327,6 +363,7 @@ async function findSession(token) {
 
 async function revokeSession(token) {
   if (typeof token !== 'string') return;
+  await dbReady;
   const hash = sessionTokenHash(token);
   memorySessions.delete(hash);
   if (pgPool && saveMode === 'postgres') {
@@ -347,16 +384,44 @@ function hasAuthorization(req) {
   return !!(req.headers.authorization || '').trim();
 }
 
-// Rate limit simples por IP (janela de 1 minuto).
+// IP do cliente pra rate limit. No Render, o socket é o proxy da
+// plataforma (igual pra todo mundo): limitar por ele vira limite
+// GLOBAL — 60 salvamentos/min de todos os jogadores somados. O IP
+// real vem nos cabeçalhos do proxy: CF-Connecting-IP (Cloudflare
+// sobrescreve) ou o X-Forwarded-For, onde só as entradas da direita
+// são confiáveis (a esquerda o cliente pode inventar; a cadeia no
+// Render é [inventado?, visitante, cloudflare], então o visitante é
+// o segundo da direita). Sem cabeçalho válido, usa o socket.
+// É só rate limit (não autenticação): no pior caso, um abusador
+// rotacionando cabeçalho escapa do limite, mas jogador honesto não
+// fica bloqueado pelo uso dos outros.
+function clientIp(req) {
+  const cf = (req.headers['cf-connecting-ip'] || '').trim();
+  if (net.isIP(cf)) return cf;
+  const parts = (req.headers['x-forwarded-for'] || '')
+    .split(',').map(s => s.trim()).filter(s => net.isIP(s));
+  if (parts.length >= 2) return parts[parts.length - 2];
+  return req.socket.remoteAddress || '?';
+}
+
+// Rate limit simples por IP (janela fixa de 1 minuto, só contador:
+// guardar todos os timestamps deixava um flood crescer a lista e o
+// custo de filtrar ela a cada pedido).
 function makeRateLimiter(limitPerMinute) {
-  const hitsByIp = new Map(); // ip -> [timestamps]
+  const byIp = new Map(); // ip -> { count, resetAt }
   return (ip) => {
     const now = Date.now();
-    const hits = (hitsByIp.get(ip) || []).filter(t => now - t < 60000);
-    hits.push(now);
-    hitsByIp.set(ip, hits);
-    if (hitsByIp.size > 5000) hitsByIp.clear(); // não crescer sem fim
-    return hits.length > limitPerMinute;
+    let entry = byIp.get(ip);
+    if (!entry || now >= entry.resetAt) {
+      entry = { count: 0, resetAt: now + 60000 };
+      byIp.set(ip, entry);
+      if (byIp.size > 5000) { // não crescer sem fim: fora os vencidos
+        for (const [k, v] of byIp) if (now >= v.resetAt) byIp.delete(k);
+        while (byIp.size > 5000) byIp.delete(byIp.keys().next().value);
+      }
+    }
+    entry.count++;
+    return entry.count > limitPerMinute;
   };
 }
 const saveRateLimited = makeRateLimiter(60); // salvar/carregar: 60/min
@@ -456,8 +521,18 @@ const httpServer = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
 
   const json = (status, obj) => {
+    if (res.writableEnded) return;
+    let body;
+    try {
+      body = JSON.stringify(obj);
+    } catch {
+      // Ex.: progresso antigo salvo com aninhamento absurdo: responde
+      // 500 em vez de derrubar o servidor com RangeError de pilha.
+      status = 500;
+      body = '{"ok":false,"erro":"Erro no servidor. Tente de novo."}';
+    }
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify(obj));
+    res.end(body);
   };
   let url;
   try {
@@ -486,7 +561,11 @@ const httpServer = http.createServer((req, res) => {
       try { parsed = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch {
         return json(400, { ok: false, erro: 'JSON inválido.' });
       }
-      cb(parsed);
+      // cb pode ser async: rejeição não tratada derrubaria o processo.
+      Promise.resolve().then(() => cb(parsed)).catch((err) => {
+        console.error('Erro ao processar pedido:', err.message);
+        json(500, { ok: false, erro: 'Erro no servidor. Tente de novo.' });
+      });
     });
     req.on('error', () => {
       if (!res.headersSent) json(400, { ok: false, erro: 'Erro ao ler o pedido.' });
@@ -505,7 +584,7 @@ const httpServer = http.createServer((req, res) => {
   // { ok, token, nome, foto } — o jogo guarda o token e usa como
   // "Authorization: Bearer <token>" no salvar/carregar.
   if (url.pathname === '/auth/google' && req.method === 'POST') {
-    if (authRateLimited(req.socket.remoteAddress || '?')) {
+    if (authRateLimited(clientIp(req))) {
       return json(429, { ok: false, erro: 'Muitos pedidos. Espere um minuto.' });
     }
     readJson(16 * 1024, async (parsed) => {
@@ -533,7 +612,7 @@ const httpServer = http.createServer((req, res) => {
   // POST /auth/sair  (Authorization: Bearer <token da sessão>)
   // Revoga a sessão. Idempotente: token já inválido também responde ok.
   if (url.pathname === '/auth/sair' && req.method === 'POST') {
-    if (authRateLimited(req.socket.remoteAddress || '?')) {
+    if (authRateLimited(clientIp(req))) {
       return json(429, { ok: false, erro: 'Muitos pedidos. Espere um minuto.' });
     }
     const token = bearerToken(req);
@@ -559,7 +638,7 @@ const httpServer = http.createServer((req, res) => {
   //   com Google:  Authorization: Bearer <token da sessão> + { "dados": { ... } }
   // Se vier Bearer, ele manda: sessão inválida = 401 (não cai pro código).
   if (url.pathname === '/salvar' && req.method === 'POST') {
-    if (saveRateLimited(req.socket.remoteAddress || '?')) {
+    if (saveRateLimited(clientIp(req))) {
       return json(429, { ok: false, erro: 'Muitos pedidos. Espere um minuto.' });
     }
     readJson(SAVE_MAX_BYTES + 4096, async (parsed) => {
@@ -567,7 +646,16 @@ const httpServer = http.createServer((req, res) => {
       if (!dados || typeof dados !== 'object' || Array.isArray(dados)) {
         return json(400, { ok: false, erro: 'Campo "dados" precisa ser um objeto.' });
       }
-      if (Buffer.byteLength(JSON.stringify(dados)) > SAVE_MAX_BYTES) {
+      let dadosBytes;
+      try {
+        dadosBytes = Buffer.byteLength(JSON.stringify(dados));
+      } catch {
+        // JSON aninhado milhares de níveis (cabe em 64 KB) estoura a
+        // pilha do JSON.stringify com RangeError: sem este try, um
+        // único POST derrubava o servidor inteiro.
+        return json(400, { ok: false, erro: 'Dados inválidos (aninhamento exagerado).' });
+      }
+      if (dadosBytes > SAVE_MAX_BYTES) {
         return json(413, { ok: false, erro: 'Dados grandes demais (máx. 64 KB).' });
       }
       let key;
@@ -602,7 +690,7 @@ const httpServer = http.createServer((req, res) => {
   // GET /carregar?codigo=ABCD-EFGH-JKLM-NPQR
   //   ou com Authorization: Bearer <token da sessão> (sem código).
   if (url.pathname === '/carregar' && req.method === 'GET') {
-    if (saveRateLimited(req.socket.remoteAddress || '?')) {
+    if (saveRateLimited(clientIp(req))) {
       return json(429, { ok: false, erro: 'Muitos pedidos. Espere um minuto.' });
     }
     (async () => {
@@ -678,11 +766,15 @@ function newPlayer(ws, name, skin) {
   };
 }
 
+function finiteRounded(value, digits) {
+  return Number.isFinite(value) ? +value.toFixed(digits) : 0;
+}
+
 function publicPlayer(p) {
   return {
     id: p.id, name: p.name, bot: p.bot, color: p.color, skin: p.skin || 'aluno',
-    x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2),
-    yaw: +p.yaw.toFixed(3), pitch: +p.pitch.toFixed(3),
+    x: finiteRounded(p.x, 2), y: finiteRounded(p.y, 2), z: finiteRounded(p.z, 2),
+    yaw: finiteRounded(p.yaw, 3), pitch: finiteRounded(p.pitch, 3),
     crouch: p.crouch, weapon: p.weapon,
     hp: Math.max(0, Math.round(p.hp)), alive: p.alive,
     kills: p.kills, deaths: p.deaths,
@@ -690,15 +782,21 @@ function publicPlayer(p) {
   };
 }
 
+function wsSend(ws, data) {
+  if (!ws || ws.readyState !== 1) return;
+  // Cliente que não lê (rede travada/script): a fila de saída não pode
+  // crescer sem fim na memória do servidor. Corta só essa conexão.
+  if (ws.bufferedAmount > WS_MAX_BUFFERED_BYTES) { ws.terminate(); return; }
+  try { ws.send(data); } catch { /* socket fechando: ignora */ }
+}
+
 function send(p, msg) {
-  if (p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify(msg));
+  wsSend(p.ws, JSON.stringify(msg));
 }
 
 function broadcast(room, msg) {
   const data = JSON.stringify(msg);
-  for (const p of room.players.values()) {
-    if (p.ws && p.ws.readyState === 1) p.ws.send(data);
-  }
+  for (const p of room.players.values()) wsSend(p.ws, data);
 }
 
 function roomState(room) {
@@ -951,18 +1049,34 @@ function explode(room, g, now) {
 // poderia mandar dezenas de MB e pesar na memória do servidor.
 const wss = new WebSocketServer({ server: httpServer, maxPayload: 64 * 1024 });
 
+wss.on('error', (err) => console.error('WebSocket: erro do servidor.', err.message));
+
 wss.on('connection', (ws) => {
+  if (wss.clients.size > MAX_WS_CONNECTIONS) {
+    ws.close(1013, 'Servidor lotado. Tente de novo já já.');
+    return;
+  }
   let me = null;
   let room = null;
+  let msgWindowStart = Date.now();
+  let msgCount = 0;
 
   // Erro num socket (ex.: mensagem acima do maxPayload) fecha só
   // aquela conexão; sem este ouvinte, o 'error' derruba o servidor.
   // A limpeza da sala acontece no 'close' abaixo.
   ws.on('error', () => {});
 
-  const fail = (message) => ws.send(JSON.stringify({ type: 'error', message }));
+  const fail = (message) => wsSend(ws, JSON.stringify({ type: 'error', message }));
 
   ws.on('message', (raw) => {
+    // Teto de mensagens por conexão: flood de ping/state não pode
+    // consumir o servidor nem gerar resposta infinita.
+    const arrivedAt = Date.now();
+    if (arrivedAt - msgWindowStart >= 1000) { msgWindowStart = arrivedAt; msgCount = 0; }
+    if (++msgCount > WS_MAX_MSGS_PER_SECOND) {
+      ws.close(1008, 'Muitas mensagens. Reconecte.');
+      return;
+    }
     let msg;
     try { msg = JSON.parse(raw); } catch { return fail('Mensagem inválida.'); }
     if (!msg || typeof msg !== 'object' || Array.isArray(msg)) {
@@ -970,9 +1084,13 @@ wss.on('connection', (ws) => {
     }
     const now = Date.now();
 
+    try {
     switch (msg.type) {
       case 'create': {
         if (room) return fail('Você já está numa sala.');
+        if (rooms.size >= MAX_ROOMS) {
+          return fail('Servidor lotado de salas agora. Tente de novo já já.');
+        }
         me = newPlayer(ws, msg.name, msg.skin || msg.personagem);
         room = {
           code: makeCode(), hostId: me.id, phase: 'lobby',
@@ -1034,7 +1152,9 @@ wss.on('connection', (ws) => {
         if (dist <= MAX_SPEED * dt + 1.5) { me.x = nx; me.z = nz; }
         me.lastStateAt = now;
         me.y = Math.max(0, Math.min(8, +msg.y || 0));
-        me.yaw = +msg.yaw || 0;
+        // yaw=1e999 vira Infinity e vazava como null no snapshot.
+        const yawRaw = +msg.yaw;
+        me.yaw = Number.isFinite(yawRaw) ? yawRaw % (Math.PI * 2) : 0;
         me.pitch = Math.max(-1.2, Math.min(1.2, +msg.pitch || 0));
         me.crouch = !!msg.crouch;
         if (WEAPONS[msg.weapon]) me.weapon = msg.weapon;
@@ -1093,12 +1213,23 @@ wss.on('connection', (ws) => {
       }
 
       case 'ping': {
-        ws.send(JSON.stringify({ type: 'pong', t: msg.t, serverTime: now }));
+        // Só ecoa número/texto curto: ecoar o objeto cru permitia um
+        // t aninhado milhares de níveis estourar a pilha do
+        // JSON.stringify e derrubar o servidor com um único ping.
+        const t = (typeof msg.t === 'number' && Number.isFinite(msg.t)) ? msg.t
+          : (typeof msg.t === 'string' ? msg.t.slice(0, 64) : null);
+        wsSend(ws, JSON.stringify({ type: 'pong', t, serverTime: now }));
         break;
       }
 
       default:
-        fail('Tipo de mensagem desconhecido: ' + msg.type);
+        fail('Tipo de mensagem desconhecido.');
+    }
+    } catch (err) {
+      // Última linha de defesa: nenhum campo malformado de um cliente
+      // pode derrubar o servidor pros outros jogadores.
+      console.error('Erro ao processar mensagem WS:', err.message);
+      fail('Mensagem inválida.');
     }
   });
 
@@ -1119,6 +1250,10 @@ wss.on('connection', (ws) => {
     broadcast(room, roomState(room));
   });
 });
+
+// Pedido HTTP que nunca termina (slowloris) não segura socket pra sempre.
+httpServer.headersTimeout = 10000;
+httpServer.requestTimeout = 30000;
 
 httpServer.listen(PORT, () => {
   console.log('Caderno de Batalha — servidor ouvindo na porta ' + PORT);
