@@ -14,6 +14,7 @@ const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
+const SERVER_VERSION = '1.5.0'; // ciclo 2: pistola, movimento, POST /carregar
 
 // ---------- Constantes do jogo (iguais ao jogo atual) ----------
 const MAX_PLAYERS = 8;
@@ -37,19 +38,28 @@ const WS_MAX_BUFFERED_BYTES = 1024 * 1024; // cliente lento demais: corta
 
 // Dano por zona: cabeça / tronco / membros. minInterval = cadência máxima.
 const WEAPONS = {
-  caneta:      { head: 100, torso: 50, limb: 25, minIntervalMs: 110 },
-  sniper:      { head: 100, torso: 50, limb: 25, minIntervalMs: 1100 },
-  metralhadora:{ head: 20,  torso: 10, limb: 5,  minIntervalMs: 45 }, // 20 tiros/s
-  escopeta:    { head: 34,  torso: 20, limb: 10, minIntervalMs: 800, pellets: 6 },
+  caneta:      { head: 100, torso: 50, limb: 25, minIntervalMs: 110, range: 90 }, // 90 > diagonal do mapa (84,9)
+  sniper:      { head: 100, torso: 50, limb: 25, minIntervalMs: 1100, range: 95 },
+  metralhadora:{ head: 20,  torso: 10, limb: 5,  minIntervalMs: 45, range: 65 }, // 20 tiros/s
+  escopeta:    { head: 34,  torso: 20, limb: 10, minIntervalMs: 800, pellets: 6, range: 45 },
 };
 
 // Só arma da tabela oficial: WEAPONS['constructor']/'toString'/etc.
 // são herdados do protótipo do objeto e passariam num teste simples
 // de verdade — o dano viraria undefined, o hp da vítima NaN (null no
 // snapshot) e ela nunca mais morreria. Nome fora da tabela = sem arma.
+// Cliente V2.8-V3.0 chama a arma inicial de "pistola" (nome na tela),
+// mas a tabela nasceu "caneta": sem o alias, a pistola online não
+// causava dano nenhum (provado no QA do ciclo 2, inclusive em
+// produção). Canonicaliza pra "caneta" em todo o servidor; cliente
+// novo também já manda "caneta", e os dois lados aceitam os dois.
+function canonicalWeapon(name) {
+  return name === 'pistola' ? 'caneta' : name;
+}
 function weaponDef(name) {
-  return (typeof name === 'string' &&
-    Object.prototype.hasOwnProperty.call(WEAPONS, name)) ? WEAPONS[name] : null;
+  const canonical = canonicalWeapon(name);
+  return (typeof canonical === 'string' &&
+    Object.prototype.hasOwnProperty.call(WEAPONS, canonical)) ? WEAPONS[canonical] : null;
 }
 
 const BOT_NAMES = ['Bia', 'Léo', 'Gabi', 'Rafa', 'Mila', 'Theo', 'Nina'];
@@ -96,6 +106,8 @@ const COVER_POINTS = [
 const SAVE_MAX_BYTES = 64 * 1024; // dados do jogador: no máximo 64 KB
 const memorySaves = new Map();    // código normalizado -> { dados, atualizadoEm }
 const MEMORY_SAVES_MAX = 5000;    // teto do modo memória (anti-DoS)
+const MEMORY_SAVES_MAX_BYTES = 32 * 1024 * 1024; // teto em BYTES somados
+let memorySavesBytes = 0;         // soma aproximada dos dados guardados
 let pgPool = null;
 let saveMode = 'memoria';
 // Promessa da inicialização do banco: salvar/carregar esperam ela
@@ -170,10 +182,20 @@ async function saveProgress(code, dados) {
       [code, JSON.stringify(dados)]
     );
   } else {
+    const bytes = Buffer.byteLength(JSON.stringify(dados) || '');
+    const anterior = memorySaves.get(code);
+    if (anterior) memorySavesBytes -= anterior.bytes || 0;
     memorySaves.delete(code); // reinsere no fim (ordem de uso)
-    memorySaves.set(code, { dados, atualizadoEm: new Date().toISOString() });
-    while (memorySaves.size > MEMORY_SAVES_MAX) {
-      memorySaves.delete(memorySaves.keys().next().value); // mais antigo sai
+    memorySaves.set(code, { dados, atualizadoEm: new Date().toISOString(), bytes });
+    memorySavesBytes += bytes;
+    // Evicção do mais antigo até caber nos dois tetos (contagem e bytes):
+    // sem o teto de bytes, 5.000 saves de 64 KB = ~320 MB e o plano
+    // gratuito morre sem Postgres.
+    while (memorySaves.size > MEMORY_SAVES_MAX ||
+           (memorySavesBytes > MEMORY_SAVES_MAX_BYTES && memorySaves.size > 1)) {
+      const oldestKey = memorySaves.keys().next().value;
+      memorySavesBytes -= memorySaves.get(oldestKey).bytes || 0;
+      memorySaves.delete(oldestKey);
     }
   }
 }
@@ -302,6 +324,9 @@ async function verifyGoogleIdToken(idToken) {
   }
   if (typeof payload.iat === 'number' && payload.iat > nowSec + 300) {
     throw new Error('token com data no futuro');
+  }
+  if (typeof payload.nbf === 'number' && payload.nbf > nowSec + 60) {
+    throw new Error('token ainda não vale (nbf)');
   }
   if (typeof payload.sub !== 'string' || !/^[^\s:]{1,128}$/.test(payload.sub)) {
     throw new Error('token sem sub válido');
@@ -587,6 +612,7 @@ const httpServer = http.createServer((req, res) => {
     return json(200, {
       ok: true, jogo: 'Caderno de Batalha', salas: rooms.size,
       salvamento: saveMode, loginGoogle: true,
+      versao: SERVER_VERSION, carregarPost: true,
     });
   }
 
@@ -649,6 +675,7 @@ const httpServer = http.createServer((req, res) => {
   //   com Google:  Authorization: Bearer <token da sessão> + { "dados": { ... } }
   // Se vier Bearer, ele manda: sessão inválida = 401 (não cai pro código).
   if (url.pathname === '/salvar' && req.method === 'POST') {
+    res.setHeader('Cache-Control', 'no-store');
     if (saveRateLimited(clientIp(req))) {
       return json(429, { ok: false, erro: 'Muitos pedidos. Espere um minuto.' });
     }
@@ -698,44 +725,56 @@ const httpServer = http.createServer((req, res) => {
     return;
   }
 
-  // GET /carregar?codigo=ABCD-EFGH-JKLM-NPQR
-  //   ou com Authorization: Bearer <token da sessão> (sem código).
+  // Carregar progresso: POST /carregar { "codigo": "..." } (código
+  // fora da query, longe de log de proxy/histórico) ou Bearer.
+  // GET /carregar?codigo=... segue aceito pra cliente antigo.
+  const handleCarregar = async (codigoRaw) => {
+    res.setHeader('Cache-Control', 'no-store');
+    let key;
+    const token = bearerToken(req);
+    if (token) {
+      let session;
+      try { session = await findSession(token); } catch (err) {
+        console.error('Erro ao conferir sessão:', err.message);
+        return json(500, { ok: false, erro: 'Erro no servidor ao carregar. Tente de novo.' });
+      }
+      if (!session) {
+        return json(401, { ok: false, erro: 'Sessão inválida ou expirada. Entre com o Google de novo.' });
+      }
+      key = 'google:' + session.sub;
+    } else if (hasAuthorization(req)) {
+      return json(401, { ok: false, erro: 'Sessão inválida ou expirada. Entre com o Google de novo.' });
+    } else {
+      key = normalizeSaveCode(codigoRaw || '');
+      if (!key) return json(400, { ok: false, erro: 'Código inválido. Use o formato ABCD-EFGH-JKLM-NPQR.' });
+    }
+    try {
+      const found = await loadProgress(key);
+      if (!found) {
+        return json(404, { ok: false, erro: token
+          ? 'Nenhum progresso salvo nesta conta ainda.'
+          : 'Nenhum progresso salvo com esse código.' });
+      }
+      return json(200, { ok: true, dados: found.dados, atualizadoEm: found.atualizadoEm });
+    } catch (err) {
+      console.error('Erro ao carregar:', err.message);
+      return json(500, { ok: false, erro: 'Erro no servidor ao carregar. Tente de novo.' });
+    }
+  };
   if (url.pathname === '/carregar' && req.method === 'GET') {
     if (saveRateLimited(clientIp(req))) {
       return json(429, { ok: false, erro: 'Muitos pedidos. Espere um minuto.' });
     }
-    (async () => {
-      let key;
-      const token = bearerToken(req);
-      if (token) {
-        let session;
-        try { session = await findSession(token); } catch (err) {
-          console.error('Erro ao conferir sessão:', err.message);
-          return json(500, { ok: false, erro: 'Erro no servidor ao carregar. Tente de novo.' });
-        }
-        if (!session) {
-          return json(401, { ok: false, erro: 'Sessão inválida ou expirada. Entre com o Google de novo.' });
-        }
-        key = 'google:' + session.sub;
-      } else if (hasAuthorization(req)) {
-        return json(401, { ok: false, erro: 'Sessão inválida ou expirada. Entre com o Google de novo.' });
-      } else {
-        key = normalizeSaveCode(url.searchParams.get('codigo') || '');
-        if (!key) return json(400, { ok: false, erro: 'Código inválido. Use o formato ABCD-EFGH-JKLM-NPQR.' });
-      }
-      try {
-        const found = await loadProgress(key);
-        if (!found) {
-          return json(404, { ok: false, erro: token
-            ? 'Nenhum progresso salvo nesta conta ainda.'
-            : 'Nenhum progresso salvo com esse código.' });
-        }
-        return json(200, { ok: true, dados: found.dados, atualizadoEm: found.atualizadoEm });
-      } catch (err) {
-        console.error('Erro ao carregar:', err.message);
-        return json(500, { ok: false, erro: 'Erro no servidor ao carregar. Tente de novo.' });
-      }
-    })();
+    handleCarregar(url.searchParams.get('codigo') || '');
+    return;
+  }
+  if (url.pathname === '/carregar' && req.method === 'POST') {
+    if (saveRateLimited(clientIp(req))) {
+      return json(429, { ok: false, erro: 'Muitos pedidos. Espere um minuto.' });
+    }
+    readJson(4096, async (parsed) => {
+      await handleCarregar(parsed && typeof parsed.codigo === 'string' ? parsed.codigo : '');
+    });
     return;
   }
 
@@ -765,19 +804,42 @@ function newPlayer(ws, name, skin) {
     ws: ws || null,
     // Só texto/número: nome em array aninhado milhares de níveis
     // estourava a pilha no toString() e prendia a conexão no join.
-    name: ((typeof name === 'string' && name) ||
-      typeof name === 'number' ? String(name) : 'Jogador').slice(0, 16),
+    name: sanitizeName(name),
     bot: !ws,
     skin: sanitizeSkin(skin),
     x: 0, y: 0, z: 0, yaw: 0, pitch: 0,
     crouch: false, weapon: 'caneta',
     hp: 100, alive: true, kills: 0, deaths: 0,
     lastDamageAt: 0, lastShotAt: 0, respawnAt: 0,
+    moveCredit: 4, yCredit: 2, // baldes anti-teleporte (ciclo 2)
     grenades: 2, flashes: 2,
     // estado dos bots
     coverTarget: null, nextThinkAt: 0, blindUntil: 0,
     color: BOT_COLORS[Math.floor(Math.random() * BOT_COLORS.length)],
   };
+}
+
+// Nome exibido pros outros: tira caracteres de controle/quebra de
+// linha e surrogates soltos (quebram JSONB e o desenho no cliente),
+// colapsa espaços e nunca deixa em branco.
+function sanitizeName(name) {
+  const raw = (typeof name === 'string' || typeof name === 'number')
+    ? String(name) : '';
+  const clean = raw
+    .replace(/[\uD800-\uDFFF]/g, (c, i, str) => {
+      const code = c.charCodeAt(0);
+      const next = str.charCodeAt(i + 1);
+      const prev = str.charCodeAt(i - 1);
+      const pair = (code >= 0xD800 && code <= 0xDBFF && next >= 0xDC00 && next <= 0xDFFF) ||
+        (code >= 0xDC00 && code <= 0xDFFF && prev >= 0xD800 && prev <= 0xDBFF);
+      return pair ? c : '';
+    })
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 16)
+    .trim();
+  return clean || 'Jogador';
 }
 
 function finiteRounded(value, digits) {
@@ -870,6 +932,9 @@ function fillWithBots(room) {
 
 function startMatch(room) {
   fillWithBots(room);
+  // Granada da partida anterior NÃO atravessa pra revanche: sem isto,
+  // o projétil congelava no fim e explodia no spawn da partida nova.
+  room.projectiles.clear();
   room.phase = 'playing';
   room.endsAt = Date.now() + MATCH_SECONDS * 1000;
   let idx = 0;
@@ -878,6 +943,7 @@ function startMatch(room) {
     p.x = s.x; p.z = s.z; p.y = 0;
     p.hp = 100; p.alive = true; p.kills = 0; p.deaths = 0;
     p.grenades = 2; p.flashes = 2; p.blindUntil = 0;
+    p.lastStateAt = Date.now(); p.lastShotAt = 0; p.lastDamageAt = 0;
   }
   broadcast(room, {
     type: 'started', map: MAPS[room.mapIdx], goal: GOAL_KILLS,
@@ -888,6 +954,7 @@ function startMatch(room) {
 
 function endMatch(room, winner) {
   room.phase = 'ended';
+  room.projectiles.clear(); // nada em voo sobrevive ao fim da partida
   const scores = [...room.players.values()]
     .map(p => ({ id: p.id, name: p.name, kills: p.kills, deaths: p.deaths }))
     .sort((a, b) => b.kills - a.kills);
@@ -997,6 +1064,15 @@ function moveToward(p, dest, speed, dt) {
 setInterval(() => {
   const now = Date.now();
   for (const room of rooms.values()) {
+    // Lobby esquecido (host sumiu sem fechar a conexão) não segura
+    // sala pra sempre: 30 min sem começar e a sala é desfeita.
+    if (room.phase === 'lobby' && now - (room.createdAt || now) > 30 * 60 * 1000) {
+      for (const p of room.players.values()) {
+        if (p.ws) { try { p.ws.close(1001, 'Sala expirada por inatividade.'); } catch {} }
+      }
+      rooms.delete(room.code);
+      continue;
+    }
     if (room.phase === 'ended' && room.rematchAt && now >= room.rematchAt) {
       room.rematchAt = 0;
       if ([...room.players.values()].some(p => !p.bot)) startMatch(room);
@@ -1015,7 +1091,7 @@ setInterval(() => {
       if (!p.alive && now >= p.respawnAt) {
         const s = pickSpawn(room, p);
         p.x = s.x; p.z = s.z; p.y = 0; p.hp = 100; p.alive = true;
-        p.grenades = 2; p.flashes = 2;
+        p.grenades = 2; p.flashes = 2; p.lastStateAt = now;
         broadcast(room, { type: 'respawn', id: p.id, x: p.x, z: p.z });
       }
       if (p.bot) botThink(room, p, now);
@@ -1063,19 +1139,42 @@ function explode(room, g, now) {
 // ---------- WebSocket ----------
 // maxPayload: mensagem do jogo é pequena; sem limite, um cliente
 // poderia mandar dezenas de MB e pesar na memória do servidor.
-const wss = new WebSocketServer({ server: httpServer, maxPayload: 64 * 1024 });
+const wss = new WebSocketServer({ server: httpServer, maxPayload: 16 * 1024 });
 
 wss.on('error', (err) => console.error('WebSocket: erro do servidor.', err.message));
 
-wss.on('connection', (ws) => {
+// Conexões por IP: um script sozinho não ocupa o servidor inteiro.
+// Generoso (casa com vários amigos no mesmo Wi-Fi cabe fácil).
+const MAX_WS_PER_IP = Math.max(1, +process.env.MAX_WS_PER_IP || 24);
+const wsPerIp = new Map(); // ip -> nº de conexões abertas
+// Falhas de join também por IP: reconectar não zera a força-bruta.
+// Limiar maior que o da conexão (10) porque amigos no mesmo Wi-Fi
+// compartilham IP; 30 erros é muito além de erro honesto.
+const joinFailsByIp = new Map(); // ip -> { fails, lockedUntil, lastAt }
+
+wss.on('connection', (ws, req) => {
   if (wss.clients.size > MAX_WS_CONNECTIONS) {
     ws.close(1013, 'Servidor lotado. Tente de novo já já.');
     return;
   }
+  const ip = clientIp(req);
+  const ipCount = (wsPerIp.get(ip) || 0) + 1;
+  if (ipCount > MAX_WS_PER_IP) {
+    ws.close(1013, 'Muitas conexões deste endereço. Tente de novo já já.');
+    return;
+  }
+  wsPerIp.set(ip, ipCount);
   let me = null;
   let room = null;
   let msgWindowStart = Date.now();
   let msgCount = 0;
+  let joinFails = 0;      // tentativas de código errado nesta conexão
+  let joinLockedUntil = 0;
+  // Heartbeat: celular que some da rede sem fechar o socket segurava
+  // sala/host/vaga pra sempre. Sem pong em ~30 s, a conexão cai e a
+  // limpeza normal do 'close' roda.
+  ws.isAlive = true;
+  ws.on('pong', () => { ws.isAlive = true; });
 
   // Erro num socket (ex.: mensagem acima do maxPayload) fecha só
   // aquela conexão; sem este ouvinte, o 'error' derruba o servidor.
@@ -1109,7 +1208,7 @@ wss.on('connection', (ws) => {
         }
         me = newPlayer(ws, msg.name, msg.skin || msg.personagem);
         room = {
-          code: makeCode(), hostId: me.id, phase: 'lobby',
+          code: makeCode(), hostId: me.id, phase: 'lobby', createdAt: now,
           mapIdx: 0, endsAt: 0, rematchAt: 0,
           players: new Map([[me.id, me]]), projectiles: new Set(),
         };
@@ -1121,12 +1220,36 @@ wss.on('connection', (ws) => {
 
       case 'join': {
         if (room) return fail('Você já está numa sala.');
+        // Força-bruta no código de 4 letras: 10 erros e a conexão
+        // espera 1 minuto (cresce a cada novo bloqueio). Jogador
+        // honesto errando o código do amigo não chega perto disso.
+        const ipFails = joinFailsByIp.get(ip);
+        if (now < joinLockedUntil ||
+            (ipFails && now < ipFails.lockedUntil)) {
+          return fail('Muitas tentativas de código. Espere um pouco e tente de novo.');
+        }
         const code = (typeof msg.code === 'string' ? msg.code : '')
           .toUpperCase().trim();
         // Só vira "minha sala" depois de passar nas conferências: se a
         // sala está cheia, o jogador precisa poder tentar outra.
         const target = rooms.get(code);
-        if (!target) return fail('Sala não encontrada. Confira o código.');
+        if (!target) {
+          joinFails++;
+          if (joinFails >= 10) {
+            joinLockedUntil = now + Math.min(5 * 60 * 1000,
+              60 * 1000 * Math.pow(2, Math.floor((joinFails - 10) / 10)));
+          }
+          if (joinFailsByIp.size > 10000) joinFailsByIp.clear();
+          const rec = joinFailsByIp.get(ip) || { fails: 0, lockedUntil: 0, lastAt: now };
+          if (now - rec.lastAt > 10 * 60 * 1000) rec.fails = 0;
+          rec.fails++; rec.lastAt = now;
+          if (rec.fails >= 30) {
+            rec.lockedUntil = now + Math.min(5 * 60 * 1000,
+              60 * 1000 * Math.pow(2, Math.floor((rec.fails - 30) / 30)));
+          }
+          joinFailsByIp.set(ip, rec);
+          return fail('Sala não encontrada. Confira o código.');
+        }
         const humans = [...target.players.values()].filter(p => !p.bot);
         if (humans.length >= MAX_PLAYERS) return fail('Sala cheia (8 pessoas).');
         // Monta o jogador ANTES de marcar a sala como minha: se algo
@@ -1164,26 +1287,53 @@ wss.on('connection', (ws) => {
       }
 
       case 'state': {
-        if (!room || !me || room.phase !== 'playing' || !me.alive) return;
-        // Validação leve: dentro do mapa e sem teleporte.
+        if (!room || !me || room.phase !== 'playing') return;
+        // Troca de personagem é cosmética: vale mesmo morto (senão a
+        // troca se perdia se o jogador morresse bem na hora).
+        const rawSkinEarly = msg.skin || msg.personagem;
+        if (typeof rawSkinEarly === 'string' && rawSkinEarly.trim() !== '')
+          me.skin = sanitizeSkin(rawSkinEarly);
+        if (!me.alive) return;
+        // Validação leve: dentro do mapa e sem teleporte/voo, com
+        // BALDE DE CRÉDITO (ciclo 2): crédito enche a MAX_SPEED/s até
+        // o teto de 4u (parado não acumula teleporte) e cada passo
+        // gasta a distância. Passo maior que o crédito anda PARCIAL
+        // na direção do alvo (rubber-band) em vez de rejeitar tudo:
+        // rejeitar congelava o jogador honesto pra sempre depois de
+        // um soluço de rede (600ms correndo) ou do gancho (31 u/s na
+        // escala do servidor) — provado no QA do ciclo 2. Speed-hack
+        // segue limitado a MAX_SPEED em média + rajada de 4u, e
+        // mandar state a 120/s não multiplica folga fixa.
         const nx = Math.max(-MAP_BOUND, Math.min(MAP_BOUND, +msg.x || 0));
         const nz = Math.max(-MAP_BOUND, Math.min(MAP_BOUND, +msg.z || 0));
-        const dt = Math.max(0.016, (now - (me.lastStateAt || now)) / 1000);
-        const dist = Math.hypot(nx - me.x, nz - me.z);
-        if (dist <= MAX_SPEED * dt + 1.5) { me.x = nx; me.z = nz; }
+        const elapsed = Math.max(0, (now - (me.lastStateAt || now)) / 1000);
+        me.moveCredit = Math.min(4, (me.moveCredit ?? 4) + MAX_SPEED * elapsed);
+        me.yCredit = Math.min(2, (me.yCredit ?? 2) + 14 * elapsed);
         me.lastStateAt = now;
-        me.y = Math.max(0, Math.min(8, +msg.y || 0));
+        const dist = Math.hypot(nx - me.x, nz - me.z);
+        if (dist <= me.moveCredit) {
+          me.x = nx; me.z = nz; me.moveCredit -= dist;
+        } else if (dist > 0) {
+          const step = me.moveCredit / dist;
+          me.x += (nx - me.x) * step;
+          me.z += (nz - me.z) * step;
+          me.moveCredit = 0;
+        }
+        // Altura: subir gasta crédito igual (pulo duplo/gancho sobem
+        // rápido por pouco tempo; voo sustentado não). Descer é livre.
+        const ny = Math.max(0, Math.min(8, +msg.y || 0));
+        if (ny <= me.y) {
+          me.y = ny;
+        } else {
+          const rise = Math.min(ny - me.y, me.yCredit);
+          me.y += rise; me.yCredit -= rise;
+        }
         // yaw=1e999 vira Infinity e vazava como null no snapshot.
         const yawRaw = +msg.yaw;
         me.yaw = Number.isFinite(yawRaw) ? yawRaw % (Math.PI * 2) : 0;
         me.pitch = Math.max(-1.2, Math.min(1.2, +msg.pitch || 0));
         me.crouch = !!msg.crouch;
-        if (weaponDef(msg.weapon)) me.weapon = msg.weapon;
-        // Troca de personagem no meio da partida (cliente novo manda
-        // skin no state); sem o campo (ou vazio), mantém a atual.
-        const rawSkin = msg.skin || msg.personagem;
-        if (typeof rawSkin === 'string' && rawSkin.trim() !== '')
-          me.skin = sanitizeSkin(rawSkin);
+        if (weaponDef(msg.weapon)) me.weapon = canonicalWeapon(msg.weapon);
         break;
       }
 
@@ -1193,28 +1343,50 @@ wss.on('connection', (ws) => {
         if (!room || !me || room.phase !== 'playing' || !me.alive) return;
         const w = weaponDef(msg.weapon);
         if (!w) return;
+        const weaponName = canonicalWeapon(msg.weapon);
+        // Só atira com a arma EQUIPADA (state informa a atual): sem
+        // isto, script disparava sniper sem nunca equipá-la.
+        if (weaponName !== me.weapon) return;
         if (now - me.lastShotAt < w.minIntervalMs) return; // cadência máxima
         me.lastShotAt = now;
-        me.weapon = msg.weapon;
-        broadcast(room, { type: 'shot', byId: me.id, weapon: msg.weapon, hit: !!msg.targetId });
         const victim = room.players.get(msg.targetId);
-        if (!victim || victim === me || !victim.alive) return;
-        const dist = Math.hypot(victim.x - me.x, victim.z - me.z);
-        if (dist > 70) return; // longe demais: não conta
+        let validHit = false;
+        let dist = Infinity;
+        if (victim && victim !== me && victim.alive) {
+          dist = Math.hypot(victim.x - me.x, victim.z - me.z);
+          // Cone de mira: o alvo precisa estar mais ou menos pra onde
+          // o jogador está olhando (yaw do state). Sem isto, script
+          // acertava headshot de costas, sem mirar. Folga generosa
+          // (~29° + tamanho do alvo; escopeta ~37°) pra latência e
+          // flick honesto — o yaw do servidor tem até 66ms+latência
+          // de idade e 20° rejeitava tiro honesto a longa distância.
+          const desiredYaw = Math.atan2(-(victim.x - me.x), -(victim.z - me.z));
+          let dyaw = Math.abs(desiredYaw - me.yaw) % (Math.PI * 2);
+          if (dyaw > Math.PI) dyaw = Math.PI * 2 - dyaw;
+          const cone = (weaponName === 'escopeta' ? 0.65 : 0.5) +
+            Math.atan2(1.2, Math.max(1, dist));
+          validHit = dist <= w.range && dyaw <= cone;
+        }
+        // hit só é verdade depois de validar vítima/alcance/mira.
+        broadcast(room, { type: 'shot', byId: me.id, weapon: weaponName, hit: validHit });
+        if (!validHit) return;
         const zone = ['head', 'torso', 'limb'].includes(msg.zone) ? msg.zone : 'torso';
         let damage = w[zone];
-        if (msg.weapon === 'escopeta') {
+        if (weaponName === 'escopeta') {
           const pellets = Math.max(1, Math.min(w.pellets, msg.pellets | 0 || 1));
           // Escopeta perde força com a distância.
           damage = Math.round(w[zone] * pellets * Math.max(0.25, 1 - dist / 45));
         }
-        applyDamage(room, me, victim, damage, msg.weapon, zone);
+        applyDamage(room, me, victim, damage, weaponName, zone);
         break;
       }
 
       case 'throw': {
         if (!room || !me || room.phase !== 'playing' || !me.alive) return;
-        const kind = msg.kind === 'flash' ? 'flash' : 'grenade';
+        if (msg.kind !== 'grenade' && msg.kind !== 'flash') {
+          return fail('Arremesso inválido.');
+        }
+        const kind = msg.kind;
         if (kind === 'grenade' && me.grenades <= 0) return fail('Sem granadas. Elas voltam ao renascer.');
         if (kind === 'flash' && me.flashes <= 0) return fail('Sem bombas de luz. Elas voltam ao renascer.');
         if (kind === 'grenade') me.grenades--; else me.flashes--;
@@ -1225,7 +1397,7 @@ wss.on('connection', (ws) => {
           kind, ownerId: me.id,
           x: me.x, y: 1.5, z: me.z,
           vx: Math.max(-25, Math.min(25, +msg.vx || 0)),
-          vy: Math.max(-5, Math.min(18, Number.isFinite(vyRaw) ? vyRaw : 6)),
+          vy: Math.max(-5, Math.min(24, Number.isFinite(vyRaw) ? vyRaw : 6)), // cliente manda até ~24
           vz: Math.max(-25, Math.min(25, +msg.vz || 0)),
           explodeAt: now + 2200,
         });
@@ -1255,6 +1427,8 @@ wss.on('connection', (ws) => {
   });
 
   ws.on('close', () => {
+    const left = (wsPerIp.get(ip) || 1) - 1;
+    if (left <= 0) wsPerIp.delete(ip); else wsPerIp.set(ip, left);
     if (!room || !me) return;
     const wasHost = room.hostId === me.id;
     room.players.delete(me.id);
@@ -1271,6 +1445,15 @@ wss.on('connection', (ws) => {
     broadcast(room, roomState(room));
   });
 });
+
+const heartbeatTimer = setInterval(() => {
+  for (const ws of wss.clients) {
+    if (ws.isAlive === false) { ws.terminate(); continue; }
+    ws.isAlive = false;
+    try { ws.ping(); } catch { /* socket fechando */ }
+  }
+}, 15000);
+heartbeatTimer.unref();
 
 // Pedido HTTP que nunca termina (slowloris) não segura socket pra sempre.
 httpServer.headersTimeout = 10000;

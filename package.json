@@ -15,8 +15,10 @@
     "test:salvamento": "node test/teste-salvamento.js",
     "test:login": "node test/teste-login-google.js",
     "test:skin": "node test/teste-skin.js",
-    "test:edge": "node test/teste-edge-cases.js"
+    "test:edge": "node test/teste-edge-cases.js",
+    "test:ciclo1": "node test/teste-ciclo1.js",
+    "test:ciclo2": "node test/teste-ciclo2.js"
   },
   "type": "commonjs",
-  "version": "1.3.2"
+  "version": "1.5.0"
 }

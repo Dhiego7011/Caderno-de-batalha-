@@ -183,3 +183,33 @@ Teste local do login (sem rede, com chaves de mentira):
 ```bash
 npm run test:login
 ```
+
+## Novidades da versão 1.4.0 (QA da madrugada, 2026-12-28)
+
+- Granada/flash não atravessa mais o fim da partida pra revanche.
+- Anti speed-hack/teleporte/voo no `state` (dt com teto, folga proporcional).
+- Tiro só com a arma equipada, dentro do cone de mira e do alcance da arma;
+  `hit` só é verdade depois de validar.
+- Trava de força-bruta no código da sala (10 erros = espera), limite de
+  conexões por IP, heartbeat que derruba conexão morta e lobby ocioso
+  expira em 30 min.
+- Saves em memória têm teto de 32 MB somados (antes só contagem).
+- Nome limpo (sem controle/quebra), `throw` inválido não consome granada,
+  login Google rejeita `nbf` no futuro, troca de skin vale mesmo morto.
+- Testes: `npm run test:ciclo1` cobre as regressões acima.
+
+## Novidades da versão 1.5.0 (QA da madrugada ciclo 2, 2026-12-28)
+
+- **Pistola online corrigida**: cliente V2.8–V3.0 manda `weapon:"pistola"`
+  e o servidor só conhecia `"caneta"` — a pistola não causava dano.
+  Agora `"pistola"` é alias aceito (canonicalizado pra `"caneta"`).
+  **Publicar esta versão corrige a pistola em produção.**
+- Anti-teleporte com balde de crédito e passo parcial: lag de rede e
+  gancho não congelam mais o jogador pra sempre; speed-hack segue
+  limitado a 14 u/s em média.
+- Cone de mira mais folgado (flick honesto), alcance da pistola 90.
+- `POST /carregar` com `{ "codigo": "..." }` (código fora da query);
+  `GET /carregar?codigo=` segue pra cliente antigo. `/health` mostra
+  `versao` e `carregarPost`. Salvar/carregar com `Cache-Control: no-store`.
+- Força-bruta no código da sala também conta por IP (reconectar não zera).
+- Testes: `npm run test:ciclo2`; teste do ciclo 1 sem bots (flaky morto).

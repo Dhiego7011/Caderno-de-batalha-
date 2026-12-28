@@ -71,7 +71,8 @@ muda dano, vida nem caixa de acerto.
 
 ## Regras aplicadas no servidor
 
-- **Dano por zona:** caneta e sniper — cabeça 100 (fatal), tronco 50,
+- **Arma inicial:** no protocolo ela é `"caneta"`; `"pistola"` (cliente V2.8–V3.0) é alias aceito e canonicalizado.
+- **Dano por zona:** caneta/pistola e sniper — cabeça 100 (fatal), tronco 50,
   braços/pernas 25. Metralhadora (20 tiros/s) — 20/10/5. Escopeta —
   34/20/10 por projétil (até 6), perdendo força com a distância.
 - **Cadência máxima** por arma é conferida no servidor (tiro rápido demais
@@ -100,8 +101,9 @@ CORS liberado (jogo no link e no APK). Limite: dados até 64 KB,
 | rota | corpo / parâmetros | resposta |
 |---|---|---|
 | `POST /salvar` | JSON `{ "codigo": "ABCD-EFGH-JKLM-NPQR", "dados": { ... } }` | `{ "ok": true, "salvamento": "postgres" \| "memoria" }` |
-| `GET /carregar?codigo=ABCD-EFGH-JKLM-NPQR` | — | `{ "ok": true, "dados": { ... }, "atualizadoEm": "..." }` ou 404 se não houver save |
-| `GET /health` | — | inclui `"salvamento": "postgres"` ou `"memoria"` |
+| `POST /carregar` | JSON `{ "codigo": "ABCD-EFGH-JKLM-NPQR" }` (preferido: código fora da query) | `{ "ok": true, "dados": { ... }, "atualizadoEm": "..." }` ou 404 se não houver save |
+| `GET /carregar?codigo=ABCD-EFGH-JKLM-NPQR` | — (cliente antigo) | igual ao POST |
+| `GET /health` | — | inclui `"salvamento"`, `"versao"` e `"carregarPost": true` |
 
 Erros: 400 código malformado/JSON inválido, 404 sem save com esse
 código, 413 dados acima de 64 KB, 429 pedidos demais.
