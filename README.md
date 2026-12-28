@@ -8,18 +8,22 @@ O servidor também repassa o **personagem/skin** de cada jogador
 (campo `skin` no criar/entrar/estado; inválido vira `aluno`) e veste os
 bots com desbloqueáveis variados — os amigos veem o personagem equipado.
 
-## Rodar no seu computador (teste local)
+## Rodar local na mesma rede Wi-Fi (PC ou celular)
+
+Guia simples completo em [SERVIDOR-LOCAL.md](SERVIDOR-LOCAL.md) — PC Windows
+(`iniciar-local.bat`), Linux/Mac (`./iniciar-local.sh`) e Android Termux.
 
 Precisa do [Node.js](https://nodejs.org) instalado (versão 18 ou mais nova).
 
 ```bash
 cd caderno-de-batalha-servidor
-npm install
+npm install   # só na primeira vez
 npm start
 ```
 
-O servidor sobe em `http://localhost:3000` (teste abrindo esse endereço no
-navegador ou `http://localhost:3000/health`).
+O servidor escuta em `0.0.0.0:8080` (aceita conexões da mesma rede) e mostra
+no terminal os endereços pra usar no jogo, ex.: `ws://192.168.0.10:8080`
+(teste: `http://192.168.0.10:8080/health`). Outra porta: `PORT=9090 npm start`.
 
 Para rodar o teste automático (2 clientes simulados criando sala, entrando,
 jogando e atirando):
@@ -93,7 +97,7 @@ o código. Nada disso custa dinheiro no plano free.
   sala cheia, rate limit, nome de bot, arma inválida).
 
 Sem senhas nem segredos no código. A porta vem de `process.env.PORT`
-(a hospedagem define sozinha; localmente é 3000).
+(a hospedagem define sozinha; localmente é 8080).
 
 ## Salvamento na nuvem (código do jogador) — ativar
 
@@ -213,3 +217,8 @@ npm run test:login
   `versao` e `carregarPost`. Salvar/carregar com `Cache-Control: no-store`.
 - Força-bruta no código da sala também conta por IP (reconectar não zera).
 - Testes: `npm run test:ciclo2`; teste do ciclo 1 sem bots (flaky morto).
+
+
+## Servidor local automático
+
+O servidor serve o próprio jogo em `GET /` (arquivo `jogo.html` junto do `server.js`): no mesmo Wi-Fi, o amigo abre `http://IP:8080` e o jogo detecta o servidor pelo endereço da página. Guia: `SERVIDOR-LOCAL.md`.

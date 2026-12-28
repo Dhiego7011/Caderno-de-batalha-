@@ -6,7 +6,7 @@ timer (10 min), meta (20 eliminações), mapa/rodízio, respawn (3s) e bots.
 O movimento dos humanos é validado de forma leve (limites do mapa e
 velocidade máxima, sem teleporte).
 
-Endereço: `wss://SEU-SERVIDOR` (em teste local: `ws://localhost:3000`).
+Endereço: `wss://SEU-SERVIDOR` (em teste local: `ws://192.168.0.10:8080 (LAN) ou ws://localhost:8080`).
 Rota HTTP `GET /health` responde `{"ok":true,...}` para a hospedagem
 conferir se o servidor está no ar.
 

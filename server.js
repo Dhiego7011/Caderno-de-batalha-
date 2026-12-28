@@ -6,15 +6,21 @@
 // mapa e velocidade máxima); os bots rodam aqui no servidor.
 //
 // Rode com: npm install && npm start
-// Porta: process.env.PORT (a hospedagem define) ou 3000 localmente.
+// Porta: process.env.PORT (a hospedagem define) ou 8080 localmente (LAN).
+// Host: process.env.HOST ou 0.0.0.0 (aceita conexões da mesma rede Wi-Fi).
 
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
 const net = require('net');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 
-const PORT = process.env.PORT || 3000;
-const SERVER_VERSION = '1.5.0'; // ciclo 2: pistola, movimento, POST /carregar
+const PORT = process.env.PORT || 8080;
+const HOST = process.env.HOST || '0.0.0.0';
+const SERVER_VERSION = '1.6.0'; // LAN: 0.0.0.0:8080, serve o jogo em / e mostra IPs no log
+const JOGO_HTML = path.join(__dirname, 'jogo.html'); // jogo servido em GET / (amigo abre http://IP:8080)
 
 // ---------- Constantes do jogo (iguais ao jogo atual) ----------
 const MAX_PLAYERS = 8;
@@ -612,7 +618,7 @@ const httpServer = http.createServer((req, res) => {
     return json(200, {
       ok: true, jogo: 'Caderno de Batalha', salas: rooms.size,
       salvamento: saveMode, loginGoogle: true,
-      versao: SERVER_VERSION, carregarPost: true,
+      versao: SERVER_VERSION, carregarPost: true, jogoServido: fs.existsSync(JOGO_HTML),
     });
   }
 
@@ -778,11 +784,25 @@ const httpServer = http.createServer((req, res) => {
     return;
   }
 
-  if (url.pathname !== '/') {
-    return json(404, { ok: false, erro: 'Rota não encontrada.' });
+  // GET / (e /jogo.html) serve o próprio jogo: o amigo abre
+  // http://IP:8080 no navegador e o jogo detecta este servidor
+  // sozinho pelo endereço da página — sem digitar IP nenhum.
+  if ((url.pathname === '/' || url.pathname === '/jogo.html') && req.method === 'GET') {
+    fs.stat(JOGO_HTML, (err, st) => {
+      if (err) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        return res.end('<h1>Caderno de Batalha — servidor no ar!</h1><p>Criado por Diego Freitas.</p>');
+      }
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Length': st.size,
+        'Cache-Control': 'no-cache',
+      });
+      fs.createReadStream(JOGO_HTML).pipe(res);
+    });
+    return;
   }
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  res.end('<h1>Caderno de Batalha — servidor no ar!</h1><p>Criado por Diego Freitas.</p><p>Conecte pelo jogo usando o endereço wss:// deste servidor.</p>');
+  return json(404, { ok: false, erro: 'Rota não encontrada.' });
 });
 
 // ---------- Estado ----------
@@ -1459,6 +1479,26 @@ heartbeatTimer.unref();
 httpServer.headersTimeout = 10000;
 httpServer.requestTimeout = 30000;
 
-httpServer.listen(PORT, () => {
-  console.log('Caderno de Batalha — servidor ouvindo na porta ' + PORT);
+function enderecosLAN() {
+  const ips = [];
+  for (const lista of Object.values(os.networkInterfaces())) {
+    for (const rede of lista || []) {
+      if (rede.family === 'IPv4' && !rede.internal) ips.push(rede.address);
+    }
+  }
+  return [...new Set(ips)];
+}
+
+httpServer.listen(PORT, HOST, () => {
+  console.log('Caderno de Batalha — servidor v' + SERVER_VERSION + ' ouvindo em ' + HOST + ':' + PORT);
+  console.log('  Neste aparelho:  http://localhost:' + PORT + '  (abre o jogo)');
+  const ips = enderecosLAN();
+  if (ips.length) {
+    console.log('  Mesma rede Wi-Fi — amigo abre este link no navegador e já joga:');
+    for (const ip of ips) {
+      console.log('    http://' + ip + ':' + PORT + '   (servidor ws://' + ip + ':' + PORT + ')');
+    }
+  } else {
+    console.log('  Nenhum IP de rede local encontrado — confira o Wi-Fi/cabo.');
+  }
 });
