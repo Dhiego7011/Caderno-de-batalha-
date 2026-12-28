@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V4.2";
+      window.CADERNO_VERSION = "V4.3";
     </script>
     <style>
       :root{
@@ -1031,7 +1031,7 @@
           bottom:calc(134px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
         }
       }
-      /* barra de armas: 4 rabiscos, atual em amarelo */
+      /* barra de armas: 5 rabiscos, atual em amarelo */
       .weapon-bar{
         position:absolute;z-index:7;pointer-events:auto;
         left:50%;transform:translateX(-50%);
@@ -1059,11 +1059,11 @@
       .weapon-btn:active{transform:translateY(-1px) scale(.96)}
       #game.dead .weapon-bar{opacity:.35}
       @media(orientation:landscape) and (max-height:560px){
-        #game.touch .weapon-bar{left:calc(50% - 168px)}
+        #game.touch .weapon-bar{left:calc(50% - 205px)}
         .weapon-btn{width:58px;min-height:48px}
       }
       @media(max-width:760px){
-        #game.touch .weapon-bar{left:calc(50% - 92px);gap:5px}
+        #game.touch .weapon-bar{left:calc(50% - 128px);gap:5px}
         .weapon-btn{width:49px;min-height:46px;font-size:.58rem}
         .weapon-btn svg{width:28px;height:17px}
         .weapon-btn .wkey{display:none}
@@ -1071,7 +1071,7 @@
       /* celular deitado bem estreito: a barra de armas encolhe e
          anda pra esquerda pra não encostar na coluna granada/flash */
       @media(orientation:landscape) and (max-height:560px) and (max-width:640px){
-        #game.touch .weapon-bar{left:calc(50% - 122px);gap:4px}
+        #game.touch .weapon-bar{left:calc(50% - 152px);gap:4px}
         .weapon-btn{width:45px;min-height:44px}
       }
       /* luneta da sniper: círculo rabiscado com retículo */
@@ -3107,7 +3107,7 @@
             </article>
 
             <article class="how-card wide">
-              <h3>4 armas rabiscadas</h3>
+              <h3>5 armas rabiscadas</h3>
               <div class="weapon-minis">
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5 h29 l4.5 2.2 -1.2 4.2 H18 l-1.5 3.2 H9.5 L8 11.8 H5 Z" fill="#2c4f9e"/><path d="M34 5.5 l4.5 2.2 M9 5.5 V3.8 M31 5.5 V3.8" stroke="#d63a2f"/><path d="M13.5 15.1 L11 22 h7.2 l2.3-6.9 Z" fill="#8a5a33"/><path d="M20.5 15.1 q4.8.4 4.2 3.6" stroke="#f2b83b"/><circle cx="15" cy="8.6" r="1.15" fill="#ffd93b" stroke="none"/></g></svg>
@@ -3129,15 +3129,20 @@
                   <h4><span class="w-num">4</span>Escopeta</h4>
                   <p><b>6 projéteis que somam</b> — devastadora de perto, fraquinha de longe.</p>
                 </div>
+                <div class="weapon-mini">
+                  <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 15 Q27 6 41 3 Q29 12 16 18 Z" fill="#cfe4fb"/><path d="M13 15 L16 18" stroke="#f2b83b" stroke-width="3.4"/><path d="M12 16 L4 21" stroke="#d63a2f" stroke-width="4"/><path d="M9 14.5 l2 3 M6.5 16.5 l2 3" stroke-width="1.8"/></g></svg>
+                  <h4><span class="w-num">5</span>Katana</h4>
+                  <p><b>Corte em arco</b> corpo a corpo: dano alto de perto, sem pente. Chega junto e corta!</p>
+                </div>
               </div>
-              <span class="how-small">Troca na barra embaixo (PC: 1–4 ou roda) • R recarrega</span>
+              <span class="how-small">Troca na barra embaixo (PC: Q volta arma, roda do mouse troca, 1–5 direto) • R recarrega (katana não precisa)</span>
             </article>
 
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="34" r="12" fill="#2e8b57"/><path d="M8.5 27 q9.5 5 19 0 M6.5 34 h23 M8.5 41 q9.5-5 19 0"/><path d="M18 22 v-5 M18 17 h8" stroke="#d63a2f"/><circle cx="29" cy="17" r="3.4" stroke="#d63a2f"/><path d="M40 26 l2.2 5.4 5.8.6 -4.4 3.9 1.3 5.7 -5-3 -5 3.1 1.2-5.7 -4.4-3.8 5.8-.7 Z" fill="#ffd93b"/></g></svg>
               <h3>Granada e flash</h3>
               <p><b>2 granadas + 2 flash</b> por vida. Granada explode em área; flash cega quem olhar.</p>
-              <span class="how-small">PC: G granada • F/Q flash — vire de costas pra sua própria flash!</span>
+              <span class="how-small">PC: G granada • F flash — vire de costas pra sua própria flash!</span>
             </article>
 
             <article class="how-card">
@@ -3151,7 +3156,7 @@
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46 q16-3 22-17" stroke-dasharray="1 4.5"/><path d="M30 29 L42 10" stroke-width="3.2"/><path d="M42 10 q6.5 2 4.8 8.2 q-1.5 5.4-7.6 4.4" stroke="#d63a2f" stroke-width="3.2"/><circle cx="8" cy="46" r="3" fill="#173a7d" stroke="none"/><path d="M12 14 l1.6 3.6 3.9.5 -2.9 2.7 .8 3.8 -3.4-1.9 -3.4 2 .7-3.9 -2.9-2.6 3.9-.5 Z" fill="#ffd93b"/></g></svg>
               <h3>Gancho pra todo lado!</h3>
               <p>Mire pra <b>qualquer direção</b> — alto, lado ou chão — e voe até lá. Acertou um <b>bot</b>? Ele é <b>puxado pra perto de você</b>, atordoado. Vem cá!</p>
-              <span class="how-small">PC: E lança o gancho • C agacha (mira firme)</span>
+              <span class="how-small">PC: E lança o gancho (botão do meio do mouse também) • C ou V agacha (mira firme)</span>
             </article>
 
             <article class="how-card">
@@ -3216,6 +3221,12 @@
             <input type="range" id="cfgAimSpeed-shotgun" min="0" max="100" step="1" value="65"
                    aria-label="Velocidade da mira da escopeta no celular, de 0 a 100" />
             <output class="sens-slider-value" id="cfgAimSpeedValue-shotgun" for="cfgAimSpeed-shotgun">65</output>
+          </div>
+          <div class="sens-weapon" data-weapon="katana">
+            <label for="cfgAimSpeed-katana"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 15 Q27 6 41 3 Q29 12 16 18 Z" fill="#cfe4fb"/><path d="M13 15 L16 18" stroke="#f2b83b" stroke-width="3.4"/><path d="M12 16 L4 21" stroke="#d63a2f" stroke-width="4"/><path d="M9 14.5 l2 3 M6.5 16.5 l2 3" stroke-width="1.8"/></g></svg><span>Katana<span class="in-hand">na mão</span></span></label>
+            <input type="range" id="cfgAimSpeed-katana" min="0" max="100" step="1" value="70"
+                   aria-label="Velocidade da mira da katana no celular, de 0 a 100" />
+            <output class="sens-slider-value" id="cfgAimSpeedValue-katana" for="cfgAimSpeed-katana">70</output>
           </div>
           <div class="sens-weapon sens-mouse">
             <label for="cfgMouseSens"><span>Sensibilidade do mouse (PC)</span></label>
@@ -3381,7 +3392,7 @@
           <div class="score-pops" id="scorePops" aria-live="polite"></div>
           <div class="wave-banner" id="waveBanner" hidden></div>
           <div class="lock-prompt" id="lockPrompt" hidden>Clique no mapa pra mirar com o mouse</div>
-          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; 1–4 / roda: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G: granada &nbsp;•&nbsp; F/Q: flash &nbsp;•&nbsp; C agacha &nbsp;•&nbsp; E: gancho (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço pula 2× = pulo duplo &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
+          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta arma, roda/1–5: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G: granada &nbsp;•&nbsp; F: flash &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço pula 2× = pulo duplo &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
           <div class="fps-counter" id="fpsCounter" hidden aria-hidden="true">-- FPS</div>
           <div class="fps-error" id="fpsError" hidden></div>
 
@@ -3487,12 +3498,12 @@
         <p class="verdict" id="pauseInfo"></p>
         <div class="pause-controls" aria-label="Controles do jogo">
           <span><b>Atirar</b> — clique / segure ATIRAR e arraste o dedo pra mirar atirando</span>
-          <span><b>Trocar de arma</b> — 1 2 3 4 / roda do mouse / barra de armas</span>
+          <span><b>Trocar de arma</b> — Q volta arma, roda do mouse troca, 1 2 3 4 5 / barra de armas (5 = katana, corte de perto)</span>
           <span><b>Mirar (luneta)</b> — botão direito ou Shift / botão MIRA no celular</span>
           <span><b>Recarregar</b> — R / botão (cada arma tem seu pente)</span>
-          <span><b>Granada / flash</b> — G / F ou Q (2 de cada por vida); flash cega quem olhar</span>
-          <span><b>Agachar</b> — segurar C / botão</span>
-          <span><b>Gancho</b> — E / GANCHO, pra qualquer direção; acertou um bot, ele vem pra perto atordoado</span>
+          <span><b>Granada / flash</b> — G / F (2 de cada por vida); flash cega quem olhar</span>
+          <span><b>Agachar</b> — segurar C ou V / botão</span>
+          <span><b>Gancho</b> — E ou botão do meio do mouse / GANCHO, pra qualquer direção; acertou um bot, ele vem pra perto atordoado</span>
           <span><b>Correr</b> — joystick de andar no fundo / no PC, toque duplo no W (Shift é mirar)</span>
           <span><b>No celular</b> — esquerda anda, direita arrasta pra mirar; mira verde forte = acompanhando o alvo</span>
           <span><b>Pular</b> — Espaço / botão; toque de novo no ar pro pulo duplo, mais alto</span>
@@ -3524,6 +3535,12 @@
             <input type="range" id="aimSpeed-shotgun" min="0" max="100" step="1" value="65"
                    aria-label="Velocidade da mira da escopeta no celular, de 0 a 100" />
             <output class="sens-slider-value" id="aimSpeedValue-shotgun" for="aimSpeed-shotgun">65</output>
+          </div>
+          <div class="sens-weapon" data-weapon="katana">
+            <label for="aimSpeed-katana"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 15 Q27 6 41 3 Q29 12 16 18 Z" fill="#cfe4fb"/><path d="M13 15 L16 18" stroke="#f2b83b" stroke-width="3.4"/><path d="M12 16 L4 21" stroke="#d63a2f" stroke-width="4"/><path d="M9 14.5 l2 3 M6.5 16.5 l2 3" stroke-width="1.8"/></g></svg><span>Katana<span class="in-hand">na mão</span></span></label>
+            <input type="range" id="aimSpeed-katana" min="0" max="100" step="1" value="70"
+                   aria-label="Velocidade da mira da katana no celular, de 0 a 100" />
+            <output class="sens-slider-value" id="aimSpeedValue-katana" for="aimSpeed-katana">70</output>
           </div>
           <div class="sens-weapon sens-mouse">
             <label for="mouseSens"><span>Sensibilidade do mouse (PC)</span></label>
@@ -4049,7 +4066,7 @@
           challenge:"Sempre liberado", counter:null, goal:0,
           shirt:"#2c4f9e", pants:"#24427c", shoe:"#d63a2f",
           skin:"#f2c49b", accent:"#ffd93b", hat:"#2c4f9e",
-          outfit:"camiseta", hair:"curto", hairColor:"#3a2a1c" },
+          outfit:"moletom", hair:"curto", hairColor:"#3a2a1c" },
         { id:"borracha", name:"Borracha Chefona", short:"Borracha",
           challenge:"Vencer a onda 3", counter:"ondasVencidas", goal:3,
           shirt:"#f6a8c1", pants:"#2c4f9e", shoe:"#173a7d",
@@ -4290,161 +4307,190 @@
       }
       /* prévia rabiscada de cada personagem (botão + painel) */
       function charPreviewSvg(def){
-        /* V4.2: prévia humana de caderno — cabeça oval, cabelo,
-           pescoço, tronco com roupa, braços com mão, pernas e
-           tênis; o acessório de cada personagem continua */
+        /* V4.3: prévia igual ao personagem da foto do Diego —
+           cabeção quadrado arredondado, olhos ovais, sorrisinho,
+           boné virado de lado, tronco blocado (moletom com bolso
+           canguru e cordões no Aluno), braços blocados, pernas
+           retas e sapatão arredondado, tudo em caneta azul.
+           Roupa e acessório de cada desbloqueável por cima da
+           mesma silhueta. */
         var ink = INK;
-        var outfit = def.outfit || "camiseta";
+        var outfit = def.outfit || "moletom";
         var hairC = def.hairColor || "#3a2a1c";
         var longSleeve = ["moletom","terno","casaco","manto","espacial",
-                          "ninja","tech","uniforme"].indexOf(outfit) >= 0;
+                          "ninja","tech","uniforme","social"]
+                          .indexOf(outfit) >= 0;
         var bareLegs = ["vestido","manto","esporte"].indexOf(outfit) >= 0;
-        var behind = "", extra = "", hair = "", torsoDetail = "";
+        var behind = "", extra = "", hair = "", torsoDetail = "", facial = "";
         if (def.id === "astronauta")
-          behind = '<rect x="14" y="38" width="9" height="27" rx="3" fill="#bcd6f5"/>' +
-            '<rect x="57" y="38" width="9" height="27" rx="3" fill="#bcd6f5"/>';
+          behind = '<rect x="13" y="46" width="9" height="24" rx="3" fill="#bcd6f5"/>' +
+            '<rect x="58" y="46" width="9" height="24" rx="3" fill="#bcd6f5"/>';
+        if (outfit === "moletom")
+          behind += '<rect x="27" y="40" width="26" height="12" rx="6" fill="' +
+            def.shirt + '"/>';
         if (def.hair === "longo")
-          behind += '<path d="M27 16 q-3 26 2 40 l7 0 q-3-22-1-38 Z" fill="' + hairC + '"/>' +
-            '<path d="M53 16 q3 26-2 40 l-7 0 q3-22 1-38 Z" fill="' + hairC + '"/>';
-        /* cabelo */
+          behind += '<rect x="21" y="18" width="8" height="38" rx="4" fill="' + hairC + '"/>' +
+            '<rect x="51" y="18" width="8" height="38" rx="4" fill="' + hairC + '"/>';
+        /* cabelo blocado (some embaixo de chapéu/boné/capacete) */
         if (def.hair === "cacheado"){
-          hair = [30,36,42,48,33,45].map(function(cx,i){
-            return '<circle cx="' + cx + '" cy="' + (13 + (i % 2) * 4) +
-              '" r="6" fill="' + hairC + '"/>';
-          }).join("");
+          hair = [28,35,42,49].map(function(cx,i){
+            return '<circle cx="' + cx + '" cy="' + (15 + (i % 2) * 3) +
+              '" r="5.5" fill="' + hairC + '"/>';
+          }).join("") +
+            '<circle cx="24" cy="24" r="5" fill="' + hairC + '"/>' +
+            '<circle cx="56" cy="24" r="5" fill="' + hairC + '"/>';
         } else if (def.hair === "coque"){
-          hair = '<circle cx="40" cy="6" r="6" fill="' + hairC + '"/>' +
-            '<path d="M28 22 q0-14 12-14 q12 0 12 14 q-6-7-12-7 q-6 0-12 7 Z" fill="' + hairC + '"/>';
+          hair = '<circle cx="40" cy="8" r="5.5" fill="' + hairC + '"/>' +
+            '<path d="M24 22 q0-10 16-10 q16 0 16 10 l-32 0 Z" fill="' + hairC + '"/>';
         } else if (def.hair === "penteado"){
-          hair = '<path d="M28 23 q-1-15 13-15 q13 0 11 13 q-8-8-15-6 q-6 1-9 8 Z" fill="' + hairC + '"/>';
+          hair = '<path d="M23 21 q1-11 17-11 q15 0 17 9 q-12-5-22-3 q-8 1-12 5 Z" fill="' + hairC + '"/>';
         } else if (def.hair === "branco"){
-          hair = '<path d="M28 18 q-3 14 2 24 l5-2 q-3-12-2-20 Z" fill="' + hairC + '"/>' +
-            '<path d="M52 18 q3 14-2 24 l-5-2 q3-12 2-20 Z" fill="' + hairC + '"/>';
+          hair = '<rect x="21" y="20" width="6" height="18" rx="3" fill="' + hairC + '"/>' +
+            '<rect x="53" y="20" width="6" height="18" rx="3" fill="' + hairC + '"/>';
         } else if (def.hair === "longo"){
-          hair = '<path d="M27 24 q-2-16 13-16 q15 0 13 16 q-4-9-13-9 q-9 0-13 9 Z" fill="' + hairC + '"/>';
+          hair = '<path d="M23 22 q0-12 17-12 q17 0 17 12 q-8-6-17-6 q-9 0-17 6 Z" fill="' + hairC + '"/>';
         } else {
-          hair = '<path d="M28 22 q0-14 12-14 q12 0 12 14 q-5-6-12-6 q-7 0-12 6 Z" fill="' + hairC + '"/>';
+          hair = '<path d="M23 21 q0-11 17-11 q17 0 17 11 q-8-5-17-5 q-9 0-17 5 Z" fill="' + hairC + '"/>';
         }
-        /* detalhe da roupa no tronco */
-        if (outfit === "camiseta"){
-          torsoDetail = '<path d="M40 46 l2.2 4.6 5 .6 -3.7 3.4 1 4.9 -4.5-2.5 -4.4 2.5 1-4.9 -3.7-3.4 5-.6 Z" fill="' +
+        /* detalhe da roupa no tronco blocado (x25..55, y46..70) */
+        if (outfit === "camiseta" || outfit === "manto"){
+          torsoDetail = '<path d="M40 51 l2.4 5 5.4.7 -4 3.7 1.1 5.3 -4.9-2.7 -4.8 2.7 1.1-5.3 -4-3.7 5.4-.7 Z" fill="' +
             def.accent + '"/>';
+          if (outfit === "manto")
+            torsoDetail += '<rect x="25" y="64" width="30" height="5" fill="' + def.accent + '"/>';
         } else if (outfit === "moletom"){
-          torsoDetail = '<path d="M33 40 q7 6 14 0" stroke="' + def.accent + '" stroke-width="3"/>' +
-            '<path d="M36 43 v7 M44 43 v7" stroke="#fff" stroke-width="2.4"/>' +
-            '<rect x="32" y="56" width="16" height="8" rx="2" fill="none"/>';
+          torsoDetail = '<path d="M36.5 49 v8 M43.5 49 v8" stroke="#fffdf1" stroke-width="2.6"/>' +
+            '<circle cx="36.5" cy="58.5" r="1.9" fill="' + def.accent + '" stroke="none"/>' +
+            '<circle cx="43.5" cy="58.5" r="1.9" fill="' + def.accent + '" stroke="none"/>' +
+            '<path d="M31 61 h18 l-2.5 8 h-13 Z" fill="' + def.shirt + '"/>' +
+            '<path d="M31 61 l4 3.5 M49 61 l-4 3.5" stroke-width="2.2"/>';
         } else if (outfit === "terno" || outfit === "uniforme" || outfit === "casaco"){
-          torsoDetail = '<path d="M34 39 L40 52 L46 39 L44 64 L36 64 Z" fill="#fffdf1"/>' +
-            '<path d="M38.4 42 h3.2 l1 4 -2.6 12 -2.6-12 Z" fill="' + def.accent + '"/>' +
-            '<path d="M29 40 L36 64 M51 40 L44 64"/>' +
-            '<circle cx="31" cy="55" r="1.8" fill="' + def.accent + '" stroke="none"/>' +
-            '<circle cx="49" cy="55" r="1.8" fill="' + def.accent + '" stroke="none"/>';
+          torsoDetail = '<path d="M33 46 L40 58 L47 46 L46 70 L34 70 Z" fill="#fffdf1"/>' +
+            '<path d="M38.3 49 h3.4 l1 4.4 -2.7 12 -2.7-12 Z" fill="' + def.accent + '"/>' +
+            '<path d="M27 47 L34 70 M53 47 L46 70"/>' +
+            '<circle cx="29.5" cy="62" r="1.9" fill="' + def.accent + '" stroke="none"/>' +
+            '<circle cx="50.5" cy="62" r="1.9" fill="' + def.accent + '" stroke="none"/>';
           if (def.id === "gigante")
-            torsoDetail += '<path d="M29 47 h6 M29 53 h6 M45 47 h6 M45 53 h6" stroke="#8fb4dd" stroke-width="2"/>';
+            torsoDetail += '<path d="M27 53 h6 M27 59 h6 M47 53 h6 M47 59 h6" stroke="#8fb4dd" stroke-width="2"/>';
         } else if (outfit === "vestido"){
-          torsoDetail = '<rect x="28" y="52" width="24" height="6" fill="' + def.accent + '"/>' +
-            '<circle cx="35" cy="46" r="2" fill="#fff" stroke="none"/>' +
-            '<circle cx="45" cy="48" r="2" fill="#fff" stroke="none"/>';
+          torsoDetail = '<rect x="25" y="58" width="30" height="6" fill="' + def.accent + '"/>' +
+            '<circle cx="33" cy="52" r="2.1" fill="#fff" stroke="none"/>' +
+            '<circle cx="47" cy="54" r="2.1" fill="#fff" stroke="none"/>';
         } else if (outfit === "esporte"){
-          torsoDetail = '<rect x="27" y="48" width="26" height="6" fill="#fff"/>' +
-            '<path d="M40 42 l2 4.2 4.6.6 -3.4 3.1 .9 4.5 -4.1-2.3 -4 2.3 .9-4.5 -3.4-3.1 4.6-.6 Z" fill="' +
+          torsoDetail = '<rect x="25" y="55" width="30" height="6" fill="#fffdf1"/>' +
+            '<path d="M40 48 l2 4.2 4.6.6 -3.4 3.1 .9 4.5 -4.1-2.3 -4 2.3 .9-4.5 -3.4-3.1 4.6-.6 Z" fill="' +
             def.accent + '"/>';
         } else if (outfit === "ninja"){
-          torsoDetail = '<path d="M28 42 L52 60" stroke="' + def.accent + '" stroke-width="5"/>' +
-            '<rect x="27" y="59" width="26" height="5" fill="' + def.accent + '"/>';
-        } else if (outfit === "manto"){
-          torsoDetail = '<path d="M40 46 l2.2 4.6 5 .6 -3.7 3.4 1 4.9 -4.5-2.5 -4.4 2.5 1-4.9 -3.7-3.4 5-.6 Z" fill="' +
-            def.accent + '"/><rect x="27" y="59" width="26" height="5" fill="' + def.accent + '"/>';
+          torsoDetail = '<path d="M26 49 L54 65" stroke="' + def.accent + '" stroke-width="5.5"/>' +
+            '<rect x="25" y="65" width="30" height="5" fill="' + def.accent + '"/>';
         } else if (outfit === "espacial"){
-          torsoDetail = '<rect x="32" y="45" width="16" height="14" rx="2" fill="#dfe9f5"/>' +
-            '<circle cx="37" cy="50" r="2.2" fill="#d63a2f" stroke="none"/>' +
-            '<circle cx="44" cy="50" r="2.2" fill="#2c4f9e" stroke="none"/>' +
-            '<rect x="27" y="61" width="26" height="5" fill="' + def.accent + '"/>';
+          torsoDetail = '<rect x="31" y="51" width="18" height="14" rx="2" fill="#dfe9f5"/>' +
+            '<circle cx="36" cy="56" r="2.3" fill="#d63a2f" stroke="none"/>' +
+            '<circle cx="44" cy="56" r="2.3" fill="#2c4f9e" stroke="none"/>' +
+            '<rect x="25" y="66" width="30" height="5" fill="' + def.accent + '"/>';
         } else if (outfit === "tech"){
-          torsoDetail = '<path d="M40 40 v24" stroke="' + def.accent + '" stroke-width="3"/>' +
-            '<circle cx="34" cy="49" r="2.6" fill="#d63a2f" stroke="none"/>' +
-            '<circle cx="46" cy="49" r="2.6" fill="#2e8b57" stroke="none"/>' +
-            '<circle cx="34" cy="57" r="2.6" fill="#ffd93b" stroke="none"/>' +
-            '<circle cx="46" cy="57" r="2.6" fill="#2c4f9e" stroke="none"/>';
+          torsoDetail = '<path d="M40 46 v24" stroke="' + def.accent + '" stroke-width="3"/>' +
+            '<circle cx="33" cy="54" r="2.7" fill="#d63a2f" stroke="none"/>' +
+            '<circle cx="47" cy="54" r="2.7" fill="#2e8b57" stroke="none"/>' +
+            '<circle cx="33" cy="62" r="2.7" fill="#ffd93b" stroke="none"/>' +
+            '<circle cx="47" cy="62" r="2.7" fill="#2c4f9e" stroke="none"/>';
+        } else if (outfit === "social"){
+          torsoDetail = '<path d="M40 46 v24" stroke="#fffdf1" stroke-width="3"/>' +
+            '<circle cx="40" cy="52" r="1.8" fill="#fffdf1" stroke="none"/>' +
+            '<circle cx="40" cy="59" r="1.8" fill="#fffdf1" stroke="none"/>' +
+            '<rect x="28" y="51" width="7" height="6" fill="none"/>';
         }
-        /* acessório de cada personagem */
-        if (def.id === "aluno" || def.id === "gigante"){
-          extra = '<path d="M28 15 q12-10 24 0 l8 3 q-20 5-40 0 Z" fill="' + def.hat + '"/>';
-        } else if (def.id === "borracha"){
-          extra = '<path d="M29 11 l3-8 5 6 3-9 4 9 5-6 3 8 Z" fill="' + def.hat + '"/>';
+        /* barba longa / bigode blocados */
+        if (def.id === "pirata" || def.id === "mago"){
+          facial = '<path d="M29 36 h22 l-3 22 q-8 5-16 0 Z" fill="' +
+            (def.id === "mago" ? "#fffdf1" : hairC) + '"/>' +
+            '<path d="M33 40 v14 M40 41 v16 M47 40 v14" stroke-width="1.8" opacity=".55"/>';
         } else if (def.id === "lapis"){
-          extra = '<path d="M29 13 L40 0 L51 13 Z" fill="' + def.hat + '"/>' +
-            '<path d="M37 4 L40 0 L43 4 L40 8 Z" fill="#173a7d"/>' +
-            '<rect x="27" y="12" width="26" height="6" fill="' + def.accent + '"/>';
+          facial = '<path d="M40 35 q-6-3-10 1 q5 3 10 1 q5 2 10-1 q-4-4-10-1 Z" fill="' + hairC + '"/>';
+        }
+        /* acessório de cada personagem sobre o cabeção */
+        if (def.id === "aluno" || def.id === "gigante"){
+          /* boné virado de lado, igual ao da foto */
+          extra = '<path d="M23 20 q0-12 17-12 q17 0 17 12 Z" fill="' + def.hat + '"/>' +
+            '<path d="M40 8 v12 M29 10 q-3 5-3 10 M51 10 q3 5 3 10" stroke-width="2"/>' +
+            '<rect x="22" y="18.5" width="36" height="4" rx="2" fill="' + def.hat + '"/>' +
+            '<path d="M57 19 h13 q3 1 0 3.4 h-13 Z" fill="' + def.hat + '"/>' +
+            '<circle cx="40" cy="8" r="2.4" fill="' + def.accent + '"/>';
+          hair = "";
+        } else if (def.id === "borracha"){
+          extra = '<path d="M27 14 l2.5-9 5.5 6.5 5-10 5 10 5.5-6.5 2.5 9 Z" fill="' + def.hat + '"/>';
+        } else if (def.id === "lapis"){
+          extra = '<path d="M27 15 L40 1 L53 15 Z" fill="' + def.hat + '"/>' +
+            '<path d="M36.5 5.5 L40 1 L43.5 5.5 L40 9.5 Z" fill="#173a7d"/>' +
+            '<rect x="25" y="14" width="30" height="6" rx="2" fill="' + def.accent + '"/>';
+          hair = "";
         } else if (def.id === "robo" || def.id === "roboflash"){
-          extra = '<path d="M40 9 V3"/><circle cx="40" cy="3" r="3.4" fill="' + def.accent + '"/>' +
-            '<rect x="29" y="17" width="22" height="7" rx="3.5" fill="#173a7d"/>' +
-            '<path d="M32 20.5 h16" stroke="#9fd0ff" stroke-width="2.4"/>';
+          extra = '<path d="M40 11 V4"/><circle cx="40" cy="3.6" r="3.4" fill="' + def.accent + '"/>' +
+            '<rect x="26" y="24" width="28" height="8" rx="4" fill="#173a7d"/>' +
+            '<path d="M30 28 h20" stroke="#9fd0ff" stroke-width="2.6"/>';
+          hair = "";
           if (def.id === "roboflash")
-            extra += '<path d="M43 42 L35 55 h5.5 L38 66 L49 50 h-6.5 Z" fill="' + def.accent + '"/>';
+            torsoDetail += '<path d="M44 48 L35 61 h5.5 L38 71 L50 55 h-6.5 Z" fill="' + def.accent + '"/>';
         } else if (def.id === "ninja"){
-          extra = '<rect x="27" y="12" width="26" height="7" fill="' + def.accent + '"/>' +
-            '<path d="M53 14 q9 2 8 12 M53 18 q7 4 5 12" stroke="' + def.accent + '" stroke-width="4"/>' +
-            '<path d="M29 27 q11 5 22 0 l-1 9 q-10 4-20 0 Z" fill="#22304d"/>';
+          extra = '<rect x="22" y="14" width="36" height="7" rx="3" fill="' + def.accent + '"/>' +
+            '<path d="M58 16 q9 2 8 13 M58 20 q7 4 5 13" stroke="' + def.accent + '" stroke-width="4"/>' +
+            '<path d="M24 33 h32 l-2 11 h-28 Z" fill="#22304d"/>';
+          hair = "";
         } else if (def.id === "pirata"){
-          extra = '<ellipse cx="40" cy="13" rx="19" ry="5" fill="' + def.hat + '"/>' +
-            '<path d="M28 13 q2-12 12-12 q10 0 12 12 Z" fill="' + def.hat + '"/>' +
-            '<path d="M30 12 L50 25" stroke="#141e30" stroke-width="3"/>' +
-            '<circle cx="46" cy="21" r="5" fill="#141e30"/>' +
-            '<path d="M31 31 q9 9 18 0 l-3 8 q-6 4-12 0 Z" fill="#241a12"/>';
+          extra = '<ellipse cx="40" cy="15" rx="21" ry="5" fill="' + def.hat + '"/>' +
+            '<path d="M26 15 q2-13 14-13 q12 0 14 13 Z" fill="' + def.hat + '"/>' +
+            '<path d="M28 20 L52 32" stroke="#141e30" stroke-width="3.2"/>' +
+            '<circle cx="47" cy="28" r="5.5" fill="#141e30"/>';
+          hair = "";
         } else if (def.id === "astronauta"){
-          extra = '<circle cx="40" cy="22" r="17" fill="rgba(159,208,255,.32)"/>';
+          extra = '<rect x="19" y="8" width="42" height="40" rx="17" fill="rgba(159,208,255,.30)"/>';
         } else if (def.id === "mago"){
-          extra = '<path d="M40 0 L52 18 L28 18 Z" fill="' + def.hat + '"/>' +
-            '<ellipse cx="40" cy="18" rx="18" ry="4.5" fill="' + def.hat + '"/>' +
-            '<path d="M31 29 q9 15 18 0 l-4 15 q-5 5-10 0 Z" fill="#fff"/>';
+          extra = '<path d="M41 0 L54 17 L27 17 Z" fill="' + def.hat + '"/>' +
+            '<ellipse cx="40" cy="17" rx="20" ry="4.5" fill="' + def.hat + '"/>';
         } else if (def.id === "atleta"){
-          extra = '<rect x="27" y="12" width="26" height="7" fill="' + def.hat + '"/>';
+          extra = '<rect x="22" y="15" width="36" height="7" rx="3" fill="' + def.hat + '"/>';
         }
         var legs = bareLegs
-          ? '<path d="M31 64 h8 l-1 21 h-7 Z" fill="' + def.skin + '"/>' +
-            '<path d="M42 64 h8 l1 21 h-7 Z" fill="' + def.skin + '"/>'
-          : '<path d="M29 62 h10 l-1 23 h-8 Z" fill="' + def.pants + '"/>' +
-            '<path d="M42 62 h10 l-1 23 h-8 Z" fill="' + def.pants + '"/>';
+          ? '<rect x="28.5" y="70" width="9" height="16" rx="3" fill="' + def.skin + '"/>' +
+            '<rect x="42.5" y="70" width="9" height="16" rx="3" fill="' + def.skin + '"/>'
+          : '<rect x="27.5" y="69" width="10.5" height="17" rx="3" fill="' + def.pants + '"/>' +
+            '<rect x="42" y="69" width="10.5" height="17" rx="3" fill="' + def.pants + '"/>' +
+            '<path d="M27.5 78 h10.5 M42 78 h10.5" stroke-width="2"/>';
         if (outfit === "esporte")
-          legs = '<rect x="28" y="60" width="11" height="13" fill="' + def.pants + '"/>' +
-            '<rect x="42" y="60" width="11" height="13" fill="' + def.pants + '"/>' +
-            '<path d="M31 72 h7 l-1 13 h-6 Z" fill="' + def.skin + '"/>' +
-            '<path d="M43 72 h7 l1 13 h-6 Z" fill="' + def.skin + '"/>';
+          legs = '<rect x="27" y="68" width="11.5" height="11" rx="3" fill="' + def.pants + '"/>' +
+            '<rect x="41.5" y="68" width="11.5" height="11" rx="3" fill="' + def.pants + '"/>' +
+            '<rect x="28.5" y="78" width="8.5" height="8" rx="2.5" fill="' + def.skin + '"/>' +
+            '<rect x="43" y="78" width="8.5" height="8" rx="2.5" fill="' + def.skin + '"/>';
         var skirt = outfit === "vestido"
-          ? '<path d="M29 52 L51 52 L58 74 L22 74 Z" fill="' + def.shirt + '"/>'
+          ? '<path d="M26 58 L54 58 L60 76 L20 76 Z" fill="' + def.shirt + '"/>'
           : outfit === "manto"
-          ? '<path d="M28 58 L52 58 L57 78 L23 78 Z" fill="' + def.shirt + '"/>' : "";
-        var armTop = longSleeve ? def.shirt : def.shirt;
+          ? '<path d="M25 64 L55 64 L59 80 L21 80 Z" fill="' + def.shirt + '"/>' : "";
+        var armTop = (outfit === "esporte" || outfit === "vestido")
+          ? def.skin : def.shirt;
         var armLow = longSleeve ? def.shirt : def.skin;
-        if (outfit === "esporte" || outfit === "vestido") armTop = def.skin;
         return '<svg viewBox="0 0 80 96" aria-hidden="true">' +
           '<g fill="none" stroke="' + ink + '" stroke-width="2.6" ' +
           'stroke-linecap="round" stroke-linejoin="round">' + behind +
           legs +
-          '<path d="M24 88 q7-4 14 0 l0 4 l-14 0 Z" fill="' + def.shoe + '"/>' +
-          '<path d="M42 88 q7-4 14 0 l0 4 l-14 0 Z" fill="' + def.shoe + '"/>' +
-          '<path d="M28 43 L18 56" stroke="' + armTop + '" stroke-width="8"/>' +
-          '<path d="M52 43 L62 56" stroke="' + armTop + '" stroke-width="8"/>' +
-          '<path d="M18 56 L15 67" stroke="' + armLow + '" stroke-width="6.5"/>' +
-          '<path d="M62 56 L65 67" stroke="' + armLow + '" stroke-width="6.5"/>' +
-          '<circle cx="15" cy="69" r="3.6" fill="' + def.skin + '"/>' +
-          '<circle cx="65" cy="69" r="3.6" fill="' + def.skin + '"/>' +
-          '<path d="M28 39 Q40 35 52 39 L51 64 Q40 68 29 64 Z" fill="' + def.shirt + '"/>' +
+          '<rect x="28" y="83" width="9.5" height="4.5" fill="#fffdf1"/>' +
+          '<rect x="42.5" y="83" width="9.5" height="4.5" fill="#fffdf1"/>' +
+          '<rect x="23.5" y="87" width="16" height="7.5" rx="3.8" fill="' + def.shoe + '"/>' +
+          '<rect x="40.5" y="87" width="16" height="7.5" rx="3.8" fill="' + def.shoe + '"/>' +
+          '<rect x="14.5" y="47" width="9.5" height="12" rx="4" fill="' + armTop + '"/>' +
+          '<rect x="56" y="47" width="9.5" height="12" rx="4" fill="' + armTop + '"/>' +
+          '<rect x="15.5" y="58" width="8.5" height="11" rx="3.8" fill="' + armLow + '"/>' +
+          '<rect x="56" y="58" width="8.5" height="11" rx="3.8" fill="' + armLow + '"/>' +
+          '<rect x="15.5" y="68" width="8.5" height="7" rx="3.4" fill="' + def.skin + '"/>' +
+          '<rect x="56" y="68" width="8.5" height="7" rx="3.4" fill="' + def.skin + '"/>' +
+          '<rect x="25" y="46" width="30" height="24" rx="5" fill="' + def.shirt + '"/>' +
           skirt + torsoDetail +
-          '<rect x="36" y="32" width="8" height="9" fill="' + def.skin + '"/>' +
-          '<circle cx="28.5" cy="23" r="2.6" fill="' + def.skin + '"/>' +
-          '<circle cx="51.5" cy="23" r="2.6" fill="' + def.skin + '"/>' +
-          '<ellipse cx="40" cy="22" rx="11.5" ry="13.5" fill="' + def.skin + '"/>' +
+          '<rect x="35.5" y="42" width="9" height="6" fill="' + def.skin + '"/>' +
+          '<rect x="23" y="13" width="34" height="31" rx="10" fill="' + def.skin + '"/>' +
           hair +
-          '<path d="M32 19 q3-2 6 0 M42 19 q3-2 6 0" stroke-width="2"/>' +
-          '<ellipse cx="35" cy="23" rx="2.6" ry="3" fill="#fff"/>' +
-          '<ellipse cx="45" cy="23" rx="2.6" ry="3" fill="#fff"/>' +
-          '<circle cx="35" cy="23" r="1.4" fill="' + ink + '" stroke="none"/>' +
-          '<circle cx="45" cy="23" r="1.4" fill="' + ink + '" stroke="none"/>' +
-          '<path d="M40.8 24 q1.6 3-.6 4.4" stroke-width="1.8"/>' +
-          '<path d="M36 31 q4 3 8 0" stroke="#b03a30"/>' +
-          extra +
+          '<ellipse cx="33.5" cy="29" rx="2.3" ry="3.5" fill="' + ink + '" stroke="none"/>' +
+          '<ellipse cx="46.5" cy="29" rx="2.3" ry="3.5" fill="' + ink + '" stroke="none"/>' +
+          '<path d="M35.5 36.5 q4.5 4 9 0" stroke-width="2.4"/>' +
+          facial + extra +
           '</g></svg>';
       }
       var CHAR_LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
@@ -4560,7 +4606,7 @@
          bot*: como os bots usam a arma (cadência, distância
          preferida e chance de mirar na cabeça) — o dano que eles
          causam segue a mesma tabela por zona. */
-      var WEAPON_ORDER = ["pistol", "sniper", "mg", "shotgun"];
+      var WEAPON_ORDER = ["pistol", "sniper", "mg", "shotgun", "katana"];
       var WEAPONS = {
         pistol:  { id:"pistol", name:"Pistola", full:"Pistola rabiscada", key:"1", auto:true,
                    mag:12, reload:1200, interval:210, switchMs:300, pellets:1,
@@ -4588,7 +4634,18 @@
                    hip:0.042, move:0.046, air:0.05, crouch:0.034, aimSpread:0.02,
                    zoomFov:0, recoil:2.6, shake:1, tracer:0xffb020, tracerW:0.011,
                    fallStart:6, fallEnd:15, fallMin:0.25,
-                   botInterval:1.7, botRange:[3.5, 7], headChance:0.08 }
+                   botInterval:1.7, botRange:[3.5, 7], headChance:0.08 },
+        /* V4.3 katana: 5ª arma, corpo a corpo — sem pente nem
+           recarga, golpe em arco rápido de perto com dano alto
+           (KATANA_DAMAGE). Segurar o ATIRAR repete o corte.
+           Andar um tiquinho mais rápido com ela na mão. */
+        katana:  { id:"katana", name:"Katana", full:"Katana rabiscada", key:"5", auto:true,
+                   melee:true, range:2.7,
+                   mag:0, reload:0, interval:430, switchMs:260, pellets:1,
+                   hip:0, move:0, air:0, crouch:0, aimSpread:0,
+                   zoomFov:0, recoil:0.4, shake:0.12, tracer:0x9fd0ff, tracerW:0.02,
+                   fallStart:99, fallEnd:100, fallMin:1, moveMul:1.08,
+                   botInterval:0.62, botRange:[0, 1.85], headChance:0.08 }
       };
       /* dano por parte do corpo (vida = 100): cabeça fatal,
          tronco metade da barra, braços/pernas um quarto */
@@ -4598,7 +4655,10 @@
       var PELLET_DAMAGE = { head:34, torso:20, limb:10 };
       /* metralhadora: dano por tiro (20 tiros/s compensam) */
       var MG_DAMAGE = { head:20, torso:10, limb:5 };
+      /* katana: dano alto de perto (cabeça continua fatal) */
+      var KATANA_DAMAGE = { head:100, torso:60, limb:35 };
       function damageForZone(weapon, zone, dist){
+        if (weapon && weapon.melee) return KATANA_DAMAGE[zone];
         if (weapon && weapon.id === "mg")
           return MG_DAMAGE[zone] * weaponFalloff(weapon, dist || 0);
         if (weapon && weapon.pellets > 1)
@@ -4624,6 +4684,7 @@
         pistol: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5 h29 l4.5 2.2 -1.2 4.2 H18 l-1.5 3.2 H9.5 L8 11.8 H5 Z" fill="#2c4f9e"/><path d="M34 5.5 l4.5 2.2 M9 5.5 V3.8 M31 5.5 V3.8" stroke="#d63a2f"/><path d="M13.5 15.1 L11 22 h7.2 l2.3-6.9 Z" fill="#8a5a33"/><path d="M20.5 15.1 q4.8.4 4.2 3.6" stroke="#f2b83b"/><circle cx="15" cy="8.6" r="1.15" fill="#ffd93b" stroke="none"/></g></svg>',
         sniper: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14 L34 11 L42 12 L12 16 Z" fill="#173a7d"/><path d="M16 8 h11 M18 8 v3 M25 8 v3" stroke="#d63a2f"/><circle cx="21.5" cy="6.5" r="2.6" fill="#9fd0ff"/><path d="M8 16 l-2 5 M14 15.5 l1 4" /></g></svg>',
         mg: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9 L27 9 L27 13.5 L9 13.5 Z" fill="#2c4f9e"/><path d="M27 10.2 L39 10.2 L39 12.6 L27 12.6 Z" fill="#173a7d"/><path d="M39 9.4 L42.5 10 L42.5 13 L39 12.6" fill="#d63a2f"/><path d="M7 9 L2.5 11 L3.5 15.5 L9 13.5" fill="#8a5a33"/><path d="M13 9 V5.5 h8 V9" stroke="#d63a2f"/><path d="M17 13.5 q1.5 5 -1.5 8 l4.5 1 q4 -4.5 3 -9 Z" fill="#e07b24"/><path d="M10 13.5 l-1 5 h4 l1.2-5" fill="#173a7d"/><path d="M33 12.6 l-3.5 7.4 M35.5 12.6 l3.5 7.4"/></g></svg>',
+        katana: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 15 Q27 6 41 3 Q29 12 16 18 Z" fill="#cfe4fb"/><path d="M13 15 L16 18" stroke="#f2b83b" stroke-width="3.4"/><path d="M12 16 L4 21" stroke="#d63a2f" stroke-width="4"/><path d="M9 14.5 l2 3 M6.5 16.5 l2 3" stroke-width="1.8"/></g></svg>',
         shotgun: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 L34 7 L42 9 L14 13 Z" fill="#8a5a33"/><path d="M4 15 L30 13 L38 15 L12 18 Z" fill="#b9854d"/><path d="M34 7 l8 2 M30 13 l8 2" stroke="#d63a2f"/><path d="M10 18 l-3 4 h8" /></g></svg>',
         grenade: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="14" r="8" fill="#2e8b57"/><path d="M15 9 q5 3 10 0 M14.5 14 h11 M15 19 q5-3 10 0"/><path d="M20 6 V3 M20 3 h6" stroke="#d63a2f"/><circle cx="29" cy="4" r="2.6" stroke="#d63a2f"/></g></svg>',
         flash: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5 h9 l2 14 h-13 Z" fill="#e8e2c8"/><path d="M17.5 10 h11" stroke="#f2b83b" stroke-width="3.4"/><path d="M22 2 V0 M31 4 l2-2 M14 4 l-2-2" stroke="#f2b83b"/></g></svg>'
@@ -4632,8 +4693,10 @@
          em sensibilidade salva, sala direta de versão antiga e
          mensagens do servidor, pra nada quebrar na troca. */
       function normalizeWeaponId(id){
-        return id === "pen" || id === "caneta" || id === "pistola"
-          ? "pistol" : id;
+        if (id === "pen" || id === "caneta" || id === "pistola")
+          return "pistol";
+        if (id === "catana") return "katana";
+        return id;
       }
       function currentWeapon(){
         return WEAPONS[normalizeWeaponId(G && G.weapon)] || WEAPONS.pistol;
@@ -4767,7 +4830,11 @@
       }
       var SFX = {
         shoot: function(weaponId){
-          if (weaponId === "sniper"){
+          if (weaponId === "katana"){
+            /* zunido do corte cortando o ar */
+            tone(2100, 0.16, "sawtooth", 0.035, 620);
+            tone(3200, 0.1, "triangle", 0.045, 1100, 0.02);
+          } else if (weaponId === "sniper"){
             tone(180, 0.28, "sawtooth", 0.13, 45);
             tone(2400, 0.06, "square", 0.06, 900);
             tone(90, 0.34, "sine", 0.14, 40, 0.02);
@@ -5531,6 +5598,7 @@
           hatch(ctx, w, h, 40, 0.12);
         });
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(2.4, 2.4); /* UV da extrusão blocada é pequena */
         return tex;
       }
       function chalkboardTexture(){
@@ -6806,6 +6874,40 @@
         weaponReloadParts.shotgun = { pump:pump, pumpBaseZ:-0.34, shell:shell };
         addMuzzle("shotgun", 0, 0.03, -0.8);
 
+        /* --- 5: katana rabiscada (lâmina curva, cabo enrolado) ---
+           Lâmina em segmentos que curvam pra cima, fio claro,
+           guarda dourada e cabo escuro com voltas vermelhas;
+           as duas mãos seguram o cabo. O corte anima no loop
+           (katanaSwingAt): arco rápido alternando o lado. */
+        makeModel("katana");
+        var bladeW = wmat(0xcfe4fb), edgeW = wmat(0xffffff);
+        var bladeSegs = 6;
+        for (var bs = 0; bs < bladeSegs; bs++){
+          var bt = bs / bladeSegs;
+          var bz = -0.08 - bs * 0.12;
+          var by = 0.03 + bt * bt * 0.16;
+          var seg = box(0.016, 0.085 - bt * 0.03, 0.19, bladeW, 0, by, bz);
+          seg.rotation.x = -bt * 0.34;
+          var edge = box(0.018, 0.02, 0.19, edgeW, 0, by - 0.038 + bt * 0.012, bz);
+          edge.rotation.x = -bt * 0.34;
+          var spine = box(0.02, 0.018, 0.19, darkW, 0, by + 0.045 - bt * 0.014, bz);
+          spine.rotation.x = -bt * 0.34;
+        }
+        var tip = part(new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.18, 4), bladeW),
+                       0, 0.215, -0.9);
+        tip.rotation.x = -Math.PI / 2 - 0.3;
+        tip.scale.x = 0.28;
+        var guardK = cyl(0.085, 0.085, 0.03, goldW, 0, 0.02, 0.02);
+        guardK.scale.x = 1.25;
+        var handle = cyl(0.037, 0.04, 0.42, darkW, 0, -0.01, 0.25);
+        [-0.1, 0.02, 0.14, 0.26].forEach(function(dz){
+          var wrap = cyl(0.045, 0.045, 0.045, redW, 0, -0.01 - dz * 0.07, 0.25 + dz);
+          wrap.rotation.x = 0.5;
+        });
+        ball(0.045, goldW, 0, -0.045, 0.48);
+        addArms("katana", [0.015, -0.03, 0.18], [-0.02, -0.05, 0.36]);
+        addMuzzle("katana", 0, 0.22, -0.95);
+
         setWeaponModel((G && G.weapon) || "pistol");
         /* V2.9: arma+braços discretos no canto inferior direito
            (antes escala 1 ocupava metade da tela e tampava a
@@ -6826,6 +6928,7 @@
          de arma/recarga — só volta soltando e tocando de novo. */
       var firing = false, fireSpent = false, fireSuppress = false;
       var lastShotAt = 0;
+      var katanaSwingAt = -1e9, katanaSwingDir = 1;   // corte da katana (1ª pessoa)
       var aiming = false, aimAmount = 0, baseFov = 72;
       var aimBtnHeld = false;
       var aimRightHeld = false;   // botão direito segurando a mira          // botão MIRA ligado (toque liga/desliga)
@@ -6861,7 +6964,7 @@
          pistola e escopeta mais altas. Ao trocar de arma vale automaticamente
          o valor dela. So pro arrasto de mira no celular; o mouse
          do computador nao muda. */
-      var aimSpeedByWeapon = { pistol:55, sniper:25, mg:45, shotgun:65 };
+      var aimSpeedByWeapon = { pistol:55, sniper:25, mg:45, shotgun:65, katana:70 };
       var mouseSens = 50;   // barra própria do mouse (PC), 0-100
       var lastWAt = 0, sprintHeld = false;   // toque duplo no W corre
       function aimSpeedFactor(){
@@ -7272,19 +7375,26 @@
          mousedown/up disparam por botão: os dois caminhos chamam
          o mesmo tratador, e a máscara deduplica o primeiro botão
          (que chega como pointer + mouse). */
-      var mouseButtonsHeld = 0;   // bit 1 = esquerdo, bit 2 = direito
+      var mouseButtonsHeld = 0;   // bit 1 = esquerdo, bit 2 = direito, bit 4 = meio (gancho)
       var mouseFireHeld = false;  // esquerdo apertado atirando (não só pedindo o lock)
       function syncAimingFromHolds(){
         aiming = aimBtnHeld || aimRightHeld ||
                  !!(keys.ShiftLeft || keys.ShiftRight);
       }
       function mouseButtonDown(button, ev){
-        if (button !== 0 && button !== 2) return;
-        var bit = button === 0 ? 1 : 2;
+        if (button !== 0 && button !== 1 && button !== 2) return;
+        var bit = button === 0 ? 1 : button === 2 ? 2 : 4;
         if (mouseButtonsHeld & bit) return;
         mouseButtonsHeld |= bit;
         if (!playing()) return;
         ensureAudio();
+        if (button === 1){
+          /* V4.3: botão do meio do mouse também lança o gancho
+             (E idem; Q volta arma, roda troca; V agacha) */
+          if (ev && ev.preventDefault) ev.preventDefault();
+          tryGrapple();
+          return;
+        }
         if (button === 2){
           /* botão direito segura a mira (luneta na sniper) */
           aimRightHeld = true;
@@ -7310,8 +7420,9 @@
         }
       }
       function mouseButtonUp(button){
-        if (button !== 0 && button !== 2) return;
-        var bit = button === 0 ? 1 : 2;
+        if (button !== 0 && button !== 1 && button !== 2) return;
+        var bit = button === 0 ? 1 : button === 2 ? 2 : 4;
+        if (button === 1){ mouseButtonsHeld &= ~bit; return; }
         if (!(mouseButtonsHeld & bit)) return;
         mouseButtonsHeld &= ~bit;
         if (button === 0){
@@ -7756,18 +7867,22 @@
           firing = true; fireSpent = false; fireSuppress = false;
           pullTrigger();
         }
+        /* V4.3 PC (correção do Diego): Q volta pra arma
+           anterior e a roda do mouse troca de arma; E joga o
+           gancho (botão do meio do mouse também); V agacha,
+           G joga granada/bomba e F joga flash */
         if (ev.code === "KeyG" && !ev.repeat) throwThrowable("grenade");
-        if ((ev.code === "KeyF" || ev.code === "KeyQ") && !ev.repeat)
-          throwThrowable("flash");
+        if (ev.code === "KeyF" && !ev.repeat) throwThrowable("flash");
         if (ev.code === "KeyR" && !ev.repeat) startReload();
+        if (ev.code === "KeyQ" && !ev.repeat) cycleWeapon(-1);
         if (ev.code === "KeyE" && !ev.repeat) tryGrapple();
-        if (!ev.repeat && ["Digit1", "Digit2", "Digit3", "Digit4"].indexOf(ev.code) >= 0)
+        if (!ev.repeat && ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5"].indexOf(ev.code) >= 0)
           switchWeapon(WEAPON_ORDER[Number(ev.code.slice(5)) - 1]);
         if ((ev.code === "ShiftLeft" || ev.code === "ShiftRight") && playing()){
           if (!aiming && currentWeapon().zoomFov) SFX.scope();
           aiming = true;
         }
-        if ((ev.code === "KeyC" || ev.code === "ControlLeft" || ev.code === "ControlRight") && !ev.repeat){
+        if ((ev.code === "KeyC" || ev.code === "KeyV" || ev.code === "ControlLeft" || ev.code === "ControlRight") && !ev.repeat){
           player.crouchKey = true;
           if (playing()) setCrouch(true);
         }
@@ -7789,7 +7904,7 @@
         if (ev.code === "ShiftLeft" || ev.code === "ShiftRight")
           aiming = aimBtnHeld || aimRightHeld ||
                    !!(keys.ShiftLeft || keys.ShiftRight);
-        if (ev.code === "KeyC" || ev.code === "ControlLeft" || ev.code === "ControlRight"){
+        if (ev.code === "KeyC" || ev.code === "KeyV" || ev.code === "ControlLeft" || ev.code === "ControlRight"){
           player.crouchKey = false;
           if (!isTouch) setCrouch(false);
         }
@@ -7902,8 +8017,8 @@
           if (!b) return;
           b.classList.toggle("active", !!G && G.weapon === id);
           b.setAttribute("aria-pressed", G && G.weapon === id ? "true" : "false");
-          b.querySelector(".wammo").textContent =
-            ammos[i] + "/" + WEAPONS[id].mag;
+          b.querySelector(".wammo").textContent = WEAPONS[id].melee
+            ? "∞" : ammos[i] + "/" + WEAPONS[id].mag;
         });
       }
       function switchWeapon(id){
@@ -7937,6 +8052,7 @@
       }
       function startReload(){
         var w = currentWeapon();
+        if (w.melee) return;   // katana não recarrega
         if (!playing() || pauseMenuOpen() || G.deadUntil || G.reloading || G.ammo >= w.mag) return;
         if (G.elapsed < (G.switchUntil || 0)) return;
         /* recarregar não dispara nem retoma o tiro no fim: quem
@@ -8509,6 +8625,19 @@
           weapon.rotation.x = 0.05 + recoil * 0.16 + reloadK * 0.42 + switchK * 0.7;
           weapon.rotation.z = 0.02 + reloadK * 0.18 + switchK * 0.25;
           weapon.rotation.y = 0.1 * (1 - aimAmount);
+          /* corte da katana: arco rápido de ~300ms cruzando a
+             tela, alternando o lado a cada golpe; os braços vão
+             junto porque fazem parte do modelo */
+          if (cw.melee && G && G.elapsed - katanaSwingAt < 300){
+            var sk = (G.elapsed - katanaSwingAt) / 300;
+            var sweep = Math.sin(sk * Math.PI);
+            var travel = sk * sk * (3 - 2 * sk);
+            weapon.position.x += katanaSwingDir * (0.34 - travel * 0.68) * sweep;
+            weapon.position.y += (0.22 - travel * 0.3) * sweep;
+            weapon.rotation.z += katanaSwingDir * (1.5 - travel * 3) * sweep;
+            weapon.rotation.y += katanaSwingDir * (0.7 - travel * 1.4) * sweep;
+            weapon.rotation.x += sweep * 0.35;
+          }
           animateWeaponHands(cw, reloadP);
         }
       }
@@ -9212,12 +9341,85 @@
       /* devolve true se o tiro saiu (ou clique seco); false se foi
          barrado por cadência/recarga/troca — quem chama usa isso pra
          saber se a semiautomática gastou o tiro do toque */
+      /* V4.3 katana: golpe em arco — acerta todo rival vivo no
+         alcance e no arco da mira, com linha de visão; a zona
+         vem do centro da mira pro alvo principal (cabeça fatal)
+         e tronco pros outros do arco. Sem pente: segurar repete. */
+      function tryKatanaSwing(w){
+        katanaSwingAt = G.elapsed;
+        katanaSwingDir = -katanaSwingDir;
+        SFX.shoot(w.id);
+        recoil = w.recoil;
+        shake = Math.min(1, shake + w.shake);
+        var ch = $("crosshair");
+        ch.classList.add("fired");
+        setTimeout(function(){ ch.classList.remove("fired"); }, 90);
+        G.shots++;
+        var cp = Math.cos(player.pitch);
+        var fwd = { x:-Math.sin(player.yaw) * cp,
+                    y:Math.sin(player.pitch),
+                    z:-Math.cos(player.yaw) * cp };
+        var eye = new THREE.Vector3(player.x,
+          player.feetY + player.eyeCur, player.z);
+        if (G.versus && ROOM.code && !ROOM.viaServer){
+          channelSend({ t:"shot", weapon:w.id,
+                        x:roundTo(eye.x, 2), y:roundTo(eye.y - 0.12, 2),
+                        z:roundTo(eye.z, 2),
+                        tx:roundTo(eye.x + fwd.x * w.range, 2),
+                        ty:roundTo(eye.y + fwd.y * w.range, 2),
+                        tz:roundTo(eye.z + fwd.z * w.range, 2) });
+        }
+        /* zona do centro da mira (se acertar alguém no alcance) */
+        var centerZone = {}, centerPoint = {};
+        if (camera){
+          raycaster.setFromCamera({ x:0, y:0 }, camera);
+          raycaster.far = w.range + 0.6;
+          var shootables = [];
+          (G.rivals || []).forEach(function(r){
+            if (!r.dead) shootables = shootables.concat(r.hitboxes);
+          });
+          var hits = raycaster.intersectObjects(
+            shootables.concat(solids), false);
+          if (hits.length && hits[0].object.userData.rival){
+            var cr = hits[0].object.userData.rival;
+            centerZone[cr.id] = hits[0].object.userData.zone || "torso";
+            centerPoint[cr.id] = hits[0].point;
+          }
+        }
+        var anyHit = false;
+        (G.rivals || []).forEach(function(r){
+          if (r.dead) return;
+          var dx = r.x - player.x, dz = r.z - player.z;
+          var dist = Math.hypot(dx, dz);
+          if (dist > w.range + (r.boss ? 0.7 : 0)) return;
+          if (Math.abs(r.feetY - player.feetY) > 1.7) return;
+          var dot = dist > 0.01
+            ? (dx * fwd.x + dz * fwd.z) / (dist * Math.max(0.2, cp)) : 1;
+          if (dist > 1.1 && dot < 0.45) return;   // fora do arco
+          var chestY = r.feetY + 1.1 * (r.baseScale || 1);
+          if (!lineOfSight(eye.x, eye.y, eye.z, r.x, chestY, r.z))
+            return;
+          var zone = centerZone[r.id] || "torso";
+          var point = centerPoint[r.id] ||
+            new THREE.Vector3(r.x, chestY, r.z);
+          anyHit = true;
+          hitRival(r, point, KATANA_DAMAGE[zone], zone, 1, zone);
+        });
+        if (anyHit) G.hitsShots++;
+        else if (G.versus && ROOM.viaServer)
+          srvSend({ type:"shoot", weapon:SRV_WEAPON[w.id] || "katana" });
+        return true;
+      }
       function tryShoot(){
         if (!playing() || pauseMenuOpen() || G.reloading || G.deadUntil) return false;
         if (G.elapsed < (G.switchUntil || 0)) return false;
         var w = currentWeapon();
         var now = performance.now();
         if (now - lastShotAt < w.interval) return false;
+        if (w.melee){
+          lastShotAt = now;
+          return tryKatanaSwing(w);
+        }
         if (G.ammo <= 0){
           /* clique seco + recarga automática */
           lastShotAt = now;
@@ -9539,23 +9741,24 @@
         lastReloadCd = -1; lastReloadFill = "";
         lastAmmoShown = G.ammo;
         lastWeaponShown = G.weapon;
-        $("hudWeaponLabel").textContent = w.name + " • pente";
-        $("hudAmmo").textContent = G.ammo;
+        $("hudWeaponLabel").textContent =
+          w.melee ? w.name + " • corpo a corpo" : w.name + " • pente";
+        $("hudAmmo").textContent = w.melee ? "∞" : G.ammo;
         var pips = $("ammoPips").children;
-        var litPips = G.ammo > 0
+        var litPips = w.melee ? 0 : G.ammo > 0
           ? Math.max(1, Math.ceil(G.ammo / w.mag * pips.length)) : 0;
         for (var i = 0; i < pips.length; i++){
           pips[i].style.display = i < w.mag ? "" : "none";
           pips[i].classList.toggle("spent", i >= litPips);
         }
         var box = $("hudAmmoBox");
-        box.classList.toggle("empty", G.ammo === 0);
-        box.classList.toggle("low", G.ammo > 0 && G.ammo <= Math.max(1, Math.floor(w.mag / 4)));
+        box.classList.toggle("empty", !w.melee && G.ammo === 0);
+        box.classList.toggle("low", !w.melee && G.ammo > 0 && G.ammo <= Math.max(1, Math.floor(w.mag / 4)));
         box.classList.toggle("reloading", !!G.reloading);
         $("crosshair").classList.toggle("reloading", !!G.reloading);
         var rb = $("reloadBtn");
         rb.classList.toggle("attention",
-          G.ammo <= Math.max(1, Math.floor(w.mag / 4)) && !G.reloading && !G.over);
+          !w.melee && G.ammo <= Math.max(1, Math.floor(w.mag / 4)) && !G.reloading && !G.over);
         if (G.reloading){
           var k = clamp((G.elapsed - G.reloadStart) / w.reload, 0, 1);
           $("reloadFill").style.width = (k * 100) + "%";
@@ -12203,11 +12406,18 @@
          fazia o tiro não causar dano online). Nome interno/UI
          segue Pistola; a volta aceita os dois (CLI_WEAPON). O
          modo direto (PeerJS) usa os ids internos, sem mudança. */
+      /* V4.3: a katana vai como "katana" no shoot/state — o
+         servidor dedicado precisa aceitar a arma nova (dano
+         corpo a corpo 100/60/35 e alcance curto ~2,7) pra o
+         corte valer online; até lá o cliente manda e o visual
+         local funciona, mas quem decide o dano é o servidor. */
       var SRV_WEAPON = { pistol:"caneta", sniper:"sniper",
-                         mg:"metralhadora", shotgun:"escopeta" };
+                         mg:"metralhadora", shotgun:"escopeta",
+                         katana:"katana" };
       var CLI_WEAPON = { caneta:"pistol", pistola:"pistol", pen:"pistol",
                          sniper:"sniper",
                          metralhadora:"mg", escopeta:"shotgun",
+                         katana:"katana", catana:"katana",
                          granada:"grenade", flash:"flash" };
       var srvAttempt = null;
       var srvLastExplosion = null;
@@ -13145,7 +13355,8 @@
           dirX = -Math.sin(r.yaw); dirZ = -Math.cos(r.yaw);
         }
         var pitch = r.bot ? 0 : (r.pitch || 0);
-        spawnTracerFrom(
+        if (w.melee) r.swingUntil = G.elapsed + 300;
+        else spawnTracerFrom(
           new THREE.Vector3(r.x, r.feetY + 1.28, r.z),
           new THREE.Vector3(
             r.x + dirX * Math.cos(pitch) * 30,
@@ -14238,36 +14449,20 @@
       var faceTexCache = null, starTexCache = null;
       function faceTexture(){
         if (faceTexCache) return faceTexCache;
-        /* V4.2: rosto humano rabiscado — sobrancelha, olho com
-           branco/íris, nariz e boca de caneta */
+        /* V4.3: carinha da foto do Diego — dois olhos ovais de
+           caneta azul e um sorrisinho, nada além disso */
         faceTexCache = makeTexture(256, 256, function(ctx){
           ctx.lineCap = "round"; ctx.lineJoin = "round";
-          /* sobrancelhas */
-          inkStroke(ctx, 10);
-          ctx.beginPath(); ctx.moveTo(46, 66); ctx.quadraticCurveTo(82, 50, 114, 62); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(142, 62); ctx.quadraticCurveTo(174, 50, 210, 66); ctx.stroke();
-          /* olhos amendoados com íris e brilho */
-          [82, 174].forEach(function(cx){
-            ctx.fillStyle = "#fffdf1";
-            ctx.beginPath(); ctx.ellipse(cx, 104, 32, 23, 0, 0, Math.PI * 2); ctx.fill();
-            inkStroke(ctx, 7); ctx.stroke();
-            ctx.fillStyle = "#2c4f9e";
-            ctx.beginPath(); ctx.arc(cx, 105, 14, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = INK;
-            ctx.beginPath(); ctx.arc(cx, 105, 7, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#fff";
-            ctx.beginPath(); ctx.arc(cx + 4, 100, 3.4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = INK;
+          [80, 176].forEach(function(cx){
+            ctx.beginPath();
+            ctx.ellipse(cx, 122, 15, 25, 0, 0, Math.PI * 2);
+            ctx.fill();
           });
-          /* nariz desenhado + boca */
-          inkStroke(ctx, 8);
-          ctx.beginPath(); ctx.moveTo(130, 112);
-          ctx.quadraticCurveTo(140, 140, 126, 148); ctx.stroke();
-          ctx.strokeStyle = "#b03a30"; ctx.lineWidth = 11;
-          ctx.beginPath(); ctx.moveTo(92, 184);
-          ctx.quadraticCurveTo(128, 208, 164, 184); ctx.stroke();
-          ctx.fillStyle = "rgba(246,168,193,.45)";
-          ctx.beginPath(); ctx.ellipse(48, 152, 20, 12, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(208, 152, 20, 12, 0, 0, Math.PI * 2); ctx.fill();
+          inkStroke(ctx, 11);
+          ctx.beginPath();
+          ctx.arc(128, 168, 36, Math.PI * 0.18, Math.PI * 0.82);
+          ctx.stroke();
         });
         faceTexCache.userData.shared = true;
         return faceTexCache;
@@ -14358,43 +14553,59 @@
         charPatternCache[kind] = tex;
         return tex;
       }
-      /* V4.2: quem veste "Aluno" (bots e amigos sem desbloqueável)
-         ganha um figurino por vaga, do simples ao sofisticado —
-         camiseta+jeans, moletom, uniforme, jaqueta, terno com
-         gravata, vestido, camisa social e esporte — com tom de
-         pele e cabelo próprios. A cor do jogador continua sendo
-         a cor principal da roupa. */
+      /* V4.3: quem veste "Aluno" (bots e amigos sem desbloqueável)
+         segue o estilo da foto do Diego — silhueta blocada
+         arredondada de caneta azul — e cada vaga ganha um
+         figurino único, do simples ao sofisticado: moletom com
+         boné de lado (o da foto), camiseta com gorro e bigode,
+         uniforme com boné do outro lado e coque, jaqueta com
+         careca e barba longa, terno com bigode e óculos, vestido
+         de cabelo longo, social calvo de barba curta e óculos,
+         esporte de boné pra trás. A cor do jogador continua
+         sendo a cor principal da roupa e do boné. */
       var ALUNO_VARIANTS = [
-        { outfit:"camiseta", hair:"curto",    hairColor:"#3a2a1c",
-          skin:"#f2c49b", pants:"#24427c", shoe:"#d63a2f", accent:"#ffd93b" },
-        { outfit:"moletom",  hair:"cacheado", hairColor:"#141e30",
-          skin:"#8a5a3b", pants:"#22304d", shoe:"#ffffff", accent:"#ffd93b" },
-        { outfit:"uniforme", hair:"coque",    hairColor:"#141e30",
-          skin:"#c98a5a", pants:"#24427c", shoe:"#141e30", accent:"#d63a2f" },
-        { outfit:"jaqueta",  hair:"curto",    hairColor:"#141e30",
-          skin:"#e8b088", pants:"#1c2738", shoe:"#ffffff", accent:"#ffd93b" },
-        { outfit:"terno",    hair:"penteado", hairColor:"#4a3220",
-          skin:"#f2c49b", pants:"#2b2f38", shoe:"#141e30", accent:"#d63a2f" },
-        { outfit:"vestido",  hair:"longo",    hairColor:"#5b3a1e",
-          skin:"#f6c9a0", pants:"#f6c9a0", shoe:"#173a7d", accent:"#ffd93b" },
-        { outfit:"social",   hair:"curto",    hairColor:"#b8863b",
-          skin:"#f2c49b", pants:"#8a7a5a", shoe:"#5b3a1e", accent:"#2c4f9e" },
-        { outfit:"esporte",  hair:"coque",    hairColor:"#141e30",
-          skin:"#6e4525", pants:"#173a7d", shoe:"#ffffff", accent:"#ffd93b" }
+        { outfit:"moletom",  cap:"ladoD", hair:"curto",
+          hairColor:"#3a2a1c", skin:"#f2c49b", pants:"#24427c",
+          shoe:"#d63a2f", accent:"#ffd93b" },
+        { outfit:"camiseta", cap:"gorro", hair:"cacheado", mustache:true,
+          hairColor:"#141e30", skin:"#8a5a3b", pants:"#22304d",
+          shoe:"#ffffff", accent:"#ffd93b" },
+        { outfit:"uniforme", cap:"ladoE", hair:"coque",
+          hairColor:"#141e30", skin:"#c98a5a", pants:"#24427c",
+          shoe:"#141e30", accent:"#d63a2f" },
+        { outfit:"jaqueta",  hair:"careca", beard:"longa",
+          hairColor:"#2c1e12", skin:"#e8b088", pants:"#1c2738",
+          shoe:"#ffffff", accent:"#ffd93b" },
+        { outfit:"terno",    hair:"penteado", mustache:true, glasses:true,
+          hairColor:"#4a3220", skin:"#f2c49b", pants:"#2b2f38",
+          shoe:"#141e30", accent:"#d63a2f" },
+        { outfit:"vestido",  hair:"longo",
+          hairColor:"#5b3a1e", skin:"#f6c9a0", pants:"#f6c9a0",
+          shoe:"#173a7d", accent:"#ffd93b" },
+        { outfit:"social",   hair:"calvo", beard:"curta", glasses:true,
+          hairColor:"#b8bcc4", skin:"#f2c49b", pants:"#8a7a5a",
+          shoe:"#5b3a1e", accent:"#2c4f9e" },
+        { outfit:"esporte",  cap:"tras", hair:"curto", beard:"curta",
+          hairColor:"#141e30", skin:"#6e4525", pants:"#173a7d",
+          shoe:"#ffffff", accent:"#ffd93b" }
       ];
-      /* V4.2: personagem humano desenhado no caderno — proporções
-         de gente (cabeça oval com rosto/cabelo/orelhas/nariz,
-         pescoço, tronco afunilado com roupa de verdade, braços
-         com cotovelo e mão com dedos, pernas com joelho, tênis
-         com sola e cadarço), mesma altura, mesma caixa de acerto
-         e mesmas juntas de sempre: andar/correr/pular/agachar/
-         mirar continuam coerentes e leves pro celular. */
+      /* V4.3: personagem no estilo da foto do Diego — humano
+         blocado arredondado desenhado de caneta azul no caderno:
+         cabeção quadrado arredondado com olhos ovais e
+         sorrisinho, boné virado de lado, tronco blocado (moletom
+         com bolso canguru e cordões), braços blocados, pernas
+         retas e sapatão arredondado, tudo com contorno de
+         caneta. Roupas do simples ao sofisticado e acessórios
+         dos desbloqueáveis por cima da mesma silhueta; mesma
+         altura, mesma caixa de acerto e mesmas juntas de sempre:
+         andar/correr/pular/agachar/mirar continuam coerentes e
+         leves pro celular. */
       function buildCharacter(colorIdx, skinId){
         var def = charDef(skinId || "aluno");
         function hex(s2){ return parseInt(String(s2).slice(1), 16); }
         var variant = def.id === "aluno"
           ? ALUNO_VARIANTS[((colorIdx % 8) + 8) % 8] : null;
-        var outfit = variant ? variant.outfit : (def.outfit || "camiseta");
+        var outfit = variant ? variant.outfit : (def.outfit || "moletom");
         var hairStyle = variant ? variant.hair : (def.hair || "curto");
         var hairHex = hex(variant ? variant.hairColor
                                   : (def.hairColor || "#3a2a1c"));
@@ -14410,14 +14621,18 @@
           ? "risca" : "jeans";
         var shirtMat = lambert({ color:shirtHex,
                                  map:charPatternTexture(pattern) });
-        var skinMat = lambert({ color:hex(variant ? variant.skin : def.skin) });
+        var skinMat = lambert({
+          color:hex(variant ? variant.skin : def.skin),
+          map:charPatternTexture("hachura") });
         var pantsMat = lambert({
           color:hex(variant ? variant.pants : def.pants),
           map:charPatternTexture(pantsPattern) });
         var shoeMat = lambert({ color:hex(variant ? variant.shoe : def.shoe) });
         var accentMat = lambert({ color:hex(variant ? variant.accent
                                                      : def.accent) });
-        var hatMat = lambert({ color:hex(def.hat) });
+        var hatMat = lambert({ color:hex(def.hat),
+                               map:charPatternTexture("hachura") });
+        var capMat = variant ? shirtMat : hatMat;
         var hairMat = lambert({ color:hairHex });
         var inkMat = lambert({ color:0x173a7d });
         var goldMat = lambert({ color:0xf2b83b });
@@ -14425,28 +14640,68 @@
                                  map:charPatternTexture("hachura") });
         var darkMat = lambert({ color:0x141e30 });
         var flashMats = [shirtMat, skinMat, pantsMat, accentMat];
-        function part(geo, mat, x, y, z, parent, edges, shadow){
+        /* contorno de caneta azul: casca invertida um tiquinho
+           maior em volta das peças grandes, igual ao traço do
+           desenho da foto */
+        var outlineMat = new THREE.MeshBasicMaterial({
+          color:0x173a7d, side:THREE.BackSide });
+        function outlined(mesh, k){
+          var o = new THREE.Mesh(mesh.geometry, outlineMat);
+          o.scale.setScalar(k || 1.05);
+          mesh.add(o);
+          return mesh;
+        }
+        function part(geo, mat, x, y, z, parent, shadow){
           var mesh = new THREE.Mesh(geo, mat);
           mesh.position.set(x, y, z);
           mesh.castShadow = shadow !== false;
-          if (edges) addEdges(mesh, 0.5);
           parent.add(mesh);
           return mesh;
         }
-        function box(w, h, d, mat, x, y, z, parent, edges, shadow){
+        /* caixa blocada de cantos arredondados (extrusão com
+           chanfro), cacheada por medida */
+        function rboxGeo(w, h, d, r){
+          var cache = buildCharacter._geoCache ||
+                      (buildCharacter._geoCache = {});
+          var key = w + "x" + h + "x" + d + "x" + r;
+          if (cache[key]) return cache[key];
+          var b = Math.min(r || 0.05, w / 2 - 0.002, h / 2 - 0.002,
+                           d / 2 - 0.002);
+          var hw = w / 2 - b, hh = h / 2 - b, rr = Math.max(0.01, r - b * 0.4);
+          var s = new THREE.Shape();
+          s.moveTo(-hw + rr, -hh);
+          s.lineTo(hw - rr, -hh); s.quadraticCurveTo(hw, -hh, hw, -hh + rr);
+          s.lineTo(hw, hh - rr); s.quadraticCurveTo(hw, hh, hw - rr, hh);
+          s.lineTo(-hw + rr, hh); s.quadraticCurveTo(-hw, hh, -hw, hh - rr);
+          s.lineTo(-hw, -hh + rr); s.quadraticCurveTo(-hw, -hh, -hw + rr, -hh);
+          var geo = new THREE.ExtrudeGeometry(s, {
+            depth:Math.max(0.01, d - 2 * b), bevelEnabled:true,
+            bevelThickness:b, bevelSize:b * 0.92, bevelSegments:2,
+            curveSegments:5, steps:1 });
+          geo.translate(0, 0, -(d - 2 * b) / 2);
+          cache[key] = geo;
+          return geo;
+        }
+        function rbox(w, h, d, r, mat, x, y, z, parent, outlineK, shadow){
+          var m = part(rboxGeo(w, h, d, r), mat, x, y, z, parent, shadow);
+          if (outlineK) outlined(m, outlineK);
+          return m;
+        }
+        function box(w, h, d, mat, x, y, z, parent, shadow){
           return part(new THREE.BoxGeometry(w, h, d), mat, x, y, z,
-                      parent, edges, shadow);
+                      parent, shadow);
         }
         function ball(r, mat, x, y, z, parent, sx, sy, sz){
           var m = part(new THREE.SphereGeometry(r, 14, 11), mat,
-                       x, y, z, parent, false, false);
+                       x, y, z, parent, false);
           if (sx) m.scale.set(sx, sy || 1, sz || 1);
           return m;
         }
         function cyl(rt, rb, h, mat, x, y, z, parent, seg, shadow){
           return part(new THREE.CylinderGeometry(rt, rb, h, seg || 12),
-                      mat, x, y, z, parent, false, shadow);
+                      mat, x, y, z, parent, shadow);
         }
+        function markHead(mesh){ mesh.userData.headPart = true; return mesh; }
         var rig = new THREE.Group();
         var body = new THREE.Group();
         rig.add(body);
@@ -14454,78 +14709,67 @@
                        outfit === "casaco" || outfit === "uniforme";
         var dressLike = outfit === "vestido" || outfit === "manto";
         var shorts = outfit === "esporte";
-        /* ----- tronco com roupa ----- */
-        var torso = cyl(0.275, 0.215, 0.58, shirtMat,
-                        0, 1.15, 0, body, 14);
-        torso.scale.z = 0.66;
-        var chest = ball(0.27, shirtMat,
-                         0, 1.4, 0, body, 1.06, 0.55, 0.66);
-        chest.castShadow = true;
-        var pelvis = cyl(0.225, 0.2, 0.24,
-                         dressLike ? shirtMat : pantsMat, 0, 0.9, 0, body, 14);
-        pelvis.scale.z = 0.7;
+        /* ----- tronco blocado com roupa ----- */
+        rbox(0.56, 0.58, 0.36, 0.09, shirtMat, 0, 1.16, 0, body, 1.045);
+        rbox(0.5, 0.24, 0.34, 0.07, dressLike ? shirtMat : pantsMat,
+             0, 0.9, 0, body, 1.05);
         if (openCoat){
-          /* casaco/blazer aberto: lapelas, camisa, gravata, botões */
-          box(0.22, 0.52, 0.035, whiteMat, 0, 1.16, 0.16, body, false, false);
+          /* blazer/casaco aberto sobre o bloco: camisa, lapelas,
+             gravata e botões mantendo a silhueta da foto */
+          rbox(0.24, 0.52, 0.035, 0.015, whiteMat, 0, 1.15, 0.175,
+               body, 0, false);
           [-1, 1].forEach(function(sd){
-            var panel = box(0.21, 0.54, 0.045, shirtMat,
-                            sd * 0.155, 1.15, 0.145, body, true);
-            panel.rotation.z = -sd * 0.1;
-            panel.rotation.y = sd * 0.32;
-            var lapel = box(0.09, 0.3, 0.03, shirtMat,
-                            sd * 0.1, 1.3, 0.175, body, false, false);
-            lapel.rotation.z = sd * 0.42;
+            var lapel = rbox(0.13, 0.34, 0.03, 0.012, shirtMat,
+                             sd * 0.14, 1.28, 0.185, body, 0, false);
+            lapel.rotation.z = sd * 0.38;
             ball(0.028, outfit === "casaco" ? goldMat : accentMat,
-                 sd * 0.21, 1.02, 0.155, body);
+                 sd * 0.21, 1.0, 0.185, body);
             ball(0.028, outfit === "casaco" ? goldMat : accentMat,
-                 sd * 0.225, 1.18, 0.14, body);
+                 sd * 0.21, 1.16, 0.185, body);
           });
-          var back = box(0.5, 0.56, 0.05, shirtMat, 0, 1.15, -0.155, body, true);
-          back.rotation.x = 0.04;
           if (outfit !== "jaqueta"){
-            box(0.07, 0.09, 0.035, accentMat, 0, 1.4, 0.185, body, false, false);
-            var tie = box(0.085, 0.34, 0.025, accentMat, 0, 1.18, 0.19,
-                          body, false, false);
-            tie.rotation.x = 0.05;
+            box(0.07, 0.09, 0.035, accentMat, 0, 1.36, 0.2, body, false);
+            box(0.085, 0.32, 0.025, accentMat, 0, 1.15, 0.205, body, false);
             var tieTip = part(new THREE.ConeGeometry(0.045, 0.1, 4),
-                              accentMat, 0, 0.98, 0.19, body, false, false);
+                              accentMat, 0, 0.95, 0.205, body, false);
             tieTip.rotation.x = Math.PI;
             tieTip.scale.z = 0.4;
           } else {
-            box(0.035, 0.5, 0.03, accentMat, 0, 1.16, 0.185, body, false, false);
-            box(0.16, 0.1, 0.03, shirtMat, -0.16, 0.98, 0.16, body, true, false);
-            box(0.16, 0.1, 0.03, shirtMat, 0.16, 0.98, 0.16, body, true, false);
+            box(0.035, 0.5, 0.03, accentMat, 0, 1.15, 0.2, body, false);
+            rbox(0.16, 0.1, 0.03, 0.012, shirtMat, -0.16, 0.98, 0.185,
+                 body, 1.06, false);
+            rbox(0.16, 0.1, 0.03, 0.012, shirtMat, 0.16, 0.98, 0.185,
+                 body, 1.06, false);
           }
           if (outfit === "terno")
-            box(0.09, 0.05, 0.02, whiteMat, 0.2, 1.32, 0.17, body, false, false);
+            box(0.09, 0.05, 0.02, whiteMat, 0.2, 1.3, 0.19, body, false);
           if (outfit === "casaco"){
             [-1, 1].forEach(function(sd){
-              var tail = box(0.2, 0.42, 0.04, shirtMat,
-                             sd * 0.13, 0.72, -0.19, body, true);
-              tail.rotation.x = 0.14;
-              box(0.2, 0.045, 0.045, goldMat, sd * 0.13, 0.53, -0.22,
-                  body, false, false);
+              var tail = rbox(0.2, 0.42, 0.04, 0.015, shirtMat,
+                              sd * 0.13, 0.7, -0.2, body, 1.05);
+              tail.rotation.x = 0.12;
+              box(0.2, 0.045, 0.045, goldMat, sd * 0.13, 0.51, -0.23,
+                  body, false);
             });
           }
           if (def.id === "gigante"){
-            [0.185, -0.185].forEach(function(z){
-              [1.3, 1.18, 1.06].forEach(function(y){
-                box(0.34, 0.022, 0.012, lambert({ color:0x8fb4dd }),
-                    0, y, z, body, false, false);
+            [0.19, -0.19].forEach(function(z){
+              [1.28, 1.16, 1.04].forEach(function(y){
+                box(0.36, 0.022, 0.012, lambert({ color:0x8fb4dd }),
+                    0, y, z, body, false);
               });
-              box(0.022, 0.42, 0.012, accentMat, -0.14, 1.16, z,
-                  body, false, false);
+              box(0.022, 0.42, 0.012, accentMat, -0.15, 1.15, z,
+                  body, false);
             });
           }
         }
-        /* gola / colarinho */
-        var collar = cyl(0.13, 0.16, 0.09,
-                         outfit === "camiseta" || outfit === "moletom"
-                           ? accentMat : shirtMat,
-                         0, 1.455, 0, body, 12, false);
-        collar.scale.z = 0.82;
+        /* gola blocada */
+        rbox(0.3, 0.09, 0.28, 0.035,
+             outfit === "camiseta" || outfit === "moletom"
+               ? accentMat : shirtMat,
+             0, 1.44, 0, body, 1.06, false);
         if (outfit === "camiseta" || outfit === "esporte"){
-          [0.185, -0.185].forEach(function(z){
+          [0.19, -0.19].forEach(function(z){
             var star = new THREE.Mesh(new THREE.PlaneGeometry(0.27, 0.27),
               new THREE.MeshBasicMaterial({ map:starTexture(),
                                             transparent:true }));
@@ -14533,286 +14777,393 @@
             if (z < 0) star.rotation.y = Math.PI;
             body.add(star);
           });
-          box(0.46, 0.06, 0.3, accentMat, 0, 0.9, 0, body, false, false);
+          if (outfit === "esporte")
+            rbox(0.58, 0.11, 0.38, 0.04, whiteMat, 0, 1.02, 0, body,
+                 0, false);
+          else
+            rbox(0.57, 0.07, 0.37, 0.03, accentMat, 0, 0.9, 0, body,
+                 0, false);
         } else if (outfit === "moletom"){
-          var hood = ball(0.17, shirtMat, 0, 1.47, -0.14, body, 1.05, 0.8, 0.7);
-          hood.castShadow = true;
-          box(0.3, 0.16, 0.05, shirtMat, 0, 0.98, 0.16, body, true, false);
-          [-0.06, 0.06].forEach(function(x){
-            var cord = cyl(0.014, 0.014, 0.2, whiteMat, x, 1.3, 0.19,
+          /* o moletom da foto: capuz atrás, cordões na frente e
+             bolso canguru com abertura inclinada */
+          markHead(rbox(0.42, 0.32, 0.15, 0.06, shirtMat,
+                        0, 1.44, -0.23, body, 1.05));
+          [-0.055, 0.055].forEach(function(x){
+            var cord = cyl(0.014, 0.014, 0.22, whiteMat, x, 1.27, 0.2,
                            body, 6, false);
-            cord.rotation.x = 0.1;
-            ball(0.025, accentMat, x, 1.19, 0.2, body);
+            cord.rotation.x = 0.06;
+            ball(0.026, accentMat, x, 1.15, 0.205, body);
+          });
+          rbox(0.34, 0.19, 0.05, 0.02, shirtMat, 0, 0.99, 0.185,
+               body, 1.05, false);
+          [-1, 1].forEach(function(sd){
+            var slit = box(0.03, 0.13, 0.02, inkMat,
+                           sd * 0.145, 1.03, 0.212, body, false);
+            slit.rotation.z = sd * 0.6;
           });
           if (def.id === "roboflash"){
-            [0.19, -0.19].forEach(function(z){
-              var boltA = box(0.11, 0.34, 0.025, accentMat, 0.03, 1.26, z,
-                              body, false, false);
+            [0.2, -0.2].forEach(function(z){
+              var boltA = box(0.11, 0.32, 0.025, accentMat, 0.03, 1.27, z,
+                              body, false);
               boltA.rotation.z = 0.42;
-              var boltB = box(0.11, 0.3, 0.025, accentMat, -0.04, 1.04, z,
-                              body, false, false);
+              var boltB = box(0.11, 0.28, 0.025, accentMat, -0.04, 1.06, z,
+                              body, false);
               boltB.rotation.z = 0.42;
             });
           }
         } else if (outfit === "social"){
-          [1.32, 1.2, 1.08].forEach(function(y){
-            ball(0.024, whiteMat, 0, y, 0.185, body);
+          box(0.05, 0.52, 0.02, whiteMat, 0, 1.15, 0.19, body, false);
+          [1.3, 1.18, 1.06].forEach(function(y){
+            ball(0.024, whiteMat, 0, y, 0.2, body);
           });
-          box(0.13, 0.11, 0.03, shirtMat, -0.15, 1.26, 0.165, body, true, false);
-          box(0.05, 0.5, 0.02, whiteMat, 0, 1.16, 0.178, body, false, false);
+          rbox(0.13, 0.11, 0.03, 0.012, shirtMat, -0.16, 1.26, 0.185,
+               body, 1.06, false);
         } else if (outfit === "ninja"){
-          var strap = box(0.62, 0.11, 0.04, accentMat, 0, 1.18, 0.16,
-                          body, false, false);
+          var strap = box(0.66, 0.11, 0.04, accentMat, 0, 1.18, 0.185,
+                          body, false);
           strap.rotation.z = 0.55;
-          var strapB = box(0.62, 0.11, 0.04, accentMat, 0, 1.18, -0.16,
-                           body, false, false);
+          var strapB = box(0.66, 0.11, 0.04, accentMat, 0, 1.18, -0.185,
+                           body, false);
           strapB.rotation.z = -0.55;
         } else if (outfit === "tech"){
-          box(0.04, 0.52, 0.03, accentMat, 0, 1.15, 0.185, body, false, false);
-          [[-0.13, 0xd63a2f], [0.13, 0x2e8b57],
-           [-0.13, 0xffd93b], [0.13, 0x2c4f9e]].forEach(function(b, i){
+          box(0.04, 0.52, 0.03, accentMat, 0, 1.15, 0.19, body, false);
+          [[-0.14, 0xd63a2f], [0.14, 0x2e8b57],
+           [-0.14, 0xffd93b], [0.14, 0x2c4f9e]].forEach(function(b, i){
             var btn = cyl(0.042, 0.042, 0.035, lambert({ color:b[1] }),
-                          b[0], i < 2 ? 1.26 : 1.1, 0.175, body, 10, false);
+                          b[0], i < 2 ? 1.26 : 1.1, 0.19, body, 10, false);
             btn.rotation.x = Math.PI / 2;
           });
         } else if (outfit === "espacial"){
-          box(0.46, 0.56, 0.2, lambert({ color:0xbcd6f5 }),
-              0, 1.16, -0.26, body, true);
-          box(0.3, 0.26, 0.05, lambert({ color:0xdfe9f5 }),
-              0, 1.2, 0.175, body, true, false);
+          rbox(0.46, 0.56, 0.2, 0.05, lambert({ color:0xbcd6f5 }),
+               0, 1.16, -0.28, body, 1.04);
+          rbox(0.3, 0.26, 0.05, 0.02, lambert({ color:0xdfe9f5 }),
+               0, 1.2, 0.19, body, 1.05, false);
           [[-0.07, 0xd63a2f], [0.07, 0x2c4f9e]].forEach(function(b){
             var btn2 = cyl(0.04, 0.04, 0.04, lambert({ color:b[1] }),
-                           b[0], 1.24, 0.21, body, 10, false);
+                           b[0], 1.24, 0.225, body, 10, false);
             btn2.rotation.x = Math.PI / 2;
           });
-          box(0.44, 0.07, 0.32, accentMat, 0, 0.94, 0, body, false, false);
+          rbox(0.57, 0.08, 0.37, 0.03, accentMat, 0, 0.93, 0, body,
+               0, false);
         }
         /* cinto com fivela / faixa da saia */
-        if (!dressLike && outfit !== "espacial"){
-          var belt = cyl(0.235, 0.225, 0.075,
-                         outfit === "ninja" ? accentMat : darkMat,
-                         0, 0.965, 0, body, 14, false);
-          belt.scale.z = 0.7;
-          box(0.1, 0.06, 0.03, goldMat, 0, 0.965, 0.165, body, false, false);
+        if (!dressLike && outfit !== "espacial" && outfit !== "moletom"){
+          rbox(0.54, 0.09, 0.37, 0.035,
+               outfit === "ninja" ? accentMat : darkMat,
+               0, 0.945, 0, body, 0, false);
+          box(0.1, 0.06, 0.03, goldMat, 0, 0.945, 0.19, body, false);
         }
         if (dressLike){
-          var skirt = cyl(0.24, outfit === "manto" ? 0.42 : 0.38,
+          var skirt = cyl(0.26, outfit === "manto" ? 0.44 : 0.4,
                           outfit === "manto" ? 0.5 : 0.42, shirtMat,
                           0, outfit === "manto" ? 0.72 : 0.78, 0, body, 16);
           skirt.scale.z = 0.78;
-          var sash = cyl(0.235, 0.225, 0.09, accentMat, 0, 0.98, 0,
-                         body, 14, false);
-          sash.scale.z = 0.72;
+          outlined(skirt, 1.03);
+          rbox(0.54, 0.09, 0.37, 0.035, accentMat, 0, 0.97, 0, body,
+               0, false);
           if (outfit === "manto"){
             var star2 = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24),
               new THREE.MeshBasicMaterial({ map:starTexture(),
                                             transparent:true }));
-            star2.position.set(0, 1.2, 0.19);
+            star2.position.set(0, 1.2, 0.2);
             body.add(star2);
           }
         }
-        /* ----- pescoço e cabeça humana ----- */
-        cyl(0.075, 0.09, 0.18, skinMat, 0, 1.47, 0, body, 10, false);
-        var headBall = ball(0.26, skinMat, 0, 1.71, 0, body, 0.78, 0.94, 0.86);
-        headBall.castShadow = true;
-        ball(0.09, skinMat, 0, 1.55, 0.06, body, 0.85, 0.7, 0.8); // queixo
+        /* ----- cabeção quadrado arredondado da foto ----- */
+        rbox(0.2, 0.16, 0.2, 0.05, skinMat, 0, 1.44, 0, body, 0, false);
+        var headBox = rbox(0.56, 0.54, 0.5, 0.14, skinMat,
+                           0, 1.7, 0, body, 1.04);
+        headBox.castShadow = true;
         [-1, 1].forEach(function(sd){
-          ball(0.05, skinMat, sd * 0.2, 1.7, 0, body, 0.45, 0.8, 0.65);
+          rbox(0.07, 0.15, 0.13, 0.03, skinMat, sd * 0.29, 1.68, 0,
+               body, 1.08, false);
         });
-        var nose = ball(0.04, skinMat, 0, 1.665, 0.215, body, 0.75, 1.05, 0.8);
-        nose.castShadow = false;
-        var face = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.36),
+        var face = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.52),
           new THREE.MeshBasicMaterial({ map:faceTexture(),
                                         transparent:true }));
-        face.position.set(0, 1.71, 0.212);
+        face.position.set(0, 1.7, 0.258);
         body.add(face);
-        /* cabelo desenhado */
-        function hairCap(y, z, sy){
-          var cap = part(new THREE.SphereGeometry(0.27, 16, 10, 0,
-                         Math.PI * 2, 0, Math.PI * 0.46),
-                         hairMat, 0, y || 1.76, z || -0.02, body, false, false);
-          cap.scale.set(0.82, sy || 0.92, 0.9);
-          return cap;
+        /* cabelo blocado: placas arredondadas, coque, cachos,
+           longo, calvo (só laterais/nuca) e careca (brilho) */
+        function hairSlab(w, h, d, x, y, z){
+          return markHead(rbox(w, h, d, 0.05, hairMat, x, y, z, body, 1.04));
         }
-        if (hairStyle === "cacheado"){
-          [[-0.13,1.9,0.05],[0,1.96,0.03],[0.13,1.9,0.05],
-           [-0.17,1.8,-0.04],[0.17,1.8,-0.04],[0,1.9,-0.13],
-           [-0.09,1.94,-0.08],[0.09,1.94,-0.08]].forEach(function(p2){
-            ball(0.085, hairMat, p2[0], p2[1], p2[2], body);
-          });
-        } else if (hairStyle === "longo"){
-          hairCap();
-          var backHair = ball(0.24, hairMat, 0, 1.52, -0.16, body,
-                              0.88, 1.45, 0.5);
-          backHair.castShadow = true;
+        function buildHair(covered){
+          if (hairStyle === "careca"){
+            var shine = ball(0.09, new THREE.MeshBasicMaterial({
+              color:0xffffff, transparent:true, opacity:0.4 }),
+              -0.13, 1.955, 0.13, body, 1.3, 0.32, 0.8);
+            shine.rotation.z = -0.35;
+            markHead(shine);
+          } else if (hairStyle === "calvo" || hairStyle === "branco"){
+            [-1, 1].forEach(function(sd){
+              hairSlab(0.08, 0.3, 0.36, sd * 0.27, 1.72, -0.03);
+            });
+            hairSlab(0.5, 0.3, 0.08, 0, 1.72, -0.24);
+          } else if (hairStyle === "longo"){
+            if (!covered) hairSlab(0.58, 0.18, 0.52, 0, 1.93, -0.01);
+            hairSlab(0.52, 0.64, 0.1, 0, 1.56, -0.25);
+            [-1, 1].forEach(function(sd){
+              hairSlab(0.09, 0.56, 0.32, sd * 0.29, 1.58, -0.02);
+            });
+          } else if (hairStyle === "cacheado"){
+            [[-0.19,1.94,0.08],[-0.06,1.99,0.1],[0.08,1.99,0.08],
+             [0.2,1.94,0.05],[-0.13,1.97,-0.1],[0.13,1.97,-0.1],
+             [0,1.98,-0.16]].forEach(function(p2){
+              if (!covered) markHead(ball(0.095, hairMat, p2[0], p2[1],
+                                          p2[2], body));
+            });
+            [-1, 1].forEach(function(sd){
+              markHead(ball(0.09, hairMat, sd * 0.28, 1.82, 0, body));
+              markHead(ball(0.085, hairMat, sd * 0.29, 1.68, -0.04, body));
+            });
+          } else if (hairStyle === "coque"){
+            if (!covered) hairSlab(0.58, 0.17, 0.52, 0, 1.93, -0.01);
+            markHead(ball(0.11, hairMat, 0, 2.03, -0.16, body));
+            [-1, 1].forEach(function(sd){
+              hairSlab(0.07, 0.22, 0.3, sd * 0.28, 1.76, -0.04);
+            });
+          } else if (hairStyle === "penteado"){
+            var top = hairSlab(0.58, 0.17, 0.52, 0.01, 1.93, -0.02);
+            top.rotation.z = -0.05;
+            var fringe = hairSlab(0.5, 0.11, 0.07, 0.04, 1.89, 0.24);
+            fringe.rotation.z = -0.13;
+          } else { /* curto */
+            if (!covered){
+              hairSlab(0.58, 0.18, 0.52, 0, 1.93, -0.01);
+              hairSlab(0.52, 0.09, 0.06, 0, 1.88, 0.25);
+            } else {
+              [-1, 1].forEach(function(sd){
+                hairSlab(0.07, 0.18, 0.32, sd * 0.28, 1.78, -0.03);
+              });
+              hairSlab(0.5, 0.18, 0.07, 0, 1.78, -0.25);
+            }
+          }
+        }
+        /* barba blocada (curta ou longa) e bigode */
+        function buildBeard(kind, mat){
+          var m = mat || hairMat;
+          if (kind === "longa"){
+            markHead(rbox(0.42, 0.52, 0.15, 0.07, m, 0, 1.31, 0.21,
+                          body, 1.04));
+            [-0.12, 0, 0.12].forEach(function(x){
+              markHead(box(0.025, 0.4, 0.015, inkMat, x, 1.29, 0.29,
+                           body, false));
+            });
+          } else if (kind === "curta"){
+            markHead(rbox(0.46, 0.24, 0.16, 0.07, m, 0, 1.46, 0.2,
+                          body, 1.04));
+          }
+        }
+        function buildMustache(mat){
           [-1, 1].forEach(function(sd){
-            ball(0.11, hairMat, sd * 0.185, 1.58, -0.03, body,
-                 0.55, 1.7, 0.8);
+            var wing = markHead(rbox(0.17, 0.06, 0.05, 0.025,
+                                     mat || hairMat,
+                                     sd * 0.085, 1.625, 0.265, body, 0,
+                                     false));
+            wing.rotation.z = -sd * 0.28;
           });
-        } else if (hairStyle === "coque"){
-          hairCap(1.77, -0.02, 0.85);
-          ball(0.095, hairMat, 0, 1.99, -0.1, body);
-          var tail = cyl(0.04, 0.065, 0.34, hairMat, 0, 1.8, -0.22,
-                         body, 8, false);
-          tail.rotation.x = 0.25;
-        } else if (hairStyle === "penteado"){
-          var swept = hairCap(1.76, -0.03, 0.82);
-          swept.rotation.z = -0.1;
-          var fringe = box(0.3, 0.07, 0.06, hairMat, 0.04, 1.87, 0.16,
-                           body, false, false);
-          fringe.rotation.z = -0.18;
-        } else if (hairStyle === "branco"){
+        }
+        function buildGlasses(){
           [-1, 1].forEach(function(sd){
-            ball(0.1, hairMat, sd * 0.19, 1.72, -0.05, body, 0.5, 1.5, 0.8);
+            var ring = markHead(part(
+              new THREE.TorusGeometry(0.088, 0.016, 7, 20),
+              darkMat, sd * 0.135, 1.71, 0.27, body, false));
+            ring.scale.y = 1.12;
+            markHead(box(0.03, 0.03, 0.26, darkMat,
+                         sd * 0.285, 1.75, 0.13, body, false));
           });
-        } else {
-          hairCap();
-          [-0.1, 0, 0.1].forEach(function(x, i){
-            var spike = part(new THREE.ConeGeometry(0.055, 0.16, 7),
-                             hairMat, x, 1.97, -0.02 + (i % 2) * 0.04,
-                             body, false, false);
-            spike.rotation.z = -x * 1.6;
+          markHead(box(0.09, 0.03, 0.03, darkMat, 0, 1.73, 0.27,
+                       body, false));
+        }
+        /* boné da foto: cúpula com costuras, faixa e aba —
+           de lado (direito/esquerdo), pra frente ou pra trás */
+        function buildCap(style, mat){
+          var dome = markHead(part(new THREE.SphereGeometry(
+            0.32, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.54),
+            mat, 0, 1.845, -0.01, body, false));
+          dome.scale.set(0.96, 0.7, 0.88);
+          dome.castShadow = true;
+          outlined(dome, 1.035);
+          var band = markHead(part(new THREE.TorusGeometry(0.3, 0.028, 7, 24),
+                                   mat, 0, 1.885, -0.01, body, false));
+          band.rotation.x = Math.PI / 2;
+          band.scale.set(1.0, 0.9, 1.0);
+          [0, Math.PI / 2].forEach(function(ry){
+            var seam = markHead(part(new THREE.TorusGeometry(
+              0.305, 0.011, 5, 20, Math.PI), inkMat, 0, 1.85, -0.01,
+              body, false));
+            seam.rotation.y = ry;
+            seam.scale.set(0.97, 0.72, 0.9);
           });
+          markHead(ball(0.04, accentMat, 0, 2.07, -0.01, body));
+          var brim;
+          if (style === "ladoD" || style === "ladoE"){
+            var sd = style === "ladoD" ? 1 : -1;
+            brim = markHead(rbox(0.38, 0.04, 0.3, 0.018, mat,
+                                 sd * 0.45, 1.885, -0.01, body, 1.05,
+                                 false));
+            brim.rotation.z = -sd * 0.07;
+          } else if (style === "tras"){
+            brim = markHead(rbox(0.3, 0.04, 0.38, 0.018, mat,
+                                 0, 1.885, -0.43, body, 1.05, false));
+            brim.rotation.x = -0.07;
+          } else {
+            brim = markHead(rbox(0.3, 0.04, 0.38, 0.018, mat,
+                                 0, 1.885, 0.41, body, 1.05, false));
+            brim.rotation.x = 0.07;
+          }
         }
-        /* barba do pirata e do mago */
-        if (def.id === "pirata" || def.id === "mago"){
-          var beardMat = def.id === "mago" ? whiteMat : hairMat;
-          var beard = part(new THREE.ConeGeometry(0.15, 0.42, 12),
-                           beardMat, 0, 1.42, 0.13, body, false, false);
-          beard.rotation.x = Math.PI - 0.18;
-          beard.scale.z = 0.55;
-          ball(0.07, beardMat, 0, 1.6, 0.19, body, 1.5, 0.55, 0.6);
+        function buildBeanie(mat){
+          var dome = markHead(part(new THREE.SphereGeometry(
+            0.325, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.58),
+            mat, 0, 1.83, -0.01, body, false));
+          dome.scale.set(0.97, 0.78, 0.9);
+          dome.castShadow = true;
+          outlined(dome, 1.035);
+          var band = markHead(cyl(0.315, 0.325, 0.11, accentMat,
+                                  0, 1.87, -0.01, body, 18, false));
+          band.scale.set(0.98, 1, 0.9);
+          markHead(ball(0.075, whiteMat, 0, 2.1, -0.01, body));
         }
-        /* ----- acessório de cada personagem ----- */
-        if (variant && outfit === "camiseta" || def.id === "gigante"){
-          var capTop = part(new THREE.SphereGeometry(0.28, 16, 9, 0,
-                            Math.PI * 2, 0, Math.PI * 0.46),
-                            def.id === "gigante" ? hatMat : shirtMat,
-                            0, 1.8, -0.01, body, false, false);
-          capTop.scale.set(0.84, 0.8, 0.92);
-          var brim = box(0.34, 0.035, 0.24,
-                         def.id === "gigante" ? hatMat : shirtMat,
-                         0, 1.85, 0.3, body, true, false);
-          brim.rotation.x = 0.1;
+        /* ----- cabeça: acessório + cabelo + barba por personagem.
+           Bots/amigos (Aluno) variam por vaga; desbloqueável
+           mantém o acessório dele sobre a mesma silhueta. ----- */
+        if (variant){
+          var covered = !!variant.cap;
+          buildHair(covered);
+          if (variant.cap === "gorro") buildBeanie(capMat);
+          else if (variant.cap) buildCap(variant.cap, capMat);
+          if (variant.beard) buildBeard(variant.beard);
+          if (variant.mustache) buildMustache();
+          if (variant.glasses) buildGlasses();
+        } else if (def.id === "gigante"){
+          buildHair(true);
+          buildCap("ladoD", hatMat);
         } else if (def.id === "borracha"){
-          cyl(0.17, 0.19, 0.11, goldMat, 0, 1.99, 0, body, 12, false);
-          [-0.12, 0, 0.12].forEach(function(x){
-            part(new THREE.ConeGeometry(0.06, 0.18, 7), goldMat,
-                 x, 2.11, 0, body, false, false);
+          buildHair(false);
+          markHead(cyl(0.19, 0.21, 0.11, goldMat, 0, 2.02, 0, body, 12, false));
+          [-0.13, 0, 0.13].forEach(function(x){
+            markHead(part(new THREE.ConeGeometry(0.065, 0.19, 7), goldMat,
+                          x, 2.15, 0, body, false));
           });
-          ball(0.04, accentMat, 0, 1.99, 0.18, body);
+          markHead(ball(0.045, accentMat, 0, 2.02, 0.2, body));
         } else if (def.id === "lapis"){
-          part(new THREE.ConeGeometry(0.21, 0.4, 14), hatMat,
-               0, 2.1, 0, body, false, false);
-          part(new THREE.ConeGeometry(0.08, 0.17, 10), darkMat,
-               0, 2.32, 0, body, false, false);
-          var eraserBand = cyl(0.22, 0.22, 0.1, accentMat, 0, 1.9, 0,
-                               body, 14, false);
-          eraserBand.scale.z = 0.9;
+          buildHair(true);
+          markHead(part(new THREE.ConeGeometry(0.23, 0.42, 14), hatMat,
+                        0, 2.14, 0, body, false));
+          markHead(part(new THREE.ConeGeometry(0.085, 0.18, 10), darkMat,
+                        0, 2.37, 0, body, false));
+          var eraserBand = markHead(cyl(0.24, 0.24, 0.11, accentMat,
+                                        0, 1.94, 0, body, 14, false));
+          eraserBand.scale.set(1.05, 1, 0.95);
+          buildMustache();
         } else if (def.id === "robo" || def.id === "roboflash"){
-          cyl(0.018, 0.018, 0.2, inkMat, 0, 2.04, -0.04, body, 6, false);
-          var bulb = ball(def.id === "roboflash" ? 0.085 : 0.06,
-                          accentMat, 0, 2.17, -0.04, body);
+          buildHair(true);
+          markHead(cyl(0.018, 0.018, 0.2, inkMat, 0, 2.06, -0.04, body, 6, false));
+          var bulb = markHead(ball(def.id === "roboflash" ? 0.09 : 0.065,
+                                   accentMat, 0, 2.2, -0.04, body));
           if (def.id === "roboflash")
             bulb.material = lambert({ color:0xffd93b, emissive:0xffd93b,
                                       emissiveIntensity:0.85 });
-          box(0.34, 0.1, 0.04, darkMat, 0, 1.76, 0.2, body, false, false);
-          box(0.28, 0.03, 0.045, lambert({ color:0x9fd0ff }),
-              0, 1.76, 0.205, body, false, false);
+          markHead(rbox(0.42, 0.13, 0.05, 0.05, darkMat,
+                        0, 1.71, 0.26, body, 0, false));
+          markHead(box(0.34, 0.035, 0.02, lambert({ color:0x9fd0ff }),
+                       0, 1.71, 0.29, body, false));
           [-1, 1].forEach(function(sd){
-            var earCup = cyl(0.075, 0.075, 0.05, hatMat,
-                             sd * 0.22, 1.7, 0, body, 10, false);
+            var earCup = markHead(cyl(0.085, 0.085, 0.06, hatMat,
+                                      sd * 0.31, 1.68, 0, body, 10, false));
             earCup.rotation.z = Math.PI / 2;
           });
         } else if (def.id === "ninja"){
-          var band = cyl(0.225, 0.225, 0.11, accentMat, 0, 1.86, 0,
-                         body, 14, false);
-          band.scale.z = 0.9;
-          [-0.06, 0.06].forEach(function(x){
-            var tail2 = box(0.07, 0.36, 0.025, accentMat, x, 1.66, -0.24,
-                            body, false, false);
+          buildHair(true);
+          var nband = markHead(rbox(0.6, 0.13, 0.54, 0.05, accentMat,
+                                    0, 1.9, 0, body, 1.03, false));
+          nband.castShadow = true;
+          [-0.07, 0.07].forEach(function(x){
+            var tail2 = markHead(box(0.08, 0.38, 0.025, accentMat,
+                                     x, 1.68, -0.3, body, false));
             tail2.rotation.x = 0.35;
           });
-          var mask = box(0.32, 0.17, 0.05, shirtMat, 0, 1.585, 0.185,
-                         body, false, false);
-          mask.rotation.x = 0.12;
+          var mask = markHead(rbox(0.5, 0.24, 0.06, 0.03, shirtMat,
+                                   0, 1.53, 0.24, body, 1.04, false));
+          mask.rotation.x = 0.05;
         } else if (def.id === "pirata"){
-          cyl(0.38, 0.4, 0.045, darkMat, 0, 1.92, 0, body, 16, false);
-          var pirateTop = part(new THREE.SphereGeometry(0.26, 16, 9, 0,
-                               Math.PI * 2, 0, Math.PI * 0.55),
-                               darkMat, 0, 1.92, 0, body, false, false);
-          pirateTop.scale.set(0.85, 0.85, 0.9);
-          ball(0.065, darkMat, 0.085, 1.72, 0.21, body, 1, 1, 0.45);
-          var strap2 = box(0.42, 0.04, 0.025, darkMat, 0, 1.8, 0.2,
-                           body, false, false);
-          strap2.rotation.z = -0.5;
-          var earring = part(new THREE.TorusGeometry(0.045, 0.014, 7, 14),
-                             goldMat, -0.22, 1.6, 0, body, false, false);
+          buildHair(true);
+          markHead(cyl(0.42, 0.44, 0.045, darkMat, 0, 1.95, 0, body, 16, false));
+          var pirateTop = markHead(part(new THREE.SphereGeometry(
+            0.3, 16, 9, 0, Math.PI * 2, 0, Math.PI * 0.55),
+            darkMat, 0, 1.95, 0, body, false));
+          pirateTop.scale.set(0.95, 0.8, 0.9);
+          markHead(ball(0.075, darkMat, 0.135, 1.71, 0.26, body, 1, 1, 0.45));
+          var strap2 = markHead(box(0.55, 0.045, 0.025, darkMat,
+                                    0, 1.8, 0.26, body, false));
+          strap2.rotation.z = -0.45;
+          var earring = markHead(part(new THREE.TorusGeometry(
+            0.05, 0.015, 7, 14), goldMat, -0.32, 1.58, 0, body, false));
           earring.rotation.y = Math.PI / 2;
+          buildBeard("longa");
+          buildMustache();
         } else if (def.id === "astronauta"){
-          var helmet = new THREE.Mesh(new THREE.SphereGeometry(0.315, 18, 13),
-            lambert({ color:0x9fd0ff, transparent:true, opacity:0.3,
-                      depthWrite:false }));
-          helmet.position.set(0, 1.72, 0);
-          helmet.scale.y = 1.05;
-          body.add(helmet);
-          var helmetRing = cyl(0.24, 0.26, 0.07, whiteMat, 0, 1.45, 0,
-                               body, 14, false);
-          helmetRing.scale.z = 0.88;
+          buildHair(true);
+          var helmet = markHead(rbox(0.68, 0.66, 0.62, 0.2,
+            lambert({ color:0x9fd0ff, transparent:true, opacity:0.28,
+                      depthWrite:false }),
+            0, 1.72, 0, body, 0, false));
+          helmet.castShadow = false;
+          markHead(rbox(0.52, 0.09, 0.46, 0.04, whiteMat,
+                        0, 1.42, 0, body, 1.04, false));
         } else if (def.id === "mago"){
-          cyl(0.36, 0.38, 0.045, hatMat, 0, 1.9, 0, body, 16, false);
-          var wizardHat = part(new THREE.ConeGeometry(0.24, 0.58, 14),
-                               hatMat, 0.03, 2.18, 0, body, false, false);
-          wizardHat.rotation.z = -0.15;
-          ball(0.05, goldMat, 0.12, 2.42, 0, body);
-        } else if (def.id === "atleta" || outfit === "esporte"){
-          var sweat = cyl(0.225, 0.225, 0.1, accentMat, 0, 1.86, 0,
-                          body, 14, false);
-          sweat.scale.z = 0.9;
+          buildHair(false);
+          markHead(cyl(0.4, 0.42, 0.045, hatMat, 0, 1.94, 0, body, 16, false));
+          var wizardHat = markHead(part(new THREE.ConeGeometry(
+            0.27, 0.6, 14), hatMat, 0.03, 2.22, 0, body, false));
+          wizardHat.rotation.z = -0.14;
+          markHead(ball(0.055, goldMat, 0.13, 2.48, 0, body));
+          buildBeard("longa", whiteMat);
+          buildMustache(whiteMat);
+        } else if (def.id === "atleta"){
+          buildHair(false);
+          markHead(rbox(0.6, 0.12, 0.54, 0.05, accentMat,
+                        0, 1.9, 0, body, 1.03, false));
+        } else {
+          buildHair(false);
         }
-        /* ----- braços com ombro, cotovelo e mão ----- */
+        /* ----- braços blocados com ombro, cotovelo e mão ----- */
         var longSleeve = ["moletom","terno","casaco","manto","espacial",
                           "ninja","tech","uniforme","social"]
                           .indexOf(outfit) >= 0;
         var sleeveless = outfit === "esporte" || outfit === "vestido";
         function makeArm(side){
           var shoulder = new THREE.Group();
-          shoulder.position.set(side * 0.335, 1.405, 0);
+          shoulder.position.set(side * 0.375, 1.4, 0);
           body.add(shoulder);
-          ball(0.105, sleeveless ? skinMat : shirtMat, 0, 0, 0,
-               shoulder, 0.9, 1, 0.95);
-          cyl(0.085, 0.068, 0.3, sleeveless ? skinMat : shirtMat,
-              0, -0.15, 0, shoulder, 10);
+          rbox(0.22, 0.36, 0.24, 0.08,
+               sleeveless ? skinMat : shirtMat,
+               0, -0.16, 0, shoulder, 1.06);
           if (!longSleeve && !sleeveless)
-            cyl(0.082, 0.078, 0.07, accentMat, 0, -0.27, 0, shoulder, 10, false);
+            rbox(0.235, 0.09, 0.255, 0.035, accentMat,
+                 0, -0.3, 0, shoulder, 0, false);
           var elbow = new THREE.Group();
-          elbow.position.y = -0.3;
+          elbow.position.y = -0.34;
           shoulder.add(elbow);
-          ball(0.062, longSleeve ? shirtMat : skinMat, 0, 0, 0, elbow);
-          cyl(0.06, 0.048, 0.26, longSleeve ? shirtMat : skinMat,
-              0, -0.13, 0, elbow, 10);
+          rbox(0.19, 0.32, 0.21, 0.07,
+               longSleeve ? shirtMat : skinMat,
+               0, -0.14, 0, elbow, 1.07);
           if (longSleeve)
-            cyl(0.062, 0.058, 0.06,
-                outfit === "terno" || outfit === "uniforme"
-                  ? whiteMat : accentMat,
-                0, -0.25, 0, elbow, 10, false);
+            rbox(0.205, 0.08, 0.225, 0.03,
+                 outfit === "terno" || outfit === "uniforme"
+                   ? whiteMat : accentMat,
+                 0, -0.27, 0, elbow, 0, false);
           if (outfit === "esporte" || outfit === "espacial")
-            cyl(0.066, 0.062, 0.07, accentMat, 0, -0.22, 0, elbow, 10, false);
-          /* mão com palma, dedos e polegar */
-          var hand = new THREE.Group();
-          hand.position.y = -0.3;
-          elbow.add(hand);
-          ball(0.065, skinMat, 0, -0.02, 0.01, hand, 0.85, 1.1, 0.55);
-          [-0.035, 0, 0.035].forEach(function(x){
-            var finger = cyl(0.014, 0.012, 0.075, skinMat,
-                             x, -0.1, 0.025, hand, 6, false);
-            finger.rotation.x = 0.5;
-          });
-          var thumb = cyl(0.015, 0.013, 0.07, skinMat,
-                          -side * 0.055, -0.05, 0.03, hand, 6, false);
-          thumb.rotation.z = side * 0.7;
-          thumb.rotation.x = 0.4;
-          return { shoulder:shoulder, elbow:elbow, hand:hand };
+            rbox(0.205, 0.08, 0.225, 0.03, accentMat,
+                 0, -0.24, 0, elbow, 0, false);
+          /* mão blocada com polegar, igual à da foto */
+          rbox(0.17, 0.19, 0.17, 0.06, skinMat, 0, -0.38, 0.01,
+               elbow, 1.07);
+          ball(0.045, skinMat, -side * 0.09, -0.36, 0.05, elbow,
+               0.8, 1.1, 0.8);
+          return { shoulder:shoulder, elbow:elbow };
         }
         var armPartsL = makeArm(-1), armPartsR = makeArm(1);
         var armL = armPartsL.shoulder, armR = armPartsR.shoulder;
@@ -14820,7 +15171,7 @@
            O pulso compensa a dobra do cotovelo pra arma apontar
            pra frente na pose de mira. */
         var gunHolder = new THREE.Group();
-        gunHolder.position.set(0, -0.32, 0.05);
+        gunHolder.position.set(0, -0.4, 0.06);
         gunHolder.rotation.x = 1.4;
         armPartsR.elbow.add(gunHolder);
         var woodMat2 = lambert({ color:0x8a5a33 });
@@ -14828,7 +15179,7 @@
         var redMat2 = lambert({ color:0xd63a2f });
         var guns = {};
         function gunPart(geo, mat, x, y, z, parent){
-          var m = part(geo, mat, x, y, z, parent, false, false);
+          var m = part(geo, mat, x, y, z, parent, false);
           return m;
         }
         function makeGun(id, build){
@@ -14872,6 +15223,33 @@
             leg.rotation.z = sd * 0.55;
           });
         });
+        makeGun("katana", function(g){
+          /* lâmina curva pra frente, guarda dourada, cabo enrolado */
+          var bladeMat = lambert({ color:0xcfe4fb });
+          for (var bs2 = 0; bs2 < 5; bs2++){
+            var bt2 = bs2 / 5;
+            var seg2 = gunPart(new THREE.BoxGeometry(
+              0.018, 0.09 - bt2 * 0.035, 0.16), bladeMat,
+              0, 0.02 + bt2 * bt2 * 0.13, 0.16 + bs2 * 0.14, g);
+            seg2.rotation.x = bt2 * 0.32;
+          }
+          var tip2 = gunPart(new THREE.ConeGeometry(0.04, 0.16, 4),
+                             bladeMat, 0, 0.17, 0.92, g);
+          tip2.rotation.x = Math.PI / 2 + 0.3;
+          tip2.scale.x = 0.3;
+          var guard2 = gunPart(new THREE.CylinderGeometry(
+            0.085, 0.085, 0.03, 14), goldMat, 0, 0.01, 0.06, g);
+          guard2.rotation.x = Math.PI / 2;
+          guard2.scale.x = 1.25;
+          var handle2 = gunPart(new THREE.CylinderGeometry(
+            0.035, 0.038, 0.4, 10), inkMat, 0, -0.01, -0.16, g);
+          handle2.rotation.x = Math.PI / 2;
+          [-0.26, -0.16, -0.06].forEach(function(z){
+            var wrap2 = gunPart(new THREE.CylinderGeometry(
+              0.043, 0.043, 0.04, 10), redMat2, 0, -0.01, z, g);
+            wrap2.rotation.x = Math.PI / 2 + 0.4;
+          });
+        });
         makeGun("shotgun", function(g){
           [-0.05, 0.05].forEach(function(x){
             var b = gunPart(new THREE.CylinderGeometry(0.042, 0.05, 0.66, 12), inkMat, x, 0.02, 0.26, g);
@@ -14882,64 +15260,68 @@
           gunPart(new THREE.BoxGeometry(0.16, 0.12, 0.26), woodMat2, 0, -0.03, 0.02, g);
           gunPart(new THREE.BoxGeometry(0.14, 0.09, 0.22), orangeMat2, 0, -0.09, 0.3, g);
         });
-        /* ----- pernas com quadril, joelho, meia e tênis ----- */
+        /* ----- pernas retas blocadas, meia e sapatão ----- */
         var dressShoe = outfit === "terno" || outfit === "social" ||
                         outfit === "casaco";
         function makeLeg(side){
           var hip = new THREE.Group();
-          hip.position.set(side * 0.155, 0.84, 0);
+          hip.position.set(side * 0.165, 0.84, 0);
           body.add(hip);
-          cyl(0.105, 0.082, 0.4,
-              dressLike ? skinMat : pantsMat, 0, -0.2, 0, hip, 11);
+          rbox(0.25, 0.42, 0.27, 0.08,
+               dressLike || shorts ? skinMat : pantsMat,
+               0, -0.2, 0, hip, 1.06);
           if (shorts)
-            cyl(0.115, 0.105, 0.2, pantsMat, 0, -0.1, 0, hip, 11);
+            rbox(0.27, 0.24, 0.29, 0.08, pantsMat, 0, -0.11, 0, hip, 1.05);
           if (dressLike && outfit === "vestido")
-            cyl(0.11, 0.1, 0.14, shirtMat, 0, -0.06, 0, hip, 11, false);
+            rbox(0.27, 0.18, 0.29, 0.07, shirtMat, 0, -0.08, 0, hip, 1.05);
           var knee = new THREE.Group();
           knee.position.y = -0.4;
           hip.add(knee);
-          ball(0.072, dressLike || shorts ? skinMat : pantsMat,
-               0, 0, 0.01, knee, 0.95, 0.9, 0.95);
-          cyl(0.068, 0.052, 0.34,
-              dressLike || shorts ? skinMat : pantsMat,
-              0, -0.17, 0, knee, 11);
+          rbox(0.22, 0.37, 0.24, 0.07,
+               dressLike || shorts ? skinMat : pantsMat,
+               0, -0.175, 0, knee, 1.06);
           if (!dressShoe && outfit !== "vestido")
-            cyl(0.058, 0.055, 0.08, whiteMat, 0, -0.315, 0, knee, 10, false);
+            rbox(0.235, 0.09, 0.255, 0.035, whiteMat,
+                 0, -0.325, 0, knee, 0, false);
           var shoe = new THREE.Group();
           shoe.position.set(0, -0.365, 0);
           knee.add(shoe);
           if (outfit === "vestido"){
-            box(0.15, 0.045, 0.3, shoeMat, 0, -0.055, 0.05, shoe, true, false);
-            ball(0.075, shoeMat, 0, -0.03, 0.13, shoe, 0.95, 0.55, 1.15);
-            box(0.13, 0.05, 0.06, shoeMat, 0, -0.07, -0.07, shoe, false, false);
+            rbox(0.2, 0.13, 0.38, 0.055, shoeMat, 0, -0.015, 0.05,
+                 shoe, 1.06, false);
+            box(0.16, 0.07, 0.07, shoeMat, 0, -0.06, -0.1, shoe, false);
           } else if (dressShoe){
-            box(0.16, 0.04, 0.33, darkMat, 0, -0.06, 0.05, shoe, true, false);
-            ball(0.085, shoeMat, 0, -0.025, 0.04, shoe, 0.92, 0.62, 1.85);
-            box(0.14, 0.06, 0.07, shoeMat, 0, -0.065, -0.08, shoe, false, false);
+            rbox(0.24, 0.14, 0.44, 0.06, shoeMat, 0, -0.01, 0.05,
+                 shoe, 1.06, false);
+            rbox(0.25, 0.045, 0.46, 0.02, darkMat, 0, -0.065, 0.05,
+                 shoe, 0, false);
           } else {
-            box(0.175, 0.05, 0.34, whiteMat, 0, -0.055, 0.05, shoe, true, false);
-            ball(0.09, shoeMat, 0, -0.02, 0.03, shoe, 0.95, 0.68, 1.8);
-            ball(0.07, whiteMat, 0, -0.035, 0.17, shoe, 1.05, 0.55, 0.9);
-            [0.02, 0.08].forEach(function(z){
-              var lace = box(0.11, 0.018, 0.03, whiteMat, 0, 0.035, z,
-                             shoe, false, false);
-              lace.rotation.x = -0.35;
+            /* sapatão arredondado da foto, com sola e biqueira */
+            rbox(0.27, 0.15, 0.46, 0.07, shoeMat, 0, -0.005, 0.06,
+                 shoe, 1.055, false);
+            rbox(0.29, 0.05, 0.48, 0.022, whiteMat, 0, -0.062, 0.06,
+                 shoe, 1.04, false);
+            ball(0.085, whiteMat, 0, -0.02, 0.24, shoe, 1.25, 0.72, 0.9);
+            [0.03, 0.1].forEach(function(z){
+              var lace = box(0.13, 0.018, 0.032, whiteMat, 0, 0.072, z,
+                             shoe, false);
+              lace.rotation.x = -0.3;
             });
-            box(0.16, 0.07, 0.05, accentMat, 0, -0.01, -0.11, shoe,
-                false, false);
+            box(0.2, 0.08, 0.04, accentMat, 0, 0.0, -0.16, shoe, false);
           }
           return { hip:hip, knee:knee, shoe:shoe };
         }
         var legL = makeLeg(-1), legR = makeLeg(1);
-        /* cabeça articulada no pescoço (V3.9): tudo acima de 1.38
-           entra num grupo próprio pra compensar a inclinação do
-           tronco ao agachar, mantendo o olhar pra frente */
+        /* cabeça articulada no pescoço (V3.9): tudo da cabeça
+           (acima de 1.38 ou marcado) entra num grupo próprio pra
+           compensar a inclinação do tronco ao agachar, mantendo
+           o olhar pra frente — barba longa vai junto */
         var head = new THREE.Group();
         head.position.set(0, 1.42, 0);
         body.add(head);
         body.children.slice().forEach(function(ch){
           if (ch === head || ch === armL || ch === armR) return;
-          if (ch.position.y > 1.38){
+          if (ch.position.y > 1.38 || ch.userData.headPart){
             body.remove(ch);
             ch.position.y -= 1.42;
             head.add(ch);
@@ -15113,6 +15495,19 @@
             pose.elbowL = pose.elbowL * (1 - e) + (-0.28) * e;
           pose.armLz = pose.armLz * (1 - e) + (-0.3) * e;
           pose.armRz = pose.armRz * (1 - e) + 0.02 * e;
+        }
+        /* corte de katana do rival: os dois braços varrem em
+           arco por ~300ms (bot atacando ou amigo pelo shot) */
+        if (r.swingUntil && G.elapsed < r.swingUntil){
+          var sk2 = 1 - (r.swingUntil - G.elapsed) / 300;
+          var sweep2 = Math.sin(clamp(sk2, 0, 1) * Math.PI);
+          pose.armRx = -2.3 + sk2 * 2.1;
+          pose.armRz = 0.08 - sweep2 * 0.9;
+          pose.elbowR = -0.25;
+          pose.armLx = -1.9 + sk2 * 1.6;
+          pose.armLz = -0.12 + sweep2 * 0.55;
+          pose.elbowL = -0.4;
+          lean += sweep2 * 0.18;
         }
         var k = Math.min(1, dt * 13 + e);
         function ap(rot, axis, target){ rot[axis] += (target - rot[axis]) * k; }
@@ -15353,7 +15748,8 @@
            avisa a arma pelo estado da sala */
         var botWeapon = entry.bossInfo ? "pistol"
           : entry.bot
-          ? WEAPON_ORDER[Math.floor(Math.random() * WEAPON_ORDER.length)]
+          ? (Math.random() < 0.12 ? "katana"
+             : WEAPON_ORDER[Math.floor(Math.random() * 4)])
           : "pistol";
         var r = {
           id:entry.id, name:entry.name, bot:!!entry.bot, colorIdx:idx,
@@ -16210,7 +16606,8 @@
         /* primeiras ondas sem arsenal pesado: onda 1 só pistola,
            onda 2 quase só pistola (sem sniper), onda 3 sem sniper */
         if (G.wave <= 1) r.weapon = "pistol";
-        else if (G.wave === 2 && (r.weapon === "sniper" || Math.random() < 0.7))
+        else if (G.wave === 2 && (r.weapon === "sniper" ||
+                 r.weapon === "katana" || Math.random() < 0.7))
           r.weapon = "pistol";
         else if (G.wave === 3 && r.weapon === "sniper") r.weapon = "pistol";
         setCharacterWeapon(r.char, r.weapon);
@@ -16871,7 +17268,7 @@
       function hitRival(r, point, dmg, zone, pellets, srvZone){
         if (r.dead) return;
         var w = currentWeapon();
-        spawnTracer(point, w.tracer, w.tracerW);
+        if (!w.melee) spawnTracer(point, w.tracer, w.tracerW);
         spawnBurst(point, zone === "head" ? 0xd63a2f : 0xffd93b);
         /* no servidor não há proteção de ressurgimento */
         var protNow = (G.versus && ROOM.viaServer) ? false
@@ -18119,6 +18516,49 @@
           r.nextShot = G.elapsed + 320;
           return;
         }
+        if (bw.melee){
+          /* katana do bot: ele corre pra perto (botRange curto)
+             e corta quando encosta — dano alto, mas precisa
+             colar em você; dá pra fugir ou derrubar antes */
+          if (dist > 2.35){
+            r.nextShot = G.elapsed + 200;
+            return;
+          }
+          r.swingUntil = G.elapsed + 300;
+          r.nextShot = G.elapsed + G.diff.botShotMs * bw.botInterval *
+            rand(0.85, 1.25) / waveMul;
+          SFX.shoot(bw.id);
+          if (G.versus && ROOM.code)
+            channelSend({ t:"shot", weapon:bw.id,
+                          x:roundTo(r.x, 2),
+                          y:roundTo(r.feetY + 1.28, 2),
+                          z:roundTo(r.z, 2),
+                          tx:roundTo(target.x, 2),
+                          ty:roundTo(target.y, 2),
+                          tz:roundTo(target.z, 2) });
+          var meleeHuman = target.kind === "me" ||
+            (target.rival && !target.rival.bot);
+          if (Math.random() < 0.82){
+            var mZone = Math.random() < bw.headChance * (meleeHuman ? 0.5 : 1)
+              ? "head" : Math.random() < 0.25 ? "limb" : "torso";
+            var mDmg = KATANA_DAMAGE[mZone];
+            if (meleeHuman && mZone === "head") mDmg = 60;
+            if (G.mode === "ondas" && !G.versus)
+              mDmg *= waveBotDmgMul(G.wave);
+            mDmg = Math.max(1, Math.round(mDmg));
+            var mAttacker = { id:r.id, name:r.name, weapon:bw.id,
+                              zone:mZone };
+            if (target.kind === "me"){
+              damagePlayer(mDmg, r.x, r.z, mAttacker);
+            } else {
+              damagePop(new THREE.Vector3(target.x, target.y, target.z),
+                        mDmg, mZone, bw);
+              authorityApplyHit(target.rival.id, mDmg, mAttacker,
+                                r.x, r.z);
+            }
+          }
+          return;
+        }
         if (r.botReloadUntil && G.elapsed < r.botReloadUntil){
           r.nextShot = r.botReloadUntil;
           return;
@@ -18555,9 +18995,14 @@
               !finNum(data.y, -2, 15) || !finNum(data.ty, -2, 15))
             return;
           var w = WEAPONS[normalizeWeaponId(data.weapon)] || WEAPONS.pistol;
-          spawnTracerFrom(new THREE.Vector3(data.x, data.y, data.z),
-                          new THREE.Vector3(data.tx, data.ty, data.tz),
-                          w.tracer, w.tracerW);
+          if (w.melee){
+            var swinger = rivalById(data.from);
+            if (swinger) swinger.swingUntil = G.elapsed + 300;
+          } else {
+            spawnTracerFrom(new THREE.Vector3(data.x, data.y, data.z),
+                            new THREE.Vector3(data.tx, data.ty, data.tz),
+                            w.tracer, w.tracerW);
+          }
           var dShot = Math.hypot(data.x - player.x, data.z - player.z);
           if (dShot < 26) SFX.shoot(w.id);
         } else if (data.t === "grapple"){
@@ -19617,6 +20062,7 @@
                  pen:aimSpeedByWeapon.pistol, /* reserva p/ versão antiga */
                  sniper:aimSpeedByWeapon.sniper,
                  mg:aimSpeedByWeapon.mg, shotgun:aimSpeedByWeapon.shotgun,
+                 katana:aimSpeedByWeapon.katana,
                  mouse:mouseSens },
           som:soundOn,
           musica:{ ligada:musicOn, volume:musicVolume },
@@ -19666,7 +20112,7 @@
               applyHudLayout(hudLayout);
             }
             if (d.sens && typeof d.sens === "object"){
-              ["pistol", "sniper", "mg", "shotgun"].forEach(function(wid){
+              ["pistol", "sniper", "mg", "shotgun", "katana"].forEach(function(wid){
                 /* sensibilidade da antiga caneta migra pra pistola */
                 var saved = wid === "pistol" &&
                             typeof d.sens.pistol !== "number"

@@ -159,3 +159,7 @@ Regras:
 - `create`/`start` aceitam `fillBots` (alias `completarBots`/`bots`): `false`/ausente (padrão) = só humanos, sem bots; só `true` explícito do host = bots completam até 8.
 - Host pode trocar no lobby: `{type:"bots", fillBots:false}` (aliases `fillBots`/`config`); servidor responde `room` com `fillBots`.
 - Sem bots, quem cai não é substituído por bot e a revanche continua só com humanos.
+
+
+## Katana (corpo a corpo)
+`weapon: "katana"` (alias `"catana"` aceito, canonizado pra `katana`) no `state`/`shoot`: alcance curto **2,8**, dano alto cabeça 100 / tronco 70 / membros 40, cadência mínima 450ms, cone de mira mais aberto. Longe = sem dano (shot hit:false).

@@ -62,6 +62,7 @@ const WEAPONS = {
   sniper:      { head: 100, torso: 50, limb: 25, minIntervalMs: 1100, range: 95 },
   metralhadora:{ head: 20,  torso: 10, limb: 5,  minIntervalMs: 45, range: 65 }, // 20 tiros/s
   escopeta:    { head: 34,  torso: 20, limb: 10, minIntervalMs: 800, pellets: 6, range: 45 },
+  katana:      { head: 100, torso: 70, limb: 40, minIntervalMs: 450, range: 2.8 }, // corpo a corpo: perto e forte
 };
 
 // Só arma da tabela oficial: WEAPONS['constructor']/'toString'/etc.
@@ -74,7 +75,7 @@ const WEAPONS = {
 // produção). Canonicaliza pra "caneta" em todo o servidor; cliente
 // novo também já manda "caneta", e os dois lados aceitam os dois.
 function canonicalWeapon(name) {
-  return name === 'pistola' ? 'caneta' : name;
+  return name === 'pistola' ? 'caneta' : name === 'catana' ? 'katana' : name;
 }
 function weaponDef(name) {
   const canonical = canonicalWeapon(name);
@@ -1431,7 +1432,7 @@ wss.on('connection', (ws, req) => {
           const desiredYaw = Math.atan2(-(victim.x - me.x), -(victim.z - me.z));
           let dyaw = Math.abs(desiredYaw - me.yaw) % (Math.PI * 2);
           if (dyaw > Math.PI) dyaw = Math.PI * 2 - dyaw;
-          const cone = (weaponName === 'escopeta' ? 0.65 : 0.5) +
+          const cone = (weaponName === 'katana' ? 0.9 : weaponName === 'escopeta' ? 0.65 : 0.5) +
             Math.atan2(1.2, Math.max(1, dist));
           validHit = dist <= w.range && dyaw <= cone;
         }
