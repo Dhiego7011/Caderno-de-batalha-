@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V4.3";
+      window.CADERNO_VERSION = "V4.4";
     </script>
     <style>
       :root{
@@ -3135,7 +3135,7 @@
                   <p><b>Corte em arco</b> corpo a corpo: dano alto de perto, sem pente. Chega junto e corta!</p>
                 </div>
               </div>
-              <span class="how-small">Troca na barra embaixo (PC: Q volta arma, roda do mouse troca, 1–5 direto) • R recarrega (katana não precisa)</span>
+              <span class="how-small">Troca na barra embaixo (PC: Q volta pra última arma usada, roda do mouse troca, 1–5 direto) • R recarrega (katana não precisa)</span>
             </article>
 
             <article class="how-card">
@@ -3392,7 +3392,7 @@
           <div class="score-pops" id="scorePops" aria-live="polite"></div>
           <div class="wave-banner" id="waveBanner" hidden></div>
           <div class="lock-prompt" id="lockPrompt" hidden>Clique no mapa pra mirar com o mouse</div>
-          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta arma, roda/1–5: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G: granada &nbsp;•&nbsp; F: flash &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço pula 2× = pulo duplo &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
+          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta pra última arma, roda/1–5: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G: granada &nbsp;•&nbsp; F: flash &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço pula 2× = pulo duplo &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
           <div class="fps-counter" id="fpsCounter" hidden aria-hidden="true">-- FPS</div>
           <div class="fps-error" id="fpsError" hidden></div>
 
@@ -3498,7 +3498,7 @@
         <p class="verdict" id="pauseInfo"></p>
         <div class="pause-controls" aria-label="Controles do jogo">
           <span><b>Atirar</b> — clique / segure ATIRAR e arraste o dedo pra mirar atirando</span>
-          <span><b>Trocar de arma</b> — Q volta arma, roda do mouse troca, 1 2 3 4 5 / barra de armas (5 = katana, corte de perto)</span>
+          <span><b>Trocar de arma</b> — Q volta pra última arma usada (ex.: escopeta → pistola, Q = escopeta), roda do mouse troca, 1 2 3 4 5 / barra de armas (5 = katana, corte de perto)</span>
           <span><b>Mirar (luneta)</b> — botão direito ou Shift / botão MIRA no celular</span>
           <span><b>Recarregar</b> — R / botão (cada arma tem seu pente)</span>
           <span><b>Granada / flash</b> — G / F (2 de cada por vida); flash cega quem olhar</span>
@@ -7867,14 +7867,15 @@
           firing = true; fireSpent = false; fireSuppress = false;
           pullTrigger();
         }
-        /* V4.3 PC (correção do Diego): Q volta pra arma
-           anterior e a roda do mouse troca de arma; E joga o
+        /* V4.4 PC: Q volta pra última arma utilizada
+           (alterna atual <-> anterior) e a roda do mouse
+           troca de arma; E joga o
            gancho (botão do meio do mouse também); V agacha,
            G joga granada/bomba e F joga flash */
         if (ev.code === "KeyG" && !ev.repeat) throwThrowable("grenade");
         if (ev.code === "KeyF" && !ev.repeat) throwThrowable("flash");
         if (ev.code === "KeyR" && !ev.repeat) startReload();
-        if (ev.code === "KeyQ" && !ev.repeat) cycleWeapon(-1);
+        if (ev.code === "KeyQ" && !ev.repeat) swapToPreviousWeapon();
         if (ev.code === "KeyE" && !ev.repeat) tryGrapple();
         if (!ev.repeat && ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5"].indexOf(ev.code) >= 0)
           switchWeapon(WEAPON_ORDER[Number(ev.code.slice(5)) - 1]);
@@ -8025,6 +8026,10 @@
         if (!playing() || pauseMenuOpen() || G.deadUntil || !WEAPONS[id] || G.weapon === id) return;
         /* guarda o pente da arma atual; cada arma lembra o seu */
         if (G.weapons[G.weapon]) G.weapons[G.weapon].ammo = G.ammo;
+        /* V4.4: lembra a última arma usada — o Q volta pra ela
+           (escopeta -> pistola, Q = escopeta; Q de novo = pistola),
+           vale pra troca por roda, teclas 1-5 ou clique na barra */
+        G.prevWeapon = G.weapon;
         G.weapon = id;
         G.ammo = G.weapons[id] ? G.weapons[id].ammo : WEAPONS[id].mag;
         G.reloading = false;
@@ -8049,6 +8054,17 @@
         var idx = WEAPON_ORDER.indexOf(G.weapon);
         var next = WEAPON_ORDER[(idx + dir + WEAPON_ORDER.length) % WEAPON_ORDER.length];
         switchWeapon(next);
+      }
+      /* V4.4 Q: volta pra última arma utilizada, alternando
+         atual <-> anterior a cada aperto. Sem anterior ainda
+         (começo da partida), anda uma pra trás na lista. */
+      function swapToPreviousWeapon(){
+        if (!G) return;
+        if (G.prevWeapon && WEAPONS[G.prevWeapon] &&
+            G.prevWeapon !== G.weapon)
+          switchWeapon(G.prevWeapon);
+        else
+          cycleWeapon(-1);
       }
       function startReload(){
         var w = currentWeapon();
