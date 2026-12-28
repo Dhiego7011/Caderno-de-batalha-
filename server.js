@@ -580,7 +580,7 @@ function loginPageHtml() {
 const httpServer = http.createServer((req, res) => {
   // CORS liberado: o jogo roda no link compartilhado e no APK (file://).
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
 
@@ -810,20 +810,27 @@ const httpServer = http.createServer((req, res) => {
   // GET / (e /jogo.html) serve o próprio jogo: o amigo abre
   // http://IP:8080 no navegador e o jogo detecta este servidor
   // sozinho pelo endereço da página — sem digitar IP nenhum.
-  if ((url.pathname === '/' || url.pathname === '/jogo.html') && req.method === 'GET') {
+  if ((url.pathname === '/' || url.pathname === '/jogo.html' || url.pathname === '/index.html') && (req.method === 'GET' || req.method === 'HEAD')) {
     fs.stat(JOGO_HTML, (err, st) => {
       if (err) {
-        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        return res.end('<h1>Caderno de Batalha — servidor no ar!</h1><p>Criado por Diego Freitas.</p>');
+        const pagina = '<h1>Caderno de Batalha — servidor no ar!</h1><p>Criado por Diego Freitas.</p>';
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': Buffer.byteLength(pagina) });
+        return res.end(req.method === 'HEAD' ? undefined : pagina);
       }
       res.writeHead(200, {
         'Content-Type': 'text/html; charset=utf-8',
         'Content-Length': st.size,
         'Cache-Control': 'no-cache',
       });
+      if (req.method === 'HEAD') return res.end();
       fs.createReadStream(JOGO_HTML).pipe(res);
     });
     return;
+  }
+  if (url.pathname === '/favicon.ico' && (req.method === 'GET' || req.method === 'HEAD')) {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#fff8dc"/><text x="32" y="44" font-size="36" text-anchor="middle">✏️</text></svg>';
+    res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Content-Length': Buffer.byteLength(svg), 'Cache-Control': 'public, max-age=86400' });
+    return res.end(req.method === 'HEAD' ? undefined : svg);
   }
   return json(404, { ok: false, erro: 'Rota não encontrada.' });
 });
