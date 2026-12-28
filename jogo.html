@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V3.2";
+      window.CADERNO_VERSION = "V3.8";
     </script>
     <style>
       :root{
@@ -2531,6 +2531,7 @@
       .room-btns #fillBotsBtn[aria-pressed="true"]{background:var(--yellow-soft)}
       .room-btns #fillBotsBtn[aria-pressed="true"]::before{background:var(--yellow)}
       .room-btns #fillBotsBtn[aria-pressed="true"]::after{right:11px;background:var(--ink)}
+      .room-btns #fillBotsBtn:disabled{opacity:.55;cursor:default}
       /* interruptor + botão principal juntos no pé da caixa;
          o respiro fica entre os chips e eles */
       .room-btns{margin-top:auto}
@@ -2755,6 +2756,12 @@
         #multiplayer.net-manual .room-panel{gap:4px}
         #multiplayer.net-manual .roster li{min-height:23px}
       }
+      /* ---------- V3.4: anfitrião local (APK) ----------
+         Lobby já conectado aguardando jogadores: o aviso do
+         anfitrião (link pros amigos) pode usar 2 linhas mesmo
+         na paisagem curta, sem empurrar o botão de começar. */
+      #multiplayer.local-hosting .room-note{-webkit-line-clamp:2}
+      #multiplayer.local-hosting #scanLocalBtn{font-size:.8rem}
     </style>
   </head>
   <body class="booting">
@@ -3053,12 +3060,12 @@
                 <ul class="roster" id="roster" aria-label="Jogadores na sala"></ul>
               </div>
               <div class="room-btns">
-                <button class="room-btn ghost" id="fillBotsBtn" type="button" aria-pressed="true">Completar com bots</button>
+                <button class="room-btn ghost" id="fillBotsBtn" type="button" aria-pressed="false">Completar com bots</button>
                 <button class="room-btn retry-net" id="retryNetBtn" type="button" hidden>Tentar de novo</button>
                 <button class="room-btn ghost" id="directNetBtn" type="button" hidden>Conexão direta</button>
                 <button class="room-btn ghost" id="leaveRoomBtn" type="button" hidden>Sair da sala</button>
               </div>
-              <button class="cta versus-cta" id="versusBtn" type="button">▶ Começar versus contra bots</button>
+              <button class="cta versus-cta" id="versusBtn" type="button">▶ Versus só com amigos — crie a sala</button>
             </div>
           </section>
         </div>
@@ -3156,7 +3163,7 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="18" r="7" fill="#f2c49b"/><path d="M11 15 q6-6 12 0" stroke="#d63a2f" stroke-width="3.2"/><path d="M17 25 v12 M17 30 l-8 5 M17 37 l-6 10 M17 37 l7 9" stroke-width="3.2"/><circle cx="38" cy="18" r="7" fill="#f2c49b"/><path d="M32 15 q6-6 12 0" stroke="#2e8b57" stroke-width="3.2"/><path d="M38 25 v12 M38 30 l8-4 M38 37 l-6 10 M38 37 l7 9" stroke-width="3.2"/></g></svg>
               <h3>Multiplayer online</h3>
-              <p>Crie a sala e mande o <b>link ou código</b>. Até <b>8 pessoas</b> — bots completam as vagas.</p>
+              <p>Crie a sala e mande o <b>link ou código</b>. Até <b>8 pessoas</b> — por padrão é <b>só entre amigos, sem bots</b>; quem cria a sala pode ligar o <b>Completar com bots</b> se quiser bots completando as vagas. O lobby aguarda jogadores <b>sem limite de tempo</b>.</p>
               <span class="how-big">Primeiro a 20 eliminações vence!</span>
               <span class="how-small">Até 10 min • caiu? ressurge em 3s</span>
             </article>
@@ -3829,11 +3836,26 @@
          repassa as mensagens entre os convidados. BroadcastChannel
          continua como reserva pra abas do mesmo aparelho.
          Só trafega o nome escolhido e dados do jogo. */
+      /* V3.6: são 8 jogadores sempre (local e online). O que
+         NÃO tem limite é o TEMPO procurando/aguardando
+         jogadores no lobby: a sala fica em "Aguardando
+         jogadores…" até o anfitrião/host começar ou sair —
+         nenhum prazo fecha o lobby por espera. O ping/
+         heartbeat do lobby (startRoomTimers) roda sem prazo
+         e marca aguardando:true pro servidor também não
+         expirar a sala; só conexão caída de verdade (silêncio
+         total) encerra, como proteção. */
+      /* V3.8: multiplayer nasce SEM bots (fillBots=false) —
+         online, local e direto. Sala nova sempre começa só
+         entre amigos, mesmo se a sala/sessão anterior estava
+         com bots ligados; quem cria ativa no interruptor
+         "Completar com bots" se quiser. Convidado adota a
+         escolha que o host anuncia. */
       var MAX_PLAYERS = 8;
       var ROOM = {
         code:null, isHost:false, waiting:false, channel:null,
         myId:"p" + Math.random().toString(36).slice(2, 9),
-        players:[], fillBots:true, match:null, seen:{}, timers:[],
+        players:[], fillBots:false, match:null, seen:{}, timers:[],
         peer:null, conns:{}, hostConn:null, online:false,
         ping:{}, seenMsg:{}, seenMsgCount:0, rate:{},
         msgSeq:0, lastHostSeen:0,
@@ -3849,7 +3871,14 @@
         /* V3.2 servidor local: srvLocal marca sala do servidor
            da mesma rede (ws://IP:porta); srvAddr é o endereço
            dela, pro indicador e pro aviso de queda */
-        srvLocal:false, srvAddr:""
+        srvLocal:false, srvAddr:"",
+        /* V3.4 anfitrião local (APK): localHost marca que o
+           servidor é ESTE aparelho (bridge nativa); starting
+           cobre os instantes entre decidir hospedar (depois da
+           varredura rápida sem achar anfitrião) e a sala nascer
+           no loopback — o lobby já mostra Aguardando jogadores.
+           localLink é a base http://IP:8080 pros amigos. */
+        localHost:false, localHostStarting:false, localLink:""
       };
       var PLAYER_COLORS = ["#2c4f9e", "#d63a2f", "#2e8b57", "#e07b24",
                            "#7b3fa0", "#0e7c86", "#d6336c", "#8a6d1f"];
@@ -10127,7 +10156,7 @@
           if (ROOM.isHost){
             /* revanche adiantada pelo toque: tela cheia no gesto */
             tryEnterFullscreen(true, true);
-            srvSend({ type:"start" });
+            srvSend({ type:"start", fillBots:ROOM.fillBots });
           }
           else if (matchLoadActive)
             setMatchLoadStatus("Aguardando a revanche do servidor…");
@@ -10420,6 +10449,8 @@
         }
         renderRoom();
         updateSummary();
+        if (ROOM.localHost && ROOM.code && ROOM.phase === "lobby")
+          hostWaitingNote();
         $("pauseOverlay").hidden = true;
         $("overOverlay").hidden = true;
         $("game").hidden = true;
@@ -10460,6 +10491,14 @@
         "https://muse.ai/s/caderno-de-batalha-gw72yxf7xmxfxo2/wb7-BFQM4r3-kqyP7bbAmUqAfQrhqUiQ3lTC7pIuCDI";
       /* por enquanto o convite é SÓ o link da sala, sem mensagem */
       function inviteLink(code){
+        /* sala local: o link é o endereço do anfitrião na rede,
+           com o código — abrir já entra no lobby dele */
+        if (ROOM.srvLocal && (ROOM.localLink || ROOM.srvAddr)){
+          var base = ROOM.localLink ||
+            ("http://" + ROOM.srvAddr);
+          return base.replace(/\/+$/, "") + "/?sala=" +
+            encodeURIComponent(code);
+        }
         return PUBLIC_GAME_URL + "?sala=" + encodeURIComponent(code);
       }
       var copyFallbackCode = "";
@@ -10536,9 +10575,22 @@
         if (solo){ solo.disabled = false; solo.textContent = "▶ Jogar sozinho"; }
         var versus = $("versusBtn");
         if (!versus) return;
-        if (ROOM.connecting){
+        /* V3.4: varredura rápida do Local (APK) e abertura do
+           anfitrião seguram o botão — nada de cair numa partida
+           contra bots no meio da procura/hospedagem */
+        if (typeof localScanning !== "undefined" && localScanning &&
+            typeof localScanAutoHost !== "undefined" &&
+            localScanAutoHost){
           versus.disabled = true;
-          versus.textContent = netMode === "local"
+          versus.textContent = "Procurando anfitrião…";
+        } else if (ROOM.localHostStarting && !ROOM.code){
+          versus.disabled = true;
+          versus.textContent = "Aguardando jogadores… sem limite de tempo";
+        } else if (ROOM.connecting){
+          versus.disabled = true;
+          versus.textContent = ROOM.localHostStarting
+            ? "Aguardando jogadores… sem limite de tempo"
+            : netMode === "local"
             ? "Conectando no servidor local…"
             : "Acordando o servidor…";
         } else if (ROOM.code && ROOM.waiting){
@@ -10552,15 +10604,26 @@
           versus.disabled = true;
           versus.textContent = ROOM.viaServer && ROOM.phase === "ended"
             ? "Revanche automática do servidor já já…"
-            : "Aguardando o host começar…";
+            : ROOM.srvLocal
+            ? "Aguardando o anfitrião começar… sem limite de tempo"
+            : "Aguardando o host começar… sem limite de tempo";
         } else if (ROOM.code){
           versus.disabled = false;
           versus.textContent = ROOM.viaServer && ROOM.phase === "ended"
             ? "▶ Começar a revanche agora"
+            : !ROOM.fillBots && ROOM.players.length < 2
+            ? "Aguardando um amigo entrar…"
+            : !ROOM.fillBots
+            ? "▶ Começar versus • só amigos (" +
+              ROOM.players.length + ")"
+            : ROOM.players.length < MAX_PLAYERS
+            ? "▶ Começar versus • bots completam"
             : "▶ Começar versus";
         } else {
           versus.disabled = false;
-          versus.textContent = "▶ Começar versus contra bots";
+          versus.textContent = ROOM.fillBots
+            ? "▶ Começar versus contra bots"
+            : "▶ Versus só com amigos — crie a sala";
         }
       }
       function playSolo(){
@@ -10588,7 +10651,7 @@
                 ? '<span class="ping' + (ping > 220 ? " bad" : "") + '">' + ping + ' ms</span>' : "") +
               '<span class="tag">' + (p.host ? "host" :
                 p.id === ROOM.myId ? "você" : "na sala") + "</span></li>";
-          } else if (ROOM.fillBots || ROOM.viaServer){
+          } else if (ROOM.fillBots){
             var botIdx = i - display.length;
             html += '<li class="bot"><span class="dot" style="background:' + PLAYER_COLORS[i % PLAYER_COLORS.length] + '"></span>' +
               '<span class="rname">' + BOT_NAMES[botIdx % BOT_NAMES.length] + '</span><span class="tag">bot</span></li>';
@@ -10598,15 +10661,23 @@
           }
         }
         roster.innerHTML = html;
-        $("roomCodeLine").hidden = !ROOM.code;
+        /* anfitrião abrindo: a linha do código já aparece
+           (código chega no welcome do loopback, rapidinho) */
+        $("roomCodeLine").hidden = !ROOM.code && !ROOM.localHostStarting;
         /* texto de reserva de outra sala (ou sem sala) não fica na tela */
         if (!ROOM.code || (copyFallbackCode && copyFallbackCode !== ROOM.code))
           hideCopyFallback();
-        $("roomCode").textContent = ROOM.code || "----";
+        $("roomCode").textContent = ROOM.code ||
+          (ROOM.localHostStarting ? "····" : "----");
         $("copyCodeBtn").hidden = !ROOM.code;
-        /* sala local não tem link público: o convite é IP + código */
-        $("copyInviteBtn").hidden = !ROOM.code || ROOM.srvLocal;
-        $("roomRole").textContent = ROOM.connecting
+        /* sala local: o link é http://IP:8080/?sala=CODIGO */
+        $("copyInviteBtn").hidden = !ROOM.code ||
+          (ROOM.srvLocal && !ROOM.srvAddr && !ROOM.localLink);
+        $("roomRole").textContent = ROOM.localHost
+          ? (ROOM.viaServer && !ROOM.ws && ROOM.code
+              ? "anfitrião • conexão caiu"
+              : "anfitrião • aguardando jogadores • sem limite de tempo")
+          : ROOM.connecting
           ? "conectando…"
           : !ROOM.code ? ""
           : ROOM.viaServer && !ROOM.ws
@@ -10614,16 +10685,25 @@
           : ROOM.waiting ? "conectando…" :
           (ROOM.srvLocal
             ? "servidor local " + ROOM.srvAddr + " • " : "") +
-          (ROOM.isHost ? "você é o host" : "na sala");
+          (ROOM.isHost
+            ? "você é o host • aguardando jogadores • sem limite de tempo"
+            : "na sala • aguardando o host • sem limite de tempo");
+        updateLocalUi();
         $("leaveRoomBtn").hidden = !ROOM.code && !ROOM.connecting;
+        /* V3.7/V3.8: a escolha do anfitrião vale em todo
+           caminho (servidor online, local e direto) e nasce
+           desligada em toda sala nova. Convidado só vê a
+           escolha do host — o interruptor dele fica travado. */
         var fb = $("fillBotsBtn");
-        if (ROOM.viaServer){
-          fb.setAttribute("aria-pressed", "true");
-          fb.textContent = "Bots do servidor";
-        } else {
-          fb.setAttribute("aria-pressed", ROOM.fillBots ? "true" : "false");
-          fb.textContent = "Completar com bots";
-        }
+        fb.setAttribute("aria-pressed", ROOM.fillBots ? "true" : "false");
+        fb.textContent = "Completar com bots";
+        var guestInRoom = !!ROOM.code && !ROOM.isHost;
+        fb.disabled = guestInRoom;
+        fb.title = guestInRoom
+          ? "Quem criou a sala escolhe se os bots completam"
+          : ROOM.fillBots
+          ? "Ligado: bots completam até 8. Toque pra jogar só com amigos"
+          : "Desligado: só amigos, sem bots. Toque pra bots completarem";
         updatePlayUi();
       }
       /* ---------- transporte da sala online ----------
@@ -10729,6 +10809,17 @@
         ROOM.timers.forEach(function(t){ clearInterval(t); clearTimeout(t); });
         ROOM.timers = [];
       }
+      /* V3.6: estou no lobby aguardando jogadores/host? Vale
+         pro local e pro online, sem prazo: enquanto for true,
+         o keepalive abaixo segue mandando ping/heartbeat com
+         aguardando:true e nada expira a espera. */
+      function lobbyWaiting(){
+        if (!ROOM.code) return false;
+        if (G && G.versus && gameVisible() && !G.over) return false;
+        if (ROOM.viaServer && ROOM.phase &&
+            ROOM.phase !== "lobby") return false;
+        return true;
+      }
       function startRoomTimers(){
         clearRoomTimers();
         var tick = 0;
@@ -10740,7 +10831,8 @@
             /* ping pro servidor a cada 2s: mede a latência (vai
                pro roster/placar) e mantém a conexão acordada */
             if (tick % 2 === 0)
-              srvSend({ type:"ping", t:Date.now() });
+              srvSend({ type:"ping", t:Date.now(),
+                        aguardando:lobbyWaiting() });
             /* half-open: ~10s sem nenhuma mensagem do servidor
                (nem pong) em lobby/partida conectado = queda;
                fecha e o caminho de queda/retry assume. Timer
@@ -10756,7 +10848,8 @@
             }
             return;
           }
-          channelSend({ t:"heartbeat" });
+          channelSend({ t:"heartbeat",
+                        aguardando:lobbyWaiting() });
           if (ROOM.waiting && tick % 2 === 0)
             channelSend({ t:"hello", name:myName() });
           /* ping a cada 2s: convidado mede até o host; host mede
@@ -10773,6 +10866,17 @@
             }
           }
           var now = Date.now();
+          /* timer estrangulado em segundo plano (tela apagada
+             aguardando jogadores) não é queda: ao voltar, o
+             relógio de silêncio recomeça em vez de expirar a
+             espera e fechar o lobby na cara de quem aguardava */
+          if (now - lastBeatAt > 5000){
+            if (ROOM.lastHostSeen) ROOM.lastHostSeen = now;
+            Object.keys(ROOM.seen).forEach(function(sid){
+              ROOM.seen[sid] = now;
+            });
+          }
+          lastBeatAt = now;
           if (ROOM.isHost){
             /* quem sumiu (fechou, caiu a rede) sai da lista; em
                partida, um bot assume o lugar */
@@ -10808,6 +10912,22 @@
         }, 1000);
         ROOM.timers.push(beat);
       }
+      /* voltou pra aba/jogo aguardando no lobby: ping/hello
+         na hora, pra espera continuar viva sem prazo */
+      document.addEventListener("visibilitychange", function(){
+        if (document.hidden || !lobbyWaiting()) return;
+        if (ROOM.viaServer)
+          srvSend({ type:"ping", t:Date.now(), aguardando:true });
+        else {
+          channelSend({ t:"heartbeat", aguardando:true });
+          if (ROOM.waiting)
+            channelSend({ t:"hello", name:myName() });
+        }
+        if ($("lobby").hidden === false){
+          renderRoom();
+          if (ROOM.localHost) hostWaitingNote();
+        }
+      });
       function openChannel(code){
         if (ROOM.channel){ try{ ROOM.channel.close(); }catch(e){} ROOM.channel = null; }
         if (typeof BroadcastChannel === "undefined") return false;
@@ -10817,7 +10937,7 @@
       }
       function broadcastRoster(){
         channelSend({ t:"roster", players:ROOM.players, ping:ROOM.ping,
-                      hostId:ROOM.myId,
+                      hostId:ROOM.myId, fillBots:ROOM.fillBots,
                       inMatch:!!(G && G.versus && gameVisible() && !G.over) });
       }
       function destroyPeer(){
@@ -10831,6 +10951,11 @@
       }
       function resetRoomState(){
         clearRoomTimers();
+        /* era o anfitrião: sair da sala desliga meu servidor */
+        if (ROOM.localHost) stopLocalHostBridge();
+        ROOM.localHost = false;
+        ROOM.localHostStarting = false;
+        ROOM.localLink = "";
         destroyPeer();
         if (ROOM.channel){ try{ ROOM.channel.close(); }catch(e){} }
         ROOM.channel = null;
@@ -10844,6 +10969,9 @@
         ROOM.srvSpawn = null;
         hideDirectBtn();
         ROOM.code = null; ROOM.isHost = false; ROOM.waiting = false;
+        /* V3.8: saiu da sala, bots voltam ao padrão desligado —
+           a próxima sala não herda o ligado da anterior */
+        ROOM.fillBots = false;
         ROOM.players = []; ROOM.match = null; ROOM.seen = {};
         ROOM.seenMsg = {}; ROOM.seenMsgCount = 0; ROOM.rate = {};
         ROOM.lastSrvMsgAt = 0;
@@ -10852,6 +10980,7 @@
         showRetry(false);
       }
       function leaveRoom(silent){
+        var wasLocalHost = ROOM.localHost;
         cancelSrvAttempt();
         if (ROOM.code && !ROOM.viaServer){
           ROOM.leaving = true;
@@ -10861,7 +10990,9 @@
         ROOM.leaving = false;
         renderRoom();
         updateSummary();
-        if (!silent) roomNote("Você saiu da sala. Crie outra ou entre com um código — ou jogue o treino contra bots.");
+        if (!silent) roomNote(wasLocalHost
+          ? "Você saiu e seu <b>servidor local desligou</b>. Toca <b>Local</b> pra voltar — sem anfitrião na rede, você hospeda."
+          : "Você saiu da sala. Crie outra ou entre com um código — ou jogue o treino contra bots.");
       }
       function setupConn(conn, isHostConn){
         conn._boundId = null;   // playerId amarrado no primeiro hello
@@ -11031,6 +11162,335 @@
         try{ return window.location.protocol === "https:"; }
         catch(e){ return false; }
       }
+      /* ---------- V3.4: anfitrião local no APK ----------
+         O jogo É o servidor, mas ninguém hospeda à toa: tocar
+         Local no APK primeiro faz uma varredura rápida da rede
+         — se já tem anfitrião ativo, entra nele; só se nenhum
+         for encontrado é que a bridge nativa liga aqui e o
+         lobby nasce conectado aguardando jogadores. Assim dois
+         aparelhos tocando Local não criam salas separadas: o
+         primeiro vira anfitrião, o segundo encontra e entra.
+         Link do anfitrião (http://IP:8080/?sala=CODIGO, entra
+         sozinho), código digitado e Entrar em outra sala
+         continuam valendo; Ser anfitrião hospeda direto, sem
+         procurar. Sem bridge (navegador), Local procura como
+         antes.
+
+         BRIDGE ESPERADA DO APK (Android):
+           window.CadernoLocalHost.start()  -> liga o servidor
+             nativo autoritativo (mesmo protocolo do server.js)
+             na porta 8080: HTTP serve o jogo em / e responde
+             /health; WebSocket no mesmo porto fala o protocolo
+             JSON do servidor (create/join/state/shoot/throw/
+             start/ping...). Pode devolver o status (abaixo).
+           .stop()     -> desliga o servidor e derruba as salas.
+           .status()   -> string JSON {ok,running,port,ip,url,
+             ws,salas,jogadores} (objeto também é aceito).
+           .ip()       -> IP na rede Wi-Fi (string) ou "".
+           .isRunning()-> boolean.
+           Eventos: o nativo chama
+             window.cadernoLocalHostEvent(jsonString)
+             com {type:"started"|"stopped"|"clientConnected"|
+             "roomCreated"|"playerJoined"|"playerLeft", ...}
+             (status pode vir junto). O jogo só usa pra
+             atualizar IP/link e avisar se o servidor parar;
+             quem manda no lobby é o protocolo WebSocket.
+         Fluxo do Local (APK): varredura rápida -> achou
+         anfitrião, entra nele; não achou, start() -> conecta
+         em ws://127.0.0.1:8080 -> {type:"create"} -> welcome
+         com o código -> lobby Aguardando jogadores, com o
+         link pros amigos. Sair da sala / voltar pra Internet /
+         entrar em outra sala chama stop(). */
+      var localHostGen = 0;
+      var localHostTimers = [];
+      var localHostStopAt = 0;
+      var localHostLinkShown = false;
+      var localHostConnectTries = 0;
+      var scanFoundAddr = "";
+      function localHostBridge(){
+        try{
+          var b = window.CadernoLocalHost;
+          return (b && typeof b.start === "function") ? b : null;
+        }catch(e){ return null; }
+      }
+      function parseBridgeStatus(v){
+        if (!v) return null;
+        if (typeof v === "string"){
+          try{ v = JSON.parse(v); }catch(e){ return null; }
+        }
+        return (v && typeof v === "object") ? v : null;
+      }
+      function bridgeStatus(b){
+        b = b || localHostBridge();
+        if (!b) return null;
+        try{
+          if (typeof b.status === "function")
+            return parseBridgeStatus(b.status());
+        }catch(e){}
+        var st = { running:false, port:8080, ip:"", url:"" };
+        try{
+          st.running = typeof b.isRunning === "function"
+            ? !!b.isRunning() : false;
+        }catch(e){}
+        try{
+          st.ip = typeof b.ip === "function" ? String(b.ip() || "") : "";
+        }catch(e){}
+        return st;
+      }
+      function statusRunning(st){
+        return !!(st && (st.running ||
+          (st.running === undefined && st.ok)));
+      }
+      function cleanBridgeIp(v){
+        v = String(v || "").trim().toLowerCase()
+          .replace(/^https?:\/\//, "").replace(/\/.*$/, "")
+          .replace(/:\d{1,5}$/, "");
+        return (/^\d{1,3}(\.\d{1,3}){3}$/.test(v) ||
+                /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(v))
+          ? v : "";
+      }
+      function applyHostStatus(st){
+        if (!st || !ROOM.localHost) return;
+        var port = parseInt(st.port, 10);
+        if (!(port >= 1 && port <= 65535)) port = 8080;
+        var ip = cleanBridgeIp(st.ip);
+        var url = typeof st.url === "string" ? st.url.trim() : "";
+        if (url && !/^http:\/\/[^\s]+$/i.test(url)) url = "";
+        if (ip) ROOM.srvAddr = ip + ":" + port;
+        if (url) ROOM.localLink = url.replace(/\/+$/, "");
+        else if (ip) ROOM.localLink = "http://" + ip + ":" + port;
+        if (ROOM.localLink && ROOM.code && !localHostLinkShown){
+          localHostLinkShown = true;
+          if ($("lobby").hidden === false) hostWaitingNote();
+        } else if (ROOM.localHostStarting &&
+                   $("lobby").hidden === false){
+          hostWaitingNote();
+        }
+        renderRoom();
+      }
+      function hostWaitingNote(){
+        var link = ROOM.code ? inviteLink(ROOM.code)
+          : (ROOM.localLink ||
+             (ROOM.srvAddr ? "http://" + ROOM.srvAddr : ""));
+        var n = ROOM.players.length;
+        if (link){
+          roomNote("Você é o anfitrião • <b>Aguardando jogadores… sem limite de tempo</b> " +
+            "Amigos no mesmo Wi-Fi: <b>" + escapeHtml(link) +
+            "</b> ou tocar <b>Local</b> pra entrar." +
+            (n > 1 ? " (" + n + " de " + MAX_PLAYERS + " na sala)" : ""));
+        } else {
+          roomNote("Você é o anfitrião • <b>Aguardando jogadores… sem limite de tempo</b> " +
+            "Abrindo seu servidor local neste Wi-Fi…");
+        }
+      }
+      function stopLocalHostBridge(){
+        var b = localHostBridge();
+        localHostStopAt = Date.now();
+        localHostGen++;
+        localHostTimers.forEach(function(t){
+          clearInterval(t); clearTimeout(t);
+        });
+        localHostTimers = [];
+        if (b && typeof b.stop === "function"){
+          try{ b.stop(); }catch(e){}
+        }
+      }
+      function onLocalHostEvent(raw){
+        var ev = parseBridgeStatus(raw);
+        if (!ev || !ROOM.localHost) return;
+        var type = String(ev.type || ev.event || "");
+        if (type === "stopped"){
+          if (Date.now() - localHostStopAt < 3000) return;
+          if ($("lobby").hidden === false && !ROOM.code){
+            ROOM.localHostStarting = false;
+            roomNote("O <b>servidor local parou</b> neste aparelho. " +
+              "Confere o <b>Wi-Fi</b> e toca em <b>Tentar de novo</b> " +
+              "pra hospedar outra vez.");
+            showRetry(true);
+            lastLocalRetry = { action:"host", code:null };
+          }
+          renderRoom();
+          return;
+        }
+        /* started/roomCreated/playerJoined...: o roster do
+           WebSocket já atualiza a lista ao vivo; aqui só o
+           IP/link podem ter chegado */
+        applyHostStatus(ev.status ? parseBridgeStatus(ev.status) : ev);
+      }
+      function installLocalHostEvents(b){
+        try{ window.cadernoLocalHostEvent = onLocalHostEvent; }
+        catch(e){}
+        /* bridge que registra callback em vez de chamar o
+           global: tenta os dois jeitos, sem quebrar se não der */
+        try{
+          if (b && typeof b.onEvent === "function" &&
+              b.onEvent.length >= 1) b.onEvent(onLocalHostEvent);
+        }catch(e){}
+      }
+      function updateLocalUi(){
+        var mp = $("multiplayer");
+        if (!mp) return;
+        mp.classList.toggle("local-hosting", !!ROOM.localHost);
+        var badge = mp.querySelector(".players-badge");
+        if (badge) badge.textContent = ROOM.localHost
+          ? "anfitrião local • até 8"
+          : (typeof netMode !== "undefined" && netMode === "local")
+          ? "servidor local • até 8" : "até 8";
+        var createBtn = $("createRoomBtn");
+        if (createBtn) createBtn.textContent = ROOM.localHost
+          ? "Você é o anfitrião"
+          : (typeof netMode !== "undefined" && netMode === "local" &&
+             localHostBridge() &&
+             !(typeof detectedLocalAddr !== "undefined" &&
+               detectedLocalAddr))
+          ? "Ser anfitrião" : "Criar sala";
+        var scanBtn = $("scanLocalBtn");
+        if (scanBtn && !(typeof localScanning !== "undefined" &&
+                         localScanning)){
+          scanBtn.textContent = ROOM.localHost
+            ? "Entrar em outra sala"
+            : scanFoundAddr ? "Servidor local: " + scanFoundAddr
+            : "Procurar servidor local";
+        }
+      }
+      function startLocalHost(){
+        var b = localHostBridge();
+        if (!b) return false;
+        ensureAudio();
+        if (ROOM.localHost && ROOM.code && ROOM.ws){
+          hostWaitingNote();
+          renderRoom();
+          return true;
+        }
+        if (ROOM.localHostStarting){
+          hostWaitingNote();
+          return true;
+        }
+        cancelLocalScan(true);
+        lastLocalRetry = null;
+        if (ROOM.code || ROOM.connecting || ROOM.viaServer ||
+            ROOM.localHost) leaveRoom(true);
+        ROOM.fillBots = false;   // V3.8: sala nova sem bots
+        var gen = ++localHostGen;
+        localHostLinkShown = false;
+        localHostConnectTries = 0;
+        ROOM.localHost = true;
+        ROOM.localHostStarting = true;
+        ROOM.srvLocal = true;
+        ROOM.srvAddr = "";
+        ROOM.localLink = "";
+        ROOM.players = [{ id:ROOM.myId, name:myName(),
+                          host:true, bot:false }];
+        installLocalHostEvents(b);
+        applyHostStatus(bridgeStatus(b));
+        renderRoom();
+        updateSummary();
+        hostWaitingNote();
+        showRetry(false);
+        var connected = false;
+        function connectLoopback(st){
+          if (connected || gen !== localHostGen || !ROOM.localHost)
+            return;
+          connected = true;
+          var port = st ? parseInt(st.port, 10) : 8080;
+          if (!(port >= 1 && port <= 65535)) port = 8080;
+          localHostConnectTries++;
+          connectServer("create", null, {
+            url:"ws://127.0.0.1:" + port,
+            addr:ROOM.srvAddr || ("127.0.0.1:" + port),
+            hostLocal:true
+          });
+        }
+        function failStart(){
+          if (gen !== localHostGen || !ROOM.localHost || ROOM.code)
+            return;
+          ROOM.localHostStarting = false;
+          ROOM.connecting = false;
+          renderRoom();
+          updateSummary();
+          lastLocalRetry = { action:"host", code:null };
+          showRetry(true);
+          roomNote("Não consegui abrir seu <b>servidor local</b> " +
+            "neste aparelho. Confere o <b>Wi-Fi</b> e toca em " +
+            "<b>Tentar de novo</b>.");
+        }
+        var startedAt = Date.now();
+        function poll(){
+          if (gen !== localHostGen || !ROOM.localHost) return;
+          var st = bridgeStatus(b);
+          if (st) applyHostStatus(st);
+          var running = statusRunning(st);
+          if (running && !connected) connectLoopback(st);
+          if (ROOM.code) return;
+          if (Date.now() - startedAt > 6000){
+            if (!connected) failStart();
+            return;
+          }
+          localHostTimers.push(setTimeout(poll, 300));
+        }
+        var result = null;
+        try{ result = b.start(); }
+        catch(e){ failStart(); return true; }
+        var st0 = parseBridgeStatus(result);
+        if (st0){
+          applyHostStatus(st0);
+          if (st0.ok === false && !st0.running){ failStart(); return true; }
+          if (statusRunning(st0)) connectLoopback(st0);
+        } else if (result && typeof result.then === "function"){
+          result.then(function(v){
+            if (gen !== localHostGen) return;
+            var st = parseBridgeStatus(v);
+            if (st){
+              applyHostStatus(st);
+              if (statusRunning(st)) connectLoopback(st);
+            }
+          }, function(){ if (!connected) failStart(); });
+        }
+        poll();
+        return true;
+      }
+      /* convidado achou um servidor local mas não tem o código:
+         pergunta (opcional no servidor) qual sala está aberta;
+         se ele responder roomInfo, entra direto; se não, o
+         código da tela do anfitrião continua valendo */
+      function probeLocalRoom(addr){
+        return new Promise(function(resolve){
+          var done = false, ws = null;
+          function finish(code){
+            if (done) return;
+            done = true;
+            if (ws){ try{ ws.close(); }catch(e){} }
+            resolve(code || null);
+          }
+          var timer = setTimeout(function(){ finish(null); }, 900);
+          try{ ws = new WebSocket("ws://" + addr); }
+          catch(e){ clearTimeout(timer); finish(null); return; }
+          ws.onopen = function(){
+            try{
+              ws.send(JSON.stringify({ type:"discover",
+                                       id:ROOM.myId }));
+            }catch(e){}
+          };
+          ws.onmessage = function(ev){
+            var msg = null;
+            try{ msg = JSON.parse(ev.data); }catch(e){ return; }
+            if (!msg || typeof msg !== "object") return;
+            var code = null;
+            if (validRoomCode(msg.code)) code = msg.code;
+            else if (Array.isArray(msg.rooms) && msg.rooms.length &&
+                     validRoomCode(msg.rooms[0] &&
+                                   msg.rooms[0].code))
+              code = msg.rooms[0].code;
+            if (code){ clearTimeout(timer); finish(code); }
+            else if (msg.type === "error"){
+              clearTimeout(timer); finish(null);
+            }
+          };
+          ws.onerror = function(){ clearTimeout(timer); finish(null); };
+          ws.onclose = function(){ clearTimeout(timer); finish(null); };
+        });
+      }
+
       /* lê IP + porta dos campos; aceita colar "ws://IP:8080/"
          inteiro. Devolve {ip, port, addr, url} ou null (e, com
          showError, explica e foca o campo errado). */
@@ -11094,27 +11554,48 @@
                    url:"ws://" + loc.hostname.toLowerCase() + ":" + port };
         }catch(e){ return null; }
       }
-      function updateScanBtn(foundAddr){
-        var btn = $("scanLocalBtn");
-        if (!btn) return;
-        btn.textContent = localScanning
-          ? "Procurando… (cancelar)"
-          : foundAddr ? "Servidor local: " + foundAddr
-          : "Procurar servidor local";
-      }
+      /* estado da varredura: quick é a procura breve do toque
+         em Local no APK; autoHost marca que, não achando
+         anfitrião, este aparelho hospeda sozinho (procura
+         manual/Entrar em outra sala nunca hospeda por conta) */
       var localScanning = false;
       var localScanGen = 0;
+      var localScanQuick = false;
+      var localScanAutoHost = false;
+      var localScanTimer = null;
+      function updateScanBtn(foundAddr){
+        if (foundAddr) scanFoundAddr = foundAddr;
+        var btn = $("scanLocalBtn");
+        if (!btn) return;
+        if (localScanning){
+          btn.textContent = localScanAutoHost
+            ? "Procurando anfitrião… (cancelar)"
+            : "Procurando… (cancelar)";
+          return;
+        }
+        updateLocalUi();
+      }
       function cancelLocalScan(quiet){
         if (!localScanning) return;
+        var wasAutoHost = localScanAutoHost;
         localScanGen++;
         localScanning = false;
+        localScanQuick = false;
+        localScanAutoHost = false;
+        if (localScanTimer){ clearTimeout(localScanTimer);
+                             localScanTimer = null; }
         updateScanBtn();
+        renderRoom();
         if (!quiet)
-          roomNote("Procura cancelada. Toca em <b>Procurar servidor local</b> quando o servidor estiver ligado no mesmo Wi-Fi.");
+          roomNote(wasAutoHost
+            ? "Procura cancelada. Toca <b>Local</b> pra procurar de novo — sem anfitrião na rede, você hospeda."
+            : "Procura cancelada. Quando o <b>anfitrião</b> estiver no mesmo Wi-Fi, toca em <b>Procurar servidor local</b>.");
       }
       function setNetMode(mode, silent){
+        cancelAutoJoin();   // V3.5: trocar de modo cancela a procura
         var switching = mode !== netMode;
-        if (switching && (ROOM.code || ROOM.connecting))
+        if (switching && (ROOM.code || ROOM.connecting ||
+                          ROOM.localHost))
           leaveRoom(true);
         if (mode !== "local") cancelLocalScan(true);
         netMode = mode;
@@ -11130,31 +11611,82 @@
           $("multiplayer").classList.remove("net-manual");
           $("manualIpBtn").setAttribute("aria-expanded", "false");
         }
-        var badge = document.querySelector("#multiplayer .players-badge");
-        if (badge) badge.textContent = local ? "servidor local" : "até 8";
         renderRoom();
         if (silent) return;
         if (!local){
           if (!ROOM.code) roomNote("");
           return;
         }
-        /* Local sem burocracia: endereço já conhecido (detectado
-           ou salvo) usa direto; senão procura sozinho na rede */
-        var known = detectedLocalAddr || parseLocalAddr(false);
-        if (known){
+        /* V3.4 sem burocracia:
+           - abriu pelo link do anfitrião (detectado): convidado;
+           - APK sem código: varredura rápida primeiro — achou
+             anfitrião ativo, entra nele; não achou, VOCÊ vira o
+             anfitrião e o lobby fica aguardando jogadores;
+           - APK com código digitado: procura e entra na sala
+             do amigo (sem hospedar por conta);
+           - navegador: endereço conhecido usa direto, senão
+             procura sozinho na rede. */
+        var typedCode = $("joinCode").value.trim().toUpperCase();
+        /* toque repetido em Local no meio da procura não cancela
+           nada: a varredura em andamento segue (e o código
+           digitado nesse meio-tempo é usado quando achar) */
+        if (localScanning){
+          roomNote(localScanAutoHost
+            ? "Procurando <b>anfitrião</b> neste Wi-Fi… se não achar, <b>você hospeda</b>."
+            : "Procurando o <b>servidor local</b> no Wi-Fi…");
+          return;
+        }
+        if (detectedLocalAddr && !ROOM.localHost){
+          updateScanBtn(detectedLocalAddr.addr);
+          if (validRoomCode(typedCode)){ joinRoom(); return; }
+          roomNote("Você abriu pelo <b>anfitrião local</b> em <b>" +
+            escapeHtml(detectedLocalAddr.addr) + "</b> — digita o " +
+            "<b>código</b> da tela dele e toca <b>Entrar</b>.");
+          $("joinCode").focus();
+          return;
+        }
+        /* já sou o anfitrião (ou já estou na sala dele): tocar
+           Local de novo não sai da sala pra hospedar outra */
+        if (ROOM.localHost){
+          hostWaitingNote();
+          renderRoom();
+          return;
+        }
+        if (ROOM.code || ROOM.connecting){
+          roomNote(ROOM.srvLocal
+            ? "Você já está na sala do <b>anfitrião local</b> — <b>Aguardando jogadores… sem limite de tempo</b> com a turma."
+            : "Você já está numa sala — sai dela pra usar o <b>Local</b>.");
+          renderRoom();
+          return;
+        }
+        if (localHostBridge() && !validRoomCode(typedCode)){
+          scanLocalServer({ quick:true, autoHost:true });
+          return;
+        }
+        if (localHostBridge() && validRoomCode(typedCode)){
+          scanLocalServer();
+          return;
+        }
+        var known = parseLocalAddr(false);
+        if (known && validRoomCode(typedCode)){
+          updateScanBtn(known.addr);
+          joinRoom();
+        } else if (known){
           updateScanBtn(known.addr);
           roomNote("Servidor local em <b>" + escapeHtml(known.addr) +
-            "</b> — cria a sala ou entra com o código da turma.");
+            "</b> — entra com o <b>código</b> do anfitrião ou cria a sala.");
         } else if (localHttpsBlocked()){
-          roomNote('Mesmo <b>Wi-Fi</b>, mas o navegador (https) bloqueia — usa o <b>APK</b> ou abre <b>http://IP:8080</b>.');
+          roomNote('Usa o <b>APK</b>: toca <b>Local</b> pra entrar ou hospedar.');
         } else {
           scanLocalServer();
         }
       }
-      /* varredura da rede: sub-redes comuns × endereços prováveis,
-         /health com timeout curto em lotes paralelos; quem responde
-         ainda precisa aceitar o WebSocket pra valer como servidor */
-      function probeLocalHealth(ip, port){
+      /* varredura da rede: /health com timeout curto em lotes
+         paralelos; quem responde ainda precisa aceitar o
+         WebSocket pra valer como servidor. A varredura rápida
+         (toque em Local no APK) usa timeouts menores e lotes
+         maiores pra decidir em ~2s: entra ou hospeda. */
+      function probeLocalHealth(ip, port, timeoutMs){
         return new Promise(function(resolve){
           var done = false;
           function finish(ok){ if (!done){ done = true; resolve(ok); } }
@@ -11163,7 +11695,7 @@
           var timer = setTimeout(function(){
             if (ctrl){ try{ ctrl.abort(); }catch(e){} }
             finish(false);
-          }, 650);
+          }, timeoutMs || 650);
           try{
             fetch("http://" + ip + ":" + port + "/health",
                   { mode:"no-cors", cache:"no-store",
@@ -11173,7 +11705,7 @@
           }catch(e){ clearTimeout(timer); finish(false); }
         });
       }
-      function probeLocalWs(ip, port){
+      function probeLocalWs(ip, port, timeoutMs){
         return new Promise(function(resolve){
           var done = false, ws = null;
           function finish(ok){
@@ -11182,7 +11714,8 @@
             if (ws){ try{ ws.close(); }catch(e){} }
             resolve(ok);
           }
-          var timer = setTimeout(function(){ finish(false); }, 1200);
+          var timer = setTimeout(function(){ finish(false); },
+                                 timeoutMs || 1200);
           try{ ws = new WebSocket("ws://" + ip + ":" + port); }
           catch(e){ clearTimeout(timer); finish(false); return; }
           ws.onopen = function(){ clearTimeout(timer); finish(true); };
@@ -11190,81 +11723,288 @@
           ws.onclose = function(){ clearTimeout(timer); finish(false); };
         });
       }
-      function localScanCandidates(){
-        var seen = {}, out = [];
-        function add(ip, port){
-          var key = ip + ":" + port;
-          if (seen[key]) return;
-          seen[key] = true;
-          out.push({ ip:ip, port:port });
+      /* IP deste aparelho no Wi-Fi (bridge do APK): define a
+         sub-rede da varredura e sai da lista de candidatos —
+         procurar anfitrião nunca pode achar a si mesmo */
+      function ownLocalIp(){
+        var b = localHostBridge();
+        if (!b) return "";
+        var st = bridgeStatus(b);
+        var ip = st ? (cleanBridgeIp(st.ip) ||
+                       cleanBridgeIp(st.url)) : "";
+        if (!ip){
+          try{
+            if (typeof b.ip === "function")
+              ip = cleanBridgeIp(b.ip());
+          }catch(e){}
         }
-        var savedIp = (localStoreGet(LOCAL_IP_KEY) || "").trim();
-        var savedPort = parseInt(localStoreGet(LOCAL_PORT_KEY) || "8080", 10);
-        if (savedIp) add(savedIp.toLowerCase(),
-                         savedPort >= 1 && savedPort <= 65535 ? savedPort : 8080);
-        add("127.0.0.1", 8080);
-        var subnets = ["192.168.0", "192.168.1", "192.168.18",
-                       "192.168.100", "192.168.15", "10.0.0", "172.16.0"];
-        var hosts = [];
-        for (var h = 2; h <= 20; h++) hosts.push(h);
-        for (var h2 = 100; h2 <= 115; h2++) hosts.push(h2);
-        hosts.push(30, 50, 150, 200);
-        hosts.forEach(function(host){
-          subnets.forEach(function(sub){ add(sub + "." + host, 8080); });
-        });
-        return out;
+        return (ip && ip !== "127.0.0.1" && isPrivateLanHost(ip))
+          ? ip : "";
       }
-      function scanLocalServer(){
+      var LOCAL_LIKELY_HOSTS = [];
+      for (var lh = 2; lh <= 20; lh++) LOCAL_LIKELY_HOSTS.push(lh);
+      for (var lh2 = 100; lh2 <= 115; lh2++)
+        LOCAL_LIKELY_HOSTS.push(lh2);
+      LOCAL_LIKELY_HOSTS.push(30, 50, 150, 200);
+      var LOCAL_COMMON_SUBNETS = ["192.168.0", "192.168.1",
+        "192.168.18", "192.168.100", "192.168.15", "10.0.0",
+        "172.16.0"];
+      function localCandidateBuilder(ownIp){
+        var seen = {}, out = [];
+        var builder = {
+          out:out,
+          add:function(ip, port){
+            ip = String(ip || "").toLowerCase();
+            if (!ip || ip === ownIp) return;
+            /* no APK o próprio aparelho não é candidato */
+            if (localHostBridge() && ip === "127.0.0.1") return;
+            var key = ip + ":" + port;
+            if (seen[key]) return;
+            seen[key] = true;
+            out.push({ ip:ip, port:port });
+          },
+          addSaved:function(){
+            var savedIp = (localStoreGet(LOCAL_IP_KEY) || "").trim();
+            var savedPort = parseInt(
+              localStoreGet(LOCAL_PORT_KEY) || "8080", 10);
+            if (savedIp) builder.add(savedIp,
+              savedPort >= 1 && savedPort <= 65535 ? savedPort : 8080);
+          }
+        };
+        return builder;
+      }
+      /* ordem da procura: endereço salvo (último anfitrião),
+         endereços prováveis da MINHA sub-rede, o resto dela
+         inteira (DHCP pode dar qualquer número) e só então as
+         sub-redes comuns — sem bridge/IP próprio, valem as
+         comuns × prováveis, como antes. Na varredura rápida
+         com IP próprio, só a minha sub-rede: anfitrião no
+         mesmo Wi-Fi está nela, e decidir logo importa mais. */
+      function localScanCandidates(ownIp, quick){
+        var b = localCandidateBuilder(ownIp);
+        b.addSaved();
+        if (!localHostBridge()) b.add("127.0.0.1", 8080);
+        var ownSubnet = ownIp
+          ? ownIp.split(".").slice(0, 3).join(".") : "";
+        if (ownSubnet){
+          LOCAL_LIKELY_HOSTS.forEach(function(host){
+            b.add(ownSubnet + "." + host, 8080);
+          });
+          for (var h = 2; h <= 254; h++)
+            b.add(ownSubnet + "." + h, 8080);
+          if (quick) return b.out;
+        }
+        LOCAL_LIKELY_HOSTS.forEach(function(host){
+          LOCAL_COMMON_SUBNETS.forEach(function(sub){
+            b.add(sub + "." + host, 8080);
+          });
+        });
+        return b.out;
+      }
+      /* reconferência antes de hospedar: só os endereços
+         prováveis, num lote só — pega o anfitrião que ligou
+         durante a varredura rápida */
+      function localRecheckCandidates(ownIp){
+        var b = localCandidateBuilder(ownIp);
+        b.addSaved();
+        var ownSubnet = ownIp
+          ? ownIp.split(".").slice(0, 3).join(".") : "";
+        if (ownSubnet){
+          LOCAL_LIKELY_HOSTS.forEach(function(host){
+            b.add(ownSubnet + "." + host, 8080);
+          });
+        } else {
+          [2, 3, 4, 5, 100, 101, 102, 30, 50].forEach(function(host){
+            LOCAL_COMMON_SUBNETS.forEach(function(sub){
+              b.add(sub + "." + host, 8080);
+            });
+          });
+        }
+        return b.out;
+      }
+      /* procura anfitrião ativo na rede. Sem opções é a procura
+         manual (Procurar servidor local / Entrar em outra sala /
+         código digitado): achou, entra; não achou, avisa.
+         Com {quick, autoHost} é o toque em Local no APK (V3.4):
+         varredura breve e, não achando ninguém, este aparelho
+         hospeda sozinho e o lobby fica aguardando jogadores. */
+      function scanLocalServer(opts){
+        opts = opts || {};
         if (localScanning){ cancelLocalScan(false); return; }
-        if (localHttpsBlocked()){
-          roomNote('No navegador (https) a procura é bloqueada — usa o <b>APK</b> ou abre <b>http://IP:8080</b>.');
+        if (localHttpsBlocked() && !localHostBridge()){
+          roomNote('Usa o <b>APK</b> ou abre o <b>link do anfitrião</b>.');
           return;
         }
+        var autoHost = !!opts.autoHost && !!localHostBridge();
+        var quick = !!opts.quick || autoHost;
+        /* meu IP antes de sair da sala: desligar meu servidor
+           (Entrar em outra sala) pode apagar o IP do status */
+        var ownIp = ownLocalIp();
+        /* procurando sala de amigo: sai da atual (se eu era o
+           anfitrião, meu servidor desliga junto) */
+        if (ROOM.localHost || ROOM.code || ROOM.connecting)
+          leaveRoom(true);
         var gen = ++localScanGen;
         localScanning = true;
+        localScanQuick = quick;
+        localScanAutoHost = autoHost;
+        lastLocalRetry = null;
+        showRetry(false);
         updateScanBtn();
-        var candidates = localScanCandidates();
-        var idx = 0, BATCH = 28;
-        roomNote("Procurando o <b>servidor local</b> no Wi-Fi…");
-        function found(cand){
+        renderRoom();
+        var candidates = localScanCandidates(ownIp, quick);
+        var idx = 0;
+        var BATCH = quick ? 64 : 40;
+        var healthMs = quick ? 420 : 550;
+        var wsMs = quick ? 750 : 1000;
+        /* teto da varredura rápida: passou disso sem achar,
+           decide (reconferência + hospedar) em vez de varrer
+           pra sempre — os prováveis já foram no começo */
+        var deadline = quick ? Date.now() + 2800 : 0;
+        var rechecked = false;
+        function searchingNote(){
+          roomNote(autoHost
+            ? "Procurando <b>anfitrião</b> neste Wi-Fi… se não achar, <b>você hospeda</b>."
+            : "Procurando o <b>servidor local</b> no Wi-Fi…");
+        }
+        searchingNote();
+        function clearScanState(){
           localScanning = false;
+          localScanQuick = false;
+          localScanAutoHost = false;
+          if (localScanTimer){ clearTimeout(localScanTimer);
+                               localScanTimer = null; }
+        }
+        function found(cand){
+          clearScanState();
           $("localIp").value = cand.ip;
           $("localPort").value = String(cand.port);
           localStoreSet(LOCAL_IP_KEY, cand.ip);
           localStoreSet(LOCAL_PORT_KEY, String(cand.port));
           updateScanBtn(cand.ip + ":" + cand.port);
-          roomNote("Achei o <b>servidor local</b> em <b>" +
-            escapeHtml(cand.ip + ":" + cand.port) + "</b>! Conectando…");
+          renderRoom();
           if (ROOM.code || ROOM.connecting) return;
           var code = $("joinCode").value.trim().toUpperCase();
-          if (validRoomCode(code)) joinRoom();
-          else createRoom();
+          if (validRoomCode(code)){
+            roomNote("Achei o <b>anfitrião local</b> em <b>" +
+              escapeHtml(cand.ip + ":" + cand.port) +
+              "</b>! Entrando na sala…");
+            joinRoom();
+            return;
+          }
+          /* sem código: pergunta qual sala está aberta e entra
+             direto; se o servidor não contar, o código da tela
+             do anfitrião resolve — hospedar outra sala, não:
+             já tem anfitrião ativo nesta rede */
+          roomNote("Achei o <b>anfitrião local</b> em <b>" +
+            escapeHtml(cand.ip + ":" + cand.port) + "</b>! Entrando…");
+          probeLocalRoom(cand.ip + ":" + cand.port).then(function(foundCode){
+            if (netMode !== "local" || ROOM.code || ROOM.connecting ||
+                ROOM.localHost) return;
+            if (foundCode){
+              $("joinCode").value = foundCode;
+              joinRoom();
+            } else {
+              roomNote("Achei o <b>anfitrião local</b> em <b>" +
+                escapeHtml(cand.ip + ":" + cand.port) +
+                "</b> — digita o <b>código</b> da tela dele e toca " +
+                "<b>Entrar</b>.");
+              $("joinCode").focus();
+            }
+          });
+        }
+        function finishNone(){
+          clearScanState();
+          scanFoundAddr = "";
+          updateScanBtn();
+          /* toque em Local no APK e ninguém hospedando: agora
+             sim, este aparelho vira o anfitrião aguardando
+             jogadores. Código digitado durante a procura muda
+             a intenção (era entrar na sala do amigo): não
+             hospeda por conta, só avisa. */
+          var typedCode = $("joinCode").value.trim().toUpperCase();
+          if (autoHost && !validRoomCode(typedCode) &&
+              netMode === "local" && !ROOM.code &&
+              !ROOM.connecting && !ROOM.localHost &&
+              startLocalHost())
+            return;
+          renderRoom();
+          lastLocalRetry = { action:"scan", code:null };
+          showRetry(true);
+          roomNote(localHostBridge()
+            ? 'Não achei <b>anfitrião local</b> neste Wi-Fi. ' +
+              'Toca <b>Local</b> pra hospedar aqui, ou procura de novo ' +
+              'quando o anfitrião estiver no mesmo Wi-Fi.'
+            : 'Não achei <b>anfitrião local</b> neste Wi-Fi. ' +
+              'Quem hospeda toca <b>Local</b> no <b>APK</b> dele; ' +
+              'depois procura de novo.');
+        }
+        /* um lote em paralelo, mas o primeiro anfitrião
+           confirmado (/health + WebSocket) já encerra o lote —
+           quem achou não espera os endereços mortos */
+        function probeBatch(batch, cb){
+          var remaining = batch.length, done = false;
+          if (!remaining){ cb(null); return; }
+          batch.forEach(function(cand){
+            probeLocalHealth(cand.ip, cand.port, healthMs)
+              .then(function(ok){
+                if (done) return;
+                if (!ok){
+                  if (--remaining === 0){ done = true; cb(null); }
+                  return;
+                }
+                probeLocalWs(cand.ip, cand.port, wsMs)
+                  .then(function(wsOk){
+                    if (done) return;
+                    if (wsOk){ done = true; cb(cand); }
+                    else if (--remaining === 0){
+                      done = true; cb(null);
+                    }
+                  });
+              });
+          });
+        }
+        function exhausted(){
+          if (gen !== localScanGen) return;
+          /* antes de hospedar: espera curta aleatória +
+             reconferência dos prováveis. Dois aparelhos tocando
+             Local quase juntos — quem ligou o servidor primeiro
+             aparece nesta reconferência do outro, em vez de os
+             dois criarem salas separadas. */
+          if (autoHost && !rechecked){
+            rechecked = true;
+            roomNote("Ninguém hospedando ainda — abrindo sua sala…");
+            localScanTimer = setTimeout(function(){
+              localScanTimer = null;
+              if (gen !== localScanGen) return;
+              probeBatch(localRecheckCandidates(ownIp),
+                function(cand){
+                  if (gen !== localScanGen) return;
+                  if (cand) found(cand);
+                  else finishNone();
+                });
+            }, 150 + Math.floor(Math.random() * 450));
+            return;
+          }
+          finishNone();
         }
         function step(){
           if (gen !== localScanGen) return;
-          if (idx >= candidates.length){
-            localScanning = false;
-            updateScanBtn();
-            setNetMode("internet", true);
-            roomNote('Não achei <b>servidor local</b> neste Wi-Fi — voltei pra <b>Internet</b>. Servidor ligado na mesma rede?');
+          if (idx >= candidates.length ||
+              (deadline && Date.now() > deadline)){
+            exhausted();
             return;
           }
           var batch = candidates.slice(idx, idx + BATCH);
           idx += batch.length;
-          roomNote("Procurando o <b>servidor local</b> no Wi-Fi… " +
-            Math.round(idx / candidates.length * 100) + "%");
-          Promise.all(batch.map(function(cand){
-            return probeLocalHealth(cand.ip, cand.port).then(function(ok){
-              if (!ok || gen !== localScanGen) return null;
-              return probeLocalWs(cand.ip, cand.port).then(function(wsOk){
-                return wsOk ? cand : null;
-              });
-            });
-          })).then(function(results){
+          roomNote((autoHost
+            ? "Procurando <b>anfitrião</b> neste Wi-Fi… "
+            : "Procurando o <b>servidor local</b> no Wi-Fi… ") +
+            Math.round(idx / candidates.length * 100) + "%" +
+            (autoHost ? " — se não achar, <b>você hospeda</b>." : ""));
+          probeBatch(batch, function(cand){
             if (gen !== localScanGen) return;
-            for (var i = 0; i < results.length; i++){
-              if (results[i]){ found(results[i]); return; }
-            }
+            if (cand){ found(cand); return; }
             step();
           });
         }
@@ -11344,35 +12084,70 @@
         if (action === "create") createRoomDirect(note);
         else joinRoomDirect(code, note);
       }
-      function connectServer(action, code){
+      function connectServer(action, code, override, fromAuto){
         cancelSrvAttempt();
         cancelLocalScan(true);
-        var localAddr = netMode === "local" ? parseLocalAddr(true) : null;
-        if (netMode === "local" && !localAddr) return;
+        /* anfitrião conecta no próprio servidor (loopback);
+           o endereço mostrado é o IP pros amigos */
+        var localAddr = override ? null
+          : netMode === "local" ? parseLocalAddr(true) : null;
+        if (!override && netMode === "local" && !localAddr) return;
         ROOM.seenMsg = {}; ROOM.seenMsgCount = 0; ROOM.rate = {};
         var attempt = { action:action, code:code || null, ws:null,
+                        auto:fromAuto === true,
                         timers:[], settled:false, cancelled:false,
                         startedAt:Date.now(),
-                        local:!!localAddr,
-                        addr:localAddr ? localAddr.addr : "",
-                        url:localAddr ? localAddr.url : SRV_URL };
+                        local:!!localAddr || !!override,
+                        hostLocal:!!(override && override.hostLocal),
+                        addr:override ? (override.addr || "")
+                          : localAddr ? localAddr.addr : "",
+                        url:override ? override.url
+                          : localAddr ? localAddr.url : SRV_URL };
         /* falha no local não cai pra conexão direta: avisa do
            mesmo Wi-Fi e deixa o Tentar de novo armado */
-        function failLocal(html){
+        function failLocal(html, retryable){
           if (attempt.settled) return;
           attempt.settled = true;
           clearAttemptTimers(attempt);
           if (srvAttempt === attempt) srvAttempt = null;
+          if (attempt.ws){ try{ attempt.ws.close(); }catch(e){} }
+          /* meu servidor acabou de ligar: o loopback pode
+             demorar um instante pra aceitar — tenta de novo
+             sozinho, o lobby continua aguardando jogadores */
+          if (attempt.hostLocal && retryable && ROOM.localHost &&
+              localHostConnectTries < 4){
+            localHostConnectTries++;
+            setTimeout(function(){
+              if (!ROOM.localHost || ROOM.code) return;
+              connectServer("create", null, {
+                url:attempt.url, addr:ROOM.srvAddr || attempt.addr,
+                hostLocal:true
+              });
+            }, 700);
+            return;
+          }
           ROOM.connecting = false;
           ROOM.waiting = false;
           ROOM.code = null;
           ROOM.players = [];
           ROOM.viaServer = false;
-          ROOM.srvLocal = false;
-          ROOM.srvAddr = "";
           ROOM.phase = null;
           hideDirectBtn();
-          if (attempt.ws){ try{ attempt.ws.close(); }catch(e){} }
+          if (attempt.hostLocal && ROOM.localHost){
+            ROOM.localHostStarting = false;
+            ROOM.players = [{ id:ROOM.myId, name:myName(),
+                              host:true, bot:false }];
+            lastLocalRetry = { action:"host", code:null };
+            renderRoom();
+            updateSummary();
+            showRetry(true);
+            roomNote("Seu <b>servidor local</b> ligou, mas não " +
+              "consegui criar a sala nele. Toca em " +
+              "<b>Tentar de novo</b>.");
+            return;
+          }
+          ROOM.srvLocal = false;
+          ROOM.srvAddr = "";
           lastLocalRetry = { action:action, code:code || null };
           renderRoom();
           updateSummary();
@@ -11395,9 +12170,22 @@
         function paintWait(){
           if (srvAttempt !== attempt || attempt.settled) return;
           var sec = Math.floor((Date.now() - attempt.startedAt) / 1000);
+          if (attempt.hostLocal){ hostWaitingNote(); return; }
           if (attempt.local){
             roomNote("Conectando no <b>servidor local</b> " +
               escapeHtml(attempt.addr) + " (mesmo Wi-Fi)…");
+            return;
+          }
+          /* V3.5: entrando pelo código, o aviso fala da sala */
+          if (action === "join"){
+            roomNote(sec < 3
+              ? 'Procurando sala <span class="red">' +
+                escapeHtml(code) + '</span>…'
+              : 'Entrando na sala <span class="red">' +
+                escapeHtml(code) + '</span>… acordando o servidor, ' +
+                'já são <b>' + sec + 's</b> (na primeira vez pode ' +
+                'levar até ~1 minuto). Se preferir, toque em ' +
+                '<b>Usar conexão direta</b> e joga sem esperar.');
             return;
           }
           roomNote(sec < 3
@@ -11411,7 +12199,7 @@
         attempt.timers.push(setTimeout(function(){
           if (srvAttempt !== attempt || attempt.settled ||
               attempt.cancelled) return;
-          if (attempt.local){ failLocal(localFailNote(attempt.addr)); return; }
+          if (attempt.local){ failLocal(localFailNote(attempt.addr), true); return; }
           attempt.settled = true;
           clearAttemptTimers(attempt);
           srvAttempt = null;
@@ -11428,7 +12216,7 @@
         var ws;
         try{ ws = new WebSocket(attempt.url); }
         catch(e){
-          if (attempt.local){ failLocal(localFailNote(attempt.addr)); return; }
+          if (attempt.local){ failLocal(localFailNote(attempt.addr), true); return; }
           attempt.settled = true;
           srvAttempt = null;
           ROOM.connecting = false;
@@ -11445,10 +12233,15 @@
           if (srvAttempt !== attempt || attempt.settled ||
               attempt.cancelled) return;
           try{
+            /* aguardarSemLimite: lobby aguarda jogadores sem
+               prazo (até 8); o servidor não expira a sala */
             ws.send(JSON.stringify(action === "create"
-              ? { type:"create", name:myName(), skin:charState.equipped }
+              ? { type:"create", name:myName(),
+                  skin:charState.equipped, aguardarSemLimite:true,
+                  fillBots:ROOM.fillBots }
               : { type:"join", code:code, name:myName(),
-                  skin:charState.equipped }));
+                  skin:charState.equipped,
+                  aguardarSemLimite:true }));
           }catch(e){}
         };
         ws.onmessage = function(ev){
@@ -11473,7 +12266,16 @@
               ROOM.ws = ws;
               ROOM.viaServer = true;
               ROOM.srvLocal = attempt.local;
-              ROOM.srvAddr = attempt.addr;
+              if (attempt.hostLocal){
+                ROOM.localHostStarting = false;
+                if (attempt.addr &&
+                    attempt.addr.indexOf("127.0.0.1") !== 0)
+                  ROOM.srvAddr = attempt.addr;
+                /* IP pode ter chegado enquanto criava a sala */
+                applyHostStatus(bridgeStatus());
+              } else {
+                ROOM.srvAddr = attempt.addr;
+              }
               lastLocalRetry = null;
               ROOM.online = true;
               ROOM.myId = msg.id;
@@ -11483,19 +12285,31 @@
               ROOM.hostId = action === "create" ? msg.id : null;
               ROOM.players = [{ id:msg.id, name:myName(),
                                 host:action === "create", bot:false }];
+              if (typeof msg.fillBots === "boolean" &&
+                  action !== "create")
+                ROOM.fillBots = msg.fillBots;
               ROOM.ping = {};
               startRoomTimers();
+              if (action === "create")
+                srvSend({ type:"setFillBots",
+                          fillBots:ROOM.fillBots });
               srvSend({ type:"ping", t:Date.now() });
               renderRoom();
               updateSummary();
-              if (action === "create" && attempt.local)
-                roomNote("Sala criada no <b>servidor local</b>! Código " +
-                  '<span class="red">' + escapeHtml(msg.code) +
+              if (attempt.hostLocal){
+                localHostLinkShown = !!ROOM.localLink;
+                hostWaitingNote();
+              } else if (action === "create" && attempt.local)
+                roomNote("<b>Aguardando jogadores… sem limite de tempo</b> " +
+                  "(até " + MAX_PLAYERS + ") no <b>servidor local</b>! " +
+                  "Código " + '<span class="red">' + escapeHtml(msg.code) +
                   "</span> — turma no <b>mesmo Wi-Fi</b> entra com ele.");
               else if (action === "create")
-                roomNote("Sala criada no <b>servidor</b>! Código " +
+                roomNote("<b>Aguardando jogadores… sem limite de tempo</b> " +
+                  "(até " + MAX_PLAYERS + ")! Código " +
                   '<span class="red">' + escapeHtml(msg.code) + "</span> — manda o " +
-                  "<b>link da sala</b> pros amigos e toca em <b>Começar versus</b>.");
+                  "<b>link da sala</b> pros amigos e começa quando quiser " +
+                  "em <b>Começar versus</b>.");
               return;
             }
             if (msg.type === "welcome"){
@@ -11533,6 +12347,9 @@
                 updateSummary();
                 roomNote(escapeHtml(msg.message) +
                   " Pede outro código ou cria a sua sala.");
+                if (attempt.auto){
+                  try{ $("joinCode").focus(); $("joinCode").select(); }catch(e){}
+                }
                 return;
               }
               if (attempt.local){
@@ -11540,6 +12357,26 @@
                   (action === "join"
                     ? " Confere o <b>código</b> e se todo mundo está no <b>mesmo Wi-Fi</b>."
                     : ""));
+                return;
+              }
+              /* V3.5: entrou sozinho pelo código e a sala não
+                 existe no servidor: avisa em pt-BR e deixa
+                 corrigir as letras (corrigiu, procura de novo
+                 sozinho) — sem cair pra conexão direta e travar
+                 esperando um host que não existe */
+              if (attempt.auto && action === "join" &&
+                  /n[ãa]o encontr|n[ãa]o existe|inexistente/i
+                    .test(msg.message || "")){
+                ROOM.code = null;
+                ROOM.waiting = false;
+                ROOM.players = [];
+                renderRoom();
+                updateSummary();
+                roomNote('Sala <span class="red">' +
+                  escapeHtml(code) + '</span> não encontrada. ' +
+                  'Confere as letras com quem criou — é só ' +
+                  'corrigir o código que eu procuro de novo.');
+                try{ $("joinCode").focus(); $("joinCode").select(); }catch(e){}
                 return;
               }
               /* sala não existe no servidor: pode ser sala de
@@ -11556,7 +12393,7 @@
         ws.onclose = function(){
           if (!attempt.settled){
             if (srvAttempt !== attempt || attempt.cancelled) return;
-            if (attempt.local){ failLocal(localFailNote(attempt.addr)); return; }
+            if (attempt.local){ failLocal(localFailNote(attempt.addr), true); return; }
             attempt.settled = true;
             clearAttemptTimers(attempt);
             srvAttempt = null;
@@ -11605,6 +12442,11 @@
                 '<span class="red">' + escapeHtml(ROOM.code) + "</span> — se ela ainda " +
                 "estiver de pé, você entra de novo na partida.");
           }, 2200);
+        } else if (ROOM.localHost) {
+          lastLocalRetry = { action:"host", code:null };
+          roomNote("A conexão com <b>seu servidor local caiu</b>. " +
+            "Toca em <b>Tentar de novo</b> pra hospedar outra vez " +
+            "(sala nova, código novo).");
         } else {
           roomNote(ROOM.srvLocal
             ? "A <b>conexão com o servidor local caiu</b>. Confere o " +
@@ -11660,11 +12502,14 @@
         if (msg.type === "playerLeft"){
           if ($("lobby").hidden === false)
             roomNote("<b>" + escapeHtml(msg.name || "Um amigo") +
-              "</b> saiu da sala — um bot do servidor assume o lugar " +
-              "dele na partida.");
+              "</b> saiu da sala" + (ROOM.fillBots
+                ? " — um bot do servidor assume o lugar dele na partida."
+                : "."));
           else if (G && G.versus && !G.over)
             showMatchBanner(escapeHtml(msg.name || "Um amigo") +
-              " caiu — um bot do servidor assumiu o lugar dele", 2400);
+              (ROOM.fillBots
+                ? " caiu — um bot do servidor assumiu o lugar dele"
+                : " saiu da partida"), 2400);
           return;
         }
         if (msg.type === "error"){
@@ -11693,6 +12538,7 @@
         else if (msg.type === "blind") srvBlind(msg);
       }
       function srvRoom(msg){
+        var prevPhase = ROOM.phase;
         var prevIds = {};
         ROOM.players.forEach(function(p){ prevIds[p.id] = true; });
         var humans = (Array.isArray(msg.players) ? msg.players : [])
@@ -11707,6 +12553,8 @@
         });
         if (typeof msg.hostId === "string" && msg.hostId)
           ROOM.hostId = msg.hostId;
+        if (typeof msg.fillBots === "boolean")
+          ROOM.fillBots = msg.fillBots;
         ROOM.isHost = ROOM.hostId === ROOM.myId;
         if (["lobby", "playing", "ended"].indexOf(msg.phase) >= 0)
           ROOM.phase = msg.phase;
@@ -11730,27 +12578,59 @@
         if (wasWaiting && !ROOM.isHost){
           roomNote(ROOM.phase === "playing"
             ? "Você entrou na sala do <b>" +
-              (ROOM.srvLocal ? "servidor local" : "servidor dedicado") +
+              (ROOM.srvLocal ? "anfitrião local" : "servidor dedicado") +
               "</b>! A partida já está rolando — você entra nela agora."
-            : "Você entrou na sala do <b>" +
-              (ROOM.srvLocal ? "servidor local" : "servidor dedicado") +
-              "</b>! Aguarde o " +
-              "<b>host</b> tocar em Começar versus — a partida abre " +
-              "sozinha aqui. Se o host sair, a partida continua.");
+            : ROOM.srvLocal
+            ? "Você entrou! <b>Aguardando o anfitrião começar… " +
+              "sem limite de tempo</b> — a partida abre sozinha " +
+              "aqui. (" + ROOM.players.length + " de " +
+              MAX_PLAYERS + " na sala)"
+            : "Você entrou na sala do <b>servidor dedicado</b>! " +
+              "<b>Aguardando o host começar… sem limite de tempo</b> — " +
+              "a partida abre sozinha aqui. Se o host sair, a " +
+              "partida continua.");
         } else if (!wasWaiting){
           var joined = humans.filter(function(p){
             return p.id !== ROOM.myId && !prevIds[p.id];
           });
           if (joined.length){
-            roomNote("<b>" + escapeHtml(joined[0].name) +
-              "</b> entrou na sala! (" + ROOM.players.length +
-              " de " + MAX_PLAYERS + ")");
+            if (ROOM.localHost){
+              roomNote("<b>" + escapeHtml(joined[0].name) +
+                "</b> entrou! (" + ROOM.players.length + " de " +
+                MAX_PLAYERS + ") • <b>Aguardando jogadores… " +
+                "sem limite de tempo</b> ou toca <b>Começar versus</b>.");
+            } else {
+              roomNote("<b>" + escapeHtml(joined[0].name) +
+                "</b> entrou na sala! (" + ROOM.players.length +
+                " de " + MAX_PLAYERS + ")" +
+                (ROOM.phase === "lobby"
+                  ? " • <b>Aguardando jogadores… sem limite de tempo</b>" +
+                    (ROOM.isHost ? " ou toca <b>Começar versus</b>." : ".")
+                  : ""));
+            }
             SFX.tick(2);
+          } else if (ROOM.phase === "lobby" && prevPhase &&
+                     prevPhase !== "lobby"){
+            /* voltou pro lobby: a espera recomeça sem prazo,
+               até o anfitrião/host começar ou sair */
+            if (ROOM.localHost) hostWaitingNote();
+            else roomNote(ROOM.isHost
+              ? "<b>Aguardando jogadores… sem limite de tempo</b> (" +
+                ROOM.players.length + " de " + MAX_PLAYERS +
+                " na sala) — começa quando você tocar em " +
+                "<b>Começar versus</b>."
+              : "<b>Aguardando o " +
+                (ROOM.srvLocal ? "anfitrião" : "host") +
+                " começar… sem limite de tempo</b> (" +
+                ROOM.players.length + " de " + MAX_PLAYERS +
+                " na sala).");
           }
         }
       }
       function srvStarted(msg){
         ROOM.phase = "playing";
+        if (typeof msg.fillBots === "boolean")
+          ROOM.fillBots = msg.fillBots;
         srvResetDedup();   // partida nova: dedup novo (B3/B4)
         /* reconexão no meio da mesma partida não conta de novo:
            só a primeira entrada nesta partida vale pro desafio */
@@ -12212,26 +13092,73 @@
         renderRoom();
         updateSummary();
       }
-      /* criar/entrar: servidor primeiro, direta como reserva */
+      /* criar/entrar: servidor primeiro, direta como reserva.
+         No Local do APK, Ser anfitrião hospeda direto neste
+         aparelho (escolha explícita, sem procurar antes — a
+         procura primeiro é do toque em Local); entrar em sala
+         de amigo desliga o meu servidor e procura o dele. */
       function createRoom(){
         ensureAudio();
-        if (netMode === "local" && !parseLocalAddr(true)) return;
+        cancelAutoJoin();   // V3.5: criar cancela a procura automática
+        /* V3.8: sala nova nasce só entre amigos — não herda o
+           "Completar com bots" ligado de antes; ativa no
+           interruptor dentro da sala se quiser bots. Já numa
+           sala/anfitrião, criar de novo passa pelo leaveRoom
+           (que também volta ao desligado) — sem desligar por
+           baixo dos panos a sala que já está aberta. */
+        if (!ROOM.code && !ROOM.localHost && !ROOM.connecting)
+          ROOM.fillBots = false;
+        if (netMode === "local" && localHostBridge() &&
+            !detectedLocalAddr &&
+            !$("multiplayer").classList.contains("net-manual")){
+          startLocalHost();
+          return;
+        }
+        if (netMode === "local" && !parseLocalAddr(true)){
+          /* já procurando: não cancela a varredura em andamento */
+          if (localScanning){
+            roomNote("Procurando o <b>servidor local</b> no Wi-Fi…");
+          } else if (!localHttpsBlocked()) scanLocalServer();
+          return;
+        }
         cancelSrvAttempt();
-        if (ROOM.code || ROOM.viaServer) leaveRoom(true);
+        if (ROOM.code || ROOM.viaServer || ROOM.localHost)
+          leaveRoom(true);
         connectServer("create");
       }
-      function joinRoom(){
+      function joinRoom(fromAuto){
         ensureAudio();
+        cancelAutoJoin();   // V3.5: entrar (auto ou no botão) não duplica
         var code = $("joinCode").value.trim().toUpperCase();
         if (!validRoomCode(code)){
           roomNote('Digite o código de <span class="red">4 letras/números</span> da sala pra entrar.');
           $("joinCode").focus();
           return;
         }
-        if (netMode === "local" && !parseLocalAddr(true)) return;
+        /* V3.8: convidado entra sem bots por padrão; se o host
+           ligou os bots, o welcome/roster dele atualiza aqui */
+        ROOM.fillBots = false;
+        if (netMode === "local" && ROOM.localHost){
+          /* era anfitrião, agora sou convidado: desliga meu
+             servidor e procura o do amigo */
+          leaveRoom(true);
+          scanLocalServer();
+          return;
+        }
+        if (netMode === "local" && !parseLocalAddr(false)){
+          if (localScanning){
+            /* a varredura em andamento usa este código quando
+               achar o anfitrião — não cancela nem hospeda */
+            roomNote("Procurando <b>anfitrião</b> neste Wi-Fi… já entro com seu código.");
+          } else if (!localHttpsBlocked()) scanLocalServer();
+          else parseLocalAddr(true);
+          return;
+        }
         cancelSrvAttempt();
         if (ROOM.code || ROOM.viaServer) leaveRoom(true);
-        connectServer("join", code);
+        /* fromAuto só vale true de verdade: o clique no botão
+           Entrar passa o evento aqui e não conta como auto */
+        connectServer("join", code, null, fromAuto === true);
       }
       function createRoomDirect(noteOverride){
         ensureAudio();
@@ -12252,8 +13179,9 @@
         renderRoom();
         updateSummary();
         roomNote(noteOverride ||
-          ('Sala criada! O código é <span class="red">' + escapeHtml(code) +
-           '</span> — abrindo a sala online pra turma entrar de qualquer rede…'));
+          ('<b>Aguardando jogadores… sem limite de tempo</b> (até ' +
+           MAX_PLAYERS + ')! Código <span class="red">' + escapeHtml(code) +
+           '</span> — turma entra de qualquer rede.'));
         startHostPeer();
       }
       function joinRoomDirect(code, noteOverride){
@@ -12265,6 +13193,7 @@
         }
         $("joinCode").value = code;
         if (ROOM.code) leaveRoom(true);
+        ROOM.fillBots = false;   // V3.8: host anuncia se ligou bots
         ROOM.code = code;
         ROOM.isHost = false;
         ROOM.waiting = true;
@@ -12285,8 +13214,8 @@
         startGuestPeer(code);
         var warn = setTimeout(function(){
           if (ROOM.waiting && ROOM.code === code){
-            roomNote('Ainda não entrei na sala <span class="red">' + escapeHtml(code) +
-              '</span>. Confira o código, se o host está com o jogo aberto e sua internet — em algumas redes móveis a conexão direta falha. Toque em <b>Tentar conectar de novo</b>.');
+            roomNote('Ainda procurando a sala <span class="red">' + escapeHtml(code) +
+              '</span> — <b>sem limite de tempo</b>, continuo tentando. Confira o código, se o host está com o jogo aberto e sua internet; em algumas redes móveis a conexão direta falha.');
             showRetry(true);
           }
         }, 14000);
@@ -12294,21 +13223,33 @@
       }
       function retryNet(){
         if (lastLocalRetry && netMode === "local" &&
-            !ROOM.code && !ROOM.connecting){
+            !ROOM.connecting &&
+            (lastLocalRetry.action === "host" || !ROOM.code)){
           var retry = lastLocalRetry;
           lastLocalRetry = null;
           ensureAudio();
           showRetry(false);
-          if (retry.action === "join") connectServer("join", retry.code);
-          else connectServer("create");
+          if (retry.action === "host"){
+            if (ROOM.localHost || ROOM.code) leaveRoom(true);
+            startLocalHost();
+          } else if (retry.action === "scan"){
+            scanLocalServer();
+          } else if (retry.action === "join"){
+            connectServer("join", retry.code);
+          } else connectServer("create");
           return;
         }
         if (ROOM.viaServer && !ROOM.ws && !ROOM.connecting){
+          ensureAudio();
+          showRetry(false);
+          if (ROOM.localHost){
+            leaveRoom(true);
+            startLocalHost();
+            return;
+          }
           /* caiu do servidor: se a sala era só minha ela sumiu
              junto, então crio outra; senão volto pra mesma sala
              pelo código (entro até no meio da partida) */
-          ensureAudio();
-          showRetry(false);
           if (ROOM.isHost && ROOM.players.length <= 1){
             resetRoomState();
             renderRoom();
@@ -12354,7 +13295,10 @@
         updateSummary();
         if (was && $("lobby").hidden === false)
           roomNote("<b>" + escapeHtml(was.name) + "</b> saiu da sala. (" +
-            ROOM.players.length + " de " + MAX_PLAYERS + ")");
+            ROOM.players.length + " de " + MAX_PLAYERS + ")" +
+            (lobbyWaiting()
+              ? " • <b>Aguardando jogadores… sem limite de tempo</b>"
+              : ""));
       }
       /* host saiu/caiu: a sala fecha e a partida encerra pros outros */
       function hostGone(){
@@ -12519,7 +13463,8 @@
               host:false, bot:false });
             roomNote("<b>" + escapeHtml(remoteName(data.name, "Um amigo")) +
               "</b> entrou na sala! (" + ROOM.players.length +
-              " de " + MAX_PLAYERS + ")");
+              " de " + MAX_PLAYERS + ") • <b>Aguardando jogadores… " +
+              "sem limite de tempo</b> ou toca <b>Começar versus</b>.");
             SFX.tick(2);
           }
           broadcastRoster();
@@ -12545,6 +13490,8 @@
             ROOM.ping = cleanPing;
           }
           ROOM.hostId = data.from;
+          if (typeof data.fillBots === "boolean")
+            ROOM.fillBots = data.fillBots;
           ROOM.lastHostSeen = Date.now();
           var wasWaiting = ROOM.waiting;
           ROOM.waiting = false;
@@ -12555,7 +13502,7 @@
           if (wasWaiting)
             roomNote(data.inMatch
               ? "Você entrou na sala! A partida já está rolando — você entra na <b>próxima</b>, quando o host começar de novo."
-              : "Você entrou na sala! Aguarde o <b>host</b> tocar em Começar versus — a partida abre sozinha aqui.");
+              : "Você entrou na sala! <b>Aguardando o host começar… sem limite de tempo</b> — a partida abre sozinha aqui.");
         } else if (data.t === "full"){
           if (data.to && data.to !== ROOM.myId) return;
           resetRoomState();
@@ -12609,7 +13556,10 @@
             }
           });
           if (!cleanArena) return;
+          if (typeof data.match.fillBots === "boolean")
+            ROOM.fillBots = data.match.fillBots;
           ROOM.match = { players:cleanEntries, arena:cleanArena.id,
+            fillBots:ROOM.fillBots,
             diff:DIFFS[data.match.diff] ? data.match.diff : sel.diff,
             hostId:data.from,
             seed:finNum(data.match.seed, 0, 1e12)
@@ -12641,7 +13591,8 @@
           return;
         }
         if (ROOM.connecting){
-          roomNote("Ainda <b>acordando o servidor</b>… espera ele responder ou toque em <b>Usar conexão direta</b>.");
+          if (ROOM.localHostStarting) hostWaitingNote();
+          else roomNote("Ainda <b>acordando o servidor</b>… espera ele responder ou toque em <b>Usar conexão direta</b>.");
           showRoomPanel(true);
           return;
         }
@@ -12667,11 +13618,19 @@
             if (gameVisible()) scorePop("só o host recomeça!", true);
             return;
           }
-          roomNote("Começando a partida no <b>servidor dedicado</b>…");
+          if (!ROOM.fillBots && ROOM.players.length < 2){
+            roomNote('Sem bots precisa de pelo menos <span class="red">1 amigo</span> na sala: manda o <b>link/código</b> e aguarda ele entrar — ou liga o <b>Completar com bots</b>.');
+            showRoomPanel(true);
+            return;
+          }
+          roomNote(ROOM.fillBots
+            ? "Começando a partida…"
+            : "Começando <b>só entre amigos</b> (" +
+              ROOM.players.length + " jogadores, sem bots)…");
           /* tela cheia já no toque do host: quando o servidor
              responder "started", o gesto já pode ter vencido */
           tryEnterFullscreen(true, true);
-          srvSend({ type:"start" });
+          srvSend({ type:"start", fillBots:ROOM.fillBots });
           return;
         }
         if (ROOM.code && !ROOM.isHost){
@@ -12692,11 +13651,13 @@
           }
         }
         if (entries.length < 2){
-          roomNote('Pra jogar o versus precisa de pelo menos <span class="red">2 jogadores</span>: chame alguém pra sala pelo código ou ligue o <b>Completar com bots</b>.');
+          roomNote(ROOM.code
+            ? 'Sem bots precisa de pelo menos <span class="red">1 amigo</span> na sala: manda o <b>link/código</b> e aguarda ele entrar — ou liga o <b>Completar com bots</b>.'
+            : 'Pra jogar <b>só com amigos</b>, toca em <b>Criar sala</b> e manda o link/código — ou liga o <b>Completar com bots</b> pra treinar contra bots.');
           showRoomPanel(true);
           return;
         }
-        ROOM.match = { players:entries,
+        ROOM.match = { players:entries, fillBots:ROOM.fillBots,
                        arena:(versusNextIdx != null ? ARENAS[versusNextIdx] : sel.arena).id,
                        diff:sel.diff, hostId:ROOM.myId,
                        seed:Math.floor(Math.random() * 1e9) };
@@ -12748,9 +13709,34 @@
           localStoreSet(LOCAL_PORT_KEY, String(detectedLocalAddr.port));
           setNetMode("local", true);
           updateScanBtn(detectedLocalAddr.addr);
-          roomNote("Servidor local detectado em <b>" +
-            escapeHtml(detectedLocalAddr.addr) +
-            "</b> — cria a sala ou entra com o código da turma.");
+          /* link do anfitrião já entra no lobby dele, sem
+             tocar em nada; sem código no link, pergunta a
+             sala aberta e só então pede o código */
+          var m = /[?&#](?:sala|codigo|code)=([A-Za-z0-9]{4})/.exec(
+            (window.location.search || "") +
+            (window.location.hash || ""));
+          if (m){
+            $("joinCode").value = m[1].toUpperCase();
+            roomNote("Entrando na sala do <b>anfitrião local</b>…");
+            joinRoom();
+          } else {
+            roomNote("Você abriu pelo <b>anfitrião local</b> em <b>" +
+              escapeHtml(detectedLocalAddr.addr) + "</b> — entrando…");
+            probeLocalRoom(detectedLocalAddr.addr)
+              .then(function(foundCode){
+                if (netMode !== "local" || ROOM.code ||
+                    ROOM.connecting || ROOM.localHost) return;
+                if (foundCode){
+                  $("joinCode").value = foundCode;
+                  joinRoom();
+                } else {
+                  roomNote("Você abriu pelo <b>anfitrião local</b> " +
+                    "em <b>" + escapeHtml(detectedLocalAddr.addr) +
+                    "</b> — digita o <b>código</b> da tela dele e " +
+                    "toca <b>Entrar</b>.");
+                }
+              });
+          }
         } else {
           setNetMode("internet", true);
         }
@@ -12759,16 +13745,127 @@
       $("joinRoomBtn").addEventListener("click", joinRoom);
       $("leaveRoomBtn").addEventListener("click", function(){ leaveRoom(false); });
       $("fillBotsBtn").addEventListener("click", function(){
-        if (ROOM.viaServer){
-          roomNote("No servidor, os bots sempre completam.");
+        ensureAudio();
+        if (ROOM.code && !ROOM.isHost){
+          roomNote("Quem criou a sala escolhe: bots " +
+            (ROOM.fillBots ? "<b>completam</b> as vagas."
+                           : "<b>não entram</b> — só amigos."));
+          return;
+        }
+        if (ROOM.viaServer && ROOM.phase === "playing" &&
+            G && G.versus && !G.over){
+          roomNote("A partida já começou — muda os bots no <b>lobby</b>, antes da próxima.");
           return;
         }
         ROOM.fillBots = !ROOM.fillBots;
+        /* escolha do anfitrião vale pra sala inteira: servidor
+           (online/local) recebe na hora; no direto, o roster
+           avisa os convidados e a lista deles reflete */
+        if (ROOM.viaServer && ROOM.isHost)
+          srvSend({ type:"setFillBots", fillBots:ROOM.fillBots });
+        else if (ROOM.code && ROOM.isHost)
+          broadcastRoster();
         renderRoom();
         updateSummary();
+        /* sem sala, lista + botão já mostram a escolha (nota
+           nova empurraria o Começar pra fora da tela no celular) */
+        if (ROOM.code)
+          roomNote(ROOM.fillBots
+            ? "Bots <b>completam</b> a sala até " + MAX_PLAYERS + "."
+            : "<b>Só amigos</b> — nenhum bot entra. Começa com quem estiver na sala.");
       });
       $("joinCode").addEventListener("keydown", function(ev){
         if (ev.key === "Enter") joinRoom();
+      });
+      /* ---------- V3.5: código online entra sozinho ----------
+         No Internet (servidor, fora da rede local), completou
+         as 4 letras digitando — ou colou o código/link — já
+         procura a sala e entra, sem tocar Entrar. Debounce
+         curto pra dar tempo de corrigir a última letra; mesmo
+         código não dispara duas vezes; errou, é só corrigir
+         que procura de novo. No Local nada muda: código só
+         entra no Entrar (ou na procura do anfitrião). */
+      var autoJoinTimer = null;
+      var autoJoinTried = "";  // código já tentado sem sair do campo
+      function cancelAutoJoin(){
+        if (autoJoinTimer){
+          clearTimeout(autoJoinTimer);
+          autoJoinTimer = null;
+        }
+      }
+      function autoJoinBlocked(code){
+        if (netMode !== "internet") return true;
+        if (ROOM.localHost) return true;
+        if (ROOM.code === code) return true;  // já tentando/dentro dela
+        if (ROOM.code && !ROOM.waiting) return true;  // já numa sala
+        return false;
+      }
+      function scheduleAutoJoin(code){
+        cancelAutoJoin();
+        if (autoJoinTried === code) return;
+        if (autoJoinBlocked(code)) return;
+        roomNote('Procurando sala <span class="red">' +
+          escapeHtml(code) + '</span>…');
+        autoJoinTimer = setTimeout(function(){
+          autoJoinTimer = null;
+          var now = $("joinCode").value.trim().toUpperCase();
+          if (now !== code || autoJoinTried === code) return;
+          if (autoJoinBlocked(code)) return;
+          autoJoinTried = code;
+          roomNote('Entrando na sala <span class="red">' +
+            escapeHtml(code) + '</span>…');
+          joinRoom(true);
+        }, 350);
+      }
+      function onJoinCodeInput(){
+        var field = $("joinCode");
+        var clean = field.value.toUpperCase()
+          .replace(/[^A-Z0-9]/g, "").slice(0, 4);
+        if (field.value !== clean){
+          var pos = field.selectionStart;
+          field.value = clean;
+          try{ field.setSelectionRange(pos, pos); }catch(e){}
+        }
+        if (clean.length < 4){
+          var hadPending = !!autoJoinTimer;
+          cancelAutoJoin();
+          if (hadPending) roomNote("");
+          /* saiu do código tentado: corrigir libera nova procura */
+          if (autoJoinTried && clean !== autoJoinTried)
+            autoJoinTried = "";
+          return;
+        }
+        scheduleAutoJoin(clean);
+      }
+      $("joinCode").addEventListener("input", onJoinCodeInput);
+      /* colar o código ou o link da sala também entra sozinho:
+         o campo só aceita 4 letras, então o link é lido aqui
+         antes de colar e o código sai dele */
+      $("joinCode").addEventListener("paste", function(ev){
+        var text = "";
+        try{
+          text = (ev.clipboardData || window.clipboardData)
+            .getData("text") || "";
+        }catch(e){}
+        if (!text) return;
+        var m = /[?&#](?:sala|codigo|code)=([A-Za-z0-9]{4})/i
+          .exec(text);
+        if (!m && text.length <= 40)
+          m = /\b([A-Za-z0-9]{4})\b/.exec(text);
+        var code = m ? m[1].toUpperCase()
+          : text.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (!validRoomCode(code)){
+          if (text.length > 40){
+            ev.preventDefault();
+            roomNote('Não achei o código nesse link — cola o ' +
+              '<b>código de 4 letras</b> ou o <b>link da sala</b>.');
+          }
+          return;  // colagem comum segue como era
+        }
+        ev.preventDefault();
+        $("joinCode").value = code;
+        autoJoinTried = "";  // colar é pedido novo, mesmo código vale
+        onJoinCodeInput();
       });
       $("retryNetBtn").addEventListener("click", retryNet);
       $("directNetBtn").addEventListener("click", function(){
@@ -12884,6 +13981,7 @@
         if (ROOM.ws){ try{ ROOM.ws.close(); }catch(e){} }
         if (ROOM.code && !ROOM.viaServer)
           channelSend({ t:"bye", host:ROOM.isHost });
+        if (ROOM.localHost) stopLocalHostBridge();
       });
       renderRoom();
       /* convite por link: ?sala=ABCD ou #sala=ABCD já abre a sala
@@ -12895,8 +13993,13 @@
           if (!m) return;
           var code = m[1].toUpperCase();
           $("joinCode").value = code;
-          roomNote('Convite recebido! O código <span class="red">' + escapeHtml(code) +
-            '</span> já está preenchido — digite seu nome e toque em <b>Entrar com código</b>.');
+          if (detectedLocalAddr && (ROOM.connecting || ROOM.code)){
+            roomNote('Entrando na sala do <b>anfitrião local</b> ' +
+              '<span class="red">' + escapeHtml(code) + '</span>…');
+          } else {
+            roomNote('Convite recebido! O código <span class="red">' + escapeHtml(code) +
+              '</span> já está preenchido — digite seu nome e toque em <b>Entrar</b>.');
+          }
           /* cai direto na seção multiplayer, depois da tela de
              carregamento sair da frente */
           var tries = 0;
@@ -12906,7 +14009,8 @@
               return;
             }
             openMultiplayer();
-            setTimeout(function(){ $("playerName").focus({ preventScroll:true }); }, 450);
+            if (!ROOM.connecting && !ROOM.code)
+              setTimeout(function(){ $("playerName").focus({ preventScroll:true }); }, 450);
           })();
         }catch(e){}
       })();
@@ -16360,9 +17464,27 @@
         renderVersusBoard();
         updateHud();
       }
-      /* amigo caiu/saiu no meio: bot assume o personagem dele */
+      /* amigo caiu/saiu no meio: bot assume o personagem dele
+         — mas com Completar com bots desligado, nenhum bot
+         entra: o personagem sai da partida junto */
       function botTakeover(id, oldName){
         if (!G || !G.versus) return;
+        if (!ROOM.fillBots){
+          var goneR = rivalById(id);
+          var goneName = String(oldName ||
+            (G.board && G.board[id] && G.board[id].name) ||
+            (goneR && goneR.name) || "Um amigo")
+            .replace(/ \(bot\)$/, "");
+          if (goneR){
+            removeRival(goneR);
+            G.rivals = G.rivals.filter(function(r){ return r.id !== id; });
+          }
+          if (G.board) delete G.board[id];
+          delete AUTH[id];
+          showMatchBanner(escapeHtml(goneName) + " saiu da partida", 2400);
+          renderVersusBoard();
+          return;
+        }
         var r = rivalById(id);
         var boardRow = G.board && G.board[id];
         var baseName = oldName || (boardRow && boardRow.name) ||

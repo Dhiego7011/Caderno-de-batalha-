@@ -16,7 +16,7 @@ conferir se o servidor está no ar.
 |---|---|---|
 | `create` | `name`, `skin` | Cria sala, gera código de 4 letras. Quem cria é o host. |
 | `join` | `code`, `name`, `skin` | Entra numa sala pelo código. Se a partida já roda com bots, assume o lugar de um bot. |
-| `start` | — | Host inicia a partida. Bots completam até 8 jogadores. |
+| `start` | — | Host inicia a partida. Bots completam até 8 jogadores. Sala: máx. 8 pessoas (local e online); lobby local nunca expira aguardando. |
 | `state` | `x,y,z,yaw,pitch,crouch,weapon,skin` | Posição/rotação do jogador (enviar ~10–20x/s). |
 | `shoot` | `weapon`, `targetId`, `zone` (`head`/`torso`/`limb`), `pellets` (escopeta) | Avisa o tiro e quem acertou. Servidor confere cadência e distância e aplica o dano oficial. Sem `targetId` = tiro no vazio (só efeito). |
 | `throw` | `kind` (`grenade`/`flash`), `vx,vy,vz` | Arremessa granada ou bomba de luz. 2 de cada por vida. Servidor simula o voo e a explosão. |
@@ -154,3 +154,8 @@ Regras:
 - A URI de redirecionamento cadastrada no Google Cloud
   (`/auth/google/callback`) **não é usada** neste fluxo (é o fluxo de
   idToken, sem segredo); pode ficar cadastrada sem problema.
+
+## Bots opcionais (só contra amigos)
+- `create`/`start` aceitam `fillBots` (alias `completarBots`/`bots`): `false`/ausente (padrão) = só humanos, sem bots; só `true` explícito do host = bots completam até 8.
+- Host pode trocar no lobby: `{type:"bots", fillBots:false}` (aliases `fillBots`/`config`); servidor responde `room` com `fillBots`.
+- Sem bots, quem cai não é substituído por bot e a revanche continua só com humanos.

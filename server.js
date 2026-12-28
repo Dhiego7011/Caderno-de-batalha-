@@ -19,11 +19,25 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.6.0'; // LAN: 0.0.0.0:8080, serve o jogo em / e mostra IPs no log
+const SERVER_VERSION = '1.7.0'; // lobby local aguardando sem expirar
+// Máximo de 8 jogadores por sala, local e online. O "sem limite" do
+// local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
+// NUNCA expira — fica aguardando jogadores até o host começar ou sair.
+// No ONLINE (Render) o lobby esquecido expira em 30 min (anti-DoS).
+// Detecção: CADERNO_LOCAL=1 força local, =0 força online; sem a
+// variável, ambiente do Render ou DATABASE_URL = online, senão local.
+const LOCAL_MODE = process.env.CADERNO_LOCAL === '1' ? true
+  : process.env.CADERNO_LOCAL === '0' ? false
+  : !(process.env.RENDER || process.env.RENDER_SERVICE_ID ||
+      process.env.RENDER_EXTERNAL_URL || process.env.DATABASE_URL);
 const JOGO_HTML = path.join(__dirname, 'jogo.html'); // jogo servido em GET / (amigo abre http://IP:8080)
 
 // ---------- Constantes do jogo (iguais ao jogo atual) ----------
-const MAX_PLAYERS = 8;
+const MAX_PLAYERS = 8;         // teto de humanos/sala (local e online)
+const BOT_FILL_TARGET = 8;     // bots completam até 8 se há poucos
+// Expiração do lobby esquecido: só online. Local aguarda sem limite
+// de tempo. LOBBY_EXPIRA_MS existe pra teste encurtar o prazo online.
+const LOBBY_EXPIRA_MS = Math.max(1, +process.env.LOBBY_EXPIRA_MS || 30 * 60 * 1000);
 const GOAL_KILLS = 20;
 const MATCH_SECONDS = 10 * 60;
 const REMATCH_SECONDS = 5;
@@ -86,11 +100,19 @@ function sanitizeSkin(raw) {
   return SKINS.includes(s) ? s : 'aluno';
 }
 
-// Cantos + bordas: pontos de respawn longe uns dos outros.
+// Pontos de surgimento: cantos/bordas clássicos + grade espalhada pelo
+// mapa, pra ninguém nascer
+// em cima do outro. pickSpawn escolhe o ponto mais longe dos vivos.
 const SPAWNS = [
   { x: -26, z: -26 }, { x: 26, z: -26 }, { x: -26, z: 26 }, { x: 26, z: 26 },
   { x: 0, z: -27 }, { x: 0, z: 27 }, { x: -27, z: 0 }, { x: 27, z: 0 },
 ];
+for (const gx of [-21, -14, -7, 0, 7, 14, 21]) {
+  for (const gz of [-21, -14, -7, 0, 7, 14, 21]) {
+    if (gx === 0 && gz === 0) continue; // centro livre
+    SPAWNS.push({ x: gx, z: gz });
+  }
+}
 
 // Pontos de "cobertura" genéricos que os bots usam para se esconder.
 // (Posições aproximadas de obstáculos; servem para os 4 mapas.)
@@ -619,6 +641,7 @@ const httpServer = http.createServer((req, res) => {
       ok: true, jogo: 'Caderno de Batalha', salas: rooms.size,
       salvamento: saveMode, loginGoogle: true,
       versao: SERVER_VERSION, carregarPost: true, jogoServido: fs.existsSync(JOGO_HTML),
+      local: LOCAL_MODE, limiteJogadores: MAX_PLAYERS, lobbyExpira: !LOCAL_MODE,
     });
   }
 
@@ -896,9 +919,10 @@ function broadcast(room, msg) {
   for (const p of room.players.values()) wsSend(p.ws, data);
 }
 
+function parseFillBots(msg, fallback=false){ for(const k of ['fillBots','completarBots','bots']) if(typeof msg?.[k]==='boolean') return msg[k]; return fallback; }
 function roomState(room) {
   return {
-    type: 'room', code: room.code, hostId: room.hostId,
+    type: 'room', code: room.code, hostId: room.hostId, fillBots: room.fillBots===true, completarBots: room.fillBots===true,
     phase: room.phase, map: MAPS[room.mapIdx],
     players: [...room.players.values()].map(publicPlayer),
   };
@@ -925,7 +949,7 @@ function fillWithBots(room) {
   const skinsLivres = BOT_SKINS
     .filter(s => ![...room.players.values()].some(p => p.skin === s))
     .sort(() => Math.random() - 0.5);
-  while (room.players.size < MAX_PLAYERS) {
+  while (room.players.size < BOT_FILL_TARGET) {
     const used = new Set([...room.players.values()].map(p => p.name));
     // Nome de bot livre, com busca LIMITADA: se um humano entrar com
     // nome igual ao de bot (ex.: "Bia (bot)"), os 7 nomes podem acabar
@@ -951,22 +975,24 @@ function fillWithBots(room) {
 }
 
 function startMatch(room) {
-  fillWithBots(room);
+  if(room.fillBots!==true){ for(const [id,p] of room.players) if(p.bot) room.players.delete(id); } else fillWithBots(room);
   // Granada da partida anterior NÃO atravessa pra revanche: sem isto,
   // o projétil congelava no fim e explodia no spawn da partida nova.
   room.projectiles.clear();
   room.phase = 'playing';
   room.endsAt = Date.now() + MATCH_SECONDS * 1000;
-  let idx = 0;
+  // Nasce espalhado: marca todos mortos e posiciona um a um no ponto
+  // mais longe de quem já nasceu.
+  for (const p of room.players.values()) p.alive = false;
   for (const p of room.players.values()) {
-    const s = SPAWNS[idx % SPAWNS.length]; idx++;
+    const s = pickSpawn(room, p);
     p.x = s.x; p.z = s.z; p.y = 0;
     p.hp = 100; p.alive = true; p.kills = 0; p.deaths = 0;
     p.grenades = 2; p.flashes = 2; p.blindUntil = 0;
     p.lastStateAt = Date.now(); p.lastShotAt = 0; p.lastDamageAt = 0;
   }
   broadcast(room, {
-    type: 'started', map: MAPS[room.mapIdx], goal: GOAL_KILLS,
+    type: 'started', map: MAPS[room.mapIdx], goal: GOAL_KILLS, fillBots: room.fillBots===true, completarBots: room.fillBots===true,
     seconds: MATCH_SECONDS, players: [...room.players.values()].map(publicPlayer),
   });
   broadcast(room, roomState(room));
@@ -1084,9 +1110,10 @@ function moveToward(p, dest, speed, dt) {
 setInterval(() => {
   const now = Date.now();
   for (const room of rooms.values()) {
-    // Lobby esquecido (host sumiu sem fechar a conexão) não segura
-    // sala pra sempre: 30 min sem começar e a sala é desfeita.
-    if (room.phase === 'lobby' && now - (room.createdAt || now) > 30 * 60 * 1000) {
+    // Lobby esquecido ONLINE expira (30 min). No LOCAL nunca expira:
+    // fica aguardando jogadores até o host começar ou sair.
+    if (!LOCAL_MODE && room.phase === 'lobby' &&
+        now - (room.createdAt || now) > LOBBY_EXPIRA_MS) {
       for (const p of room.players.values()) {
         if (p.ws) { try { p.ws.close(1001, 'Sala expirada por inatividade.'); } catch {} }
       }
@@ -1228,12 +1255,12 @@ wss.on('connection', (ws, req) => {
         }
         me = newPlayer(ws, msg.name, msg.skin || msg.personagem);
         room = {
-          code: makeCode(), hostId: me.id, phase: 'lobby', createdAt: now,
+          code: makeCode(), hostId: me.id, phase: 'lobby', createdAt: now, fillBots: parseFillBots(msg,false),
           mapIdx: 0, endsAt: 0, rematchAt: 0,
           players: new Map([[me.id, me]]), projectiles: new Set(),
         };
         rooms.set(room.code, room);
-        send(me, { type: 'welcome', id: me.id, code: room.code });
+        send(me, { type: 'welcome', id: me.id, code: room.code, fillBots: room.fillBots===true, completarBots: room.fillBots===true });
         broadcast(room, roomState(room));
         break;
       }
@@ -1278,18 +1305,23 @@ wss.on('connection', (ws, req) => {
         const player = newPlayer(ws, msg.name, msg.skin || msg.personagem);
         room = target;
         me = player;
-        // Se a partida já está rolando com bots, o amigo assume o lugar de um bot.
-        if (room.players.size >= MAX_PLAYERS) {
-          const bot = [...room.players.values()].find(p => p.bot);
-          if (bot) room.players.delete(bot.id);
-        }
         const s = pickSpawn(room, me);
         me.x = s.x; me.z = s.z;
         room.players.set(me.id, me);
-        send(me, { type: 'welcome', id: me.id, code: room.code });
+        // Bots só completam até 8: entrou humano, um bot sai pra cada
+        // um (total da partida continua no máximo 8).
+        if (room.phase === 'playing' && room.fillBots===true) {
+          const totalHumans = [...room.players.values()].filter(p => !p.bot).length;
+          while (room.players.size > Math.max(BOT_FILL_TARGET, totalHumans)) {
+            const bot = [...room.players.values()].find(p => p.bot);
+            if (!bot) break;
+            room.players.delete(bot.id);
+          }
+        }
+        send(me, { type: 'welcome', id: me.id, code: room.code, fillBots: room.fillBots===true, completarBots: room.fillBots===true });
         if (room.phase === 'playing') {
           send(me, {
-            type: 'started', map: MAPS[room.mapIdx], goal: GOAL_KILLS,
+            type: 'started', map: MAPS[room.mapIdx], goal: GOAL_KILLS, fillBots: room.fillBots===true, completarBots: room.fillBots===true,
             seconds: Math.max(0, Math.round((room.endsAt - now) / 1000)),
             players: [...room.players.values()].map(publicPlayer),
           });
@@ -1298,10 +1330,19 @@ wss.on('connection', (ws, req) => {
         break;
       }
 
+      case 'setFillBots': case 'bots': case 'fillBots': case 'config': {
+        if (!room || !me) return fail('Entre numa sala primeiro.');
+        if (room.hostId !== me.id) return fail('Só quem criou a sala pode mudar os bots.');
+        room.fillBots = parseFillBots(msg, room.fillBots===true);
+        if (room.fillBots===false) for (const [id,p] of room.players) if (p.bot) room.players.delete(id);
+        broadcast(room, roomState(room));
+        break;
+      }
       case 'start': {
         if (!room || !me) return fail('Entre numa sala primeiro.');
         if (room.hostId !== me.id) return fail('Só quem criou a sala pode começar.');
         if (room.phase === 'playing') return fail('A partida já começou.');
+        room.fillBots = parseFillBots(msg, room.fillBots===true);
         startMatch(room);
         break;
       }
@@ -1458,7 +1499,7 @@ wss.on('connection', (ws, req) => {
       return;
     }
     // Quem caiu durante a partida é substituído por um bot.
-    if (room.phase === 'playing') fillWithBots(room);
+    if (room.phase === 'playing' && room.fillBots===true) fillWithBots(room);
     // Host saiu: o próximo humano vira host, a partida NÃO cai.
     if (wasHost) room.hostId = humans[0].id;
     broadcast(room, { type: 'playerLeft', id: me.id, name: me.name });
@@ -1491,6 +1532,9 @@ function enderecosLAN() {
 
 httpServer.listen(PORT, HOST, () => {
   console.log('Caderno de Batalha — servidor v' + SERVER_VERSION + ' ouvindo em ' + HOST + ':' + PORT);
+  console.log(LOCAL_MODE
+    ? '  Modo LOCAL: até ' + MAX_PLAYERS + ' pessoas por sala; lobby aguardando sem expirar.'
+    : '  Modo ONLINE: até ' + MAX_PLAYERS + ' pessoas por sala.');
   console.log('  Neste aparelho:  http://localhost:' + PORT + '  (abre o jogo)');
   const ips = enderecosLAN();
   if (ips.length) {

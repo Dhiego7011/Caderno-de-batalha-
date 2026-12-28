@@ -2,7 +2,8 @@
 
 Servidor dedicado do jogo **Caderno de Batalha**, criado por **Diego Freitas**
 (feito com a Muse). Salas com código de 4 letras, até 8 pessoas
-(celular e PC), bots no servidor completando as vagas, dano/placar/timer
+(celular e PC), bots no servidor completando as vagas (no local, o lobby
+aguarda jogadores sem limite de tempo e nunca expira), dano/placar/timer
 autoritativos no servidor. Protocolo completo em [PROTOCOLO.md](PROTOCOLO.md).
 O servidor também repassa o **personagem/skin** de cada jogador
 (campo `skin` no criar/entrar/estado; inválido vira `aluno`) e veste os

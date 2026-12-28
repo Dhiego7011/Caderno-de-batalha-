@@ -7,7 +7,8 @@ carrega e **reconhece o servidor sozinho** — ninguém digita IP no jogo.
 Funciona no PC (Windows/Linux/Mac) ou num celular Android com Termux.
 
 > O servidor local é o mesmo do online (salas de 4 letras, até 8 pessoas,
-> bots completando). Salvamento na nuvem/login Google continuam no servidor
+> bots completando). No local, o lobby fica **aguardando jogadores sem
+> limite de tempo** — nunca expira; só fecha quando o host começa ou sai. Salvamento na nuvem/login Google continuam no servidor
 > online; no local, o progresso fica salvo no aparelho de cada um.
 
 ## Opção 1 — PC (Windows)
@@ -70,7 +71,7 @@ O servidor sobe na porta **8080** e mostra os IPs da rede no terminal.
 
 Abra no navegador de qualquer aparelho da rede:
 `http://IP-DO-SERVIDOR:8080/health` — deve responder algo como
-`{"ok":true,"jogo":"Caderno de Batalha","salas":0,...,"versao":"1.6.0"}`.
+`{"ok":true,"jogo":"Caderno de Batalha","salas":0,...,"versao":"1.7.0"}`.
 
 ## Problemas comuns
 

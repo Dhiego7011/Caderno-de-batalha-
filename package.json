@@ -18,8 +18,9 @@
     "test:edge": "node test/teste-edge-cases.js",
     "test:ciclo1": "node test/teste-ciclo1.js",
     "test:ciclo2": "node test/teste-ciclo2.js",
-    "local": "node server.js"
+    "local": "node server.js",
+    "test:local-lobby": "node test/teste-local-lobby.js"
   },
   "type": "commonjs",
-  "version": "1.6.0"
+  "version": "1.7.0"
 }
