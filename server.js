@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.7.0'; // lobby local aguardando sem expirar
+const SERVER_VERSION = '1.8.0'; // reconexão: vaga guardada por 2 min
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -61,6 +61,14 @@ const MAX_ROOMS = Math.max(1, +process.env.MAX_ROOMS || 100);
 const MAX_WS_CONNECTIONS = Math.max(1, +process.env.MAX_WS_CONNECTIONS || 500);
 const WS_MAX_MSGS_PER_SECOND = 120;
 const WS_MAX_BUFFERED_BYTES = 1024 * 1024; // cliente lento demais: corta
+// Reconexão (amigo cai no meio da partida): a vaga fica guardada por
+// 2 min — mesmo id/placar ao voltar com código+nome+token do welcome.
+// Heartbeat tolerante com celular: ping a cada 20s, só derruba sem
+// NENHUM sinal (pong ou mensagem) por 90s (troca de rede/background).
+// Env encurta os prazos só pra teste automatizado.
+const RECONNECT_GRACE_MS = Math.max(1, +process.env.RECONNECT_GRACE_MS || 2 * 60 * 1000);
+const HEARTBEAT_MS = Math.max(1, +process.env.HEARTBEAT_MS || 20000);
+const HEARTBEAT_TIMEOUT_MS = Math.max(1, +process.env.HEARTBEAT_TIMEOUT_MS || 90000);
 
 // Dano por zona: cabeça / tronco / membros. minInterval = cadência máxima.
 const WEAPONS = {
@@ -657,6 +665,7 @@ const httpServer = http.createServer((req, res) => {
       salvamento: saveMode, loginGoogle: true,
       versao: SERVER_VERSION, carregarPost: true, jogoServido: fs.existsSync(JOGO_HTML),
       local: LOCAL_MODE, limiteJogadores: MAX_PLAYERS, lobbyExpira: !LOCAL_MODE,
+      reconexaoSegundos: Math.round(RECONNECT_GRACE_MS / 1000),
     });
   }
 
@@ -881,6 +890,10 @@ function newPlayer(ws, name, skin) {
     // estado dos bots
     coverTarget: null, nextThinkAt: 0, blindUntil: 0,
     color: BOT_COLORS[Math.floor(Math.random() * BOT_COLORS.length)],
+    // Reconexão: token privado (só no welcome do dono, nunca no
+    // players[]) + vaga guardada enquanto disconnectedAt > 0.
+    reconnectToken: ws ? 'rc_' + crypto.randomBytes(24).toString('base64url') : null,
+    connected: !!ws, disconnectedAt: 0, reconnectUntil: 0, wasAliveOnDrop: false,
   };
 }
 
@@ -921,6 +934,9 @@ function publicPlayer(p) {
     alive: p.alive,
     kills: p.kills, deaths: p.deaths,
     grenades: p.grenades, flashes: p.flashes,
+    connected: p.bot || p.connected === true,
+    disconnected: !p.bot && p.connected !== true,
+    reconnectUntil: (!p.bot && p.connected !== true) ? p.reconnectUntil : 0,
   };
 }
 
@@ -980,13 +996,80 @@ function roomState(room) {
   };
 }
 
+// Welcome privado: leva o token de reconexão (guardar no aparelho) e
+// o prazo da vaga. Nunca vai em broadcast/players[].
+function welcomeMsg(room, player, reconnected) {
+  return {
+    type: 'welcome', id: player.id, code: room.code,
+    hostId: room.hostId, phase: room.phase,
+    fillBots: room.fillBots===true, completarBots: room.fillBots===true,
+    ...mapFields(room),
+    reconnectToken: player.reconnectToken,
+    resumeToken: player.reconnectToken,
+    reconnectGraceMs: RECONNECT_GRACE_MS,
+    reconnectGraceSeconds: Math.round(RECONNECT_GRACE_MS / 1000),
+    reconnected: reconnected === true,
+  };
+}
+function startedMsg(room, now) {
+  return {
+    type: 'started', ...mapFields(room), goal: GOAL_KILLS,
+    fillBots: room.fillBots===true, completarBots: room.fillBots===true,
+    seconds: Math.max(0, Math.round((room.endsAt - now) / 1000)),
+    players: [...room.players.values()].map(publicPlayer),
+  };
+}
+function connectedHumans(room) {
+  return [...room.players.values()].filter(p => !p.bot && p.connected === true);
+}
+// Host cai/sai: próximo humano CONECTADO vira host na hora (partida
+// não espera a vaga). Sem ninguém conectado, host fica quem era até
+// alguém voltar/entrar ou a vaga expirar.
+function migrateHost(room) {
+  const host = room.players.get(room.hostId);
+  if (host && (host.bot || host.connected === true)) return;
+  const next = connectedHumans(room)[0];
+  if (next) room.hostId = next.id;
+}
+// Saída definitiva (vaga expirou ou 'leave' explícito): remove, bot
+// completa se ligado, host migra, sala sem humanos (nem vaga) some.
+function removePlayer(room, player, now) {
+  if (!room.players.delete(player.id)) return false;
+  const humans = [...room.players.values()].filter(p => !p.bot);
+  if (humans.length === 0) { rooms.delete(room.code); return true; }
+  if (room.phase === 'playing' && room.fillBots===true) fillWithBots(room);
+  migrateHost(room);
+  broadcast(room, { type: 'playerLeft', id: player.id, name: player.name });
+  broadcast(room, roomState(room));
+  return true;
+}
+// Queda de conexão: NÃO remove. Guarda a vaga por RECONNECT_GRACE_MS
+// (placar/id/nome intactos), sai de jogo (alive=false, ninguém acerta
+// nem bot mira), host migra já e os outros são avisados.
+function dropPlayer(room, player, now) {
+  player.connected = false;
+  player.ws = null;
+  player.wasAliveOnDrop = player.alive === true;
+  player.alive = false;
+  player.disconnectedAt = now;
+  player.reconnectUntil = now + RECONNECT_GRACE_MS;
+  migrateHost(room);
+  broadcast(room, {
+    type: 'playerDisconnected', id: player.id, name: player.name,
+    graceMs: RECONNECT_GRACE_MS,
+    graceSeconds: Math.round(RECONNECT_GRACE_MS / 1000),
+    reconnectUntil: player.reconnectUntil,
+  });
+  broadcast(room, roomState(room));
+}
+
 function pickSpawn(room, player) {
   // Canto mais longe dos adversários vivos.
   let best = SPAWNS[0], bestDist = -1;
   for (const s of SPAWNS) {
     let minD = Infinity;
     for (const p of room.players.values()) {
-      if (p === player || !p.alive) continue;
+      if (p === player || !p.alive || (!p.bot && p.connected !== true)) continue;
       minD = Math.min(minD, Math.hypot(p.x - s.x, p.z - s.z));
     }
     if (minD > bestDist) { bestDist = minD; best = s; }
@@ -1039,7 +1122,7 @@ function startMatch(room) {
   for (const p of room.players.values()) {
     const s = pickSpawn(room, p);
     p.x = s.x; p.z = s.z; p.y = 0;
-    p.hp = 100; p.alive = true; p.kills = 0; p.deaths = 0;
+    p.hp = 100; p.alive = p.bot || p.connected === true; p.kills = 0; p.deaths = 0;
     p.grenades = 2; p.flashes = 2; p.blindUntil = 0;
     p.lastStateAt = Date.now(); p.lastShotAt = 0; p.lastDamageAt = 0; p.lastReflectAt = 0;
   }
@@ -1070,6 +1153,7 @@ function endMatch(room, winner) {
 
 function applyDamage(room, attacker, victim, damage, weapon, zone, reflected) {
   if (!victim.alive || room.phase !== 'playing') return;
+  if (!victim.bot && victim.connected !== true) return; // vaga guardada: intocável
   if (!Number.isFinite(damage)) return; // dano NaN deixaria a vítima imortal
   victim.hp -= damage;
   victim.lastDamageAt = Date.now();
@@ -1150,7 +1234,7 @@ function botThink(room, bot, now) {
   // distância máxima de visão + chance de errar conforme a distância).
   let target = null, targetDist = Infinity;
   for (const p of room.players.values()) {
-    if (p === bot || !p.alive) continue;
+    if (p === bot || !p.alive || (!p.bot && p.connected !== true)) continue;
     const d = Math.hypot(p.x - bot.x, p.z - bot.z);
     if (d < targetDist) { targetDist = d; target = p; }
   }
@@ -1213,6 +1297,12 @@ function moveToward(p, dest, speed, dt) {
 setInterval(() => {
   const now = Date.now();
   for (const room of rooms.values()) {
+    // Vaga de reconexão vencida: aí sim o jogador sai de vez.
+    for (const p of [...room.players.values()]) {
+      if (!p.bot && p.connected !== true && p.reconnectUntil &&
+          now >= p.reconnectUntil) removePlayer(room, p, now);
+    }
+    if (!rooms.has(room.code)) continue;
     // Lobby esquecido ONLINE expira (30 min). No LOCAL nunca expira:
     // fica aguardando jogadores até o host começar ou sair.
     if (!LOCAL_MODE && room.phase === 'lobby' &&
@@ -1225,14 +1315,17 @@ setInterval(() => {
     }
     if (room.phase === 'ended' && room.rematchAt && now >= room.rematchAt) {
       room.rematchAt = 0;
-      if ([...room.players.values()].some(p => !p.bot)) startMatch(room);
-      else { rooms.delete(room.code); continue; }
+      if (connectedHumans(room).length) startMatch(room);
+      else if ([...room.players.values()].some(p => !p.bot)) {
+        room.rematchAt = now + 1000; // só vaga guardada: espera voltar
+      } else { rooms.delete(room.code); continue; }
     }
     if (room.phase !== 'playing') continue;
 
     if (now >= room.endsAt) { endMatch(room, null); continue; }
 
     for (const p of room.players.values()) {
+      if (!p.bot && p.connected !== true) continue; // caiu: congelado na vaga
       // Regeneração: 4s sem dano -> +20/s até 100.
       if (p.alive && p.hp < 100 && now - p.lastDamageAt > REGEN_DELAY_MS) {
         p.hp = Math.min(100, p.hp + REGEN_PER_SECOND / 10);
@@ -1269,7 +1362,7 @@ function explode(room, g, now) {
   broadcast(room, { type: 'explosion', kind: g.kind, x: g.x, y: Math.max(0, g.y), z: g.z, byId: g.ownerId });
   const owner = room.players.get(g.ownerId);
   for (const p of room.players.values()) {
-    if (!p.alive) continue;
+    if (!p.alive || (!p.bot && p.connected !== true)) continue;
     const d = Math.hypot(p.x - g.x, p.z - g.z);
     if (g.kind === 'grenade' && d < 7) {
       const damage = Math.round(100 * (1 - d / 7)); // perto elimina, longe machuca pouco
@@ -1320,11 +1413,12 @@ wss.on('connection', (ws, req) => {
   let msgCount = 0;
   let joinFails = 0;      // tentativas de código errado nesta conexão
   let joinLockedUntil = 0;
-  // Heartbeat: celular que some da rede sem fechar o socket segurava
-  // sala/host/vaga pra sempre. Sem pong em ~30 s, a conexão cai e a
-  // limpeza normal do 'close' roda.
+  // Heartbeat tolerante: celular em background/trocando de rede pode
+  // ficar sem responder um tempo. Só cai sem NENHUM sinal por
+  // HEARTBEAT_TIMEOUT_MS (90s); aí a vaga fica guardada por 2 min.
   ws.isAlive = true;
-  ws.on('pong', () => { ws.isAlive = true; });
+  ws.lastSeenAt = Date.now();
+  ws.on('pong', () => { ws.isAlive = true; ws.lastSeenAt = Date.now(); });
 
   // Erro num socket (ex.: mensagem acima do maxPayload) fecha só
   // aquela conexão; sem este ouvinte, o 'error' derruba o servidor.
@@ -1348,6 +1442,9 @@ wss.on('connection', (ws, req) => {
       return fail('Mensagem inválida.');
     }
     const now = Date.now();
+    ws.isAlive = true; ws.lastSeenAt = now;
+    // Socket antigo substituído numa reconexão não manda mais nada.
+    if (me && me.ws !== ws) return;
 
     try {
     switch (msg.type) {
@@ -1366,12 +1463,12 @@ wss.on('connection', (ws, req) => {
           players: new Map([[me.id, me]]), projectiles: new Set(),
         };
         rooms.set(room.code, room);
-        send(me, { type: 'welcome', id: me.id, code: room.code, fillBots: room.fillBots===true, completarBots: room.fillBots===true, ...mapFields(room) });
+        send(me, welcomeMsg(room, me, false));
         broadcast(room, roomState(room));
         break;
       }
 
-      case 'join': {
+      case 'join': case 'reconnect': case 'rejoin': case 'resume': {
         if (room) return fail('Você já está numa sala.');
         // Força-bruta no código de 4 letras: 10 erros e a conexão
         // espera 1 minuto (cresce a cada novo bloqueio). Jogador
@@ -1403,6 +1500,47 @@ wss.on('connection', (ws, req) => {
           joinFailsByIp.set(ip, rec);
           return fail('Sala não encontrada. Confira o código.');
         }
+        // Reconexão: mesmo código + token do welcome (nome confere
+        // com o guardado; token é a prova). Volta o MESMO jogador:
+        // id, placar, skin e vaga — mesmo com a sala 'cheia'.
+        const resumeToken = [msg.reconnectToken, msg.resumeToken, msg.token,
+          msg.reconnect, msg.resume].find(v => typeof v === 'string' && v);
+        if (resumeToken) {
+          const back = [...target.players.values()].find(p =>
+            !p.bot && p.reconnectToken === resumeToken);
+          if (!back) return fail('Sua vaga expirou. Entre de novo pelo código.');
+          const oldWs = back.ws;
+          room = target; me = back;
+          me.ws = ws; me.connected = true;
+          me.disconnectedAt = 0; me.reconnectUntil = 0;
+          const rawSkin = msg.skin || msg.personagem;
+          if (typeof rawSkin === 'string' && rawSkin.trim() !== '')
+            me.skin = sanitizeSkin(rawSkin);
+          if (oldWs && oldWs !== ws) { try { oldWs.close(1001, 'Reconectado em outra conexão.'); } catch {} }
+          migrateHost(room); // host caiu e ninguém assumiu: quem voltou assume
+          if (room.phase === 'playing') {
+            // Volta vivo num spawn seguro, placar mantido. Quem já
+            // estava morto na queda segue morto até o respawn.
+            if (me.wasAliveOnDrop || me.hp > 0) {
+              const s = pickSpawn(room, me);
+              me.x = s.x; me.z = s.z; me.y = 0;
+              me.hp = Math.max(1, me.hp || 100); me.alive = true;
+              me.lastStateAt = now; me.moveCredit = 4; me.yCredit = 2;
+            } else if (!me.respawnAt || me.respawnAt < now) {
+              me.respawnAt = now + RESPAWN_SECONDS * 1000;
+            }
+          } else {
+            me.alive = true;
+          }
+          send(me, welcomeMsg(room, me, true));
+          if (room.phase === 'playing' || room.phase === 'ended')
+            send(me, startedMsg(room, now));
+          broadcast(room, { type: 'playerReconnected', id: me.id, name: me.name });
+          broadcast(room, roomState(room));
+          break;
+        }
+        if (msg.type !== 'join')
+          return fail('Falta o token de reconexão. Entre de novo pelo código.');
         const humans = [...target.players.values()].filter(p => !p.bot);
         if (humans.length >= MAX_PLAYERS) return fail('Sala cheia (8 pessoas).');
         // Monta o jogador ANTES de marcar a sala como minha: se algo
@@ -1424,13 +1562,10 @@ wss.on('connection', (ws, req) => {
             room.players.delete(bot.id);
           }
         }
-        send(me, { type: 'welcome', id: me.id, code: room.code, fillBots: room.fillBots===true, completarBots: room.fillBots===true, ...mapFields(room) });
-        if (room.phase === 'playing') {
-          send(me, {
-            type: 'started', ...mapFields(room), goal: GOAL_KILLS, fillBots: room.fillBots===true, completarBots: room.fillBots===true,
-            seconds: Math.max(0, Math.round((room.endsAt - now) / 1000)),
-            players: [...room.players.values()].map(publicPlayer),
-          });
+        migrateHost(room); // host caiu e vaga espera: quem entrou assume
+        send(me, welcomeMsg(room, me, false));
+        if (room.phase === 'playing' || room.phase === 'ended') {
+          send(me, startedMsg(room, now));
         }
         broadcast(room, roomState(room));
         break;
@@ -1530,7 +1665,7 @@ wss.on('connection', (ws, req) => {
         const victim = room.players.get(msg.targetId);
         let validHit = false;
         let dist = Infinity;
-        if (victim && victim !== me && victim.alive) {
+        if (victim && victim !== me && victim.alive && (victim.bot || victim.connected === true)) {
           dist = Math.hypot(victim.x - me.x, victim.z - me.z);
           // Cone de mira: o alvo precisa estar mais ou menos pra onde
           // o jogador está olhando (yaw do state). Sem isto, script
@@ -1589,6 +1724,16 @@ wss.on('connection', (ws, req) => {
         break;
       }
 
+      case 'leave': case 'quit': case 'sair': {
+        // Saída explícita (botão sair): sem guardar vaga.
+        if (room && me && me.ws === ws) {
+          const r = room, p = me;
+          room = null; me = null;
+          removePlayer(r, p, now);
+        }
+        break;
+      }
+
       case 'ping': {
         // Só ecoa número/texto curto: ecoar o objeto cru permitia um
         // t aninhado milhares de níveis estourar a pilha do
@@ -1614,29 +1759,25 @@ wss.on('connection', (ws, req) => {
     const left = (wsPerIp.get(ip) || 1) - 1;
     if (left <= 0) wsPerIp.delete(ip); else wsPerIp.set(ip, left);
     if (!room || !me) return;
-    const wasHost = room.hostId === me.id;
-    room.players.delete(me.id);
-    const humans = [...room.players.values()].filter(p => !p.bot);
-    if (humans.length === 0) {
-      rooms.delete(room.code); // sala vazia some (bots não seguram sala)
-      return;
-    }
-    // Quem caiu durante a partida é substituído por um bot.
-    if (room.phase === 'playing' && room.fillBots===true) fillWithBots(room);
-    // Host saiu: o próximo humano vira host, a partida NÃO cai.
-    if (wasHost) room.hostId = humans[0].id;
-    broadcast(room, { type: 'playerLeft', id: me.id, name: me.name });
-    broadcast(room, roomState(room));
+    if (me.ws !== ws) return; // socket velho de uma reconexão
+    // Queda ≠ saída: guarda a vaga por 2 min (placar intacto, sem
+    // bot ocupando). Só 'leave' explícito ou vaga vencida remove.
+    dropPlayer(room, me, Date.now());
   });
 });
 
 const heartbeatTimer = setInterval(() => {
+  const now = Date.now();
   for (const ws of wss.clients) {
-    if (ws.isAlive === false) { ws.terminate(); continue; }
+    // Tolerante com celular: só derruba sem nenhum sinal (pong ou
+    // mensagem) por HEARTBEAT_TIMEOUT_MS. A vaga segue guardada.
+    if (now - (ws.lastSeenAt || now) > HEARTBEAT_TIMEOUT_MS) {
+      ws.terminate(); continue;
+    }
     ws.isAlive = false;
     try { ws.ping(); } catch { /* socket fechando */ }
   }
-}, 15000);
+}, HEARTBEAT_MS);
 heartbeatTimer.unref();
 
 // Pedido HTTP que nunca termina (slowloris) não segura socket pra sempre.

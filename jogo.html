@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V4.7";
+      window.CADERNO_VERSION = "V4.8";
     </script>
     <style>
       :root{
@@ -325,6 +325,9 @@
       .roster .tag{margin-left:auto;font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);white-space:nowrap}
       .roster .ping{font-size:.74rem;font-weight:800;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums}
       .roster .ping.bad{color:var(--red)}
+      /* V4.8: amigo caiu, vaga guardada reconectando */
+      .roster li.away{opacity:.62;border-style:dashed}
+      .roster .tag.away{color:var(--red)}
       .roster li{min-height:40px}
       .room-panel .retry-net{background:#fff;border-color:var(--red);color:var(--red)}
       .versus-board .ping{color:var(--green);font-size:.72rem;font-variant-numeric:tabular-nums}
@@ -3251,7 +3254,7 @@
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46 q16-3 22-17" stroke-dasharray="1 4.5"/><path d="M30 29 L42 10" stroke-width="3.2"/><path d="M42 10 q6.5 2 4.8 8.2 q-1.5 5.4-7.6 4.4" stroke="#d63a2f" stroke-width="3.2"/><circle cx="8" cy="46" r="3" fill="#173a7d" stroke="none"/><path d="M12 14 l1.6 3.6 3.9.5 -2.9 2.7 .8 3.8 -3.4-1.9 -3.4 2 .7-3.9 -2.9-2.6 3.9-.5 Z" fill="#ffd93b"/></g></svg>
               <h3>Gancho pra todo lado!</h3>
               <p>Mire pra <b>qualquer direção</b> — alto, lado ou chão — e voe até lá. Acertou um <b>bot</b>? Ele é <b>puxado pra perto de você</b>, atordoado. Vem cá!</p>
-              <span class="how-small">PC: E lança o gancho (botão do meio do mouse também), recarga de 1s • C ou V agacha (mira firme)</span>
+              <span class="how-small">PC: E lança o gancho (botão do meio do mouse também), recarga de 1s • C, V ou Ctrl agacha (mira firme) — cuidado: Ctrl+W fecha a aba, prefere o V</span>
             </article>
 
             <article class="how-card">
@@ -3991,7 +3994,19 @@
            varredura rápida sem achar anfitrião) e a sala nascer
            no loopback — o lobby já mostra Aguardando jogadores.
            localLink é a base http://IP:8080 pros amigos. */
-        localHost:false, localHostStarting:false, localLink:""
+        localHost:false, localHostStarting:false, localLink:"",
+        /* V4.8 reconexão: reconnectToken é a prova da minha vaga
+           (vem no welcome, só pra mim); graceMs é quanto o
+           servidor guarda a vaga; reconnecting marca a volta
+           automática em andamento (sem sair do lobby/partida);
+           srvUrl é o endereço pra voltar (online ou local);
+           away guarda quem caiu e até quando a vaga dele vale */
+        reconnectToken:null, graceMs:120000, reconnecting:false,
+        srvUrl:"", away:{},
+        /* V4.8 direto: token do convidado pro host guardar a
+           vaga; guestTokens/awayTimers são do host */
+        directToken:null, guestTokens:{}, awayTimers:{},
+        claimedHost:false
       };
       var PLAYER_COLORS = ["#2c4f9e", "#d63a2f", "#2e8b57", "#e07b24",
                            "#7b3fa0", "#0e7c86", "#d6336c", "#8a6d1f"];
@@ -6912,6 +6927,17 @@
           /* descanso: braços acompanham o balanço de andar/correr
              com um atrasinho um do outro (a arma já balança junto) */
           resetWeaponReloadPose();
+          /* V4.8 gancho: quem lança/segura a corda é a MÃO LIVRE
+             (esquerda), não a arma — ela sai do apoio, sobe pro
+             peito e a corda nasce na palma dela (updateRopeVisual
+             usa grappleHandWorld). A mira segue no centro. */
+          if (grapple.phase){
+            rig.left.position.x += -0.17;
+            rig.left.position.y += 0.13;
+            rig.left.position.z += 0.1;
+            rig.left.rotation.x = -0.55;
+            rig.left.rotation.z = 0.35;
+          }
           if (!reducedMotion && player.bobAmt > 0.01){
             var ph = player.bobPhase;
             rig.right.position.y += Math.sin(ph) * 0.009 * player.bobAmt;
@@ -7406,6 +7432,7 @@
         fireSpent = false;
       }
       var locked = false, dragMode = false, intentionalUnlock = false;
+      var ctrlCrouchWarned = false;   // V4.8 aviso Ctrl+W, 1x por sessão
       var lookPointer = null;   // {id, x, y, t, moved, type}
       var isTouch = window.matchMedia("(pointer: coarse)").matches;
 
@@ -7632,17 +7659,49 @@
         prompt.hidden = !playing() || isTouch;
       }
       function exitLock(){
+        keyboardUnlockTry();
         if (document.pointerLockElement){
           intentionalUnlock = true;
           document.exitPointerLock();
         }
       }
+      /* V4.8: Keyboard Lock (Chrome, tela cheia) captura os
+         atalhos do sistema que o preventDefault não alcança
+         (Ctrl+W/T/N, Alt+Tab, Esc) — melhor esforço, sem quebrar
+         onde não existe. Fora da tela cheia o navegador manda:
+         por isso o aviso do Ctrl sugere V/C pra agachar. */
+      function keyboardLockTry(){
+        try{
+          if (fullscreenElement() && navigator.keyboard &&
+              navigator.keyboard.lock){
+            var p = navigator.keyboard.lock(
+              ["Escape", "Tab", "KeyW", "KeyT", "KeyN", "KeyR"]);
+            if (p && p.catch) p.catch(function(){});
+          }
+        }catch(e){}
+      }
+      function keyboardUnlockTry(){
+        try{
+          if (navigator.keyboard && navigator.keyboard.unlock)
+            navigator.keyboard.unlock();
+        }catch(e){}
+      }
       document.addEventListener("pointerlockchange", function(){
         locked = document.pointerLockElement === stage;
         $("lockPrompt").hidden = locked || isTouch || !playing();
+        if (locked) keyboardLockTry();
         if (!locked){
           firing = false;
-          if (playing() && !intentionalUnlock) pauseGame();
+          /* V4.8: perder o lock (Ctrl, clique fora, Esc) NÃO é
+             sair da partida. Online a partida continua e o aviso
+             pede um clique pra mirar de novo; solo pausa como
+             antes. Pausar de verdade é no P/Esc do menu. */
+          if (playing() && !intentionalUnlock &&
+              !(G && G.versus && ROOM.code))
+            pauseGame();
+          else if (playing() && !isTouch)
+            $("lockPrompt").textContent =
+              "Clique no mapa pra mirar de novo — a partida continua!";
         }
         intentionalUnlock = false;
       });
@@ -8225,6 +8284,31 @@
       document.addEventListener("keydown", function(ev){
         if (!gameVisible()) return;
         if (hudEditing){ handleHudEditKey(ev); return; }
+        /* V4.8 Ctrl agacha SEM sair: com Ctrl/Meta/Alt segurado,
+           nenhuma tecla vira ação do jogo (Ctrl+R não recarrega
+           arma nem página, Ctrl+Q não troca, Ctrl+E não lança
+           gancho) e o preventDefault corta os atalhos que o
+           navegador deixa cortar (Ctrl+R/S/P/F/D...), inclusive
+           com o menu de pausa aberto. Andar agachado (Ctrl+WASD)
+           segue valendo: keys[] registra antes da guarda.
+           Ctrl+W/T/N e Alt+Tab são do navegador fora da tela
+           cheia — Keyboard Lock tenta capturar; o aviso lembra
+           que V/C agacha sem risco. */
+        if (ev.ctrlKey || ev.metaKey || ev.altKey){
+          ev.preventDefault();
+          keys[ev.code] = true;
+          if ((ev.code === "ControlLeft" ||
+               ev.code === "ControlRight") && !ev.repeat &&
+              !pauseMenuOpen()){
+            player.crouchKey = true;
+            if (playing()) setCrouch(true);
+            if (!ctrlCrouchWarned && playing() && !isTouch){
+              ctrlCrouchWarned = true;
+              scorePop("Ctrl agacha — cuidado: Ctrl+W fecha a aba! V também agacha", true);
+            }
+          }
+          return;
+        }
         /* menu de pausa aberto (online a partida continua):
            teclado nao atira/pula/arremessa/recarrega/troca de
            arma atras do menu; P/Esc RETOMAM */
@@ -8296,6 +8380,10 @@
           if (!isTouch) setCrouch(false);
         }
       });
+      /* V4.8: blur (Alt+Tab, clique fora, Ctrl+atalho) só solta
+         as teclas pra nada ficar preso — NÃO pausa, NÃO sai da
+         partida e NÃO fecha a sala. Voltou o foco, o aviso pede
+         o clique pra mirar de novo. */
       window.addEventListener("blur", function(){
         keys = {}; firing = false; aiming = false;
         lookPointer = null; sprintHeld = false;
@@ -8307,6 +8395,10 @@
         aimJoyReset();
         player.crouchKey = false;
         if (!isTouch) setCrouch(false);
+      });
+      window.addEventListener("focus", function(){
+        if (playing() && !locked && !dragMode && !isTouch)
+          $("lockPrompt").hidden = false;
       });
 
       /* pulo duplo (V1.7): 1º toque pulo baixo; 2º toque no ar
@@ -8590,10 +8682,22 @@
         scene.add(hook);
         grapple.hook = hook;
       }
+      /* V4.8: origem da corda do gancho = mão livre (esquerda)
+         do personagem, nunca a boca da arma. Sem rig (troca de
+         arma no meio), cai pro peito, um pouco à esquerda. */
+      function grappleHandWorld(){
+        var rig = G && weaponArmRigs[G.weapon];
+        if (rig && rig.left){
+          var v = new THREE.Vector3(-0.03, 0.03, -0.04);
+          return rig.left.localToWorld(v);
+        }
+        var chest = new THREE.Vector3(-0.28, -0.32, -0.55);
+        return camera ? camera.localToWorld(chest)
+          : new THREE.Vector3(player.x, player.feetY + 1.35, player.z);
+      }
       function updateRopeVisual(hookPos){
-        if (!grapple.rope || !muzzle) return;
-        var from = new THREE.Vector3();
-        muzzle.getWorldPosition(from);
+        if (!grapple.rope) return;
+        var from = grappleHandWorld();
         var dir = hookPos.clone().sub(from);
         var len = Math.max(0.1, dir.length());
         grapple.rope.position.copy(from).addScaledVector(dir, 0.5);
@@ -8639,7 +8743,7 @@
           /* feedback de falha: corda curta no vazio + aviso */
           var end = hit ? hit.point.clone()
                         : raycaster.ray.at(10, new THREE.Vector3());
-          spawnTracer(end, 0x173a7d);
+          spawnTracerFrom(grappleHandWorld(), end, 0x173a7d, 0.03);
           scorePop(!hit ? "sem ponto pro gancho!" :
                            "perto demais pro gancho!", true);
           SFX.grappleFail();
@@ -8667,7 +8771,7 @@
         charAddProgress("ganchos", 1);   // desafio do Astronauta
         grapple.t = 0;
         grapple.flyTime = clamp(hit.distance / 85, 0.08, 0.34);
-        grapple.from = new THREE.Vector3(player.x, eyeY - 0.25, player.z);
+        grapple.from = grappleHandWorld();   // V4.8: sai da mão livre
         G.grappleReadyAt = G.elapsed + GRAPPLE_COOLDOWN;
         buildGrappleMeshes();
         updateRopeVisual(grapple.from);
@@ -11462,12 +11566,16 @@
           var p = display[i];
           if (p){
             var ping = clampInt(ROOM.ping[p.id], 0, 9999, 0);
-            html += '<li><span class="dot" style="background:' + PLAYER_COLORS[i % PLAYER_COLORS.length] + '"></span>' +
+            html += '<li' + (p.away ? ' class="away"' : "") +
+              '><span class="dot" style="background:' + PLAYER_COLORS[i % PLAYER_COLORS.length] + '"></span>' +
               '<span class="rname">' + escapeHtml(p.name) + "</span>" +
-              (ping > 0
+              (ping > 0 && !p.away
                 ? '<span class="ping' + (ping > 220 ? " bad" : "") + '">' + ping + ' ms</span>' : "") +
-              '<span class="tag">' + (p.host ? "host" :
-                p.id === ROOM.myId ? "você" : "na sala") + "</span></li>";
+              (p.away
+                ? '<span class="tag away">caiu…</span>'
+                : '<span class="tag">' + (p.host ? "host" :
+                    p.id === ROOM.myId ? "você" : "na sala") +
+                  "</span>") + "</li>";
           } else if (ROOM.fillBots){
             var botIdx = i - display.length;
             html += '<li class="bot"><span class="dot" style="background:' + PLAYER_COLORS[i % PLAYER_COLORS.length] + '"></span>' +
@@ -11494,6 +11602,8 @@
           ? (ROOM.viaServer && !ROOM.ws && ROOM.code
               ? "anfitrião • conexão caiu"
               : "anfitrião • aguardando jogadores • sem limite de tempo")
+          : ROOM.reconnecting
+          ? "reconectando… vaga guardada"
           : ROOM.connecting
           ? "conectando…"
           : !ROOM.code ? ""
@@ -11651,16 +11761,16 @@
             if (tick % 2 === 0)
               srvSend({ type:"ping", t:Date.now(),
                         aguardando:lobbyWaiting() });
-            /* half-open: ~10s sem nenhuma mensagem do servidor
+            /* half-open: ~7s sem nenhuma mensagem do servidor
                (nem pong) em lobby/partida conectado = queda;
-               fecha e o caminho de queda/retry assume. Timer
-               estrangulado em segundo plano ganha um respiro. */
+               fecha e a reconexão automática assume (V4.8).
+               Timer estrangulado em segundo plano ganha respiro. */
             var beatNow = Date.now();
             if (beatNow - lastBeatAt > 5000)
               ROOM.lastSrvMsgAt = beatNow;
             lastBeatAt = beatNow;
             if (ROOM.ws && ROOM.lastSrvMsgAt &&
-                beatNow - ROOM.lastSrvMsgAt > 10000){
+                beatNow - ROOM.lastSrvMsgAt > 7000){
               ROOM.lastSrvMsgAt = beatNow;
               try{ ROOM.ws.close(); }catch(e){}
             }
@@ -11669,7 +11779,8 @@
           channelSend({ t:"heartbeat",
                         aguardando:lobbyWaiting() });
           if (ROOM.waiting && tick % 2 === 0)
-            channelSend({ t:"hello", name:myName() });
+            channelSend({ t:"hello", name:myName(),
+                            token:ROOM.directToken });
           /* ping a cada 2s: convidado mede até o host; host mede
              cada convidado e divulga no roster/sync */
           if (tick % 2 === 0){
@@ -11696,18 +11807,20 @@
           }
           lastBeatAt = now;
           if (ROOM.isHost){
-            /* quem sumiu (fechou, caiu a rede) sai da lista; em
-               partida, um bot assume o lugar */
+            /* V4.8: quem sumiu (fechou, caiu a rede) NÃO sai da
+               lista — vaga guardada por 2 min, sem bot assumindo */
             ROOM.players.slice().forEach(function(pl){
-              if (pl.id === ROOM.myId) return;
+              if (pl.id === ROOM.myId || pl.away) return;
               var conn = ROOM.conns[pl.id];
               if (conn && conn.open) return;
               if (now - (ROOM.seen[pl.id] || now) > 15000)
-                playerLeft(pl.id);
+                playerAway(pl.id);
             });
           } else if (ROOM.gotRoster && ROOM.lastHostSeen &&
-                     now - ROOM.lastHostSeen > 20000){
-            hostGone();
+                     now - ROOM.lastHostSeen > 12000 &&
+                     !ROOM.reconnecting){
+            /* host sumiu: reconecta/migra, não encerra */
+            startDirectReconnect();
           }
           /* limpa mids antigos em fatia (sem varrer tudo de uma
              vez) e orçamentos de flood já vencidos */
@@ -11739,7 +11852,8 @@
         else {
           channelSend({ t:"heartbeat", aguardando:true });
           if (ROOM.waiting)
-            channelSend({ t:"hello", name:myName() });
+            channelSend({ t:"hello", name:myName(),
+                            token:ROOM.directToken });
         }
         if ($("lobby").hidden === false){
           renderRoom();
@@ -11771,6 +11885,18 @@
         ROOM.online = false;
       }
       function resetRoomState(){
+        stopAutoReconnect();
+        clearReconnectSession();
+        ROOM.reconnectToken = null;
+        ROOM.srvUrl = "";
+        ROOM.away = {};
+        Object.keys(ROOM.awayTimers).forEach(function(id){
+          clearTimeout(ROOM.awayTimers[id]);
+        });
+        ROOM.awayTimers = {};
+        ROOM.guestTokens = {};
+        ROOM.directToken = null;
+        ROOM.claimedHost = false;
         clearRoomTimers();
         /* era o anfitrião: sair da sala desliga meu servidor */
         if (ROOM.localHost) stopLocalHostBridge();
@@ -11802,6 +11928,10 @@
       }
       function leaveRoom(silent){
         var wasLocalHost = ROOM.localHost;
+        stopAutoReconnect();
+        /* V4.8: sair pelo botão é saída de verdade — avisa o
+           servidor pra NÃO guardar a vaga (queda guarda) */
+        if (ROOM.viaServer && ROOM.ws) srvSend({ type:"leave" });
         cancelSrvAttempt();
         if (ROOM.code && !ROOM.viaServer){
           ROOM.leaving = true;
@@ -11820,7 +11950,8 @@
         conn.on("open", function(){
           ROOM.online = true;
           showRetry(false);
-          if (isHostConn) channelSend({ t:"hello", name:myName() });
+          if (isHostConn) channelSend({ t:"hello", name:myName(),
+                            token:ROOM.directToken });
           renderRoom();
         });
         conn.on("data", function(data){ handleChannelMessage(data || {}, conn); });
@@ -11830,7 +11961,8 @@
           if (isHostConn && ROOM.hostConn !== conn) return;
           if (isHostConn){
             ROOM.online = false;
-            if (ROOM.gotRoster) hostGone();
+            if (ROOM.reconnecting) return;
+            if (ROOM.gotRoster) startDirectReconnect();
             else {
               roomNote('A conexão com a sala <span class="red">caiu</span> antes de entrar. Confira o código e a internet — em algumas redes móveis a conexão direta falha. Toque em <b>Tentar conectar de novo</b>.');
               showRetry(true);
@@ -11839,13 +11971,13 @@
           } else {
             var pid = conn._boundId || conn._playerId ||
               (conn.metadata && conn.metadata.id);
-            if (pid && ROOM.conns[pid] === conn) playerLeft(pid);
+            if (pid && ROOM.conns[pid] === conn) playerAway(pid);
           }
         });
         conn.on("error", function(){
           if (!ROOM.code || ROOM.leaving) return;
           if (isHostConn && ROOM.hostConn !== conn) return;
-          if (isHostConn && !ROOM.gotRoster){
+          if (isHostConn && !ROOM.gotRoster && !ROOM.reconnecting){
             roomNote('Não consegui conectar direto com o host (pode ser a rede móvel/NAT). Toque em <b>Tentar conectar de novo</b> — trocar de Wi-Fi/dados móveis às vezes resolve.');
             showRetry(true);
           }
@@ -11856,7 +11988,7 @@
             pc.addEventListener("iceconnectionstatechange", function(){
               if (isHostConn && ROOM.hostConn !== conn) return;
               if (pc.iceConnectionState === "failed" && ROOM.code && !ROOM.leaving){
-                if (isHostConn && !ROOM.gotRoster){
+                if (isHostConn && !ROOM.gotRoster && !ROOM.reconnecting){
                   roomNote('A conexão direta <span class="red">falhou nesta rede</span> (NAT de dados móveis é o suspeito comum). Toque em <b>Tentar conectar de novo</b> ou tente outra rede/Wi-Fi.');
                   showRetry(true);
                 }
@@ -11877,6 +12009,18 @@
           ROOM.online = true;
           showRetry(false);
           renderRoom();
+          if (ROOM.claimedHost){
+            /* V4.8 migração: assumi o peer da sala, partida segue */
+            ROOM.claimedHost = false;
+            stopAutoReconnect();
+            broadcastRoster();
+            if (inVersusMatch())
+              showMatchBanner("Você virou o host — partida continua!", 2400);
+            else
+              roomNote("<b>Você virou o host</b> — a sala continua, código " +
+                '<span class="red">' + escapeHtml(code) + "</span>.");
+            return;
+          }
           roomNote('Sala pronta! Código <span class="red">' + escapeHtml(code) +
             '</span> — manda o <b>link da sala</b> pros amigos e toca em <b>Começar versus</b>.');
         });
@@ -11891,7 +12035,22 @@
         peer.on("error", function(err){
           if (ROOM.peer !== peer || ROOM.code !== code || ROOM.leaving) return;
           var type = err && err.type;
-          if (type === "unavailable-id" && ROOM.codeAttempts < 8){
+          if (type === "unavailable-id" && ROOM.claimedHost){
+            /* alguém segura o peer da sala (host voltou ou outro
+               assumiu): volto a convidado e tento entrar nele */
+            ROOM.claimedHost = false;
+            ROOM.isHost = false;
+            ROOM.hostId = ROOM.prevHostId || null;
+            try{ peer.destroy(); }catch(e){}
+            scheduleReconnect(1200);
+          } else if (type === "unavailable-id" &&
+                     (inVersusMatch() || ROOM.players.length > 1)){
+            /* eu era o host, caí e outro já assumiu: volto como
+               convidado pra minha vaga (placar mantido) */
+            ROOM.isHost = false;
+            try{ peer.destroy(); }catch(e){}
+            startDirectReconnect();
+          } else if (type === "unavailable-id" && ROOM.codeAttempts < 8){
             /* código já em uso por outra sala: gera outro sozinho */
             ROOM.codeAttempts++;
             try{ peer.destroy(); }catch(e){}
@@ -11907,6 +12066,7 @@
           } else if (type === "network" || type === "server-error" ||
                      type === "socket-error" || type === "socket-closed"){
             ROOM.online = false;
+            if (ROOM.reconnecting){ scheduleReconnect(2000); return; }
             roomNote('A sala online <span class="red">não conectou</span> (rede ou serviço de sinalização). Toque em <b>Tentar conectar de novo</b> — enquanto isso, abas deste aparelho e os bots funcionam.');
             showRetry(true);
             renderRoom();
@@ -11934,7 +12094,9 @@
           try{ peer.reconnect(); }catch(e){}
         });
         peer.on("error", function(err){
-          if (ROOM.peer !== peer || ROOM.code !== code || ROOM.leaving || ROOM.gotRoster) return;
+          if (ROOM.peer !== peer || ROOM.code !== code || ROOM.leaving) return;
+          if (ROOM.reconnecting) return;
+          if (ROOM.gotRoster) return;
           var type = err && err.type;
           if (type === "peer-unavailable"){
             roomNote('Não achei a sala <span class="red">' + escapeHtml(code) +
@@ -12901,6 +13063,280 @@
           try{ ROOM.ws.send(JSON.stringify(obj)); }catch(e){}
         }
       }
+
+      /* ===== V4.8 PROTOCOLO DE RECONEXÃO (amigo cai no meio) =====
+         Servidor (online/local, v1.8.0+): queda NÃO apaga o
+         jogador — a vaga fica guardada por reconnectGraceMs
+         (2 min): mesmo id, placar, skin e posição de placar;
+         personagem sai de jogo (alive:false, intocável, sem bot
+         assumindo durante a vaga) e o host migra na hora pro
+         próximo humano conectado (partida não espera). Só
+         'leave' explícito ou vaga vencida remove de vez
+         (playerLeft; aí sim bot completa se o host ligou).
+         Cliente -> servidor:
+           create/join { name, skin, ... }   entrada normal
+           reconnect { code, name, skin, reconnectToken }
+                       volta pra vaga guardada (token do welcome)
+           leave {}    saída explícita, sem guardar vaga
+           ping { t }  heartbeat a cada 2s (pong mede o ping)
+         Servidor -> clientes:
+           welcome { id, code, hostId, phase, reconnectToken,
+                     reconnectGraceMs, reconnected }  token é
+                     privado do dono, nunca vai em players[]
+           started { ... }  logo após o welcome se a partida já
+                     roda (reconectado volta vivo num spawn
+                     seguro, placar mantido)
+           playerDisconnected { id, name, graceMs }  caiu, vaga
+                     guardada; room/snapshot marcam o jogador
+                     com disconnected:true / connected:false
+           playerReconnected { id, name }  voltou pra vaga
+           playerLeft { id, name }  saiu de vez (vaga vencida
+                     ou leave)
+         Cliente: caiu (close/silêncio >7s/background), reconecta
+         SOZINHO com backoff (0,6s dobrando até 10s + jitter) sem
+         sair do lobby nem da partida, avisando "Reconectando…";
+         voltar do background/online dispara a tentativa na hora.
+         Token+código ficam salvos no aparelho: recarregar a
+         página/app dentro da vaga também volta pra mesma sala.
+         Servidor antigo (sem token no welcome): a volta é um
+         join comum pelo código — entra de novo na partida, só
+         o placar recomeça. Direto (PeerJS): hello { token } do
+         convidado, host guarda a vaga 2 min (roster away:true,
+         playerAway/playerBack), bot só assume depois da vaga;
+         host caiu, o convidado de menor id assume o peer da
+         sala e a partida continua (migração de host). */
+      var RECONNECT_KEY = "cadernoDeBatalhaReconexaoV1";
+      var reconnectState = null;  // {deadline, tries, timer, tick}
+      function saveReconnectSession(){
+        if (!ROOM.code || !ROOM.reconnectToken || !ROOM.viaServer)
+          return;
+        localStoreSet(RECONNECT_KEY, JSON.stringify({
+          code:ROOM.code, token:ROOM.reconnectToken,
+          url:ROOM.srvUrl || "", local:!!ROOM.srvLocal,
+          addr:ROOM.srvAddr || "", graceMs:ROOM.graceMs,
+          at:Date.now()
+        }));
+      }
+      function clearReconnectSession(){
+        try{ window.localStorage.removeItem(RECONNECT_KEY); }
+        catch(e){}
+      }
+      function loadReconnectSession(){
+        var raw = localStoreGet(RECONNECT_KEY);
+        if (!raw) return null;
+        try{
+          var v = JSON.parse(raw);
+          if (!v || !validRoomCode(v.code) ||
+              typeof v.token !== "string" || !v.token ||
+              v.token.length > 200 ||
+              typeof v.at !== "number") return null;
+          return v;
+        }catch(e){ return null; }
+      }
+      function inVersusMatch(){
+        return !!(G && G.versus && gameVisible() && !G.over);
+      }
+      function paintReconnecting(){
+        if (!ROOM.reconnecting) return;
+        var left = reconnectState
+          ? Math.max(0, Math.round(
+              (reconnectState.deadline - Date.now()) / 1000)) : 0;
+        if (inVersusMatch()){
+          showMatchBanner("Conexão caiu — reconectando…" +
+            "<small>sua vaga e seu placar ficam guardados" +
+            (left ? " por " + left + "s" : "") +
+            " — não sai da partida</small>", 0);
+        } else if ($("lobby").hidden === false){
+          roomNote("<b>Conexão caiu — reconectando sozinho…</b> " +
+            "Sua vaga na sala " +
+            '<span class="red">' + escapeHtml(ROOM.code || "") +
+            "</span> fica guardada" +
+            (left ? " por <b>" + left + "s</b>" : "") +
+            ". Não precisa tocar em nada.");
+        }
+        renderRoom();
+      }
+      /* congela a partida local enquanto volta: o relógio do
+         servidor segue lá e o snapshot ressincroniza na volta */
+      function freezeForReconnect(){
+        if (inVersusMatch() && G && !G.paused){
+          G.paused = true;
+          ROOM.netFrozen = true;
+          firing = false;
+        }
+      }
+      function unfreezeAfterReconnect(){
+        if (ROOM.netFrozen){
+          ROOM.netFrozen = false;
+          if (G && G.paused && $("pauseOverlay").hidden &&
+              !orientationHold){
+            G.paused = false;
+            lastFrame = performance.now();
+          }
+        }
+      }
+      function stopAutoReconnect(){
+        if (reconnectState){
+          clearTimeout(reconnectState.timer);
+          clearInterval(reconnectState.tick);
+          reconnectState = null;
+        }
+        ROOM.reconnecting = false;
+        unfreezeAfterReconnect();
+      }
+      function startAutoReconnect(){
+        if (ROOM.reconnecting || ROOM.leaving) return false;
+        if (!ROOM.code || !ROOM.viaServer) return false;
+        ROOM.reconnecting = true;
+        reconnectState = {
+          /* vaga (2 min) + margem pro servidor acordar/responder */
+          deadline:Date.now() + (ROOM.graceMs || 120000) + 45000,
+          tries:0, timer:null, tick:null
+        };
+        reconnectState.tick = setInterval(paintReconnecting, 1000);
+        freezeForReconnect();
+        showRetry(false);
+        paintReconnecting();
+        scheduleReconnect(400);
+        return true;
+      }
+      function scheduleReconnect(delay){
+        if (!reconnectState) return;
+        clearTimeout(reconnectState.timer);
+        reconnectState.timer = setTimeout(attemptReconnect, delay);
+      }
+      function attemptReconnect(){
+        if (!ROOM.reconnecting || !reconnectState) return;
+        if (Date.now() > reconnectState.deadline){
+          giveUpReconnect();
+          return;
+        }
+        if (srvAttempt) return;   // já tem tentativa rolando
+        reconnectState.tries++;
+        if (reconnectState.direct){
+          attemptDirectReconnect();
+          return;
+        }
+        paintReconnecting();
+        connectServer("join", ROOM.code, {
+          url:ROOM.srvUrl || SRV_URL,
+          addr:ROOM.srvAddr || "",
+          local:!!ROOM.srvLocal,
+          hostLocal:!!ROOM.localHost
+        }, false, { reconnect:true });
+      }
+      function attemptReconnectNow(){
+        if (!ROOM.reconnecting || srvAttempt) return;
+        scheduleReconnect(0);
+      }
+      /* tentativa falhou (rede/servidor fora): backoff com
+         jitter, sem sair da tela, até a vaga + margem acabar */
+      function reconnectAttemptFailed(){
+        if (!ROOM.reconnecting || !reconnectState) return;
+        var backoff = Math.min(10000,
+          600 * Math.pow(2, Math.min(5, reconnectState.tries - 1)));
+        backoff += Math.floor(Math.random() * 400);
+        paintReconnecting();
+        scheduleReconnect(backoff);
+      }
+      function reconnectSucceeded(rejoined){
+        var wasMatch = inVersusMatch();
+        stopAutoReconnect();
+        showRetry(false);
+        if (wasMatch){
+          showMatchBanner(rejoined
+            ? "Você voltou! Placar mantido"
+            : "Você voltou pra partida!", 2200);
+        } else if ($("lobby").hidden === false){
+          roomNote(rejoined
+            ? "<b>Você voltou!</b> Mesma sala, mesma vaga — " +
+              "<b>Aguardando jogadores… sem limite de tempo</b>."
+            : "<b>Você voltou pra sala!</b>");
+        }
+        renderRoom();
+        updateSummary();
+      }
+      /* vaga + margem acabaram sem voltar: aí sim o caminho
+         antigo — lobby com Tentar de novo, sala continua aberta */
+      function giveUpReconnect(){
+        var wasMatch = inVersusMatch();
+        var wasDirect = reconnectState && reconnectState.direct;
+        stopAutoReconnect();
+        if (wasDirect){
+          ROOM.isHost = false;
+          ROOM.claimedHost = false;
+          hostGone();
+          return;
+        }
+        cancelSrvAttempt();
+        renderRoom();
+        updateSummary();
+        showRetry(true);
+        if (wasMatch){
+          G.ending = true;
+          firing = false;
+          cancelRematchCountdown();
+          showMatchBanner("Não consegui reconectar" +
+            "<small>a partida seguiu sem você; volta pelo lobby</small>", 0);
+          SFX.end();
+          var lostGen = matchGen;
+          setTimeout(function(){
+            if (lostGen !== matchGen || ROOM.ws) return;
+            backToLobby();
+            showRetry(true);
+            roomNote("A <b>conexão caiu</b> e não voltou a tempo. " +
+              "Toca em <b>Tentar conectar de novo</b> pra voltar " +
+              "pra sala " +
+              '<span class="red">' + escapeHtml(ROOM.code || "") +
+              "</span> — se ela ainda estiver de pé, você entra " +
+              "de novo na partida.");
+          }, 2200);
+        } else {
+          roomNote(ROOM.srvLocal
+            ? "A <b>conexão com o servidor local caiu</b> e não " +
+              "voltou. Confere o <b>mesmo Wi-Fi</b> e toca em " +
+              "<b>Tentar conectar de novo</b>."
+            : "A <b>conexão com o servidor caiu</b> e não voltou. " +
+              "Toca em <b>Tentar conectar de novo</b> pra voltar " +
+              "pra sala " +
+              '<span class="red">' + escapeHtml(ROOM.code || "") +
+              "</span>.");
+        }
+      }
+      /* voltou do background / rede voltou: tenta NA HORA e
+         confere se a conexão aberta ainda está viva */
+      function netWakeCheck(){
+        if (document.hidden) return;
+        if (ROOM.reconnecting){ attemptReconnectNow(); return; }
+        if (!ROOM.viaServer && ROOM.code && !ROOM.isHost &&
+            ROOM.gotRoster &&
+            (!ROOM.hostConn || !ROOM.hostConn.open) &&
+            ROOM.lastHostSeen &&
+            Date.now() - ROOM.lastHostSeen > 8000){
+          startDirectReconnect();
+          return;
+        }
+        if (ROOM.viaServer && ROOM.code && !ROOM.ws &&
+            !ROOM.connecting && !srvAttempt){
+          startAutoReconnect();
+          return;
+        }
+        if (ROOM.viaServer && ROOM.ws){
+          srvSend({ type:"ping", t:Date.now(),
+                    aguardando:lobbyWaiting() });
+          if (ROOM.lastSrvMsgAt &&
+              Date.now() - ROOM.lastSrvMsgAt > 15000){
+            try{ ROOM.ws.close(); }catch(e){}
+          }
+        }
+      }
+      document.addEventListener("visibilitychange", netWakeCheck);
+      window.addEventListener("online", netWakeCheck);
+      window.addEventListener("pageshow", netWakeCheck);
+      document.addEventListener("visibilitychange", function(){
+        if (document.hidden) saveReconnectSession();
+      });
+      window.addEventListener("pagehide", saveReconnectSession);
       function showDirectBtn(show){ $("directNetBtn").hidden = !show; }
       function hideDirectBtn(){ showDirectBtn(false); }
       function arenaIdxByName(name){
@@ -12932,7 +13368,7 @@
         if (action === "create") createRoomDirect(note);
         else joinRoomDirect(code, note);
       }
-      function connectServer(action, code, override, fromAuto){
+      function connectServer(action, code, override, fromAuto, opts){
         cancelSrvAttempt();
         cancelLocalScan(true);
         /* anfitrião conecta no próprio servidor (loopback);
@@ -12943,9 +13379,14 @@
         ROOM.seenMsg = {}; ROOM.seenMsgCount = 0; ROOM.rate = {};
         var attempt = { action:action, code:code || null, ws:null,
                         auto:fromAuto === true,
+                        /* V4.8: volta automática pra vaga guardada */
+                        reconnect:!!(opts && opts.reconnect),
+                        plain:!!(opts && opts.plain),
                         timers:[], settled:false, cancelled:false,
                         startedAt:Date.now(),
-                        local:!!localAddr || !!override,
+                        local:override
+                          ? !!(override.local || override.hostLocal)
+                          : !!localAddr,
                         hostLocal:!!(override && override.hostLocal),
                         addr:override ? (override.addr || "")
                           : localAddr ? localAddr.addr : "",
@@ -12959,6 +13400,14 @@
           clearAttemptTimers(attempt);
           if (srvAttempt === attempt) srvAttempt = null;
           if (attempt.ws){ try{ attempt.ws.close(); }catch(e){} }
+          /* V4.8 reconectando: falha é só mais uma tentativa —
+             sala, vaga e tela ficam como estão */
+          if (attempt.reconnect){
+            ROOM.connecting = false;
+            hideDirectBtn();
+            reconnectAttemptFailed();
+            return;
+          }
           /* meu servidor acabou de ligar: o loopback pode
              demorar um instante pra aceitar — tenta de novo
              sozinho, o lobby continua aguardando jogadores */
@@ -13004,19 +13453,20 @@
         }
         srvAttempt = attempt;
         ROOM.connecting = true;
-        ROOM.waiting = true;
-        if (action === "join"){
+        if (!attempt.reconnect) ROOM.waiting = true;
+        if (action === "join" && !attempt.reconnect){
           ROOM.code = code;
           ROOM.isHost = false;
           ROOM.players = [{ id:ROOM.myId, name:myName(),
                             host:false, bot:false }];
         }
         showRetry(false);
-        showDirectBtn(!attempt.local);
+        showDirectBtn(!attempt.local && !attempt.reconnect);
         renderRoom();
         updateSummary();
         function paintWait(){
           if (srvAttempt !== attempt || attempt.settled) return;
+          if (attempt.reconnect){ paintReconnecting(); return; }
           var sec = Math.floor((Date.now() - attempt.startedAt) / 1000);
           if (attempt.hostLocal){ hostWaitingNote(); return; }
           if (attempt.local){
@@ -13054,13 +13504,14 @@
           ROOM.connecting = false;
           hideDirectBtn();
           if (attempt.ws){ try{ attempt.ws.close(); }catch(e){} }
+          if (attempt.reconnect){ reconnectAttemptFailed(); return; }
           fallbackDirect(action, code,
             "O servidor não acordou em 1 minuto — " +
             (action === "create"
               ? "criei a sala por <b>conexão direta</b> entre os aparelhos. "
               : "tentando entrar por <b>conexão direta</b> entre os aparelhos. ") +
             "Quando ele acordar, criar/entrar de novo já usa o servidor.");
-        }, attempt.local ? 8000 : 60000));
+        }, attempt.reconnect ? 15000 : attempt.local ? 8000 : 60000));
         var ws;
         try{ ws = new WebSocket(attempt.url); }
         catch(e){
@@ -13069,6 +13520,7 @@
           srvAttempt = null;
           ROOM.connecting = false;
           hideDirectBtn();
+          if (attempt.reconnect){ reconnectAttemptFailed(); return; }
           fallbackDirect(action, code,
             "Este navegador não abriu a conexão com o servidor — " +
             (action === "create"
@@ -13088,6 +13540,12 @@
                   skin:charState.equipped, aguardarSemLimite:true,
                   fillBots:ROOM.fillBots,
                   map:versusArena().name, mapId:versusMapId }
+              : attempt.reconnect && !attempt.plain &&
+                ROOM.reconnectToken
+              ? { type:"reconnect", code:code, name:myName(),
+                  skin:charState.equipped,
+                  reconnectToken:ROOM.reconnectToken,
+                  aguardarSemLimite:true }
               : { type:"join", code:code, name:myName(),
                   skin:charState.equipped,
                   aguardarSemLimite:true }));
@@ -13127,17 +13585,39 @@
               }
               lastLocalRetry = null;
               ROOM.online = true;
+              ROOM.srvUrl = attempt.url;
+              /* V4.8: token privado da vaga + prazo dela; salvo
+                 no aparelho pra voltar até recarregando a página */
+              if (typeof msg.reconnectToken === "string" &&
+                  msg.reconnectToken)
+                ROOM.reconnectToken = msg.reconnectToken;
+              if (finNum(msg.reconnectGraceMs, 5000, 3600000))
+                ROOM.graceMs = msg.reconnectGraceMs;
+              var sameId = msg.id === ROOM.myId;
               ROOM.myId = msg.id;
               ROOM.code = msg.code;
-              ROOM.isHost = action === "create";
-              ROOM.waiting = action !== "create";
-              ROOM.hostId = action === "create" ? msg.id : null;
-              ROOM.players = [{ id:msg.id, name:myName(),
-                                host:action === "create", bot:false }];
+              /* host de verdade vem no welcome: quem caiu sendo
+                 host pode voltar convidado (migração já rolou) */
+              if (typeof msg.hostId === "string" && msg.hostId){
+                ROOM.hostId = msg.hostId;
+                ROOM.isHost = msg.hostId === msg.id;
+              } else {
+                ROOM.isHost = action === "create";
+                ROOM.hostId = action === "create" ? msg.id : null;
+              }
+              if (["lobby", "playing", "ended"].indexOf(msg.phase) >= 0)
+                ROOM.phase = msg.phase;
+              ROOM.waiting = attempt.reconnect ? false
+                : action !== "create";
+              if (!(attempt.reconnect && sameId &&
+                    ROOM.players.length))
+                ROOM.players = [{ id:msg.id, name:myName(),
+                                  host:ROOM.isHost, bot:false }];
               if (action !== "create"){
                 adoptFillBots(msg.fillBots);
                 adoptVersusMap(msg.mapId, msg.map);
               }
+              saveReconnectSession();
               ROOM.ping = {};
               startRoomTimers();
               if (action === "create"){
@@ -13152,7 +13632,9 @@
               srvSend({ type:"ping", t:Date.now() });
               renderRoom();
               updateSummary();
-              if (attempt.hostLocal){
+              if (attempt.reconnect){
+                reconnectSucceeded(msg.reconnected === true);
+              } else if (attempt.hostLocal){
                 localHostLinkShown = !!ROOM.localLink;
                 hostWaitingNote();
               } else if (action === "create" && attempt.local)
@@ -13169,6 +13651,16 @@
               return;
             }
             if (msg.type === "welcome"){
+              if (attempt.reconnect){
+                attempt.settled = true;
+                clearAttemptTimers(attempt);
+                srvAttempt = null;
+                ROOM.connecting = false;
+                hideDirectBtn();
+                try{ ws.close(); }catch(e){}
+                reconnectAttemptFailed();
+                return;
+              }
               if (attempt.local){
                 failLocal('O <b>servidor local</b> respondeu fora do formato — confere se é o servidor do jogo mesmo, no <b>mesmo Wi-Fi</b>.');
                 return;
@@ -13195,6 +13687,23 @@
               ROOM.connecting = false;
               hideDirectBtn();
               try{ ws.close(); }catch(e){}
+              if (attempt.reconnect){
+                var emsg = String(msg.message || "");
+                if (/vaga expirou|token/i.test(emsg) &&
+                    !attempt.plain){
+                  /* vaga vencida: entra como jogador novo na
+                     mesma sala (placar recomeça, partida segue) */
+                  ROOM.reconnectToken = null;
+                  connectServer("join", code, override, false,
+                                { reconnect:true, plain:true });
+                } else if (/n[ãa]o encontr|n[ãa]o existe/i
+                             .test(emsg)){
+                  giveUpReconnect();
+                } else {
+                  reconnectAttemptFailed();
+                }
+                return;
+              }
               if (/cheia/i.test(msg.message || "")){
                 ROOM.code = null;
                 ROOM.waiting = false;
@@ -13255,6 +13764,7 @@
             srvAttempt = null;
             ROOM.connecting = false;
             hideDirectBtn();
+            if (attempt.reconnect){ reconnectAttemptFailed(); return; }
             fallbackDirect(action, code,
               "Não consegui falar com o servidor agora — " +
               (action === "create"
@@ -13269,50 +13779,37 @@
       function serverConnectionLost(){
         ROOM.ws = null;
         ROOM.online = false;
-        ROOM.phase = null;
         clearRoomTimers();
-        var inMatch = !!(G && G.versus && gameVisible() && !G.over);
-        renderRoom();
-        updateSummary();
-        showRetry(true);
-        if (inMatch){
-          G.ending = true;
-          firing = false;
-          cancelRematchCountdown();
-          showMatchBanner("A conexão com o servidor caiu" +
-            "<small>a partida parou aqui; tenta reconectar na sala pelo lobby</small>", 0);
-          SFX.end();
-          var lostGen = matchGen;
-          setTimeout(function(){
-            /* reconectou e ja esta numa partida nova: nao expulsa */
-            if (lostGen !== matchGen || ROOM.ws) return;
-            backToLobby();
-            showRetry(true);
-            roomNote(ROOM.srvLocal
-              ? "A <b>conexão com o servidor local caiu</b> no meio da partida. " +
-                "Confere o <b>mesmo Wi-Fi</b> e toca em <b>Tentar conectar de novo</b> " +
-                "pra voltar pra sala " +
-                '<span class="red">' + escapeHtml(ROOM.code) + "</span>."
-              : "A <b>conexão com o servidor caiu</b> no meio da partida. " +
-                "Toca em <b>Tentar conectar de novo</b> pra voltar pra sala " +
-                '<span class="red">' + escapeHtml(ROOM.code) + "</span> — se ela ainda " +
-                "estiver de pé, você entra de novo na partida.");
-          }, 2200);
-        } else if (ROOM.localHost) {
+        /* V4.8: cair não expulsa mais — reconecta sozinho com
+           backoff, sem sair do lobby/partida, enquanto a vaga
+           guardada no servidor vale (2 min + margem). Só desiste
+           no giveUpReconnect, com o caminho antigo do lobby. */
+        if (ROOM.localHost &&
+            !statusRunning(bridgeStatus())){
+          /* meu servidor local morreu de vez: sala acabou */
+          ROOM.phase = null;
+          renderRoom();
+          updateSummary();
+          showRetry(true);
           lastLocalRetry = { action:"host", code:null };
           roomNote("A conexão com <b>seu servidor local caiu</b>. " +
             "Toca em <b>Tentar de novo</b> pra hospedar outra vez " +
             "(sala nova, código novo).");
-        } else {
-          roomNote(ROOM.srvLocal
-            ? "A <b>conexão com o servidor local caiu</b>. Confere o " +
-              "<b>mesmo Wi-Fi</b> e toca em <b>Tentar conectar de novo</b> " +
-              "pra voltar pra sala " +
-              '<span class="red">' + escapeHtml(ROOM.code) + "</span>."
-            : "A <b>conexão com o servidor caiu</b>. Toca em " +
-              "<b>Tentar conectar de novo</b> pra voltar pra sala " +
-              '<span class="red">' + escapeHtml(ROOM.code) + "</span>.");
+          return;
         }
+        if (startAutoReconnect()){
+          renderRoom();
+          updateSummary();
+          return;
+        }
+        ROOM.phase = null;
+        renderRoom();
+        updateSummary();
+        showRetry(true);
+        roomNote("A <b>conexão com o servidor caiu</b>. Toca em " +
+          "<b>Tentar conectar de novo</b> pra voltar pra sala " +
+          '<span class="red">' + escapeHtml(ROOM.code || "") +
+          "</span>.");
       }
       /* voltei pro lobby no meio da partida do servidor: a
          partida continua lá, então só reabro a tela dela (o
@@ -13355,7 +13852,37 @@
         if (msg.type === "room"){ srvRoom(msg); return; }
         if (msg.type === "started"){ srvStarted(msg); return; }
         if (msg.type === "matchEnd"){ srvMatchEnd(msg); return; }
+        /* V4.8: amigo caiu, vaga guardada — ninguém assume o
+           lugar dele enquanto ele pode voltar */
+        if (msg.type === "playerDisconnected"){
+          var awayName = escapeHtml(msg.name || "Um amigo");
+          if (typeof msg.id === "string")
+            ROOM.away[msg.id] = Date.now() +
+              (finNum(msg.graceMs, 1000, 3600000)
+                ? msg.graceMs : ROOM.graceMs);
+          if ($("lobby").hidden === false)
+            roomNote("<b>" + awayName + " caiu</b> — vaga " +
+              "guardada, ele volta já se a conexão voltar.");
+          else if (G && G.versus && !G.over)
+            showMatchBanner(awayName +
+              " caiu — vaga guardada, reconectando…", 2600);
+          renderRoom();
+          return;
+        }
+        if (msg.type === "playerReconnected"){
+          if (typeof msg.id === "string") delete ROOM.away[msg.id];
+          if (msg.id !== ROOM.myId){
+            var backName = escapeHtml(msg.name || "Um amigo");
+            if ($("lobby").hidden === false)
+              roomNote("<b>" + backName + " voltou!</b>");
+            else if (G && G.versus && !G.over)
+              showMatchBanner(backName + " voltou!", 2000);
+          }
+          renderRoom();
+          return;
+        }
         if (msg.type === "playerLeft"){
+          if (typeof msg.id === "string") delete ROOM.away[msg.id];
           if ($("lobby").hidden === false)
             roomNote("<b>" + escapeHtml(msg.name || "Um amigo") +
               "</b> saiu da sala" + (ROOM.fillBots
@@ -13405,12 +13932,34 @@
           })
           .slice(0, MAX_PLAYERS);
         ROOM.players = humans.map(function(p){
+          /* V4.8: disconnected = caiu, vaga guardada */
+          var away = p.disconnected === true ||
+            p.connected === false;
+          if (away) ROOM.away[p.id] =
+            finNum(p.reconnectUntil, 0, 1e15)
+              ? p.reconnectUntil : Date.now() + ROOM.graceMs;
+          else delete ROOM.away[p.id];
           return { id:p.id, name:remoteName(p.name).slice(0, 12),
-                   host:p.id === msg.hostId, bot:false };
+                   host:p.id === msg.hostId, bot:false,
+                   away:away };
         });
+        var prevHostId = ROOM.hostId;
         if (typeof msg.hostId === "string" && msg.hostId)
           ROOM.hostId = msg.hostId;
         ROOM.isHost = ROOM.hostId === ROOM.myId;
+        /* migração de host (host caiu/saiu): avisa quem assumiu */
+        if (prevHostId && ROOM.hostId &&
+            prevHostId !== ROOM.hostId && !ROOM.waiting){
+          if (ROOM.isHost){
+            if (inVersusMatch())
+              showMatchBanner("Você virou o host — partida continua", 2400);
+            else if ($("lobby").hidden === false)
+              roomNote("O host caiu/saiu e <b>você virou o host</b> — a sala continua.");
+          } else if (prevHostId === ROOM.myId &&
+                     $("lobby").hidden === false){
+            roomNote("Você voltou como <b>convidado</b> — outro amigo assumiu o host enquanto você estava fora.");
+          }
+        }
         adoptFillBots(msg.fillBots);
         if (["lobby", "playing", "ended"].indexOf(msg.phase) >= 0)
           ROOM.phase = msg.phase;
@@ -13487,7 +14036,9 @@
         /* começo/revanche: host reafirma a escolha pro servidor
            (antigo pode ter religado os bots sozinho) */
         resendFillBots();
-        srvResetDedup();   // partida nova: dedup novo (B3/B4)
+        /* partida nova: dedup novo (B3/B4); volta pra mesma
+           partida mantém o dedup (kill repetido não credita) */
+        if (!inVersusMatch()) srvResetDedup();
         /* reconexão no meio da mesma partida não conta de novo:
            só a primeira entrada nesta partida vale pro desafio */
         if (!srvMatchCounted){
@@ -13513,6 +14064,8 @@
                      host:p.id === ROOM.hostId,
                      pos:[p.x * SRV_INV, p.z * SRV_INV],
                      hp:clampInt(p.hp, 0, 100, 100), alive:!!p.alive,
+                     away:p.disconnected === true ||
+                          p.connected === false,
                      kills:clampInt(p.kills, 0, 999, 0),
                      deaths:clampInt(p.deaths, 0, 999, 0),
                      weapon:CLI_WEAPON[p.weapon] || "pistol",
@@ -13526,6 +14079,48 @@
         if (!entries.length ||
             !entries.some(function(p){ return p.id === ROOM.myId; }))
           return;
+        /* V4.8: voltei pra MESMA partida que já está na tela —
+           não reconstrói nada: placar vem das entries, eu nasço
+           no spawn seguro do servidor e o snapshot ressincroniza
+           todo mundo. Tela, arma e mira ficam onde estavam. */
+        if (inVersusMatch() && G.arena &&
+            ARENAS[idx].id === G.arena.id && G.board){
+          entries.forEach(function(e, i){
+            var row = G.board[e.id] || (G.board[e.id] = {
+              id:e.id, name:e.name, bot:e.bot, colorIdx:i,
+              kills:0, deaths:0 });
+            row.name = e.name; row.bot = e.bot;
+            row.kills = e.kills; row.deaths = e.deaths;
+            row.away = !!e.away;
+            if (e.id === ROOM.myId){
+              G.kills = e.kills; G.deaths = e.deaths;
+              G.score = e.kills;
+              if (e.alive){
+                G.hp = Math.max(1, e.hp);
+                G.deadUntil = 0;
+                $("respawnOverlay").hidden = true;
+                $("game").classList.remove("dead");
+                player.x = e.pos[0]; player.z = e.pos[1];
+                player.feetY = 0; player.vy = 0;
+                player.vx = 0; player.vz = 0;
+                srvSend({ type:"state",
+                  x:roundTo(e.pos[0] * SRV_SCALE, 2), y:0,
+                  z:roundTo(e.pos[1] * SRV_SCALE, 2),
+                  yaw:roundTo(player.yaw, 3),
+                  pitch:roundTo(player.pitch, 3),
+                  crouch:false,
+                  weapon:SRV_WEAPON[G.weapon] || "caneta",
+                  skin:charState.equipped });
+              }
+            }
+          });
+          if (finNum(msg.seconds, 0, VERSUS_MS / 1000))
+            G.elapsed = clamp((VERSUS_MS / 1000 - msg.seconds) * 1000,
+                              0, G.duration);
+          renderVersusBoard();
+          updateHud();
+          return;
+        }
         ROOM.match = { players:entries, arena:ARENAS[idx].id,
                        fillBots:ROOM.fillBots,
                        diff:sel.diff, hostId:ROOM.hostId, seed:1 };
@@ -13601,10 +14196,16 @@
             boardChanged = true;
           row.name = p.name; row.bot = !!p.bot;
           row.kills = p.kills; row.deaths = p.deaths;
+          /* V4.8: caiu = vaga guardada (alive:false no servidor
+             é "fora de jogo", não morte) */
+          var awayP = p.disconnected === true ||
+                      p.connected === false;
+          if (!!row.away !== awayP) boardChanged = true;
+          row.away = awayP;
           if (p.id === ROOM.myId){
             G.kills = p.kills; G.deaths = p.deaths; G.score = p.kills;
             charSetProgress("melhorPartida", G.kills, true);
-            if (!p.alive && !G.deadUntil){
+            if (!p.alive && !awayP && !G.deadUntil){
               /* o evento kill se perdeu: morro pelo snapshot */
               G.hp = 0;
               handlePlayerDeath({ name:null }, true);
@@ -13640,6 +14241,16 @@
             refreshNamePlate(r);
           }
           r.bot = !!p.bot;
+          if (awayP){
+            if (!r.away){ r.away = true; refreshNamePlate(r); }
+            r.dead = false;
+            r.group.visible = true;
+            r.tx = r.x; r.tz = r.z;   // congelado onde caiu
+            r.protRemote = true;      // intocável enquanto volta
+            if (r.rope) r.rope.visible = false;
+            return;
+          }
+          if (r.away){ r.away = false; refreshNamePlate(r); }
           if (Math.hypot(cx - r.x, cz - r.z) > 7){ r.x = cx; r.z = cz; }
           r.tx = cx; r.tz = cz;
           /* bot do servidor anda no chão (sobe só degrau baixo);
@@ -14097,9 +14708,15 @@
            Entrar passa o evento aqui e não conta como auto */
         connectServer("join", code, null, fromAuto === true);
       }
+      function newDirectToken(){
+        return "rc_" + Math.random().toString(36).slice(2, 10) +
+               Math.random().toString(36).slice(2, 10);
+      }
       function createRoomDirect(noteOverride){
         ensureAudio();
         if (ROOM.code) leaveRoom(true);
+        ROOM.directToken = newDirectToken();
+        ROOM.guestTokens = {};
         var alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
         var code = "";
         for (var i = 0; i < 4; i++) code += alphabet[Math.floor(Math.random() * alphabet.length)];
@@ -14131,6 +14748,7 @@
         }
         $("joinCode").value = code;
         if (ROOM.code) leaveRoom(true);
+        ROOM.directToken = newDirectToken();
         ROOM.fillBots = false;   // V3.8: host anuncia se ligou bots
         ROOM.code = code;
         ROOM.isHost = false;
@@ -14142,7 +14760,8 @@
         ROOM.ping = {};
         openChannel(code);
         startRoomTimers();
-        channelSend({ t:"hello", name:myName() });
+        channelSend({ t:"hello", name:myName(),
+                            token:ROOM.directToken });
         renderRoom();
         updateSummary();
         showRetry(false);
@@ -14160,6 +14779,13 @@
         ROOM.timers.push(warn);
       }
       function retryNet(){
+        /* V4.8: já reconectando sozinho — o toque só acelera */
+        if (ROOM.reconnecting){
+          ensureAudio();
+          attemptReconnectNow();
+          paintReconnecting();
+          return;
+        }
         if (lastLocalRetry && netMode === "local" &&
             !ROOM.connecting &&
             (lastLocalRetry.action === "host" || !ROOM.code)){
@@ -14194,7 +14820,18 @@
             updateSummary();
             connectServer("create");
           } else {
-            connectServer("join", ROOM.code);
+            /* volta com o token: retoma a vaga/placar se ela
+               ainda estiver guardada no servidor */
+            ROOM.reconnecting = true;
+            reconnectState = {
+              deadline:Date.now() + (ROOM.graceMs || 120000) + 45000,
+              tries:1, timer:null,
+              tick:setInterval(paintReconnecting, 1000)
+            };
+            connectServer("join", ROOM.code, {
+              url:ROOM.srvUrl || SRV_URL, addr:ROOM.srvAddr || "",
+              local:!!ROOM.srvLocal, hostLocal:!!ROOM.localHost
+            }, false, { reconnect:true });
           }
           return;
         }
@@ -14217,6 +14854,10 @@
       /* um jogador saiu/caiu: host tira da lista, avisa todo mundo
          e, em partida, um bot assume o lugar dele */
       function playerLeft(id){
+        clearTimeout(ROOM.awayTimers[id]);
+        delete ROOM.awayTimers[id];
+        delete ROOM.guestTokens[id];
+        delete ROOM.away[id];
         var was = null;
         ROOM.players.forEach(function(pl){ if (pl.id === id) was = pl; });
         ROOM.players = ROOM.players.filter(function(pl){ return pl.id !== id; });
@@ -14263,6 +14904,199 @@
           roomNote('O <b>host saiu</b> e a sala fechou. Crie a sua sala ou entre em outra com um código — ou treine contra os bots.');
         }
       }
+      /* ===== V4.8 direto: vaga guardada + migração de host =====
+         Convidado caiu: host NÃO tira da lista nem bota bot —
+         marca away, congela o personagem e guarda a vaga por
+         2 min; hello com o mesmo token retoma id/placar.
+         Host caiu: convidados reconectam sozinhos no peer da
+         sala; o de menor id assume o peer (migração) e a
+         partida continua com placar/relógio dele. */
+      function markRivalAway(id, away){
+        if (G && G.board && G.board[id]) G.board[id].away = away;
+        var r = rivalById(id);
+        if (r && !!r.away !== away){
+          r.away = away;
+          if (away){
+            r.dead = false;
+            r.group.visible = true;
+            r.tx = r.x; r.tz = r.z;
+            r.protRemote = true;
+            if (r.rope) r.rope.visible = false;
+          }
+          refreshNamePlate(r);
+        }
+        renderVersusBoard();
+      }
+      function playerAway(id){
+        if (!ROOM.isHost || id === ROOM.myId) return;
+        var pl = null;
+        ROOM.players.forEach(function(p){ if (p.id === id) pl = p; });
+        if (!pl || pl.away) return;
+        pl.away = true;
+        ROOM.away[id] = Date.now() + ROOM.graceMs;
+        if (ROOM.conns[id]){
+          try{ ROOM.conns[id].close(); }catch(e){}
+          delete ROOM.conns[id];
+        }
+        channelSend({ t:"playerAway", id:id });
+        broadcastRoster();
+        markRivalAway(id, true);
+        if (inVersusMatch())
+          showMatchBanner(escapeHtml(pl.name) +
+            " caiu — vaga guardada, reconectando…", 2600);
+        else if ($("lobby").hidden === false)
+          roomNote("<b>" + escapeHtml(pl.name) + " caiu</b> — " +
+            "vaga guardada, ele volta já se a conexão voltar.");
+        renderRoom();
+        updateSummary();
+        clearTimeout(ROOM.awayTimers[id]);
+        ROOM.awayTimers[id] = setTimeout(function(){
+          /* vaga venceu: aí sim sai de vez (bot assume se ligado) */
+          if (ROOM.isHost) playerLeft(id);
+        }, ROOM.graceMs);
+      }
+      function sendResumeTo(id){
+        if (!G || !G.versus || G.over) return;
+        var entries = ROOM.players.map(function(pl){
+          var row = G.board && G.board[pl.id];
+          return { id:pl.id, name:pl.name, host:pl.id === ROOM.myId,
+                   bot:!!pl.bot, away:!!pl.away,
+                   kills:row ? row.kills : 0,
+                   deaths:row ? row.deaths : 0 };
+        });
+        sendTo(id, { t:"resume",
+          match:{ players:entries, arena:G.arena.id,
+                  fillBots:ROOM.fillBots, diff:sel.diff,
+                  hostId:ROOM.myId, seed:1 },
+          board:boardSnapshot(), elapsed:Math.round(G.elapsed) });
+      }
+      function playerBack(id){
+        var pl = null;
+        ROOM.players.forEach(function(p){ if (p.id === id) pl = p; });
+        if (!pl) return;
+        var wasAway = !!pl.away;
+        pl.away = false;
+        delete ROOM.away[id];
+        clearTimeout(ROOM.awayTimers[id]);
+        delete ROOM.awayTimers[id];
+        markRivalAway(id, false);
+        if (ROOM.isHost){
+          channelSend({ t:"playerBack", id:id });
+          broadcastRoster();
+          if (inVersusMatch()) sendResumeTo(id);
+        }
+        if (wasAway && id !== ROOM.myId){
+          if (inVersusMatch())
+            showMatchBanner(escapeHtml(pl.name) + " voltou!", 2000);
+          else if ($("lobby").hidden === false)
+            roomNote("<b>" + escapeHtml(pl.name) + " voltou!</b>");
+        }
+        renderRoom();
+        updateSummary();
+      }
+      function directCandidate(){
+        var ids = ROOM.players
+          .filter(function(p){ return p.id !== ROOM.hostId; })
+          .map(function(p){ return p.id; })
+          .sort();
+        return ids[0] || null;
+      }
+      function startDirectReconnect(){
+        if (ROOM.reconnecting || ROOM.leaving || ROOM.isHost ||
+            !ROOM.code || ROOM.viaServer) return false;
+        if (ROOM.players.length <= 1 && !inVersusMatch()){
+          hostGone();
+          return false;
+        }
+        ROOM.reconnecting = true;
+        ROOM.prevHostId = ROOM.hostId;
+        reconnectState = {
+          deadline:Date.now() + ROOM.graceMs + 45000,
+          tries:0, timer:null, direct:true,
+          tick:setInterval(paintReconnecting, 1000)
+        };
+        freezeForReconnect();
+        showRetry(false);
+        paintReconnecting();
+        scheduleReconnect(400);
+        return true;
+      }
+      function rebuildDirectAuthority(){
+        /* novo host: autoridade remontada do placar/tela atuais */
+        AUTH = {};
+        if (G && G.board){
+          Object.keys(G.board).forEach(function(id){
+            var row = G.board[id];
+            if (row.bot) return;
+            var r = rivalById(id);
+            AUTH[id] = {
+              hp:id === ROOM.myId ? G.hp : (r ? r.hp : 100),
+              dead:id === ROOM.myId ? !!G.deadUntil
+                                     : !!(r && r.dead),
+              lastDmgAt:-1e9, protUntil:0, invulnUntil:0,
+              respawnAt:r && r.respawnAt ? r.respawnAt : 0,
+              grenades:2, flashes:2 };
+          });
+        }
+        if (G && G.rivals) G.rivals.forEach(function(r){
+          if (r.bot && !r.dead){
+            r.botAmmo = WEAPONS[r.weapon].mag;
+            r.botReloadUntil = 0;
+            resetBotAi(r);
+          }
+        });
+        if (G) G.lastSyncSent = 0;
+      }
+      function claimDirectHost(){
+        ROOM.claimedHost = true;
+        ROOM.isHost = true;
+        ROOM.hostId = ROOM.myId;
+        ROOM.players.forEach(function(pl){
+          pl.host = pl.id === ROOM.myId;
+        });
+        rebuildDirectAuthority();
+        destroyPeer();
+        startHostPeer();
+      }
+      function attemptDirectReconnect(){
+        if (!ROOM.reconnecting || !reconnectState) return;
+        if (Date.now() > reconnectState.deadline){
+          giveUpReconnect();
+          return;
+        }
+        paintReconnecting();
+        var backoff = Math.min(8000,
+          700 * Math.pow(2, Math.min(4, reconnectState.tries - 1))) +
+          Math.floor(Math.random() * 400);
+        /* candidato a host tenta assumir o peer da sala a cada
+           3 tentativas; nas outras, tenta entrar como convidado
+           (host antigo pode ter voltado) */
+        if (directCandidate() === ROOM.myId &&
+            reconnectState.tries >= 3 &&
+            reconnectState.tries % 3 === 0){
+          claimDirectHost();
+        } else {
+          destroyPeer();
+          channelSend({ t:"hello", name:myName(),
+                        token:ROOM.directToken });
+          startGuestPeer(ROOM.code);
+        }
+        scheduleReconnect(backoff);
+      }
+      function directReconnectSucceeded(newHostId){
+        var wasMatch = inVersusMatch();
+        stopAutoReconnect();
+        showRetry(false);
+        if (wasMatch)
+          showMatchBanner(newHostId && newHostId !== ROOM.prevHostId
+            ? "Novo host — partida continua!"
+            : "Você voltou! Placar mantido", 2200);
+        else if ($("lobby").hidden === false)
+          roomNote("<b>Você voltou pra sala!</b> " +
+            "<b>Aguardando o host começar… sem limite de tempo</b>.");
+        renderRoom();
+        updateSummary();
+      }
       function syncModeUi(){
         $("modeSeg").querySelectorAll("button").forEach(function(b){
           b.setAttribute("aria-pressed", b.dataset.mode === soloMode ? "true" : "false");
@@ -14279,7 +15113,7 @@
          relogio, dano, morte, respawn nem fim de partida */
       var HOST_ONLY_TYPES = { roster:1, full:1, playerLeft:1, start:1,
         sync:1, damage:1, death:1, respawn:1, "throw":1, explode:1,
-        blind:1, matchEnd:1 };
+        blind:1, matchEnd:1, playerAway:1, playerBack:1, resume:1 };
       /* anti-teleporte (só host, só estado do próprio dono):
          salto de posição limitado à velocidade máxima plausível
          pelo tempo desde o último estado, com folga pro gancho
@@ -14330,10 +15164,21 @@
           if (ROOM.isHost) return;
           /* roster/start estabelecem quem e o host; os demais
              exigem remetente host ja conhecido ("full" pode vir
-             antes do roster, como resposta ao hello) */
-          if (ROOM.hostId && data.from !== ROOM.hostId) return;
+             antes do roster, como resposta ao hello).
+             V4.8 migração: host antigo sumiu (reconectando ou
+             silêncio >8s) e quem manda é jogador conhecido da
+             sala — é o novo host, aceita e adota no roster. */
+          var knownPlayer = ROOM.players.some(function(pl){
+            return pl.id === data.from;
+          });
+          var hostSilent = ROOM.reconnecting ||
+            (ROOM.lastHostSeen &&
+             Date.now() - ROOM.lastHostSeen > 8000);
+          if (ROOM.hostId && data.from !== ROOM.hostId &&
+              !(knownPlayer && hostSilent)) return;
           if (!ROOM.hostId && data.t !== "roster" &&
-              data.t !== "start" && data.t !== "full") return;
+              data.t !== "start" && data.t !== "full" &&
+              !(knownPlayer && hostSilent)) return;
         }
         /* estado de outro jogador so vale do proprio dono ou do
            host (bots dele); convidado nao move ninguem */
@@ -14390,8 +15235,24 @@
           if (conn){ ROOM.conns[data.from] = conn; conn._playerId = data.from; }
           var existing = null;
           ROOM.players.forEach(function(pl){ if (pl.id === data.from) existing = pl; });
+          /* V4.8: vaga guardada só volta com o token certo
+             (cliente antigo sem token registrado também volta) */
+          if (existing && existing.away &&
+              ROOM.guestTokens[data.from] &&
+              data.token !== ROOM.guestTokens[data.from]){
+            sendTo(data.from, { t:"full" });
+            return;
+          }
+          if (typeof data.token === "string" && data.token &&
+              data.token.length <= 64)
+            ROOM.guestTokens[data.from] = data.token;
           if (existing){
             existing.name = remoteName(data.name, existing.name).slice(0, 12);
+            if (existing.away){
+              playerBack(data.from);
+              return;
+            }
+            if (inVersusMatch()) sendResumeTo(data.from);
           } else if (ROOM.players.length >= MAX_PLAYERS){
             sendTo(data.from, { t:"full" });
             return;
@@ -14420,7 +15281,8 @@
             })
             .map(function(p){
               return { id:p.id, name:remoteName(p.name).slice(0, 12),
-                       host:p.id === data.from, bot:isBotEntry(p) };
+                       host:p.id === data.from, bot:isBotEntry(p),
+                       away:!!p.away };
             }));
           if (data.ping && typeof data.ping === "object"){
             var cleanPing = {};
@@ -14429,15 +15291,24 @@
             });
             ROOM.ping = cleanPing;
           }
+          var prevHost = ROOM.hostId;
           ROOM.hostId = data.from;
           ROOM.lastHostSeen = Date.now();
           var wasWaiting = ROOM.waiting;
           ROOM.waiting = false;
           ROOM.gotRoster = true;
           showRetry(false);
+          ROOM.players.forEach(function(pl){
+            if (pl.away) markRivalAway(pl.id, true);
+          });
           renderRoom();
           updateSummary();
-          if (wasWaiting)
+          if (ROOM.reconnecting){
+            directReconnectSucceeded(data.from);
+          } else if (prevHost && prevHost !== data.from &&
+                     inVersusMatch()){
+            showMatchBanner("Novo host — partida continua!", 2200);
+          } else if (wasWaiting)
             roomNote(data.inMatch
               ? "Você entrou na sala! A partida já está rolando — você entra na <b>próxima</b>, quando o host começar de novo."
               : "Você entrou na sala! <b>Aguardando o host começar… sem limite de tempo</b> — a partida abre sozinha aqui.");
@@ -14451,7 +15322,10 @@
         } else if (data.t === "bye"){
           if (data.host && !ROOM.isHost){
             if (ROOM.hostId && data.from !== ROOM.hostId) return;
-            hostGone(); return;
+            /* V4.8: host saiu — migração assume, partida segue */
+            ROOM.lastHostSeen = 0;
+            if (!startDirectReconnect()) hostGone();
+            return;
           }
           if (ROOM.isHost) playerLeft(data.from);
           else {
@@ -14461,6 +15335,71 @@
             if (G && G.versus && gameVisible() && !G.over)
               botTakeover(data.from, null);
             renderRoom(); updateSummary();
+          }
+        } else if (data.t === "playerAway"){
+          if (ROOM.isHost || typeof data.id !== "string") return;
+          var awayPl = null;
+          ROOM.players.forEach(function(pl){
+            if (pl.id === data.id) awayPl = pl;
+          });
+          if (awayPl){
+            awayPl.away = true;
+            ROOM.away[data.id] = Date.now() + ROOM.graceMs;
+            markRivalAway(data.id, true);
+            if (inVersusMatch())
+              showMatchBanner(escapeHtml(awayPl.name) +
+                " caiu — vaga guardada, reconectando…", 2600);
+            else if ($("lobby").hidden === false)
+              roomNote("<b>" + escapeHtml(awayPl.name) +
+                " caiu</b> — vaga guardada, ele volta já.");
+          }
+          renderRoom(); updateSummary();
+        } else if (data.t === "playerBack"){
+          if (ROOM.isHost || typeof data.id !== "string") return;
+          playerBack(data.id);
+        } else if (data.t === "resume"){
+          if (ROOM.isHost || !data.match ||
+              typeof data.match !== "object") return;
+          ROOM.hostId = data.from;
+          ROOM.lastHostSeen = Date.now();
+          adoptFillBots(data.match.fillBots);
+          if (inVersusMatch() && G.arena &&
+              data.match.arena === G.arena.id){
+            /* voltei pra mesma tela: placar/relógio do host */
+            applyBoardSnapshot(data.board);
+            if (finNum(data.elapsed, 0, VERSUS_MS))
+              G.elapsed = clamp(data.elapsed, 0, G.duration);
+            if (ROOM.reconnecting)
+              directReconnectSucceeded(data.from);
+          } else if (Array.isArray(data.match.players)){
+            var resumeEntries = stripBots(data.match.players
+              .slice(0, MAX_PLAYERS)
+              .filter(function(p){
+                return p && typeof p.id === "string" && p.id &&
+                       p.id.length <= 64;
+              })
+              .map(function(p){
+                return { id:p.id,
+                         name:remoteName(p.name).slice(0, 12),
+                         host:p.id === data.from,
+                         bot:isBotEntry(p), away:!!p.away,
+                         kills:clampInt(p.kills, 0, 999, 0),
+                         deaths:clampInt(p.deaths, 0, 999, 0) };
+              }));
+            if (resumeEntries.some(function(p){
+                  return p.id === ROOM.myId; })){
+              ROOM.match = { players:resumeEntries,
+                arena:data.match.arena, fillBots:ROOM.fillBots,
+                diff:DIFFS[data.match.diff] ? data.match.diff
+                                            : sel.diff,
+                hostId:data.from, seed:1 };
+              ROOM.matchElapsedMs = finNum(data.elapsed, 0, VERSUS_MS)
+                ? data.elapsed : 0;
+              sel.mode = "amigos";
+              syncModeUi();
+              if (ROOM.reconnecting) stopAutoReconnect();
+              requestStart();
+            }
           }
         } else if (data.t === "playerLeft"){
           if (ROOM.isHost || typeof data.id !== "string") return;
@@ -14529,6 +15468,11 @@
         if (sel.mode !== "amigos"){
           ROOM.match = null;
           requestStart();
+          return;
+        }
+        if (ROOM.reconnecting){
+          paintReconnecting();
+          showRoomPanel(true);
           return;
         }
         if (ROOM.connecting){
@@ -14849,7 +15793,8 @@
         cloudSaveSoon();   // nuvem (V1.8): nome salva junto
         ROOM.players.forEach(function(p){ if (p.id === ROOM.myId) p.name = myName(); });
         if (ROOM.isHost) broadcastRoster();
-        else if (ROOM.code && !ROOM.waiting) channelSend({ t:"hello", name:myName() });
+        else if (ROOM.code && !ROOM.waiting) channelSend({ t:"hello", name:myName(),
+                            token:ROOM.directToken });
         renderRoom();
       });
       /* lobby em uma tela só: o painel já está visível, então
@@ -14944,6 +15889,49 @@
         if (ROOM.localHost) stopLocalHostBridge();
       });
       renderRoom();
+      /* V4.8: recarregou a página / voltou pro app dentro da
+         vaga guardada — volta sozinho pra mesma sala com o
+         token (placar mantido). Convite pra OUTRA sala manda
+         mais: aí a sessão velha é descartada. */
+      (function restoreReconnectSession(){
+        try{
+          if (detectedLocalAddr || ROOM.code || ROOM.connecting)
+            return;
+          var saved = loadReconnectSession();
+          if (!saved) return;
+          var m = /[?&#](?:sala|codigo|code)=([A-Za-z0-9]{4})/.exec(
+            (window.location.search || "") +
+            (window.location.hash || ""));
+          if (m && m[1].toUpperCase() !== saved.code){
+            clearReconnectSession();
+            return;
+          }
+          var grace = finNum(saved.graceMs, 5000, 3600000)
+            ? saved.graceMs : 120000;
+          var age = Date.now() - saved.at;
+          if (age > grace + 30000){
+            clearReconnectSession();
+            return;
+          }
+          $("joinCode").value = saved.code;
+          ROOM.code = saved.code;
+          ROOM.viaServer = true;
+          ROOM.srvLocal = !!saved.local;
+          ROOM.srvAddr = saved.addr || "";
+          ROOM.srvUrl = saved.url ||
+            (saved.local && saved.addr
+              ? "ws://" + saved.addr : SRV_URL);
+          ROOM.reconnectToken = saved.token;
+          ROOM.graceMs = Math.max(15000, grace - age);
+          ROOM.players = [{ id:ROOM.myId, name:myName(),
+                            host:false, bot:false }];
+          if (saved.local) setNetMode("local", true);
+          roomNote("Voltando pra sua sala " +
+            '<span class="red">' + escapeHtml(saved.code) +
+            "</span>… sua vaga ficou guardada.");
+          startAutoReconnect();
+        }catch(e){}
+      })();
       /* convite por link: ?sala=ABCD ou #sala=ABCD já abre a sala
          com o código preenchido — só digitar o nome e entrar */
       (function(){
@@ -15894,9 +16882,11 @@
         var sn = Math.sin(ph), cs = Math.cos(ph);
         var pose;
         if (grappling){
+          /* V4.8: corda na mão livre — braço esquerdo levantado
+             segurando o gancho, direito segue com a arma na mira */
           pose = { legLx:0.55, legRx:0.38, kneeL:0.3, kneeR:0.55,
-                   armLx:-0.55, armRx:-2.75, armLz:-0.35, armRz:0.15,
-                   elbowL:-0.35, elbowR:-0.25,
+                   armLx:-2.6, armRx:-0.95, armLz:-0.2, armRz:0.08,
+                   elbowL:-0.25, elbowR:-0.48,
                    bob:0, lean:0.32, roll:0 };
         } else if (airborne){
           pose = { legLx:-0.78, legRx:0.5, kneeL:0.95, kneeR:0.35,
@@ -16136,7 +17126,9 @@
       function refreshNamePlate(r){
         if (!r.nameSp || !r.nameSp.material) return;
         var oldMap = r.nameSp.material.map;
-        var tex = nameTexture(r.name, r.colorIdx, r.boss);
+        /* V4.8: caiu e a vaga espera — placa avisa na cabeça */
+        var tex = nameTexture(r.away ? r.name + " · caiu" : r.name,
+                              r.colorIdx, r.boss);
         r.nameSp.material.map = tex;
         r.nameSp.material.needsUpdate = true;
         if (oldMap) oldMap.dispose();
@@ -16421,7 +17413,8 @@
         G.board = {};
         entries.forEach(function(e, i){
           G.board[e.id] = { id:e.id, name:e.name, bot:!!e.bot, colorIdx:i,
-                            kills:e.kills || 0, deaths:e.deaths || 0 };
+                            kills:e.kills || 0, deaths:e.deaths || 0,
+                            away:!!e.away };
         });
         var myRow = G.board[ROOM.myId];
         if (myRow){ G.kills = myRow.kills; G.deaths = myRow.deaths; G.score = myRow.kills; }
@@ -16438,7 +17431,13 @@
                 setCharacterWeapon(r.char, r.weapon);
               }
               if (typeof o.e.hp === "number") r.hp = o.e.hp;
-              if (o.e.alive === false){
+              if (o.e.away){
+                r.away = true;
+                r.dead = false;
+                r.protRemote = true;
+                r.group.visible = true;
+                refreshNamePlate(r);
+              } else if (o.e.alive === false){
                 r.dead = true; r.hp = 0;
                 r.respawnAt = G.elapsed + RESPAWN_MS;
                 r.group.visible = false;
@@ -17432,7 +18431,7 @@
             sig += "|" + row.id + ":" + row.name + ":" + row.kills +
               "/" + row.deaths + ":" + row.colorIdx + ":" + hp +
               (dead ? "d" + waitSec : "") + (regen ? "r" : "") +
-              ":" + ping;
+              (row.away ? "away" : "") + ":" + ping;
             return { row:row, hp:hp, dead:dead, waitSec:waitSec,
                      regen:regen, ping:ping };
           });
@@ -17475,7 +18474,9 @@
               ? ' <span class="ping' + (d.ping > 220 ? " bad" : "") + '">' +
                 d.ping + "ms</span>" : "") + "</td>" +
             '<td class="kd">' + row.kills + "/" + VERSUS_KILL_TARGET + " ✕ " + row.deaths + "</td>" +
-            '<td class="kd">' + (dead
+            '<td class="kd">' + (d.row.away
+              ? '<span class="wait">caiu · reconectando…</span>'
+              : dead
               ? '<span class="wait">◷ voltando' + (d.waitSec ? " · " + d.waitSec + "s" : "") + "</span>"
               : '<span class="vb-hp" aria-label="Vida ' + hp + ' de 100">' +
                 '<span class="vb-hp-track"><i class="' + hpBarClass(hp / MAX_HP) +
@@ -17813,7 +18814,7 @@
         if (G.versus && !versusAuthority()) return;
         dmg = Math.max(1, Math.round(dmg || 0));
         var target = G.board[targetId];
-        if (!target) return;
+        if (!target || target.away) return;   // V4.8 vaga guardada
         /* V4.6: katana em guarda rebate a bala antes do dano */
         if (tryKatanaReflect(targetId, dmg, attacker, fromX, fromZ))
           return;
@@ -19439,7 +20440,9 @@
           return;
         }
         var r = rivalById(id);
+        if (r) r.away = false;
         var boardRow = G.board && G.board[id];
+        if (boardRow) boardRow.away = false;
         var baseName = oldName || (boardRow && boardRow.name) ||
                        (r && r.name) || "Um amigo";
         baseName = String(baseName).replace(/ \(bot\)$/, "");
@@ -20000,7 +21003,21 @@
           r.shadow.scale.set(shadowScale, shadowScale, 1);
           if (r.rope && r.rope.visible){
             var pos = r.rope.geometry.attributes.position;
-            pos.setXYZ(0, r.x, r.feetY + 1.5, r.z);
+            /* V4.8: origem na mão livre (esquerda) do personagem
+               — cotovelo+mão do rig; chefão usa o ombro. Sem rig,
+               peito. Nunca na arma (mão direita). */
+            var handAt = null;
+            if (r.char && r.char.elbowL){
+              r.char.elbowL.updateWorldMatrix(true, false);
+              handAt = r.char.elbowL.localToWorld(
+                new THREE.Vector3(0, -0.38, 0.01));
+            } else if (r.char && r.char.armL){
+              r.char.armL.updateWorldMatrix(true, false);
+              handAt = r.char.armL.localToWorld(
+                new THREE.Vector3(0, -0.4, 0));
+            }
+            if (handAt) pos.setXYZ(0, handAt.x, handAt.y, handAt.z);
+            else pos.setXYZ(0, r.x, r.feetY + 1.35, r.z);
             pos.setXYZ(1, r.ropeAnchor.x, r.ropeAnchor.y, r.ropeAnchor.z);
             pos.needsUpdate = true;
           }

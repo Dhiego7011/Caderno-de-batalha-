@@ -15,7 +15,9 @@ conferir se o servidor está no ar.
 | type | campos | o que faz |
 |---|---|---|
 | `create` | `name`, `skin` | Cria sala, gera código de 4 letras. Quem cria é o host. |
-| `join` | `code`, `name`, `skin` | Entra numa sala pelo código. Se a partida já roda com bots, assume o lugar de um bot. |
+| `join` | `code`, `name`, `skin`, `reconnectToken?` | Entra numa sala pelo código. Com `reconnectToken` do welcome anterior, retoma a vaga guardada (ver Reconexão). Se a partida já roda com bots, assume o lugar de um bot. |
+| `reconnect`/`rejoin`/`resume` | `code`, `name`, `reconnectToken` | Volta pra vaga guardada após queda (mesmo id/placar). |
+| `leave` | — | Sai de vez, sem guardar vaga. |
 | `start` | — | Host inicia a partida. Bots completam até 8 jogadores. Sala: máx. 8 pessoas (local e online); lobby local nunca expira aguardando. |
 | `state` | `x,y,z,yaw,pitch,crouch,weapon,skin` | Posição/rotação do jogador (enviar ~10–20x/s). |
 | `shoot` | `weapon`, `targetId`, `zone` (`head`/`torso`/`limb`), `pellets` (escopeta) | Avisa o tiro e quem acertou. Servidor confere cadência e distância e aplica o dano oficial. Sem `targetId` = tiro no vazio (só efeito). |
@@ -26,7 +28,7 @@ conferir se o servidor está no ar.
 
 | type | campos | quando |
 |---|---|---|
-| `welcome` | `id`, `code` | Ao criar/entrar: seu id e o código da sala. |
+| `welcome` | `id`, `code`, `reconnectToken`, `reconnectGraceSeconds`, `reconnected` | Ao criar/entrar/voltar: seu id, código e token privado de reconexão (guardar no aparelho). |
 | `room` | `code`, `hostId`, `phase` (`lobby`/`playing`/`ended`), `map`, `players[]` | Lista da sala mudou. |
 | `started` | `map`, `goal` (20), `seconds` (600), `players[]` | Partida começou (ou você entrou no meio). |
 | `snapshot` | `timeLeft`, `players[]` | 10x/s durante a partida: posição, vida, placar de todos. |
@@ -38,7 +40,9 @@ conferir se o servidor está no ar.
 | `thrown` | `kind`, `byId` | Granada/flash arremessada. |
 | `explosion` | `kind`, `x,y,z`, `byId` | Explosão/clarão no ponto. |
 | `blind` | `duration` (ms), `x`, `z` | Você foi cegado pela bomba de luz (cliente reduz se estiver de costas). |
-| `playerLeft` | `id`, `name` | Alguém saiu; bot assume o lugar, host passa pro próximo humano. |
+| `playerDisconnected` | `id`, `name`, `graceSeconds`, `reconnectUntil` | Alguém caiu; vaga guardada por 2 min, host passa pro próximo humano conectado. |
+| `playerReconnected` | `id`, `name` | Quem caiu voltou pra vaga (mesmo id/placar). |
+| `playerLeft` | `id`, `name` | Saiu de vez (leave ou vaga vencida); bot completa se ligado, host migra. |
 | `matchEnd` | `winnerId` (ou `tie`), `scores[]`, `nextMap`, `rematchIn` (5) | Fim: 20 eliminações ou tempo esgotado. Revanche automática em 5s no próximo mapa. |
 | `pong` | `t`, `serverTime` | Resposta ao `ping`. |
 | `error` | `message` | Erro em pt-BR (sala não encontrada, sala cheia, sem granadas etc.). |
@@ -52,7 +56,8 @@ conferir se o servidor está no ar.
   "x": 0, "y": 0, "z": 0, "yaw": 0, "pitch": 0,
   "crouch": false, "weapon": "caneta",
   "hp": 100, "alive": true, "kills": 0, "deaths": 0,
-  "grenades": 2, "flashes": 2
+  "grenades": 2, "flashes": 2,
+  "connected": true, "disconnected": false, "reconnectUntil": 0
 }
 ```
 
@@ -183,3 +188,35 @@ Regras:
   `nextMap`/`nextMapId`.
 - Mapa escolhido pelo host: a revanche automática mantém o mesmo mapa.
   Sem escolha (padrão Pátio): revanche segue o rodízio dos 7 mapas.
+
+## Reconexão (amigo cai no meio da partida)
+- Todo `welcome` traz **`reconnectToken`** (alias `resumeToken`) privado
+  do jogador + `reconnectGraceMs`/`reconnectGraceSeconds` (120s).
+  Cliente guarda `{code, name, reconnectToken}` no aparelho. O token
+  **nunca** vai em `players[]`/broadcast.
+- Queda de conexão (sem `leave`): a **vaga fica guardada por 2 min** —
+  mesmo `id`, nome, skin e **placar**; nenhum bot ocupa a vaga (conta
+  nos 8). Enquanto fora: `players[].connected:false`,
+  `disconnected:true`, `reconnectUntil` (epoch ms), `alive:false`,
+  intocável (tiro/granada/bot ignoram). Servidor avisa
+  `playerDisconnected {id,name,graceMs,graceSeconds,reconnectUntil}` +
+  `room`. **Host cai: próximo humano conectado vira host na hora** e
+  continua host mesmo quando o antigo volta.
+- Voltar: `{type:"join"|"reconnect"|"rejoin"|"resume", code, name,
+  reconnectToken}` (aliases do token: `resumeToken`/`token`/`reconnect`/
+  `resume`). Resposta: `welcome {reconnected:true, mesmo id, token}`,
+  `started` se a partida roda (ou acabou), broadcast
+  `playerReconnected {id,name}` + `room`. Volta vivo num spawn seguro
+  com o hp/placar de antes (se já estava morto, segue o respawn).
+  Token errado/vaga vencida: `error` "Sua vaga expirou. Entre de novo
+  pelo código." — aí entra como jogador novo pelo `join` normal.
+  Reconectar com o socket velho ainda aberto substitui a conexão.
+- Vaga vencida (2 min sem voltar): aí sim `playerLeft`, bot completa
+  se `fillBots` ligado, host migra, sala sem humanos some.
+- Saída pelo botão: cliente manda `{type:"leave"}` (aliases
+  `quit`/`sair`) = sai na hora, **sem** guardar vaga.
+- **Heartbeat tolerante com celular:** servidor pinga a cada 20s e só
+  derruba sem nenhum sinal (pong ou mensagem) por **90s** — background/
+  troca de rede não derruba à toa; derrubando, a vaga de 2 min vale.
+- `/health` anuncia `reconexaoSegundos:120`. Vale igual no servidor
+  dedicado (Node) e no anfitrião nativo do APK (Java).
