@@ -118,11 +118,14 @@ if (process.env.DATABASE_URL) {
 }
 
 // Aceita com ou sem traços, maiúsculas ou minúsculas.
-// Formato válido: 16 letras/números (4 grupos de 4).
+// Formato válido: 16 letras/números (4 grupos de 4). Símbolos ou
+// espaços no meio não são aceitos (só os traços do formato).
 function normalizeSaveCode(raw) {
   if (typeof raw !== 'string') return null;
-  const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  return /^[A-Z0-9]{16}$/.test(code) ? code : null;
+  const code = raw.trim().toUpperCase();
+  if (/^[A-Z0-9]{16}$/.test(code)) return code;
+  if (/^([A-Z0-9]{4}-){3}[A-Z0-9]{4}$/.test(code)) return code.replace(/-/g, '');
+  return null;
 }
 
 async function saveProgress(code, dados) {
@@ -338,6 +341,12 @@ function bearerToken(req) {
   return m ? m[1] : null;
 }
 
+// Veio algum cabeçalho Authorization (mesmo malformado)? Se veio, ele
+// manda: malformado = 401, sem cair pro código do jogador.
+function hasAuthorization(req) {
+  return !!(req.headers.authorization || '').trim();
+}
+
 // Rate limit simples por IP (janela de 1 minuto).
 function makeRateLimiter(limitPerMinute) {
   const hitsByIp = new Map(); // ip -> [timestamps]
@@ -446,26 +455,35 @@ const httpServer = http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
 
-  const url = new URL(req.url, 'http://localhost');
   const json = (status, obj) => {
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify(obj));
   };
+  let url;
+  try {
+    url = new URL(req.url, 'http://localhost');
+  } catch {
+    return json(400, { ok: false, erro: 'Endereço inválido.' });
+  }
 
   // Lê o corpo JSON com limite de tamanho. Chama cb(parsed) ou já
   // responde o erro (400 JSON inválido / 413 grande demais).
+  // Junta os pedaços como Buffer: converter pedaço a pedaço corrompe
+  // acento (UTF-8) que cai bem na fronteira entre dois pedaços.
   const readJson = (limitBytes, cb, tooBigMessage) => {
-    let body = '';
+    const chunks = [];
+    let size = 0;
     let tooBig = false;
     req.on('data', (chunk) => {
       if (tooBig) return; // descarta o resto, mas deixa terminar pra responder 413
-      body += chunk;
-      if (body.length > limitBytes) { tooBig = true; body = ''; }
+      size += chunk.length;
+      if (size > limitBytes) { tooBig = true; chunks.length = 0; return; }
+      chunks.push(chunk);
     });
     req.on('end', () => {
       if (tooBig) return json(413, { ok: false, erro: tooBigMessage || 'Dados grandes demais.' });
       let parsed;
-      try { parsed = JSON.parse(body || '{}'); } catch {
+      try { parsed = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch {
         return json(400, { ok: false, erro: 'JSON inválido.' });
       }
       cb(parsed);
@@ -564,6 +582,8 @@ const httpServer = http.createServer((req, res) => {
           return json(401, { ok: false, erro: 'Sessão inválida ou expirada. Entre com o Google de novo.' });
         }
         key = 'google:' + session.sub;
+      } else if (hasAuthorization(req)) {
+        return json(401, { ok: false, erro: 'Sessão inválida ou expirada. Entre com o Google de novo.' });
       } else {
         key = normalizeSaveCode(parsed.codigo);
         if (!key) return json(400, { ok: false, erro: 'Código inválido. Use o formato ABCD-EFGH-JKLM-NPQR.' });
@@ -598,6 +618,8 @@ const httpServer = http.createServer((req, res) => {
           return json(401, { ok: false, erro: 'Sessão inválida ou expirada. Entre com o Google de novo.' });
         }
         key = 'google:' + session.sub;
+      } else if (hasAuthorization(req)) {
+        return json(401, { ok: false, erro: 'Sessão inválida ou expirada. Entre com o Google de novo.' });
       } else {
         key = normalizeSaveCode(url.searchParams.get('codigo') || '');
         if (!key) return json(400, { ok: false, erro: 'Código inválido. Use o formato ABCD-EFGH-JKLM-NPQR.' });
@@ -618,6 +640,9 @@ const httpServer = http.createServer((req, res) => {
     return;
   }
 
+  if (url.pathname !== '/') {
+    return json(404, { ok: false, erro: 'Rota não encontrada.' });
+  }
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
   res.end('<h1>Caderno de Batalha — servidor no ar!</h1><p>Criado por Diego Freitas.</p><p>Conecte pelo jogo usando o endereço wss:// deste servidor.</p>');
 });
@@ -707,8 +732,21 @@ function fillWithBots(room) {
     .sort(() => Math.random() - 0.5);
   while (room.players.size < MAX_PLAYERS) {
     const used = new Set([...room.players.values()].map(p => p.name));
-    while (used.has(BOT_NAMES[i % BOT_NAMES.length] + ' (bot)')) i++;
-    const bot = newPlayer(null, BOT_NAMES[i % BOT_NAMES.length] + ' (bot)',
+    // Nome de bot livre, com busca LIMITADA: se um humano entrar com
+    // nome igual ao de bot (ex.: "Bia (bot)"), os 7 nomes podem acabar
+    // antes de encher a sala — busca sem limite travaria o servidor
+    // inteiro num loop infinito. Sem nome livre, usa "Bot N (bot)".
+    let botName = null;
+    for (let k = 0; k < BOT_NAMES.length; k++) {
+      const candidate = BOT_NAMES[(i + k) % BOT_NAMES.length] + ' (bot)';
+      if (!used.has(candidate)) { botName = candidate; i += k; break; }
+    }
+    if (!botName) {
+      let n = 2;
+      while (used.has('Bot ' + n + ' (bot)')) n++;
+      botName = 'Bot ' + n + ' (bot)';
+    }
+    const bot = newPlayer(null, botName,
       skinsLivres.length ? skinsLivres.pop()
         : BOT_SKINS[Math.floor(Math.random() * BOT_SKINS.length)]);
     bot.weapon = ['caneta', 'metralhadora', 'escopeta', 'sniper'][Math.floor(Math.random() * 4)];
@@ -909,17 +947,27 @@ function explode(room, g, now) {
 }
 
 // ---------- WebSocket ----------
-const wss = new WebSocketServer({ server: httpServer });
+// maxPayload: mensagem do jogo é pequena; sem limite, um cliente
+// poderia mandar dezenas de MB e pesar na memória do servidor.
+const wss = new WebSocketServer({ server: httpServer, maxPayload: 64 * 1024 });
 
 wss.on('connection', (ws) => {
   let me = null;
   let room = null;
+
+  // Erro num socket (ex.: mensagem acima do maxPayload) fecha só
+  // aquela conexão; sem este ouvinte, o 'error' derruba o servidor.
+  // A limpeza da sala acontece no 'close' abaixo.
+  ws.on('error', () => {});
 
   const fail = (message) => ws.send(JSON.stringify({ type: 'error', message }));
 
   ws.on('message', (raw) => {
     let msg;
     try { msg = JSON.parse(raw); } catch { return fail('Mensagem inválida.'); }
+    if (!msg || typeof msg !== 'object' || Array.isArray(msg)) {
+      return fail('Mensagem inválida.');
+    }
     const now = Date.now();
 
     switch (msg.type) {
@@ -940,10 +988,13 @@ wss.on('connection', (ws) => {
       case 'join': {
         if (room) return fail('Você já está numa sala.');
         const code = (msg.code || '').toString().toUpperCase().trim();
-        room = rooms.get(code);
-        if (!room) return fail('Sala não encontrada. Confira o código.');
-        const humans = [...room.players.values()].filter(p => !p.bot);
+        // Só vira "minha sala" depois de passar nas conferências: se a
+        // sala está cheia, o jogador precisa poder tentar outra.
+        const target = rooms.get(code);
+        if (!target) return fail('Sala não encontrada. Confira o código.');
+        const humans = [...target.players.values()].filter(p => !p.bot);
         if (humans.length >= MAX_PLAYERS) return fail('Sala cheia (8 pessoas).');
+        room = target;
         // Se a partida já está rolando com bots, o amigo assume o lugar de um bot.
         if (room.players.size >= MAX_PLAYERS) {
           const bot = [...room.players.values()].find(p => p.bot);
@@ -988,9 +1039,10 @@ wss.on('connection', (ws) => {
         me.crouch = !!msg.crouch;
         if (WEAPONS[msg.weapon]) me.weapon = msg.weapon;
         // Troca de personagem no meio da partida (cliente novo manda
-        // skin no state); sem o campo, mantém a atual.
-        if (msg.skin != null || msg.personagem != null)
-          me.skin = sanitizeSkin(msg.skin || msg.personagem);
+        // skin no state); sem o campo (ou vazio), mantém a atual.
+        const rawSkin = msg.skin || msg.personagem;
+        if (rawSkin != null && String(rawSkin).trim() !== '')
+          me.skin = sanitizeSkin(rawSkin);
         break;
       }
 
@@ -1025,11 +1077,14 @@ wss.on('connection', (ws) => {
         if (kind === 'grenade' && me.grenades <= 0) return fail('Sem granadas. Elas voltam ao renascer.');
         if (kind === 'flash' && me.flashes <= 0) return fail('Sem bombas de luz. Elas voltam ao renascer.');
         if (kind === 'grenade') me.grenades--; else me.flashes--;
+        // vy=0 é arremesso reto válido: só usa o padrão 6 quando o
+        // campo falta ou não é número (com `+msg.vy || 6`, o 0 virava 6).
+        const vyRaw = (msg.vy == null || msg.vy === '') ? 6 : +msg.vy;
         room.projectiles.add({
           kind, ownerId: me.id,
           x: me.x, y: 1.5, z: me.z,
           vx: Math.max(-25, Math.min(25, +msg.vx || 0)),
-          vy: Math.max(-5, Math.min(18, +msg.vy || 6)),
+          vy: Math.max(-5, Math.min(18, Number.isFinite(vyRaw) ? vyRaw : 6)),
           vz: Math.max(-25, Math.min(25, +msg.vz || 0)),
           explodeAt: now + 2200,
         });

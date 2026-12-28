@@ -138,8 +138,10 @@ tabela `salvamentos` — o código do jogador continua valendo em paralelo.
 
 Regras:
 
-- Se vier `Authorization: Bearer`, ele manda: sessão inválida ou
-  expirada responde **401** e **não** cai pro código do jogador.
+- Se vier `Authorization`, ele manda: sessão inválida, expirada ou
+  cabeçalho malformado responde **401** e **não** cai pro código do
+  jogador. Rota desconhecida (ou método errado numa rota conhecida)
+  responde **404**; a raiz `/` continua sendo a página "servidor no ar".
 - idToken inválido (assinatura, emissor, `aud`, expirado) = **401**
   genérico; sem `idToken` = 400.
 - Rate limit: 30 pedidos/minuto por IP nas rotas `/auth/*`
