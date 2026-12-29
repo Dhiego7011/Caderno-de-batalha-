@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V6.5";
+      window.CADERNO_VERSION = "V6.6";
     </script>
     <style>
       :root{
@@ -4386,6 +4386,11 @@
            rajada de eventos agendando vários retries. */
         p2pReason:"", p2pRoute:"", p2pIceError:0,
         p2pRetryPending:false, p2pAttempt:0, hostRetries:0,
+        /* V6.6: código da sala TRAVADO assim que aparece na
+           tela — compartilhar/copiar, voltar do background e
+           reconectar nunca geram outro código nem recriam a
+           sala; sharing marca a folha de compartilhar aberta */
+        codeLocked:false, sharing:false,
         p2pWatchdog:null, hostWatchdog:null, p2pLastFailAt:0,
         ponteRetry:null,
         /* servidor dedicado (ponte de reserva do multiplayer):
@@ -13652,6 +13657,8 @@
         ROOM.p2pRetries = 0; ROOM.ponteRetry = null;
         ROOM.p2pReason = ""; ROOM.p2pRoute = ""; ROOM.p2pIceError = 0;
         ROOM.p2pRetryPending = false; ROOM.hostRetries = 0;
+        ROOM.codeLocked = false; ROOM.sharing = false;
+        clearDirectSession();
         showRetry(false);
       }
       function leaveRoom(silent){
@@ -13759,6 +13766,14 @@
             ROOM.p2pRetryPending = false;
             if (ROOM.code !== code || !ROOM.isHost ||
                 ROOM.leaving) return;
+            /* V6.6: mesmo peer, mesmo código — reconecta a
+               sinalização sem destruir/recriar a sala; só
+               recria o peer (com o MESMO código) se ele morreu */
+            var peer = ROOM.peer;
+            if (peer && !peer.destroyed && peer.disconnected){
+              try{ peer.reconnect(); return; }catch(e){}
+            }
+            if (peer && !peer.destroyed && peer.open) return;
             destroyPeer();
             startHostPeer();
           }, delay);
@@ -13867,12 +13882,19 @@
         /* sinalização não registrou em 12s: retry direto com
            o mesmo código (antes caía pra ponte em silêncio) */
         clearTimeout(ROOM.hostWatchdog);
-        ROOM.hostWatchdog = setTimeout(function(){
-          if (ROOM.peer !== peer || ROOM.code !== code ||
-              !ROOM.isHost || ROOM.leaving || peer.open) return;
-          ROOM.online = false;
-          p2pHostFailed("sinalização não registrou em 12s");
-        }, 12000);
+        (function armHostWatchdog(ms){
+          ROOM.hostWatchdog = setTimeout(function(){
+            if (ROOM.peer !== peer || ROOM.code !== code ||
+                !ROOM.isHost || ROOM.leaving || peer.open) return;
+            /* V6.6: tempo na folha de compartilhar/background
+               não conta — volta pra tela e só então cobra */
+            if (document.hidden || ROOM.sharing){
+              armHostWatchdog(3000); return;
+            }
+            ROOM.online = false;
+            p2pHostFailed("sinalização não registrou em 12s");
+          }, ms);
+        })(12000);
         peer.on("open", function(){
           if (ROOM.code !== code || !ROOM.isHost) return;
           clearTimeout(ROOM.hostWatchdog); ROOM.hostWatchdog = null;
@@ -13881,6 +13903,7 @@
           ROOM.p2pReason = "";
           ROOM.online = true;
           showRetry(false);
+          saveDirectSession();
           renderRoom();
           if (ROOM.claimedHost){
             /* V4.8 migração: assumi o peer da sala, partida segue */
@@ -13905,6 +13928,11 @@
         });
         peer.on("disconnected", function(){
           if (ROOM.peer !== peer) return;
+          /* V6.6: compartilhando/em background não reconecta
+             no escuro (era isso que trocava o código); ao
+             voltar pra tela, netWakeCheck reconecta o MESMO
+             peer/código */
+          if (document.hidden || ROOM.sharing) return;
           try{ peer.reconnect(); }catch(e){}
         });
         peer.on("error", function(err){
@@ -13925,19 +13953,24 @@
             ROOM.isHost = false;
             try{ peer.destroy(); }catch(e){}
             startDirectReconnect();
-          } else if (type === "unavailable-id" && ROOM.codeAttempts < 8){
-            /* código já em uso por outra sala: gera outro sozinho */
-            ROOM.codeAttempts++;
+          } else if (type === "unavailable-id"){
+            /* V6.6: NUNCA gera outro código. O código já está
+               na tela (e talvez já compartilhado): o registro
+               antigo meu ainda está preso na sinalização —
+               típico ao voltar da folha de compartilhar — ou
+               colisão rara. Espera e re-registra o MESMO
+               código; o link compartilhado continua valendo. */
+            ROOM.online = false;
             try{ peer.destroy(); }catch(e){}
-            var alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-            var nc = "";
-            for (var i = 0; i < 4; i++)
-              nc += alphabet[Math.floor(Math.random() * alphabet.length)];
-            ROOM.code = nc;
-            openChannel(nc);
-            renderRoom(); updateSummary();
-            roomNote('Esse código já estava em uso — gerei outro: <span class="red">' + nc + '</span>. Compartilhe este!');
-            startHostPeer();
+            if (ROOM.peer === peer) ROOM.peer = null;
+            if (!p2pHostFailed("código ainda preso na sinalização")){
+              roomNote('Sala <span class="red">' +
+                escapeHtml(code) + '</span> segue aberta — ' +
+                'toca em <b>Tentar de novo</b> pra re-registrar ' +
+                'o <b>mesmo código</b>.');
+              showRetry(true);
+              renderRoom();
+            }
           } else if (type === "network" || type === "server-error" ||
                      type === "socket-error" || type === "socket-closed" ||
                      type === "browser-incompatible" ||
@@ -13972,12 +14005,17 @@
         clearTimeout(ROOM.p2pWatchdog);
         if (netMode === "internet" && !ROOM.reconnecting &&
             !ROOM.gotRoster){
-          ROOM.p2pWatchdog = setTimeout(function(){
-            if (ROOM.p2pAttempt !== attempt || ROOM.code !== code ||
-                ROOM.isHost || ROOM.gotRoster ||
-                ROOM.reconnecting || ROOM.leaving) return;
-            p2pGuestFailed("host não respondeu em 16s");
-          }, 16000);
+          (function armGuestWatchdog(ms){
+            ROOM.p2pWatchdog = setTimeout(function(){
+              if (ROOM.p2pAttempt !== attempt || ROOM.code !== code ||
+                  ROOM.isHost || ROOM.gotRoster ||
+                  ROOM.reconnecting || ROOM.leaving) return;
+              if (document.hidden || ROOM.sharing){
+                armGuestWatchdog(3000); return;
+              }
+              p2pGuestFailed("host não respondeu em 16s");
+            }, ms);
+          })(16000);
         }
         peer.on("open", function(){
           if (ROOM.peer !== peer || ROOM.code !== code || ROOM.isHost) return;
@@ -13990,6 +14028,7 @@
         });
         peer.on("disconnected", function(){
           if (ROOM.peer !== peer) return;
+          if (document.hidden || ROOM.sharing) return;
           if (!ROOM.gotRoster && !ROOM.reconnecting &&
               netMode === "internet"){
             p2pGuestFailed("sinalização P2P desconectou");
@@ -14229,6 +14268,8 @@
         var createBtn = $("createRoomBtn");
         if (createBtn) createBtn.textContent = ROOM.localHost
           ? "Você é o anfitrião"
+          : (ROOM.code && ROOM.isHost && !ROOM.viaServer)
+          ? "Sala " + ROOM.code
           : (typeof netMode !== "undefined" && netMode === "local" &&
              localHostBridge() &&
              !(typeof detectedLocalAddr !== "undefined" &&
@@ -15033,6 +15074,38 @@
         try{ window.localStorage.removeItem(RECONNECT_KEY); }
         catch(e){}
       }
+      /* V6.6: sala direta (P2P) salva no aparelho — se a
+         página recarregar ao voltar do compartilhar/WhatsApp,
+         a MESMA sala volta com o MESMO código (host re-registra
+         o mesmo peer; convidado volta com o mesmo token).
+         Sair da sala apaga; convite pra outra sala manda mais. */
+      var DIRECT_SESSION_KEY = "cadernoDeBatalhaSalaDiretaV1";
+      function saveDirectSession(){
+        if (!ROOM.code || ROOM.viaServer || ROOM.srvLocal ||
+            ROOM.leaving) return;
+        localStoreSet(DIRECT_SESSION_KEY, JSON.stringify({
+          code:ROOM.code, isHost:!!ROOM.isHost,
+          token:ROOM.directToken || "",
+          fillBots:!!ROOM.fillBots,
+          inMatch:!!(typeof inVersusMatch === "function" &&
+                     inVersusMatch()),
+          at:Date.now()
+        }));
+      }
+      function clearDirectSession(){
+        try{ window.localStorage.removeItem(DIRECT_SESSION_KEY); }
+        catch(e){}
+      }
+      function loadDirectSession(){
+        var raw = localStoreGet(DIRECT_SESSION_KEY);
+        if (!raw) return null;
+        try{
+          var v = JSON.parse(raw);
+          if (!v || !validRoomCode(v.code) ||
+              typeof v.at !== "number") return null;
+          return v;
+        }catch(e){ return null; }
+      }
       function loadReconnectSession(){
         var raw = localStoreGet(RECONNECT_KEY);
         if (!raw) return null;
@@ -15220,6 +15293,22 @@
       function netWakeCheck(){
         if (document.hidden) return;
         if (ROOM.reconnecting){ attemptReconnectNow(); return; }
+        /* V6.6: voltei da folha de compartilhar/background —
+           host P2P reconecta o MESMO peer com o MESMO código.
+           Peer aberto/conectando: não mexe em nada. */
+        if (!ROOM.viaServer && ROOM.code && ROOM.isHost &&
+            !ROOM.leaving && netMode === "internet"){
+          var peer = ROOM.peer;
+          if (peer && !peer.destroyed && peer.disconnected){
+            try{ peer.reconnect(); }catch(e){}
+          } else if ((!peer || peer.destroyed) &&
+                     !ROOM.p2pRetryPending && !ROOM.claimedHost){
+            startHostPeer();   // mesmo ROOM.code, sempre
+          }
+          saveDirectSession();
+          renderRoom();
+          return;
+        }
         if (!ROOM.viaServer && ROOM.code && !ROOM.isHost &&
             ROOM.gotRoster &&
             (!ROOM.hostConn || !ROOM.hostConn.open) &&
@@ -15246,9 +15335,15 @@
       window.addEventListener("online", netWakeCheck);
       window.addEventListener("pageshow", netWakeCheck);
       document.addEventListener("visibilitychange", function(){
-        if (document.hidden) saveReconnectSession();
+        if (document.hidden){
+          saveReconnectSession();
+          saveDirectSession();
+        }
       });
-      window.addEventListener("pagehide", saveReconnectSession);
+      window.addEventListener("pagehide", function(){
+        saveReconnectSession();
+        saveDirectSession();
+      });
       function showDirectBtn(show){ $("directNetBtn").hidden = !show; }
       function hideDirectBtn(){ showDirectBtn(false); }
       function arenaIdxByName(name){
@@ -16635,6 +16730,17 @@
       function createRoom(){
         ensureAudio();
         cancelAutoJoin();   // V3.5: criar cancela a procura automática
+        /* V6.6: já sou host de uma sala P2P aberta — tocar em
+           Criar de novo NÃO recria a sala nem troca o código
+           (o link já compartilhado continua valendo) */
+        if (netMode === "internet" && ROOM.code && ROOM.isHost &&
+            !ROOM.viaServer && !ROOM.leaving){
+          renderRoom(); updateSummary();
+          roomNote('Código <span class="red">' +
+            escapeHtml(ROOM.code) + '</span> <b>fixo</b> — ' +
+            '<b>Aguardando jogadores…</b>');
+          return;
+        }
         /* V3.8: sala nova nasce só entre amigos — não herda o
            "Completar com bots" ligado de antes; ativa no
            interruptor dentro da sala se quiser bots. Já numa
@@ -16676,6 +16782,18 @@
           $("joinCode").focus();
           return;
         }
+        /* V6.6: esse código é o da MINHA sala (ou já estou
+           nela) — não sai pra entrar nela de novo */
+        if (ROOM.code === code && !ROOM.viaServer){
+          renderRoom(); updateSummary();
+          roomNote(ROOM.isHost
+            ? 'Essa é a <b>sua sala</b> — código <span class="red">' +
+              escapeHtml(code) + '</span> continua o mesmo. ' +
+              '<b>Aguardando jogadores…</b>'
+            : 'Você já está na sala <span class="red">' +
+              escapeHtml(code) + '</span>.');
+          return;
+        }
         /* V3.8: convidado entra sem bots por padrão; se o host
            ligou os bots, o welcome/roster dele atualiza aqui */
         ROOM.fillBots = false;
@@ -16711,22 +16829,28 @@
         return "rc_" + Math.random().toString(36).slice(2, 10) +
                Math.random().toString(36).slice(2, 10);
       }
-      function createRoomDirect(noteOverride){
+      function createRoomDirect(noteOverride, fixedCode, restoreFillBots){
         ensureAudio();
         var tried = ROOM.srvFallbackTried;
         if (ROOM.code) leaveRoom(true);
         ROOM.srvFallbackTried = tried;
         ROOM.p2pPrimary = netMode === "internet";
         ROOM.p2pRetries = 0;
+        ROOM.hostRetries = 0;
         ROOM.directToken = newDirectToken();
         ROOM.guestTokens = {};
-        var alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-        var code = "";
-        for (var i = 0; i < 4; i++) code += alphabet[Math.floor(Math.random() * alphabet.length)];
+        /* V6.6: código nasce uma vez só e fica travado —
+           restaurar a sala reusa o código já compartilhado */
+        var code = validRoomCode(fixedCode) ? fixedCode : "";
+        if (!code){
+          var alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+          for (var i = 0; i < 4; i++) code += alphabet[Math.floor(Math.random() * alphabet.length)];
+        }
         ROOM.code = code;
+        ROOM.codeLocked = true;
         ROOM.isHost = true;
         ROOM.waiting = false;
-        ROOM.fillBots = false;   // V3.9: sala nova sem bots
+        ROOM.fillBots = restoreFillBots === true;   // sala nova sem bots
         ROOM.hostId = ROOM.myId;
         ROOM.gotRoster = true;
         ROOM.players = [{ id:ROOM.myId, name:myName(), host:true, bot:false }];
@@ -16734,6 +16858,7 @@
         ROOM.ping = {}; ROOM.ping[ROOM.myId] = 0;
         openChannel(code);
         startRoomTimers();
+        saveDirectSession();
         renderRoom();
         updateSummary();
         roomNote(noteOverride ||
@@ -16743,7 +16868,7 @@
            '<b>Aguardando jogadores…</b>'));
         startHostPeer();
       }
-      function joinRoomDirect(code, noteOverride){
+      function joinRoomDirect(code, noteOverride, fixedToken){
         ensureAudio();
         code = String(code || "").trim().toUpperCase();
         if (!validRoomCode(code)){
@@ -16756,9 +16881,10 @@
         ROOM.srvFallbackTried = tried;
         ROOM.p2pPrimary = netMode === "internet";
         ROOM.p2pRetries = 0;
-        ROOM.directToken = newDirectToken();
+        ROOM.directToken = fixedToken || newDirectToken();
         ROOM.fillBots = false;   // V3.8: host anuncia se ligou bots
         ROOM.code = code;
+        ROOM.codeLocked = true;   // V6.6: código da sala não muda
         ROOM.isHost = false;
         ROOM.waiting = true;
         ROOM.gotRoster = false;
@@ -16768,6 +16894,7 @@
         ROOM.ping = {};
         openChannel(code);
         startRoomTimers();
+        saveDirectSession();
         channelSend({ t:"hello", name:myName(),
                             token:ROOM.directToken });
         renderRoom();
@@ -17861,11 +17988,18 @@
       $("copyInviteBtn").textContent = copyInviteLabel;
       $("copyCodeBtn").addEventListener("click", function(){
         if (!ROOM.code) return;
+        /* V6.6: compartilhar/copiar só lê o código travado —
+           não recria peer nem sala, e o código segue o mesmo
+           ao voltar da folha de compartilhar */
         var btn = $("copyCodeBtn"), code = ROOM.code;
+        ROOM.codeLocked = true; ROOM.sharing = true;
+        saveDirectSession();
         shareOrCopy({
           shareText: code,
           copyText: code
         }, function(status){
+          ROOM.sharing = false;
+          renderRoom();
           if (status === "shared"){
             hideCopyFallback();
             btn.textContent = "Código compartilhado!";
@@ -17889,20 +18023,26 @@
       });
       $("copyInviteBtn").addEventListener("click", function(){
         if (!ROOM.code) return;
+        /* V6.6: link sai com o código travado da sala aberta;
+           compartilhar não recria nada */
         var btn = $("copyInviteBtn"), code = ROOM.code;
+        ROOM.codeLocked = true; ROOM.sharing = true;
+        saveDirectSession();
         var invite = inviteLink(code);
         shareOrCopy({
           shareUrl: invite,
           copyText: invite
         }, function(status){
+          ROOM.sharing = false;
+          renderRoom();
           if (status === "shared"){
             hideCopyFallback();
             btn.textContent = "Link compartilhado!";
-            roomNote('Link compartilhado! Ele <b>abre direto na sala</b>, com o código <span class="red">' + escapeHtml(code) + '</span> já preenchido.');
+            roomNote('Link compartilhado! Código <span class="red">' + escapeHtml(code) + '</span> <b>continua o mesmo</b> — ele abre direto na sua sala.');
           } else if (status === "copied"){
             hideCopyFallback();
             btn.textContent = "Link copiado!";
-            roomNote('Link copiado! Cola onde quiser: ele <b>abre direto na sala</b>, com o código <span class="red">' + escapeHtml(code) + '</span> já preenchido.');
+            roomNote('Link copiado! Código <span class="red">' + escapeHtml(code) + '</span> <b>continua o mesmo</b> — cola onde quiser.');
           } else if (status === "cancelled"){
             btn.textContent = copyInviteLabel;
             roomNote('Compartilhamento cancelado. O código da sala é <span class="red">' + escapeHtml(code) + '</span> — toca em <b>' + copyInviteLabel + '</b> quando quiser chamar a turma: vai só o link da sala, sem mensagem.');
@@ -17935,6 +18075,51 @@
          vaga guardada — volta sozinho pra mesma sala com o
          token (placar mantido). Convite pra OUTRA sala manda
          mais: aí a sessão velha é descartada. */
+      /* V6.6: recarregou ao voltar do compartilhar — a sala
+         P2P volta sozinha com o MESMO código/link. Convite
+         pra OUTRA sala manda mais e descarta a salva. */
+      (function restoreDirectSession(){
+        try{
+          if (detectedLocalAddr || ROOM.code || ROOM.connecting)
+            return;
+          var saved = loadDirectSession();
+          if (!saved) return;
+          var m = /[?&#](?:sala|codigo|code)=([A-Za-z0-9]{4})/.exec(
+            (window.location.search || "") +
+            (window.location.hash || ""));
+          if (m && m[1].toUpperCase() !== saved.code){
+            clearDirectSession();
+            return;
+          }
+          if (Date.now() - saved.at > 2 * 60 * 60 * 1000){
+            clearDirectSession();
+            return;
+          }
+          $("joinCode").value = saved.code;
+          if (saved.isHost && !saved.inMatch){
+            createRoomDirect(
+              'Sua sala voltou — código <span class="red">' +
+              escapeHtml(saved.code) + '</span> <b>igual ao ' +
+              'compartilhado</b>. <b>Aguardando jogadores…</b>',
+              saved.code, saved.fillBots === true);
+          } else {
+            joinRoomDirect(saved.code,
+              'Voltando pra sala <span class="red">' +
+              escapeHtml(saved.code) + '</span>… mesmo código.',
+              typeof saved.token === "string" && saved.token
+                ? saved.token : null);
+          }
+          var tries = 0;
+          (function goRoom(){
+            if (document.body.classList.contains("booting") &&
+                tries++ < 40){
+              setTimeout(goRoom, 200);
+              return;
+            }
+            openMultiplayer();
+          })();
+        }catch(e){}
+      })();
       (function restoreReconnectSession(){
         try{
           if (detectedLocalAddr || ROOM.code || ROOM.connecting)
@@ -17986,7 +18171,14 @@
           if (!m) return;
           var code = m[1].toUpperCase();
           $("joinCode").value = code;
-          if (detectedLocalAddr && (ROOM.connecting || ROOM.code)){
+          if (ROOM.code === code && ROOM.isHost && !ROOM.viaServer){
+            /* V6.6: abri meu próprio link — minha sala segue
+               aberta com o mesmo código, sem entrar nela */
+            roomNote('Essa é a <b>sua sala</b> — código ' +
+              '<span class="red">' + escapeHtml(code) +
+              '</span> continua o mesmo. ' +
+              '<b>Aguardando jogadores…</b>');
+          } else if (detectedLocalAddr && (ROOM.connecting || ROOM.code)){
             roomNote('Entrando na sala do <b>anfitrião local</b> ' +
               '<span class="red">' + escapeHtml(code) + '</span>…');
           } else {
