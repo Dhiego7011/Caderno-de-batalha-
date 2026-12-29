@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V6.4";
+      window.CADERNO_VERSION = "V6.5";
     </script>
     <style>
       :root{
@@ -3510,7 +3510,7 @@
               <div class="room-btns">
                 <button class="room-btn ghost" id="fillBotsBtn" type="button" aria-pressed="false">Completar com bots</button>
                 <button class="room-btn retry-net" id="retryNetBtn" type="button" hidden>Tentar de novo</button>
-                <button class="room-btn ghost" id="directNetBtn" type="button" hidden>Ponte pelo servidor</button>
+                <button class="room-btn ghost" id="directNetBtn" type="button" hidden>Tentar P2P de novo</button>
                 <button class="room-btn ghost" id="leaveRoomBtn" type="button" hidden>Sair da sala</button>
               </div>
               <button class="cta versus-cta" id="versusBtn" type="button">▶ Versus só com amigos — crie a sala</button>
@@ -4059,6 +4059,7 @@
         <p class="rotate-note" id="rotateNote" aria-live="polite">Assim que a tela deitar, a partida começa (ou continua de onde parou).</p>
         <div class="rotate-actions">
           <button class="btn primary" id="rotateTryBtn" type="button">Tentar girar pra mim</button>
+          <button class="btn" id="rotatePlayBtn" type="button">Jogar em pé mesmo assim</button>
           <button class="btn" id="rotateQuitBtn" type="button">Voltar ao lobby</button>
         </div>
       </div>
@@ -4378,6 +4379,14 @@
            direta; srvFallbackTried impede ping-pong direto<->ponte;
            p2pRetries conta re-tentativas curtas antes da ponte. */
         p2pPrimary:false, srvFallbackTried:false, p2pRetries:0,
+        /* V6.5: P2P obrigatório no online — sem ponte, sem TURN.
+           p2pReason guarda o motivo da última falha (mostrado na
+           tela), p2pRoute o par de candidatos ICE que conectou
+           (host/srflx = direto de verdade), p2pRetryPending evita
+           rajada de eventos agendando vários retries. */
+        p2pReason:"", p2pRoute:"", p2pIceError:0,
+        p2pRetryPending:false, p2pAttempt:0, hostRetries:0,
+        p2pWatchdog:null, hostWatchdog:null, p2pLastFailAt:0,
         ponteRetry:null,
         /* servidor dedicado (ponte de reserva do multiplayer):
            viaServer liga quando a sala é do servidor; ws é a
@@ -8876,6 +8885,7 @@
       var startRequestGen = 0;         // geracao do pedido de inicio (async)
       var resumeGen = 0;               // geracao do retomar (async)
       var pendingStart = false;        // tocou em Jogar, esperando deitar a tela
+      var portraitOk = false;          // V6.5: PC/agente ou "jogar em pé" — nunca trava no retrato
       var orientationHold = false;     // partida pausada porque a tela levantou
       var resumeAfterRotate = false;   // voltar a jogar sozinho ao deitar de novo
       var startInFlight = false;
@@ -8889,9 +8899,29 @@
         return window.matchMedia("(orientation: portrait)").matches ||
                window.innerHeight > window.innerWidth;
       }
+      function anyFinePointer(){
+        try{
+          return window.matchMedia("(any-pointer: fine)").matches;
+        }catch(e){ return false; }
+      }
+      /* V6.5: retrato só segura celular de verdade (toque sem
+         mouse/teclado). PC, agente e janela estreita com mouse
+         jogam em pé sem travar no "vira o celular"; quem toca
+         em "Jogar em pé mesmo assim" também destrava na hora. */
       function needsLandscape(){
+        if (portraitOk || anyFinePointer()) return false;
         return (isTouch || coarsePointer()) && isPortraitNow();
       }
+      document.addEventListener("pointerdown", function(ev){
+        if (ev.pointerType === "mouse" || ev.pointerType === "pen")
+          portraitOk = true;
+      }, true);
+      document.addEventListener("keydown", function(ev){
+        /* só teclado físico (code real): teclado virtual do
+           celular digitando o nome não destrava o retrato */
+        if (ev.code && /^(Key[A-Z]|Digit[0-9]|Arrow|Space|Shift|Control|Alt)/.test(ev.code))
+          portraitOk = true;
+      }, true);
       function showRotatePrompt(){
         var el = $("rotateOverlay");
         if (!el.hidden) return;
@@ -8930,7 +8960,8 @@
           }
         }
         return fs.then(function(){
-          if ((isTouch || coarsePointer()) &&
+          if (!portraitOk && !anyFinePointer() &&
+              (isTouch || coarsePointer()) &&
               screen.orientation && screen.orientation.lock){
             try{
               return Promise.resolve(screen.orientation.lock("landscape"))
@@ -13152,7 +13183,7 @@
             ? "Aguardando jogadores… sem limite de tempo"
             : netMode === "local"
             ? "Conectando no servidor local…"
-            : "Conectando pela ponte…";
+            : "Conectando na sala…";
         } else if (ROOM.code && ROOM.waiting){
           versus.disabled = true;
           versus.textContent = "Conectando na sala…";
@@ -13199,7 +13230,8 @@
       function renderRoom(){
         var roster = $("roster");
         var display = ROOM.players.length ? stripBots(ROOM.players)
-          : [{ id:ROOM.myId, name:myName(), host:true, bot:false }];
+          : [{ id:ROOM.myId, name:myName(),
+               host:!ROOM.code || ROOM.isHost, bot:false }];
         var html = "";
         for (var i = 0; i < MAX_PLAYERS; i++){
           var p = display[i];
@@ -13254,10 +13286,14 @@
           (ROOM.isHost
             ? (ROOM.viaServer
               ? "você é o host • ponte pelo servidor • aguardando jogadores"
-              : "você é o host direto (P2P) • ping baixo • aguardando jogadores")
+              : "você é o host P2P direto" +
+                (ROOM.p2pRoute ? " (" + ROOM.p2pRoute + ")" : "") +
+                " • ping baixo • aguardando jogadores")
             : (ROOM.viaServer
               ? "ponte pelo servidor • aguardando o host começar"
-              : "direto com o host (P2P) • aguardando começar"));
+              : "P2P direto com o host" +
+                (ROOM.p2pRoute ? " (" + ROOM.p2pRoute + ")" : "") +
+                " • aguardando começar"));
         updateLocalUi();
         $("leaveRoomBtn").hidden = !ROOM.code && !ROOM.connecting;
         /* V3.7/V3.8: a escolha do anfitrião vale em todo
@@ -13290,22 +13326,58 @@
          fala com o host, host repassa pros outros. Toda mensagem
          tem mid único: duplicata (ex.: chegou pelos dois caminhos)
          é ignorada. */
+      /* V6.5 P2P obrigatório: só STUN (descobre o endereço
+         público pra furar o NAT). Sem TURN/relay e sem ponte:
+         o tráfego vai direto aparelho↔aparelho (candidatos
+         host/srflx) ou não conecta — e aí o motivo aparece na
+         tela, com retry direto. Sinalização PeerJS (nuvem
+         pública) só apresenta os dois aparelhos. */
       var ICE_SERVERS = [
         { urls:"stun:stun.l.google.com:19302" },
         { urls:"stun:stun1.l.google.com:19302" },
-        { urls:"stun:stun.cloudflare.com:3478" },
-        { urls:["turn:eu-0.turn.peerjs.com:3478",
-                "turn:us-0.turn.peerjs.com:3478"],
-          username:"peerjs", credential:"peerjsp" },
-        { urls:["turn:openrelay.metered.ca:80",
-                "turn:openrelay.metered.ca:443",
-                "turns:openrelay.metered.ca:443"],
-          username:"openrelayproject", credential:"openrelayproject" }
+        { urls:"stun:stun2.l.google.com:19302" },
+        { urls:"stun:stun3.l.google.com:19302" },
+        { urls:"stun:stun.cloudflare.com:3478" }
       ];
       function peerIdFor(code){ return "caderno-batalha-sala-" + String(code).toLowerCase(); }
       function peerOptions(){
-        return { debug:0,
-                 config:{ iceServers:ICE_SERVERS, sdpSemantics:"unified-plan" } };
+        return { debug:0, host:"0.peerjs.com", port:443, path:"/",
+                 secure:true, pingInterval:5000,
+                 config:{ iceServers:ICE_SERVERS,
+                          iceTransportPolicy:"all",
+                          iceCandidatePoolSize:2,
+                          bundlePolicy:"max-bundle",
+                          sdpSemantics:"unified-plan" } };
+      }
+      /* rota real da conexão (diagnóstico): lê o par de
+         candidatos ICE escolhido — host/srflx/prflx é P2P
+         direto; relay denunciaria intermediário (não deve
+         acontecer sem TURN). Mostrado no lobby e no ping. */
+      function inspectP2pRoute(conn){
+        try{
+          var pc = conn && conn.peerConnection;
+          if (!pc || !pc.getStats) return;
+          pc.getStats().then(function(stats){
+            var pair = null, cands = {};
+            stats.forEach(function(r){
+              if (r.type === "candidate-pair" &&
+                  (r.selected || r.nominated) &&
+                  r.state === "succeeded") pair = r;
+              if (r.type === "local-candidate" ||
+                  r.type === "remote-candidate")
+                cands[r.id] = r.candidateType || "?";
+            });
+            if (!pair) return;
+            var route = (cands[pair.localCandidateId] || "?") +
+              "↔" + (cands[pair.remoteCandidateId] || "?");
+            if (route !== ROOM.p2pRoute){
+              ROOM.p2pRoute = route;
+              if ($("lobby").hidden === false) renderRoom();
+              if (typeof updatePingHud === "function")
+                updatePingHud();
+            }
+          }).catch(function(){});
+        }catch(e){}
       }
       function sendRaw(obj, exceptConn){
         if (ROOM.channel){ try{ ROOM.channel.postMessage(obj); }catch(e){} }
@@ -13526,6 +13598,8 @@
                       inMatch:!!(G && G.versus && gameVisible() && !G.over) });
       }
       function destroyPeer(){
+        clearTimeout(ROOM.p2pWatchdog); ROOM.p2pWatchdog = null;
+        clearTimeout(ROOM.hostWatchdog); ROOM.hostWatchdog = null;
         Object.keys(ROOM.conns).forEach(function(id){
           try{ ROOM.conns[id].close(); }catch(e){}
         });
@@ -13576,6 +13650,8 @@
         ROOM.lastHostSeen = 0; ROOM.codeAttempts = 0;
         ROOM.p2pPrimary = false; ROOM.srvFallbackTried = false;
         ROOM.p2pRetries = 0; ROOM.ponteRetry = null;
+        ROOM.p2pReason = ""; ROOM.p2pRoute = ""; ROOM.p2pIceError = 0;
+        ROOM.p2pRetryPending = false; ROOM.hostRetries = 0;
         showRetry(false);
       }
       function leaveRoom(silent){
@@ -13597,39 +13673,114 @@
           ? "Você saiu e seu <b>servidor local desligou</b>. Toca <b>Local</b> pra voltar — sem anfitrião na rede, você hospeda."
           : "Você saiu da sala. Crie outra ou entre com um código — ou jogue o treino contra bots.");
       }
-      /* V6.4: direto falhou antes de entrar — re-tenta curto
-         (host pode ainda estar abrindo a sala) e só depois cai
-         pra ponte pelo servidor, uma vez só, sem ping-pong. */
-      function p2pCanPonte(){
-        return netMode === "internet" && ROOM.p2pPrimary &&
-          !ROOM.srvFallbackTried && !ROOM.reconnecting &&
-          !ROOM.leaving;
-      }
-      function p2pGuestFailed(){
+      /* V6.5: P2P obrigatório no online. Não existe mais cair
+         pra ponte pelo servidor (nem sozinho, nem no botão):
+         falhou o direto, mostra o MOTIVO, re-tenta direto com
+         espera crescente e, se não rolar, para com o motivo na
+         tela. Ponte só sobra no Local e em sala antiga do
+         servidor onde a pessoa já estava (reconexão). */
+      function p2pCanPonte(){ return false; }
+      var P2P_RETRY_DELAYS = [1200, 2000, 3000, 4500, 6000,
+                              8000, 10000, 12000];
+      function p2pGuestFailed(reason){
         if (!ROOM.code || ROOM.isHost || ROOM.gotRoster ||
-            ROOM.reconnecting || !p2pCanPonte()) return false;
-        if (ROOM.p2pRetries < 2){
+            ROOM.reconnecting || ROOM.leaving ||
+            netMode !== "internet") return false;
+        /* rajada de eventos da mesma falha (ICE + close +
+           error) conta uma vez só */
+        var now = Date.now();
+        if (ROOM.p2pRetryPending ||
+            now - ROOM.p2pLastFailAt < 800) return true;
+        ROOM.p2pLastFailAt = now;
+        ROOM.p2pReason = reason || "conexão direta falhou";
+        clearTimeout(ROOM.p2pWatchdog); ROOM.p2pWatchdog = null;
+        if (ROOM.p2pRetries < P2P_RETRY_DELAYS.length){
+          var delay = P2P_RETRY_DELAYS[ROOM.p2pRetries];
           ROOM.p2pRetries++;
+          ROOM.p2pRetryPending = true;
           var code = ROOM.code;
-          roomNote('Procurando sala <span class="red">' +
-            escapeHtml(code) + '</span> <b>direto</b>…');
+          roomNote('P2P falhou (' + ROOM.p2pRetries + '/' +
+            P2P_RETRY_DELAYS.length + '): <b>' +
+            escapeHtml(ROOM.p2pReason) + '</b>. Re-tentando ' +
+            '<b>direto</b> em ' + Math.round(delay / 1000) +
+            's, sem ponte.');
           var t = setTimeout(function(){
+            ROOM.p2pRetryPending = false;
             if (ROOM.code !== code || ROOM.gotRoster ||
                 ROOM.isHost || ROOM.reconnecting ||
                 ROOM.leaving) return;
             destroyPeer();
             startGuestPeer(code);
-          }, 2200);
+          }, delay);
           ROOM.timers.push(t);
           return true;
         }
-        return p2pFallbackToServer("join", ROOM.code);
+        roomNote('Sem <b>P2P direto</b>: <b>' +
+          escapeHtml(ROOM.p2pReason) + '</b>. Host na mesma ' +
+          'versão, sala aberta? Troca Wi-Fi/dados, desliga ' +
+          'VPN e toca <b>Tentar de novo</b>.');
+        showRetry(true);
+        renderRoom();
+        return true;
+      }
+      /* host: sinalização não registrou a sala — re-tenta
+         registrar o MESMO código direto, com motivo na tela.
+         Com gente já dentro, não destrói nada: só reconecta a
+         sinalização (as conexões P2P abertas seguem vivas). */
+      function p2pHostFailed(reason){
+        if (!ROOM.code || !ROOM.isHost || ROOM.leaving ||
+            netMode !== "internet") return false;
+        ROOM.p2pReason = reason || "sinalização falhou";
+        if (!ROOM.claimedHost && ROOM.players.length > 1 &&
+            !inVersusMatch()){
+          try{ if (ROOM.peer) ROOM.peer.reconnect(); }catch(e){}
+          return true;
+        }
+        if (inVersusMatch() && !ROOM.claimedHost){
+          try{ if (ROOM.peer) ROOM.peer.reconnect(); }catch(e){}
+          return true;
+        }
+        var now = Date.now();
+        if (ROOM.p2pRetryPending ||
+            now - ROOM.p2pLastFailAt < 800) return true;
+        ROOM.p2pLastFailAt = now;
+        clearTimeout(ROOM.hostWatchdog); ROOM.hostWatchdog = null;
+        if (ROOM.hostRetries < P2P_RETRY_DELAYS.length){
+          var delay = P2P_RETRY_DELAYS[ROOM.hostRetries];
+          ROOM.hostRetries++;
+          ROOM.p2pRetryPending = true;
+          var code = ROOM.code;
+          roomNote('Sala P2P não registrou (' +
+            ROOM.hostRetries + '/' + P2P_RETRY_DELAYS.length +
+            '): <b>' + escapeHtml(ROOM.p2pReason) +
+            '</b>. Re-tentando <b>direto</b>, código <span ' +
+            'class="red">' + escapeHtml(code) + '</span> igual.');
+          var t = setTimeout(function(){
+            ROOM.p2pRetryPending = false;
+            if (ROOM.code !== code || !ROOM.isHost ||
+                ROOM.leaving) return;
+            destroyPeer();
+            startHostPeer();
+          }, delay);
+          ROOM.timers.push(t);
+          return true;
+        }
+        roomNote('Sem sala <b>P2P</b>: <b>' +
+          escapeHtml(ROOM.p2pReason) + '</b>. Confere a ' +
+          'internet/VPN e toca <b>Tentar de novo</b>.');
+        showRetry(true);
+        renderRoom();
+        return true;
       }
       function setupConn(conn, isHostConn){
         conn._boundId = null;   // playerId amarrado no primeiro hello
         conn.on("open", function(){
           ROOM.online = true;
+          ROOM.p2pRetryPending = false;
+          ROOM.p2pReason = "";
           showRetry(false);
+          inspectP2pRoute(conn);
+          setTimeout(function(){ inspectP2pRoute(conn); }, 2500);
           if (isHostConn) channelSend({ t:"hello", name:myName(),
                             token:ROOM.directToken });
           renderRoom();
@@ -13643,7 +13794,7 @@
             ROOM.online = false;
             if (ROOM.reconnecting) return;
             if (ROOM.gotRoster) startDirectReconnect();
-            else if (!p2pGuestFailed()) {
+            else if (!p2pGuestFailed("conexão com o host fechou antes de entrar")) {
               roomNote('A conexão com a sala <span class="red">caiu</span> antes de entrar. Confira o código e a internet. Toque em <b>Tentar de novo</b>.');
               showRetry(true);
               renderRoom();
@@ -13658,39 +13809,76 @@
           if (!ROOM.code || ROOM.leaving) return;
           if (isHostConn && ROOM.hostConn !== conn) return;
           if (isHostConn && !ROOM.gotRoster && !ROOM.reconnecting &&
-              !p2pGuestFailed()){
+              !p2pGuestFailed("erro na conexão direta com o host")){
             roomNote('Não consegui conectar direto com o host. Toque em <b>Tentar de novo</b> — trocar de Wi-Fi/dados móveis às vezes resolve.');
             showRetry(true);
           }
         });
         try{
           var pc = conn.peerConnection;
-          if (pc && pc.addEventListener)
+          if (pc && pc.addEventListener){
+            /* motivo fino do ICE: 701 = STUN sem resposta
+               (rede/VPN barrando UDP), outros códigos vão
+               crus pra tela junto do retry */
+            pc.addEventListener("icecandidateerror", function(ev){
+              if (ev && ev.errorCode)
+                ROOM.p2pIceError = ev.errorCode;
+            });
             pc.addEventListener("iceconnectionstatechange", function(){
               if (isHostConn && ROOM.hostConn !== conn) return;
+              if (pc.iceConnectionState === "connected" ||
+                  pc.iceConnectionState === "completed")
+                inspectP2pRoute(conn);
               if (pc.iceConnectionState === "failed" && ROOM.code && !ROOM.leaving){
+                var why = "ICE/NAT bloqueou o direto" +
+                  (ROOM.p2pIceError
+                    ? " (código " + ROOM.p2pIceError +
+                      (ROOM.p2pIceError === 701
+                        ? ", STUN sem resposta" : "") + ")"
+                    : "");
                 if (isHostConn && !ROOM.gotRoster &&
-                    !ROOM.reconnecting && !p2pGuestFailed()){
+                    !ROOM.reconnecting && !p2pGuestFailed(why)){
                   roomNote('A conexão direta <span class="red">falhou nesta rede</span>. Toque em <b>Tentar de novo</b> ou tente outra rede/Wi-Fi.');
                   showRetry(true);
+                } else if (!isHostConn && ROOM.isHost){
+                  /* convidado não furou o NAT até mim: avisa o
+                     host sem derrubar a sala dele */
+                  roomNote('Um amigo tentou entrar e o <b>P2P ' +
+                    'direto</b> não furou a rede dele (' +
+                    escapeHtml(why) + '). A sala segue aberta ' +
+                    '— ele está re-tentando direto.');
                 }
               }
             });
+          }
         }catch(e){}
       }
       function startHostPeer(){
         if (typeof Peer === "undefined"){
-          if (p2pCanPonte() && ROOM.players.length <= 1 &&
-              p2pFallbackToServer("create", null)) return;
-          roomNote('A conexão online não carregou. Confira a internet e toque em <b>Tentar de novo</b>.');
-          showRetry(true);
+          if (!p2pHostFailed("biblioteca P2P não carregou")){
+            roomNote('A conexão P2P não carregou. Confira a internet e toque em <b>Tentar de novo</b>.');
+            showRetry(true);
+          }
           return;
         }
         var code = ROOM.code;
         var peer = new Peer(peerIdFor(code), peerOptions());
         ROOM.peer = peer;
+        /* sinalização não registrou em 12s: retry direto com
+           o mesmo código (antes caía pra ponte em silêncio) */
+        clearTimeout(ROOM.hostWatchdog);
+        ROOM.hostWatchdog = setTimeout(function(){
+          if (ROOM.peer !== peer || ROOM.code !== code ||
+              !ROOM.isHost || ROOM.leaving || peer.open) return;
+          ROOM.online = false;
+          p2pHostFailed("sinalização não registrou em 12s");
+        }, 12000);
         peer.on("open", function(){
           if (ROOM.code !== code || !ROOM.isHost) return;
+          clearTimeout(ROOM.hostWatchdog); ROOM.hostWatchdog = null;
+          ROOM.hostRetries = 0;
+          ROOM.p2pRetryPending = false;
+          ROOM.p2pReason = "";
           ROOM.online = true;
           showRetry(false);
           renderRoom();
@@ -13706,9 +13894,10 @@
                 '<span class="red">' + escapeHtml(code) + "</span>.");
             return;
           }
-          roomNote('Sala <b>direta</b> pronta! Código <span class="red">' +
+          roomNote('Sala <b>P2P direta</b> pronta! Código <span class="red">' +
             escapeHtml(code) + '</span> — manda o <b>link</b>, ' +
-            'ping baixo entre vocês. <b>Aguardando jogadores…</b>');
+            'ping baixo entre vocês, sem servidor no meio. ' +
+            '<b>Aguardando jogadores…</b>');
         });
         peer.on("connection", function(conn){
           if (ROOM.peer !== peer){ try{ conn.close(); }catch(e){} return; }
@@ -13750,15 +13939,16 @@
             roomNote('Esse código já estava em uso — gerei outro: <span class="red">' + nc + '</span>. Compartilhe este!');
             startHostPeer();
           } else if (type === "network" || type === "server-error" ||
-                     type === "socket-error" || type === "socket-closed"){
+                     type === "socket-error" || type === "socket-closed" ||
+                     type === "browser-incompatible" ||
+                     type === "invalid-id" || type === "ssl-unavailable"){
             ROOM.online = false;
             if (ROOM.reconnecting){ scheduleReconnect(2000); return; }
-            /* sinalização caiu e ninguém entrou ainda: ponte
-               pelo servidor abre a sala (código novo dele) */
-            if (p2pCanPonte() && ROOM.players.length <= 1 &&
-                !inVersusMatch() &&
-                p2pFallbackToServer("create", null)) return;
-            roomNote('A sala online <span class="red">não conectou</span>. Toque em <b>Tentar de novo</b>.');
+            /* V6.5: sinalização caiu — retry direto com o
+               mesmo código e motivo na tela, nunca ponte */
+            if (p2pHostFailed("sinalização P2P caiu (" +
+                (type || "erro") + ")")) return;
+            roomNote('A sala P2P <span class="red">não conectou</span>. Toque em <b>Tentar de novo</b>.');
             showRetry(true);
             renderRoom();
           }
@@ -13766,14 +13956,29 @@
       }
       function startGuestPeer(code){
         if (typeof Peer === "undefined"){
-          if (p2pCanPonte() &&
-              p2pFallbackToServer("join", code)) return;
-          roomNote('A conexão online não carregou. Confira a internet e toque em <b>Tentar de novo</b>.');
-          showRetry(true);
+          if (!p2pGuestFailed("biblioteca P2P não carregou")){
+            roomNote('A conexão P2P não carregou. Confira a internet e toque em <b>Tentar de novo</b>.');
+            showRetry(true);
+          }
           return;
         }
         var peer = new Peer(undefined, peerOptions());
         ROOM.peer = peer;
+        ROOM.p2pAttempt++;
+        var attempt = ROOM.p2pAttempt;
+        /* host não respondeu (sem roster) em 16s: retry direto
+           com motivo — sala de versão antiga/ponte não tem peer
+           P2P registrado, NAT travado também cai aqui */
+        clearTimeout(ROOM.p2pWatchdog);
+        if (netMode === "internet" && !ROOM.reconnecting &&
+            !ROOM.gotRoster){
+          ROOM.p2pWatchdog = setTimeout(function(){
+            if (ROOM.p2pAttempt !== attempt || ROOM.code !== code ||
+                ROOM.isHost || ROOM.gotRoster ||
+                ROOM.reconnecting || ROOM.leaving) return;
+            p2pGuestFailed("host não respondeu em 16s");
+          }, 16000);
+        }
         peer.on("open", function(){
           if (ROOM.peer !== peer || ROOM.code !== code || ROOM.isHost) return;
           var conn = peer.connect(peerIdFor(code), {
@@ -13785,6 +13990,11 @@
         });
         peer.on("disconnected", function(){
           if (ROOM.peer !== peer) return;
+          if (!ROOM.gotRoster && !ROOM.reconnecting &&
+              netMode === "internet"){
+            p2pGuestFailed("sinalização P2P desconectou");
+            return;
+          }
           try{ peer.reconnect(); }catch(e){}
         });
         peer.on("error", function(err){
@@ -13793,16 +14003,19 @@
           if (ROOM.gotRoster) return;
           var type = err && err.type;
           if (type === "peer-unavailable"){
-            if (p2pGuestFailed()) return;
+            if (p2pGuestFailed("sala não achada — host, " +
+                "código ou versão")) return;
             roomNote('Não achei a sala <span class="red">' +
               escapeHtml(code) + '</span>. Confira o código e se ' +
               'o host está com a sala aberta. Toque em <b>Tentar de novo</b>.');
             showRetry(true);
           } else if (type === "network" || type === "server-error" ||
-                     type === "socket-error" || type === "socket-closed"){
-            if (p2pCanPonte() &&
-                p2pFallbackToServer("join", code)) return;
-            roomNote('A conexão online <span class="red">falhou</span>. Confira a internet e toque em <b>Tentar de novo</b>.');
+                     type === "socket-error" || type === "socket-closed" ||
+                     type === "browser-incompatible" ||
+                     type === "ssl-unavailable"){
+            if (p2pGuestFailed("sinalização P2P caiu (" +
+                (type || "erro") + ")")) return;
+            roomNote('A conexão P2P <span class="red">falhou</span>. Confira a internet e toque em <b>Tentar de novo</b>.');
             showRetry(true);
           }
         });
@@ -15070,36 +15283,13 @@
         if (action === "create") createRoomDirect(note);
         else joinRoomDirect(code, note);
       }
-      /* V6.4: direto não rolou — ponte pelo servidor, uma vez.
-         Desmonta o direto sem perder mapa/bots escolhidos;
-         criar ganha código novo do servidor, entrar usa o
-         mesmo código (sala antiga dele). */
-      function p2pFallbackToServer(action, code){
-        if (netMode !== "internet" || ROOM.srvFallbackTried ||
-            ROOM.reconnecting || ROOM.leaving) return false;
-        if (action === "join" && !validRoomCode(code || ""))
-          return false;
-        ROOM.srvFallbackTried = true;
-        ROOM.p2pPrimary = false;
-        var fill = ROOM.fillBots;
-        clearRoomTimers();
-        destroyPeer();
-        if (ROOM.channel){
-          try{ ROOM.channel.close(); }catch(e){}
-          ROOM.channel = null;
-        }
-        ROOM.code = null;
-        ROOM.isHost = false;
-        ROOM.hostId = null;
-        ROOM.gotRoster = false;
-        ROOM.players = [];
-        ROOM.ping = {};
-        ROOM.fillBots = action === "create" ? fill : false;
-        hideDirectBtn();
-        connectServer(action, code || null, null, false,
-          { noDirectFallback:true, p2pFallback:true });
-        return true;
-      }
+      /* V6.5: NÃO existe mais fallback pra ponte no online.
+         Esta função fica só como trava: qualquer caminho velho
+         que tente cair pro servidor recebe "não" e o retry
+         direto (p2pGuestFailed/p2pHostFailed) assume com o
+         motivo na tela. Servidor segue só no Local e na
+         reconexão de sala antiga onde a pessoa já estava. */
+      function p2pFallbackToServer(action, code){ return false; }
       function connectServer(action, code, override, fromAuto, opts){
         cancelSrvAttempt();
         cancelLocalScan(true);
@@ -16547,8 +16737,9 @@
         renderRoom();
         updateSummary();
         roomNote(noteOverride ||
-          ('Sala <b>direta (P2P)</b> • código <span class="red">' +
+          ('Sala <b>P2P direta</b> • código <span class="red">' +
            escapeHtml(code) + '</span> — manda o <b>link</b>. ' +
+           'Registrando na sinalização… ' +
            '<b>Aguardando jogadores…</b>'));
         startHostPeer();
       }
@@ -16582,25 +16773,13 @@
         renderRoom();
         updateSummary();
         showRetry(false);
-        /* botão manual da ponte enquanto procura direto */
-        showDirectBtn(p2pCanPonte());
+        hideDirectBtn();   // V6.5: sem botão de ponte
         roomNote(noteOverride ||
-          ('Entrando <b>direto</b> na sala <span class="red">' +
-           escapeHtml(code) + '</span>…'));
+          ('Entrando <b>P2P direto</b> na sala <span class="red">' +
+           escapeHtml(code) + '</span>… sem servidor no meio.'));
+        /* watchdog de 16s + retry direto com motivo ficam no
+           startGuestPeer/p2pGuestFailed — nada de ponte */
         startGuestPeer(code);
-        /* 12s sem roster: ponte pelo servidor sozinha (sala
-           antiga dele / NAT travado). Já veio da ponte: só avisa. */
-        var warn = setTimeout(function(){
-          if (!ROOM.waiting || ROOM.code !== code ||
-              ROOM.gotRoster || ROOM.reconnecting) return;
-          if (p2pCanPonte() &&
-              p2pFallbackToServer("join", code)) return;
-          roomNote('Ainda procurando a sala <span class="red">' +
-            escapeHtml(code) + '</span>. Confira o código e se ' +
-            'o host está com a sala aberta.');
-          showRetry(true);
-        }, 12000);
-        ROOM.timers.push(warn);
       }
       function retryNet(){
         /* V4.8: já reconectando sozinho — o toque só acelera */
@@ -16679,7 +16858,10 @@
         if (ROOM.isHost){
           destroyPeer();
           ROOM.srvFallbackTried = false;
-          roomNote('Reconectando a sala <span class="red">' + escapeHtml(ROOM.code) + '</span>…');
+          ROOM.hostRetries = 0;
+          ROOM.p2pRetryPending = false;
+          ROOM.p2pLastFailAt = 0;
+          roomNote('Reconectando a sala <span class="red">' + escapeHtml(ROOM.code) + '</span> <b>P2P direto</b>…');
           startHostPeer();
         } else {
           $("joinCode").value = ROOM.code;
@@ -17135,6 +17317,13 @@
           var wasWaiting = ROOM.waiting;
           ROOM.waiting = false;
           ROOM.gotRoster = true;
+          /* V6.5: entrou P2P — watchdog/retry zeram e a rota
+             ICE real é conferida pra mostrar no lobby/ping */
+          clearTimeout(ROOM.p2pWatchdog); ROOM.p2pWatchdog = null;
+          ROOM.p2pRetries = 0;
+          ROOM.p2pRetryPending = false;
+          ROOM.p2pReason = "";
+          if (ROOM.hostConn) inspectP2pRoute(ROOM.hostConn);
           showRetry(false);
           hideDirectBtn();
           ROOM.players.forEach(function(pl){
@@ -17149,8 +17338,11 @@
             showMatchBanner("Novo host — partida continua!", 2200);
           } else if (wasWaiting)
             roomNote(data.inMatch
-              ? "Você entrou <b>direto</b>! Partida rolando — você entra na <b>próxima</b>."
-              : "Você entrou <b>direto</b>! <b>Aguardando o host começar…</b>");
+              ? "Você entrou <b>P2P direto</b>! Partida rolando — você entra na <b>próxima</b>."
+              : "Você entrou <b>P2P direto</b>" +
+                (ROOM.p2pRoute
+                  ? " (" + escapeHtml(ROOM.p2pRoute) + ")" : "") +
+                "! <b>Aguardando o host começar…</b>");
         } else if (data.t === "full"){
           if (data.to && data.to !== ROOM.myId) return;
           resetRoomState();
@@ -17613,10 +17805,16 @@
       $("retryNetBtn").addEventListener("click", retryNet);
       $("directNetBtn").addEventListener("click", function(){
         ensureAudio();
-        /* V6.4: botão é a ponte manual enquanto procura direto */
+        /* V6.5: botão nunca é ponte — é retry P2P direto */
         if (ROOM.code && !ROOM.isHost && ROOM.waiting &&
             !ROOM.viaServer){
-          p2pFallbackToServer("join", ROOM.code);
+          ROOM.p2pRetries = 0;
+          ROOM.p2pRetryPending = false;
+          ROOM.p2pLastFailAt = 0;
+          destroyPeer();
+          roomNote('Procurando sala <span class="red">' +
+            escapeHtml(ROOM.code) + '</span> <b>P2P direto</b>…');
+          startGuestPeer(ROOM.code);
           return;
         }
         if (!srvAttempt) return;
@@ -17743,6 +17941,9 @@
             return;
           var saved = loadReconnectSession();
           if (!saved) return;
+          /* V6.5 P2P obrigatório: sessão velha da ponte online
+             não ressuscita — só o servidor Local restaura */
+          if (!saved.local){ clearReconnectSession(); return; }
           var m = /[?&#](?:sala|codigo|code)=([A-Za-z0-9]{4})/.exec(
             (window.location.search || "") +
             (window.location.hash || ""));
@@ -22302,8 +22503,9 @@
         var stale = !hostLocal && netPingAt &&
                     Date.now() - netPingAt > 4000;
         var route = ROOM.srvLocal ? "local"
-          : ROOM.viaServer ? "ponte" : "direto";
-        var text = hostLocal ? "ping 0 ms • host direto"
+          : ROOM.viaServer ? "ponte"
+          : "P2P" + (ROOM.p2pRoute ? " " + ROOM.p2pRoute : "");
+        var text = hostLocal ? "ping 0 ms • host P2P"
           : ping > 0 && !stale
             ? "ping " + ping + " ms • " + route
           : "ping … • " + route;
@@ -25082,6 +25284,14 @@
       $("againBtn").addEventListener("click", pressAgain);
       $("lobbyBtn").addEventListener("click", backToLobby);
       $("rotateQuitBtn").addEventListener("click", backToLobby);
+      /* V6.5: saída manual do retrato — destrava pendingStart/
+         orientationHold pelo checkOrientation normal */
+      $("rotatePlayBtn").addEventListener("click", function(){
+        ensureAudio();
+        portraitOk = true;
+        hideRotatePrompt();
+        checkOrientation();
+      });
       $("rotateTryBtn").addEventListener("click", function(){
         ensureAudio();
         /* toque explícito em "tentar girar": force, igual Jogar */
