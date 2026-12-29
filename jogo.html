@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V6.2";
+      window.CADERNO_VERSION = "V6.3";
     </script>
     <style>
       :root{
@@ -9969,6 +9969,7 @@
       }
       function endHookPull(r, arrived){
         r.hookPull = null;
+        r.cmdX = 0; r.cmdZ = 0;
         r.vx = 0; r.vz = 0; r.vy = 0; r.onGround = false;
         /* atordoado rapidinho ao chegar (chefão acorda antes) */
         r.stunUntil = G.elapsed + (r.boss ? 550 : 950);
@@ -18543,7 +18544,9 @@
         var c = r.char;
         if (!c) return;
         var ampTarget = airborne ? 0 : clamp(speed / 4.6, 0, 1);
-        r.walkAmp += (ampTarget - r.walkAmp) * Math.min(1, dt * 7);
+        /* V6.3: amortecimento exponencial (independe do FPS e
+           do dt alternado do teto térmico — nada de tremer) */
+        r.walkAmp += (ampTarget - r.walkAmp) * (1 - Math.exp(-dt * 7));
         /* agachado anda em passinhos: cadência maior, passo curto */
         if (!airborne && speed > 0.05)
           r.walkPhase += dt * speed * 2.35 * (1 + 0.55 * (r.crouchAmt || 0));
@@ -18563,15 +18566,20 @@
                    elbowL:-0.7, elbowR:-0.55,
                    bob:0, lean:0.14, roll:0 };
         } else {
-          pose = { legLx:sn * 0.8 * amp, legRx:-sn * 0.8 * amp,
-                   kneeL:0.06 + Math.max(0, cs) * 0.85 * amp,
-                   kneeR:0.06 + Math.max(0, -cs) * 0.85 * amp,
-                   armLx:-sn * 0.62 * amp - 0.06,
-                   armRx:-0.92 + sn * 0.1 * amp,
-                   elbowL:-0.34 - Math.max(0, -sn) * 0.42 * amp,
-                   elbowR:-0.48 + sn * 0.06 * amp,
+          /* V6.3 passada sem quina: joelho/cotovelo e o quique
+             usam curvas suaves (o Math.abs/max antigo tinha um
+             bico a cada passo que lia como tremida) */
+          var kneeLk = 0.5 + 0.5 * cs, kneeRk = 0.5 - 0.5 * cs;
+          pose = { legLx:sn * 0.72 * amp, legRx:-sn * 0.72 * amp,
+                   kneeL:0.06 + kneeLk * kneeLk * 0.8 * amp,
+                   kneeR:0.06 + kneeRk * kneeRk * 0.8 * amp,
+                   armLx:-sn * 0.55 * amp - 0.06,
+                   armRx:-0.92 + sn * 0.08 * amp,
+                   elbowL:-0.34 - (0.5 - 0.5 * sn) * 0.38 * amp,
+                   elbowR:-0.48 + sn * 0.05 * amp,
                    armLz:-0.12, armRz:0.08,
-                   bob:Math.abs(cs) * 0.075 * amp, lean:0.11 * amp, roll:sn * 0.05 * amp };
+                   bob:(0.5 - 0.5 * Math.cos(ph * 2)) * 0.05 * amp,
+                   lean:0.1 * amp, roll:sn * 0.035 * amp };
         }
         /* V3.9 agachar articulado (nada de encolher a escala):
            em ~250ms o quadril desce e recua, os joelhos dobram
@@ -18696,7 +18704,7 @@
           pose.elbowL = -0.4;
           lean += sweep2 * 0.18;
         }
-        var k = Math.min(1, dt * 13 + e);
+        var k = 1 - Math.exp(-dt * 13 - e * 2);   // V6.3 suave em qualquer FPS
         function ap(rot, axis, target){ rot[axis] += (target - rot[axis]) * k; }
         ap(c.legL.hip.rotation, "x", pose.legLx);
         ap(c.legR.hip.rotation, "x", pose.legRx);
@@ -18973,6 +18981,7 @@
           x:sp[0], z:sp[1], tx:sp[0], tz:sp[1], feetY:0, tFeetY:0, yaw:0,
           faceYaw:Math.atan2(-sp[0], -sp[1]),
           vx:0, vz:0, vy:0, onGround:true, speedCur:0,
+          cmdX:0, cmdZ:0, velSmX:0, velSmZ:0, faceMove:false,
           hp:entry.bossInfo ? entry.bossInfo.hp : 100,
           maxHp:entry.bossInfo ? entry.bossInfo.hp : MAX_HP,
           boss:!!entry.bossInfo,
@@ -20331,6 +20340,7 @@
         r.aiState = "fight"; r.coverPurpose = null; r.coverPhase = null;
         r.crouch = false; r.blindUntil = 0;
         r.hookPull = null; r.stunUntil = 0; r.airJumps = 0;
+        r.cmdX = 0; r.cmdZ = 0; r.thinkPrevAt = 0;
         r.coverCooldownUntil = 0; r.exposedSince = 0;
         r.grenades = 2; r.flashes = 2;
         r.nextThrowAt = G.elapsed + rand(7000, 15000);
@@ -21251,6 +21261,37 @@
         }
         r.tx = r.x; r.tz = r.z; r.tFeetY = r.feetY;
       }
+      /* V6.3: o corpo do bot anda TODO quadro. A IA continua
+         decidindo no ritmo térmico espaçado (15-20Hz no
+         celular, sem esquentar), mas só deixa um comando de
+         velocidade (cmdX/cmdZ); quem integra posição, colisão
+         e gravidade é esta função, a cada quadro desenhado.
+         Antes o bot teleportava 3-4 quadros de uma vez no
+         ritmo da IA e ficava parado nos outros — andando
+         tremendo. Vale solo, Ondas e host do multiplayer. */
+      function botMove(r, dt){
+        if (r.grappleUntil && G.elapsed < r.grappleUntil){
+          r.cmdX = 0; r.cmdZ = 0;
+          r.x = clamp(r.x + r.vx * dt, -MAP_HALF + 0.5, MAP_HALF - 0.5);
+          r.z = clamp(r.z + r.vz * dt, -MAP_HALF + 0.5, MAP_HALF - 0.5);
+          botPhysics(r, dt);
+          return;
+        }
+        if (r.grappleUntil) r.grappleUntil = 0;
+        if (G.elapsed < (r.stunUntil || 0)){
+          var kd = 1 - Math.exp(-dt * 12);
+          r.vx += (0 - r.vx) * kd;
+          r.vz += (0 - r.vz) * kd;
+          botPhysics(r, dt);
+          return;
+        }
+        var accel = r.onGround ? 9 : 2.6;
+        var blend = 1 - Math.exp(-accel * dt);
+        r.vx += ((r.cmdX || 0) - r.vx) * blend;
+        r.vz += ((r.cmdZ || 0) - r.vz) * blend;
+        moveActor(r, r.vx * dt, r.vz * dt, 0.5, r.feetY);
+        botPhysics(r, dt);
+      }
       /* fuga de gancho do bot: escolhe pouso livre longe do alvo,
          confere se o arco não atravessa estante/parede alta e voa
          pendurado na corda (pernas esticadas, braço pra cima) */
@@ -21503,19 +21544,13 @@
         }
         r.targetDist = dist;
 
-        /* voando no gancho: segue o arco até pousar no ponto livre */
-        if (r.grappleUntil && G.elapsed < r.grappleUntil){
-          r.x = clamp(r.x + r.vx * dt, -MAP_HALF + 0.5, MAP_HALF - 0.5);
-          r.z = clamp(r.z + r.vz * dt, -MAP_HALF + 0.5, MAP_HALF - 0.5);
-          botPhysics(r, dt);
-          return;
-        }
+        /* voando no gancho: botMove integra o arco todo quadro */
+        if (r.grappleUntil && G.elapsed < r.grappleUntil) return;
         if (r.grappleUntil) r.grappleUntil = 0;
 
         /* atordoado pelo gancho do jogador: parado, sem atirar */
         if (G.elapsed < (r.stunUntil || 0)){
-          r.vx = 0; r.vz = 0; r.crouch = false;
-          botPhysics(r, dt);
+          r.cmdX = 0; r.cmdZ = 0; r.crouch = false;
           return;
         }
 
@@ -21816,12 +21851,18 @@
           spawnBurst(new THREE.Vector3(r.x, r.feetY + 0.15, r.z), 0xffd93b);
         }
 
-        var accel = r.onGround ? 10 : 2.6;
-        var blend = Math.min(1, accel * dt);
-        r.vx += (dirX * speed - r.vx) * blend;
-        r.vz += (dirZ * speed - r.vz) * blend;
-        var moved = moveActor(r, r.vx * dt, r.vz * dt, 0.5, r.feetY);
-        var actualSpeed = dt > 0 ? moved / dt : 0;
+        /* V6.3: só o comando; botMove anda todo quadro */
+        r.cmdX = dirX * speed;
+        r.cmdZ = dirZ * speed;
+        /* velocidade real desde a última decisão (detecção de
+           preso sem depender do passo único da IA) */
+        var thinkGap = r.thinkPrevAt
+          ? (G.elapsed - r.thinkPrevAt) / 1000 : 0;
+        var actualSpeed = thinkGap > 0.01
+          ? Math.hypot(r.x - r.thinkPrevX, r.z - r.thinkPrevZ) / thinkGap
+          : speed;
+        r.thinkPrevX = r.x; r.thinkPrevZ = r.z;
+        r.thinkPrevAt = G.elapsed;
 
         /* detecção de preso: querendo andar, no chão e quase sem sair
            do lugar por ~0,8s => escape pro lado livre, pulando */
@@ -21857,11 +21898,13 @@
               exitCover(r, 3200);
             r.navUntil = 0;
             r.path = null; r.pathUntil = 0;
+            /* escape já vale neste quadro, sem esperar a IA */
+            r.cmdX = r.escapeX * speed * 1.2;
+            r.cmdZ = r.escapeZ * speed * 1.2;
           }
         } else {
           r.stuckTime = Math.max(0, r.stuckTime - dt * 2);
         }
-        botPhysics(r, dt);
 
         /* granada/flash do bot, com moderação por dificuldade */
         if (!blind && !wandering) botMaybeThrow(r, target, dist);
@@ -22121,17 +22164,36 @@
           r.feetY += (r.tFeetY - r.feetY) * k0;
           return;
         }
-        var delay = clamp((r.netGap || 66) * 1.15 + 25, 70, 190);
-        var rt = performance.now() - delay;
-        var a = buf[0], b = null;
+        /* V6.3: atraso do buffer muda devagar (o salto do
+           atraso acelerava/freava o rival desenhado) e a
+           posição interpola com tangentes dos vizinhos
+           (Hermite) — sem quina de velocidade a cada snapshot */
+        var delayTgt = clamp((r.netGap || 66) * 1.15 + 25, 70, 190);
+        r.netDelay = r.netDelay == null ? delayTgt
+          : r.netDelay + (delayTgt - r.netDelay) *
+              (1 - Math.exp(-dt * 1.2));
+        var rt = performance.now() - r.netDelay;
+        var ai2 = 0, a = buf[0], b = null;
         for (var i = 0; i < buf.length; i++){
-          if (buf[i].t <= rt) a = buf[i];
+          if (buf[i].t <= rt){ a = buf[i]; ai2 = i; }
           else { b = buf[i]; break; }
         }
         if (b && b.t > a.t){
           var f = clamp((rt - a.t) / (b.t - a.t), 0, 1);
-          r.x = a.x + (b.x - a.x) * f;
-          r.z = a.z + (b.z - a.z) * f;
+          var pv = buf[ai2 - 1] || a, nx2 = buf[ai2 + 2] || b;
+          var spanMs = b.t - a.t;
+          function tang(p0, p1, key){
+            var v = (p1[key] - p0[key]) /
+              Math.max(16, p1.t - p0.t) * spanMs;
+            return clamp(v, -1.6, 1.6);
+          }
+          var f2 = f * f, f3 = f2 * f;
+          var h00 = 2 * f3 - 3 * f2 + 1, h10 = f3 - 2 * f2 + f;
+          var h01 = -2 * f3 + 3 * f2, h11 = f3 - f2;
+          r.x = h00 * a.x + h10 * tang(pv, b, "x") +
+                h01 * b.x + h11 * tang(a, nx2, "x");
+          r.z = h00 * a.z + h10 * tang(pv, b, "z") +
+                h01 * b.z + h11 * tang(a, nx2, "z");
           r.feetY = a.y + (b.y - a.y) * f;
           var dyaw = Math.atan2(Math.sin(b.yaw - a.yaw),
                                 Math.cos(b.yaw - a.yaw));
@@ -22146,7 +22208,9 @@
           var vz = (a.z - prev.z) / span;
           var sp = Math.hypot(vx, vz);
           if (sp > 24){ vx *= 24 / sp; vz *= 24 / sp; }
-          var extra = Math.min(rt - a.t, 150) / 1000;
+          /* V6.3: extrapolação freia suave em vez de parar seco */
+          var extraMs = Math.min(rt - a.t, 220);
+          var extra = 0.16 * (1 - Math.exp(-extraMs / 160));
           r.x = a.x + vx * extra;
           r.z = a.z + vz * extra;
           r.feetY = a.y;
@@ -22837,9 +22901,11 @@
           } else if (r.boss && rivalAuthority()){
             bossThink(r, dt);
           } else if (r.bot && rivalAuthority()){
-            /* IA escalonada: no celular Alta ~30Hz, Auto ~20Hz
-               e Leve ~15Hz por bot, acumulando o dt pra
-               velocidade não mudar; PC Alta segue todo quadro */
+            /* V6.3: decisão escalonada (celular Alta ~30Hz,
+               Auto ~20Hz, Leve ~15Hz; PC Alta todo quadro),
+               mas o CORPO anda todo quadro via botMove com o
+               último comando — ritmo térmico sem tremida.
+               O resto do acumulador fica pra média exata. */
             var aiEvery = thermalTouch()
               ? (qualityTier === 2 ? 1 / 30
                  : qualityTier === 1 ? 1 / 20 : 1 / 15)
@@ -22849,17 +22915,26 @@
             r.aiAcc += dt;
             if (r.aiAcc >= aiEvery){
               var aiDt = Math.min(r.aiAcc, 0.06);
-              r.aiAcc = 0;
+              r.aiAcc = aiEvery > 0
+                ? Math.min(r.aiAcc - aiEvery, aiEvery) : 0;
               botThink(r, aiDt);
             }
+            botMove(r, dt);
           } else {
             /* V5.0: rival remoto interpolado entre snapshots,
                com extrapolação curta se o pacote atrasar */
             netSample(r, dt);
           }
           var mdx = r.x - prevX, mdz = r.z - prevZ;
-          var instSpeed = dt > 0 ? Math.hypot(mdx, mdz) / dt : 0;
-          r.speedCur += (instSpeed - r.speedCur) * Math.min(1, dt * 10);
+          /* V6.3: velocidade suavizada (vetor) — pernas e rosto
+             leem isto, não o passo cru do quadro, que oscilava
+             entre 0 e o dobro no ritmo da IA/rede */
+          var kv = 1 - Math.exp(-dt * 11);
+          if (dt > 0){
+            r.velSmX = (r.velSmX || 0) + (mdx / dt - (r.velSmX || 0)) * kv;
+            r.velSmZ = (r.velSmZ || 0) + (mdz / dt - (r.velSmZ || 0)) * kv;
+          }
+          r.speedCur = Math.hypot(r.velSmX || 0, r.velSmZ || 0);
           var ground = groundHeightFor(r.x, r.z, r.feetY);
           /* V6.1: corda de bot nunca fica pendurada — passou do
              tempo do gancho e nao e corda remota, some */
@@ -22876,35 +22951,33 @@
           var airborne = r.bot && rivalAuthority()
             ? !r.onGround
             : r.feetY > ground + 0.18;
-          /* corpo virado pra onde anda; em combate com visão, pro alvo */
+          /* corpo virado pra onde anda; em combate com visão,
+             pro alvo. V6.3: direção vem da velocidade
+             suavizada com histerese — antes alternava entre
+             direção do passo e alvo a cada decisão da IA e o
+             corpo tremia virando de um lado pro outro */
+          if (r.speedCur > 1.25) r.faceMove = true;
+          else if (r.speedCur < 0.45) r.faceMove = false;
           var desiredFace;
           if (r.bot && rivalAuthority() && r.hasLos && r.targetDist < 13){
             desiredFace = r.yaw + Math.PI;
-          } else if (Math.hypot(mdx, mdz) > 0.002 && r.speedCur > 0.7){
-            desiredFace = Math.atan2(mdx, mdz);
-          } else if (r.bot && rivalAuthority()){
-            desiredFace = r.yaw + Math.PI;
+          } else if (r.faceMove && r.bot && rivalAuthority()){
+            desiredFace = Math.atan2(r.velSmX, r.velSmZ);
           } else {
             desiredFace = r.yaw + Math.PI;
           }
           var faceDiff = Math.atan2(Math.sin(desiredFace - r.faceYaw),
                                     Math.cos(desiredFace - r.faceYaw));
-          r.faceYaw += faceDiff * Math.min(1, dt * 9);
+          r.faceYaw += faceDiff * (1 - Math.exp(-dt * 8));
           r.char.rig.rotation.y = r.faceYaw;
           r.group.position.set(r.x, r.feetY, r.z);
-          /* V6.0: rival longe (>18) anima em quadros alternados
-             no celular, acumulando o dt; perto/chefão, todo
-             quadro. Posição continua todo quadro. */
+          /* V6.3: pernas animam todo quadro (a alternância
+             V6.0 do rival longe fazia a passada tremer a
+             30Hz); placa/barra longe seguem alternadas */
           var pdx = r.x - player.x, pdz = r.z - player.z;
           var farRival = thermalTouch() && !r.boss &&
             pdx * pdx + pdz * pdz > 324;
-          r.animAcc = (r.animAcc || 0) + dt;
-          if (!farRival ||
-              (frameSeq + (r.colorIdx || 0)) % 2 === 0){
-            animateCharacter(r, Math.min(r.animAcc, 0.05),
-                             r.speedCur, airborne, grappling);
-            r.animAcc = 0;
-          }
+          animateCharacter(r, dt, r.speedCur, airborne, grappling);
           if (r.boss){
             /* braço do chefão: balança andando e levanta pra bater/jogar */
             if (G.elapsed < r.attackAnimUntil){
