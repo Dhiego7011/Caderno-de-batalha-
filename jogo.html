@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V5.5";
+      window.CADERNO_VERSION = "V5.6";
     </script>
     <style>
       :root{
@@ -4162,24 +4162,22 @@
           '<path d="M16 222 h368" stroke-width="2.4"/>',
           "Desenho da planta da farmácia, com geladeiras, mesas, armários e dois pilares"),
         relogio: svgWrap(
-          '<path d="M186 214 L190 68 h20 L214 214" fill="#fff"/>' +
-          '<path d="M178 68 L200 22 L222 68" fill="' + RED + '"/>' +
-          '<circle cx="200" cy="16" r="7" fill="' + YEL + '"/>' +
-          '<path d="M188 122 h24 M187 164 h26" stroke="' + RED + '" stroke-width="3"/>' +
-          '<circle cx="200" cy="90" r="21" fill="#fff"/>' +
-          '<circle cx="200" cy="90" r="21" fill="none" stroke="' + RED + '" stroke-width="4"/>' +
-          '<path d="M200 74 v5 M200 101 v5 M184 90 h5 M211 90 h5" stroke-width="3"/>' +
-          '<path d="M200 90 L191 80 M200 90 L213 84" stroke-width="4"/>' +
-          '<circle cx="200" cy="90" r="3.4" fill="' + YEL + '" stroke="none"/>' +
-          '<path d="M194 214 v-22 h12 v22" fill="#fff"/>' +
-          '<path d="M118 214 h164 M132 214 l14-18 h108 l14 18" stroke-width="3"/>' +
-          '<path d="M146 196 h108" stroke="' + RED + '" stroke-width="3"/>' +
-          '<path d="M52 214 v-34 M340 214 v-34" stroke-width="4"/>' +
-          '<circle cx="52" cy="166" r="17" fill="rgba(46,139,87,.18)"/>' +
-          '<circle cx="340" cy="166" r="17" fill="rgba(46,139,87,.18)"/>' +
-          '<path d="M76 214 h44 M280 214 h44 M84 200 h28 M288 200 h28" stroke-width="3"/>' +
+          '<path d="M28 42 h344 v168 H28 Z" fill="#fffef6"/>' +
+          '<path d="M52 58 h72 v48 H52 Z M276 58 h72 v48 h-72 Z M52 158 h72 v48 H52 Z M276 158 h72 v48 h-72 Z" fill="#fff"/>' +
+          '<path d="M46 58 L88 38 L130 58 M270 58 L312 38 L354 58 M46 158 L88 138 L130 158 M270 158 L312 138 L354 158" stroke="' + RED + '" stroke-width="3.4"/>' +
+          '<path d="M80 106 v-24 h16 v24 M304 106 v-24 h16 v24 M80 206 v-24 h16 v24 M304 206 v-24 h16 v24" fill="#fff"/>' +
+          '<path d="M150 210 L162 104 h76 L250 210 Z" fill="rgba(255,217,59,.28)"/>' +
+          '<path d="M162 104 h76 M158 142 h84 M154 178 h92" stroke-width="2.6"/>' +
+          '<path d="M184 150 L188 62 h24 L216 150" fill="#fff"/>' +
+          '<path d="M180 62 L200 28 L220 62" fill="' + RED + '"/>' +
+          '<circle cx="200" cy="86" r="17" fill="#fff"/>' +
+          '<circle cx="200" cy="86" r="17" fill="none" stroke="' + RED + '" stroke-width="3.6"/>' +
+          '<path d="M200 86 L192 77 M200 86 L211 80" stroke-width="3.6"/>' +
+          '<path d="M193 150 v-20 h14 v20" fill="#fff"/>' +
+          '<path d="M176 210 h48 M184 196 h32" stroke="' + RED + '" stroke-width="3.4"/>' +
+          '<circle cx="42" cy="132" r="13" fill="rgba(46,139,87,.18)"/><circle cx="358" cy="132" r="13" fill="rgba(46,139,87,.18)"/>' +
           '<path d="M16 226 h368" stroke-width="2.4"/>',
-          "Desenho da praça do relógio, com torre de ponteiros-régua, terraço e árvores"),
+          "Desenho da praça do relógio, com terraço, torre no fundo e quatro casas abertas"),
         telhado: svgWrap(
           '<path d="M322 30 a26 26 0 1 0 18 44 a32 32 0 1 1-18-44Z" fill="' + YEL + '"/>' +
           '<path d="M52 40 l2.5 6.5 7 .7 -5.3 4.7 1.5 6.9 -5.7-3.5 -5.6 3.6 1.3-7 -5.4-4.6 7-.8 Z" fill="#fff"/>' +
@@ -4228,9 +4226,9 @@
           desc:"Geladeiras, mesas e pilares.",
           meta:["Pilares","Geladeiras","Pontos +18%"],
           size:0.97, life:1, points:1.18 },
-        { id:"relogio", name:"Praça do Relógio", short:"Relógio", tag:"torre, terraço e praça",
-          desc:"Torre do relógio, terraço e mureta.",
-          meta:["Terraço","Rampas","Pontos +30%"],
+        { id:"relogio", name:"Praça do Relógio", short:"Relógio", tag:"casas, terraço e torre",
+          desc:"Praça aberta e casas que dá pra entrar.",
+          meta:["Casas abertas","Terraço","Pontos +30%"],
           size:1, life:1, points:1.3 },
         { id:"telhado", name:"Telhado", short:"Telhado", tag:"só pros corajosos",
           desc:"Noite, chaminés e gato vigia.",
@@ -4454,6 +4452,11 @@
       /* V5.4: spawns nos cantos/bordas do mapa maior (60x60) */
       var SPAWN_POINTS = [[-22, -22], [22, -22], [-22, 22], [22, 22],
                           [0, -23], [23, 0], [0, 23], [-23, 0]];
+      /* V5.6 Praca do Relogio: nascer nas ruas do anel, nao
+         colado na escada das casas dos cantos */
+      var RELOGIO_SPAWN_POINTS = [[-24, 0], [24, 0], [0, -24], [0, 24],
+                                  [-18, -24], [18, 24], [18, -24], [-18, 24]];
+      var activeSpawnPoints = SPAWN_POINTS;
       var RESPAWN_MS = 3000;       // espera pra ressurgir: 3 segundos
       var SPAWN_PROTECT_MS = 1000; // proteção ao ressurgir: ~1 segundo
       /* regras do versus: primeiro a 20 eliminações ganha na hora;
@@ -6172,17 +6175,22 @@
             ctx.fillRect(w / 2 - 11, 330, 22, 66);
             ctx.fillRect(w / 2 - 33, 352, 66, 22);
           } else if (arenaId === "relogio"){
-            /* praca retangular: moldura, anel de circulacao e
-               cruz de caminhos ate as escadas/rampas */
-            ctx.strokeStyle = "rgba(23,58,125,.4)"; ctx.lineWidth = 4;
-            ctx.strokeRect(52, 52, w - 104, h - 104);
-            ctx.beginPath(); ctx.arc(w / 2, h / 2, 118, 0, Math.PI * 2); ctx.stroke();
-            ctx.beginPath(); ctx.arc(w / 2, h / 2, 74, 0, Math.PI * 2); ctx.stroke();
-            ctx.strokeStyle = "rgba(214,58,47,.35)";
+            /* V5.6 praca retangular alongada: anel de ruas,
+               terraco no meio e o desenho das 4 casas */
+            ctx.strokeStyle = "rgba(23,58,125,.38)"; ctx.lineWidth = 4;
+            ctx.strokeRect(42, 42, w - 84, h - 84);
+            ctx.strokeRect(188, 126, 136, 235);
+            ctx.strokeStyle = "rgba(214,58,47,.32)";
             ctx.beginPath();
-            ctx.moveTo(w / 2, 30); ctx.lineTo(w / 2, h - 30);
-            ctx.moveTo(30, h / 2); ctx.lineTo(w - 30, h / 2);
+            ctx.moveTo(w / 2, 361); ctx.lineTo(w / 2, h - 42);
+            ctx.moveTo(w / 2, 126); ctx.lineTo(w / 2, 42);
+            ctx.moveTo(188, 303); ctx.lineTo(42, 303);
+            ctx.moveTo(324, 303); ctx.lineTo(w - 42, 303);
             ctx.stroke();
+            ctx.strokeStyle = "rgba(23,58,125,.28)";
+            [[58, 101], [381, 101], [58, 347], [381, 347]].forEach(function(hp){
+              ctx.strokeRect(hp[0], hp[1], 73, 64);
+            });
           } else if (arenaId === "telhado"){
             ctx.strokeStyle = "rgba(92,144,224,.35)"; ctx.lineWidth = 4;
             ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
@@ -6748,6 +6756,7 @@
         solids.push(mesh);
         if (opts.collide !== false && !opts.rotY){
           colliders.push({ minX:x - w / 2, maxX:x + w / 2, minZ:z - d / 2, maxZ:z + d / 2,
+                           bottom:(opts.baseY || 0),
                            top:(opts.baseY || 0) + h });
         }
         return mesh;
@@ -6761,7 +6770,9 @@
         scene.add(mesh);
         solids.push(mesh);
         if (opts.collide !== false){
-          colliders.push({ minX:x - r, maxX:x + r, minZ:z - r, maxZ:z + r, top:(opts.baseY || 0) + h });
+          colliders.push({ minX:x - r, maxX:x + r, minZ:z - r, maxZ:z + r,
+                           bottom:(opts.baseY || 0),
+                           top:(opts.baseY || 0) + h });
         }
         return mesh;
       }
@@ -6784,6 +6795,8 @@
 
       function buildMap(arena){
         navGridCache = {};
+        activeSpawnPoints = arena.id === "relogio"
+          ? RELOGIO_SPAWN_POINTS : SPAWN_POINTS;
         var theme = THEMES[arena.id];
         var night = arena.id === "telhado";
         var indoor = arena.id === "sala" || arena.id === "cantina" ||
@@ -6829,7 +6842,8 @@
 
         /* paredes do perímetro */
         var wallMat = lambert({ map: wallTexture(theme, night) });
-        var H = MAP_BLUEPRINT_HALF, wallH = indoor ? 5.6 : 3.4, t = 1.2;
+        var H = MAP_BLUEPRINT_HALF, wallH = indoor ? 5.6 :
+          arena.id === "relogio" ? 1.25 : 3.4, t = 1.2;
         addBox(0, -H - t / 2, H * 2 + t * 2, t, wallH, wallMat, { collide:false });
         addBox(0,  H + t / 2, H * 2 + t * 2, t, wallH, wallMat, { collide:false });
         addBox(-H - t / 2, 0, t, H * 2, wallH, wallMat, { collide:false });
@@ -6842,7 +6856,9 @@
         var skyMat = lambert({ map: skylineTexture(theme, night) });
         for (var i = 0; i < 12; i++){
           var a = i / 12 * Math.PI * 2 + rand(-0.06, 0.06);
-          var dist = rand(38, 50), bw = rand(8, 14), bh = rand(7, 19);
+          var dist = arena.id === "relogio" ? rand(34, 44) : rand(38, 50),
+              bw = rand(8, 14),
+              bh = arena.id === "relogio" ? rand(9, 20) : rand(7, 19);
           var b = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), skyMat);
           b.position.set(Math.cos(a) * dist, bh / 2 - 0.5, Math.sin(a) * dist);
           b.rotation.y = -a + Math.PI / 4;
@@ -7343,112 +7359,194 @@
           addBox(-3.4, 10.8, 5.2, 1.1, 1.12, accentMat);
         }
         else if (arena.id === "relogio"){
-          /* V5.4 Praca do Relogio (desenho proprio, inspirado
-             no genero, sem copiar mapa nenhum): praca
-             retangular branca, plataforma central elevada com
-             a torre do relogio em estilo novo — corpo de
-             lapis gigante com faixas vermelhas, telhado-cone
-             de ponta de lapis e ponteiros-regua amarelos —,
-             terraco em volta da torre, escadas norte/sul,
-             rampas leste/oeste, anel de circulacao com
-             coberturas agrupadas, mureta com vaos nos caminhos,
-             quiosques laterais e predios rabiscados ao fundo
-             (skyline). Spawns nos cantos/bordas livres. */
+          /* V5.6 Praca do Relogio refeita, limpa e aberta
+             (funcao/layout inspirados no genero, desenho
+             nosso): praca retangular larga com anel de ruas
+             livre, terraco central alongado elevado um
+             pavimento, torre alta deslocada no fundo (base
+             entravel, atravessa pro fundo), escadarias largas
+             nos 4 lados do terraco, 4 casas baixas nos cantos
+             ENTRAVEIS (salao vazio, portas largas dos dois
+             lados + lateral, janelas altas, telhado plano com
+             parapeito e escada externa), pouquissimas
+             coberturas baixas, 2 pergolas, arvores nos cantos,
+             cerca baixa com postes e predios ao fundo.
+             Spawns nas ruas do anel (RELOGIO_SPAWN_POINTS). */
           var yellowMat = lambert({ color:0xf2d492 });
           var leafMat2 = lambert({ color:0xd3e4d4, flatShading:true });
           var trunkMat2 = lambert({ color:0xeee3cc });
           var roofMat = lambert({ color:0xe8b3ac });
+          var glassMat = lambert({ color:0xdcecf8, transparent:true,
+                                   opacity:0.35, depthWrite:false });
+          var terraceY = 2.65;
 
-          /* plataforma central: terraco em anel em volta da
-             torre (topo 2,2 — ponto alto da praca) */
-          addBox(0, -4.6, 13, 3.8, 2.2, whiteMat);
-          addBox(0, 4.6, 13, 3.8, 2.2, whiteMat);
-          addBox(-4.6, 0, 3.8, 5.4, 2.2, whiteMat);
-          addBox(4.6, 0, 3.8, 5.4, 2.2, whiteMat);
-          /* faixa amarela na borda do terraco */
-          addBox(0, -6.35, 13, 0.3, 0.3, yellowMat, { baseY:2.2, collide:false });
-          addBox(0, 6.35, 13, 0.3, 0.3, yellowMat, { baseY:2.2, collide:false });
-          addBox(-6.35, 0, 0.3, 13, 0.3, yellowMat, { baseY:2.2, collide:false });
-          addBox(6.35, 0, 0.3, 13, 0.3, yellowMat, { baseY:2.2, collide:false });
-          /* postes com bolinha nos cantos do terraco */
-          [[-6.1, -6.1], [6.1, -6.1], [-6.1, 6.1], [6.1, 6.1]].forEach(function(pt){
-            addCylinder(pt[0], pt[1], 0.14, 1.1, inkMat, { baseY:2.2, collide:false });
-            addSphere(pt[0], 3.5, pt[1], 0.26, yellowMat, { cast:false });
-          });
-
-          /* escadas norte/sul (degraus de 0,55: sobe andando, V5.5 step-up) */
-          [1, -1].forEach(function(dir){
-            addBox(0, dir * 6.95, 3.2, 0.9, 1.65, accentMat);
-            addBox(0, dir * 7.85, 3.2, 0.9, 1.1, accentMat);
-            addBox(0, dir * 8.75, 3.2, 0.9, 0.55, accentMat);
-          });
-          /* rampas leste/oeste: prancha inclinada rabiscada
-             sobre degraus de colisao (sobe liso, sem travar) */
-          [1, -1].forEach(function(dir){
-            var ramp = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.32, 3.2), woodMat);
-            ramp.position.set(dir * 8.75, 1.18, 0);
-            ramp.rotation.z = -dir * 0.44;
-            ramp.castShadow = true; ramp.receiveShadow = true;
-            addEdges(ramp, 0.7);
-            scene.add(ramp);
-            solids.push(ramp);
-            addBox(dir * 7.1, 0, 1.2, 3.2, 2.2, whiteMat);
-            addBox(dir * 8.2, 0, 1.1, 3.2, 1.65, whiteMat);
-            addBox(dir * 9.3, 0, 1.1, 3.2, 1.1, whiteMat);
-            addBox(dir * 10.4, 0, 1.1, 3.2, 0.55, whiteMat);
-          });
-
-          /* V5.5 a torre-lapis bem mais alta: corpo de 15,8
-             (era 10,6), mostrador grande no topo, faixas e
-             duas fileiras de janelinhas, porta no terraco e
-             cone de ponta — total ~20,8, domina a praca */
-          addBox(0, 0, 5.4, 5.4, 15.8, whiteMat);
-          addBox(0, 0, 5.9, 5.9, 0.5, redMat, { baseY:4.6, collide:false });
-          addBox(0, 0, 5.9, 5.9, 0.5, yellowMat, { baseY:6.1, collide:false });
-          addBox(0, 0, 5.9, 5.9, 0.5, redMat, { baseY:11.0, collide:false });
-          addBox(0, 0, 6.1, 6.1, 0.55, redMat, { baseY:15.8, collide:false });
-          wallPlane(doorTexture("TORRE", "#d63a2f"), 2.1, 3.3, 0, 3.85, 2.76, 0);
-          [[0, 5.6, 2.76, 0], [0, 5.6, -2.76, Math.PI],
-           [2.76, 5.6, 0, Math.PI / 2], [-2.76, 5.6, 0, -Math.PI / 2],
-           [0, 9.3, 2.76, 0], [0, 9.3, -2.76, Math.PI],
-           [2.76, 9.3, 0, Math.PI / 2], [-2.76, 9.3, 0, -Math.PI / 2]]
-            .forEach(function(wd){
-              var win2 = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.5),
-                lambert({ color:0xe3eef8, emissive:0xd6e6f5, emissiveIntensity:0.3 }));
-              win2.position.set(wd[0], wd[1], wd[2]);
-              win2.rotation.y = wd[3];
-              scene.add(win2);
-              solids.push(win2);
+          /* caixa so visual: nao entra em solids nem colisores
+             (moldura, poste da cerca, faixa, viga) */
+          function visualBox(x, z, w, d, h, mat, baseY){
+            var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+            m.position.set(x, (baseY || 0) + h / 2, z);
+            m.receiveShadow = true;
+            scene.add(m);
+            return m;
+          }
+          /* parede com aberturas de verdade: porta larga (vao
+             livre com verga alta) e janela alta (peitoril +
+             verga + vidro que nao barra tiro). axis "x" =
+             parede correndo em x (fixed e o z dela); "z" =
+             correndo em z (fixed e o x). openings: {at,w,kind}
+             com at medido do centro da parede. */
+          function wallRun(axis, fixed, center, length, baseY, height,
+                           openings, mat, opts){
+            opts = opts || {};
+            var doorH = opts.doorH || 2.65;
+            var sillH = opts.sillH || 1.12;
+            var winTop = opts.winTop || 2.62;
+            function seg(from, to, y0, y1, segMat, main){
+              if (to - from < 0.05 || y1 - y0 < 0.05) return;
+              var mid = center + (from + to) / 2, len = to - from;
+              if (axis === "x")
+                addBox(mid, fixed, len, 0.35, y1 - y0, segMat,
+                       { baseY:y0, cast:!!main, edges:main ? undefined : false });
+              else
+                addBox(fixed, mid, 0.35, len, y1 - y0, segMat,
+                       { baseY:y0, cast:!!main, edges:main ? undefined : false });
+            }
+            var ops = openings.slice().sort(function(a, b){ return a.at - b.at; });
+            var cursor = -length / 2;
+            ops.forEach(function(op){
+              var a = op.at - op.w / 2, b = op.at + op.w / 2;
+              seg(cursor, a, baseY, baseY + height, mat, true);
+              if (op.kind === "door"){
+                seg(a, b, baseY + doorH, baseY + height, mat, false);
+              } else {
+                seg(a, b, baseY, baseY + sillH, mat, false);
+                seg(a, b, baseY + winTop, baseY + height, mat, false);
+                var gy = baseY + (sillH + winTop) / 2;
+                var glass = new THREE.Mesh(
+                  new THREE.PlaneGeometry(op.w, winTop - sillH), glassMat);
+                if (axis === "x") glass.position.set(center + op.at, gy, fixed);
+                else {
+                  glass.position.set(fixed, gy, center + op.at);
+                  glass.rotation.y = Math.PI / 2;
+                }
+                scene.add(glass);
+                if (axis === "x")
+                  visualBox(center + op.at, fixed, 0.09, 0.42,
+                            winTop - sillH, inkMat, baseY + sillH);
+                else
+                  visualBox(fixed, center + op.at, 0.42, 0.09,
+                            winTop - sillH, inkMat, baseY + sillH);
+              }
+              cursor = b;
             });
-          var cone = new THREE.Mesh(new THREE.ConeGeometry(4.5, 3.4, 4), roofMat);
-          cone.position.set(0, 18.05, 0);
-          cone.rotation.y = Math.PI / 4;
-          cone.castShadow = true;
-          addEdges(cone, 0.55);
-          scene.add(cone);
-          solids.push(cone);
-          addCylinder(0, 0, 0.12, 1.3, inkMat, { baseY:19.5, collide:false });
-          addSphere(0, 20.45, 0, 0.42, yellowMat, {});
+            seg(cursor, length / 2, baseY, baseY + height, mat, true);
+          }
+          /* parapeito/mureta com vao (escada) */
+          function parapetRun(axis, fixed, center, length, baseY, height,
+                              gapAt, gapW, mat){
+            var parts = gapW
+              ? [[-length / 2, gapAt - gapW / 2], [gapAt + gapW / 2, length / 2]]
+              : [[-length / 2, length / 2]];
+            parts.forEach(function(pt){
+              if (pt[1] - pt[0] < 0.1) return;
+              var mid = center + (pt[0] + pt[1]) / 2, len = pt[1] - pt[0];
+              if (axis === "x")
+                addBox(mid, fixed, len, 0.32, height, mat,
+                       { baseY:baseY, cast:false });
+              else
+                addBox(fixed, mid, 0.32, len, height, mat,
+                       { baseY:baseY, cast:false });
+            });
+          }
 
-          /* mostradores nos 4 lados: aro vermelho, tracinhos
-             e ponteiros-regua (hora amarela, minuto azul,
-             segundeiro vermelho fino) — estilo novo */
+          /* ----- terraco central alongado (1 pavimento) ----- */
+          addBox(0, -1.2, 12.6, 22, terraceY, whiteMat);
+          visualBox(0, -1.2, 12.0, 0.35, 0.06, yellowMat, terraceY);
+          visualBox(-6.0, -1.2, 0.35, 21.4, 0.06, yellowMat, terraceY);
+          visualBox(6.0, -1.2, 0.35, 21.4, 0.06, yellowMat, terraceY);
+          /* escadarias largas nos 4 lados (degrau 0,53: sobe
+             andando, sem pular) */
+          function terraceStair(edgeX, edgeZ, dirX, dirZ, width){
+            for (var i = 0; i < 4; i++){
+              var off = 0.4 + i * 0.8;
+              var h = terraceY - 0.53 * (i + 1);
+              addBox(edgeX + dirX * off, edgeZ + dirZ * off,
+                     dirX ? 0.8 : width, dirZ ? 0.8 : width, h,
+                     i % 2 ? whiteMat : accentMat);
+            }
+          }
+          terraceStair(0, 9.8, 0, 1, 5.8);      /* principal, sul */
+          terraceStair(0, -12.2, 0, -1, 4.8);   /* fundo, atras da torre */
+          terraceStair(6.3, 4.4, 1, 0, 4.6);    /* leste */
+          terraceStair(-6.3, 4.4, -1, 0, 4.6);  /* oeste */
+          /* mureta do terraco com vaos nas escadarias */
+          parapetRun("x", 9.55, 0, 12.6, terraceY, 0.72, 0, 5.8, whiteMat);
+          parapetRun("x", -11.95, 0, 12.6, terraceY, 0.72, 0, 4.8, whiteMat);
+          parapetRun("z", 6.05, -1.2, 22, terraceY, 0.72, 5.6, 4.6, whiteMat);
+          parapetRun("z", -6.05, -1.2, 22, terraceY, 0.72, 5.6, 4.6, whiteMat);
+          /* so 2 bancos + 2 caixas no terraco */
+          addBox(-4.2, 7.6, 2.6, 0.75, 0.55, woodMat, { baseY:terraceY });
+          addBox(4.2, 7.6, 2.6, 0.75, 0.55, woodMat, { baseY:terraceY });
+          crate(-4.6, -3.6, 1.15, terraceY);
+          crate(4.6, -3.6, 1.15, terraceY);
+
+          /* ----- torre alta deslocada no fundo do terraco ----- */
+          var towerZ = -8;
+          /* base entravel: salao vazio, porta larga sul/norte
+             (atravessa), janela alta leste/oeste */
+          wallRun("x", towerZ + 2.52, 0, 5.4, terraceY, 4.55,
+                  [{ at:0, w:1.9, kind:"door" }], whiteMat, { doorH:2.55 });
+          wallRun("x", towerZ - 2.52, 0, 5.4, terraceY, 4.55,
+                  [{ at:0, w:1.9, kind:"door" }], whiteMat, { doorH:2.55 });
+          wallRun("z", 2.52, towerZ, 4.7, terraceY, 4.55,
+                  [{ at:0, w:1.4, kind:"window" }], whiteMat,
+                  { sillH:1.15, winTop:2.7 });
+          wallRun("z", -2.52, towerZ, 4.7, terraceY, 4.55,
+                  [{ at:0, w:1.4, kind:"window" }], whiteMat,
+                  { sillH:1.15, winTop:2.7 });
+          addBox(0, towerZ, 5.7, 5.7, 0.35, roofMat, { baseY:7.2 });
+          wallPlane(signTexture("RELÓGIO", "#d63a2f"), 3.0, 0.75,
+                    0, 6.35, towerZ + 2.72, 0);
+          /* niveis empilhados com faixas */
+          addBox(0, towerZ, 4.9, 4.9, 3.9, whiteMat, { baseY:7.55 });
+          addBox(0, towerZ, 5.35, 5.35, 0.4, redMat,
+                 { baseY:11.45, collide:false, cast:false });
+          addBox(0, towerZ, 4.5, 4.5, 4.1, whiteMat, { baseY:11.85 });
+          addBox(0, towerZ, 5.1, 5.1, 0.45, roofMat, { baseY:15.95 });
+          parapetRun("x", towerZ + 2.4, 0, 5.1, 16.4, 0.65, 0, 0, whiteMat);
+          parapetRun("x", towerZ - 2.4, 0, 5.1, 16.4, 0.65, 0, 0, whiteMat);
+          parapetRun("z", 2.4, towerZ, 5.1, 16.4, 0.65, 0, 0, whiteMat);
+          parapetRun("z", -2.4, towerZ, 5.1, 16.4, 0.65, 0, 0, whiteMat);
+          var spire = new THREE.Mesh(new THREE.ConeGeometry(1.5, 2.4, 4), roofMat);
+          spire.position.set(0, 17.6, towerZ);
+          spire.rotation.y = Math.PI / 4;
+          spire.castShadow = true;
+          addEdges(spire, 0.55);
+          scene.add(spire);
+          solids.push(spire);
+          addSphere(0, 19.05, towerZ, 0.4, yellowMat, {});
+          /* janelinhas do nivel do meio */
+          visualBox(0, towerZ + 2.48, 0.8, 0.12, 1.3, inkMat, 8.6);
+          visualBox(0, towerZ - 2.48, 0.8, 0.12, 1.3, inkMat, 8.6);
+          visualBox(2.48, towerZ, 0.12, 0.8, 1.3, inkMat, 8.6);
+          visualBox(-2.48, towerZ, 0.12, 0.8, 1.3, inkMat, 8.6);
+          /* mostradores nos 4 lados: aro vermelho e
+             ponteiros-regua (hora amarela, minuto azul) */
           function bigClock(x, z, rotY){
             var g = new THREE.Group();
-            g.position.set(x, 13.6, z);
+            g.position.set(x, 13.9, z);
             g.rotation.y = rotY;
             scene.add(g);
-            var face = new THREE.Mesh(new THREE.CircleGeometry(2.05, 28),
+            var face = new THREE.Mesh(new THREE.CircleGeometry(1.65, 28),
               lambert({ color:0xfffdf1 }));
             g.add(face);
             solids.push(face);
-            var rim2 = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.18, 8, 32), redMat);
+            var rim2 = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.15, 8, 32), redMat);
             g.add(rim2);
-            for (var tk = 0; tk < 12; tk++){
-              var ta = tk / 12 * Math.PI * 2;
-              var tick = new THREE.Mesh(
-                new THREE.BoxGeometry(0.11, tk % 3 === 0 ? 0.42 : 0.26, 0.05), inkMat);
-              tick.position.set(Math.sin(ta) * 1.72, Math.cos(ta) * 1.72, 0.05);
+            for (var tk = 0; tk < 4; tk++){
+              var ta = tk / 4 * Math.PI * 2;
+              var tick = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.4, 0.05), inkMat);
+              tick.position.set(Math.sin(ta) * 1.38, Math.cos(ta) * 1.38, 0.05);
               tick.rotation.z = -ta;
               g.add(tick);
             }
@@ -7459,69 +7557,126 @@
               hd.rotation.z = -ang;
               g.add(hd);
             }
-            hand(1.15, 0.26, yellowMat, 2.35);   /* hora ~4h30 */
-            hand(1.62, 0.18, inkMat, 3.55);      /* minuto */
-            hand(1.76, 0.06, redMat, 5.6);       /* segundeiro */
-            var hub = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), redMat);
+            hand(0.95, 0.24, yellowMat, 2.35);
+            hand(1.32, 0.16, inkMat, 3.55);
+            hand(1.45, 0.06, redMat, 5.6);
+            var hub = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), redMat);
             hub.position.z = 0.12;
             g.add(hub);
           }
-          bigClock(0, 2.78, 0);
-          bigClock(0, -2.78, Math.PI);
-          bigClock(2.78, 0, Math.PI / 2);
-          bigClock(-2.78, 0, -Math.PI / 2);
+          bigClock(0, towerZ + 2.28, 0);
+          bigClock(0, towerZ - 2.28, Math.PI);
+          bigClock(2.28, towerZ, Math.PI / 2);
+          bigClock(-2.28, towerZ, -Math.PI / 2);
 
-          /* mureta da praca: anel baixo com vaos nos 4 caminhos */
-          [1, -1].forEach(function(dir){
-            addBox(-7.75, dir * 13.5, 11.5, 0.7, 1.05, whiteMat);
-            addBox(7.75, dir * 13.5, 11.5, 0.7, 1.05, whiteMat);
-            addBox(dir * 13.5, -7.75, 0.7, 11.5, 1.05, whiteMat);
-            addBox(dir * 13.5, 7.75, 0.7, 11.5, 1.05, whiteMat);
-          });
+          /* ----- 4 casas baixas nos cantos, entraveis ----- */
+          function house(cx, cz, sx, sz, mat, accent, signColor){
+            var innerX = cx - sx * 3.4, outerX = cx + sx * 3.4;
+            var centerZ = cz - sz * 3, backZ = cz + sz * 3;
+            visualBox(cx, cz, 6.5, 5.7, 0.07, accent, 0);
+            /* frente pra praca e fundo da rua: porta larga no
+               meio (atravessa a casa) + janela alta */
+            wallRun("z", innerX, cz, 6, 0, 3.55,
+                    [{ at:0, w:2.2, kind:"door" },
+                     { at:-sz * 2.05, w:1.1, kind:"window" }], mat);
+            wallRun("z", outerX, cz, 6, 0, 3.55,
+                    [{ at:0, w:2.2, kind:"door" },
+                     { at:sz * 2.05, w:1.1, kind:"window" }], mat);
+            /* lateral pro centro: outra porta larga + 2 janelas */
+            wallRun("x", centerZ, cx, 6.8, 0, 3.55,
+                    [{ at:0, w:2.2, kind:"door" },
+                     { at:-2.35, w:1.3, kind:"window" },
+                     { at:2.35, w:1.3, kind:"window" }], mat);
+            /* fundo: so janelas altas */
+            wallRun("x", backZ, cx, 6.8, 0, 3.55,
+                    [{ at:-1.8, w:1.5, kind:"window" },
+                     { at:1.8, w:1.5, kind:"window" }], mat);
+            /* salao vazio: viga no teto e reloginho na parede */
+            visualBox(cx, cz - 1.6, 6.4, 0.28, 0.3, woodMat, 3.25);
+            visualBox(cx, cz + 1.6, 6.4, 0.28, 0.3, woodMat, 3.25);
+            wallClock(cx, 2.35, backZ - sz * 0.24, sz > 0 ? Math.PI : 0);
+            /* marquise + placa na porta da praca */
+            addBox(innerX - sx * 0.55, cz, 1.1, 2.9, 0.16, accent,
+                   { baseY:2.78, cast:false });
+            addCylinder(innerX - sx * 1.0, cz - 1.28, 0.11, 2.78, whiteMat);
+            addCylinder(innerX - sx * 1.0, cz + 1.28, 0.11, 2.78, whiteMat);
+            wallPlane(signTexture("CASA", signColor), 2.0, 0.5,
+                      innerX - sx * 0.22, 3.18, cz, -sx * Math.PI / 2);
+            /* telhado plano jogavel: laje com colisao so por
+               cima (bottom), parapeito com vao na escada */
+            addBox(cx, cz, 7.3, 6.5, 0.35, roofMat, { baseY:3.55 });
+            parapetRun("z", cx - 3.45, cz, 6.5, 3.9, 0.72, 0, 0, mat);
+            parapetRun("z", cx + 3.45, cz, 6.5, 3.9, 0.72, 0, 0, mat);
+            parapetRun("x", cz - sz * 3.05, cx, 7.3, 3.9, 0.72, 0, 0, mat);
+            parapetRun("x", cz + sz * 3.05, cx, 7.3, 3.9, 0.72,
+                       sx * 2.55, 1.8, mat);
+            /* escada externa pelo fundo, do lado de dentro
+               pro de fora, ate o telhado */
+            for (var i = 0; i < 7; i++){
+              var stepX = cx + sx * (-2.55 + i * 0.85);
+              var stepH = 0.52 * (i + 1);
+              addBox(stepX, cz + sz * 3.62, 0.85, 1.25, stepH,
+                     i % 2 ? whiteMat : accent);
+              visualBox(stepX, cz + sz * 4.15, 0.09, 0.09, 0.75,
+                        inkMat, stepH);
+            }
+          }
+          house(-15.8, -11.5, -1, -1,
+                lambert({ color:0xd9e6f5 }), lambert({ color:0xa8c0dd }), "#2c4f9e");
+          house(15.8, -11.5, 1, -1,
+                lambert({ color:0xf3d2cc }), lambert({ color:0xe0a49c }), "#d63a2f");
+          house(-15.8, 11.5, -1, 1,
+                lambert({ color:0xd8ead9 }), lambert({ color:0xa9c6b2 }), "#2e8b57");
+          house(15.8, 11.5, 1, 1,
+                lambert({ color:0xf6ecc8 }), lambert({ color:0xf2df9e }), "#b8860b");
 
-          /* anel de circulacao: coberturas em L agrupadas,
-             bancos e vasos entre o terraco e a mureta */
-          [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){
-            addBox(q[0] * 11, q[1] * 8, 5, 1, 1.15, accentMat);
-            addBox(q[0] * 8, q[1] * 11, 1, 5, 1.15, accentMat);
-            plantPot(q[0] * 14.6, q[1] * 9);
-            plantPot(q[0] * 9, q[1] * 14.6);
-          });
-          [[-12.5, 3.5, 0], [12.5, -3.5, 0], [3.5, 12.5, 1], [-3.5, -12.5, 1]]
+          /* ----- poucas coberturas baixas no anel ----- */
+          addBox(-10.7, -5.8, 0.75, 3.8, 1.05, accentMat);
+          addBox(10.7, -5.8, 0.75, 3.8, 1.05, accentMat);
+          addBox(-8.5, -16.8, 3.0, 0.8, 0.55, woodMat);
+          addBox(8.5, 16.8, 3.0, 0.8, 0.55, woodMat);
+
+          /* ----- 2 pergolas nas ruas do fundo/frente ----- */
+          function pergola(cx, cz){
+            [[-2.5, -1.5], [2.5, -1.5], [-2.5, 1.5], [2.5, 1.5]]
+              .forEach(function(po){
+                addCylinder(cx + po[0], cz + po[1], 0.16, 2.9, whiteMat);
+              });
+            addBox(cx, cz - 1.65, 5.8, 0.28, 0.22, woodMat,
+                   { baseY:2.72, cast:false });
+            addBox(cx, cz + 1.65, 5.8, 0.28, 0.22, woodMat,
+                   { baseY:2.72, cast:false });
+            for (var i = -2; i <= 2; i++)
+              addBox(cx + i * 1.15, cz, 0.55, 3.8, 0.18, accentMat,
+                     { baseY:2.9, cast:false });
+            addBox(cx, cz, 3.0, 0.8, 0.55, woodMat);
+          }
+          pergola(-9.5, 17.2);
+          pergola(9.5, -17.2);
+
+          /* arvores de copa redonda nos cantos */
+          [[-19.2, -18.6], [19.2, -18.6], [-19.2, 18.6], [19.2, 18.6]]
             .forEach(function(p){
-              if (p[2]) addBox(p[0], p[1], 0.9, 3.4, 0.55, woodMat);
-              else addBox(p[0], p[1], 3.4, 0.9, 0.55, woodMat);
+              addCylinder(p[0], p[1], 0.38, 2.7, trunkMat2);
+              addSphere(p[0], 3.9, p[1], 1.9, leafMat2,
+                        { wire:true, scale:[1, 0.88, 1] });
+              addSphere(p[0] - 1.1, 3.15, p[1] + 0.4, 1.15, leafMat2,
+                        { wire:true });
+              addSphere(p[0] + 1.1, 3.25, p[1] - 0.35, 1.2, leafMat2,
+                        { wire:true });
             });
-          crateStack(15.5, 9.5); crateStack(-15.5, -9.5);
-          crate(-10.5, 16.5, 1.5); crate(10.5, -16.5, 1.5);
 
-          /* quiosques laterais (cobertura dos lados) */
-          [[-15, 7], [15, -7]].forEach(function(q){
-            addBox(q[0], q[1], 5, 2.2, 1.15, accentMat);
-            [[-2.3, -0.9], [2.3, -0.9], [-2.3, 0.9], [2.3, 0.9]].forEach(function(po){
-              addBox(q[0] + po[0], q[1] + po[1], 0.28, 0.28, 3.1, whiteMat);
-            });
-            addBox(q[0], q[1], 5.9, 3.1, 0.3, roofMat,
-              { baseY:3.1, collide:false });
-          });
-
-          /* postes da praca + arvores fora da mureta */
-          [[-14.5, -14.5], [14.5, -14.5], [-14.5, 14.5], [14.5, 14.5]]
-            .forEach(function(pt){
-              addBox(pt[0], pt[1], 0.9, 0.9, 3.2, whiteMat);
-              addSphere(pt[0], 3.65, pt[1], 0.42,
-                lambert({ color:0xf2df9e, emissive:0xf2d492,
-                          emissiveIntensity:0.4 }), { cast:false });
-            });
-          [[-18, 6], [18, -6], [6, 18], [-6, -18], [-18, -13], [18, 13]]
-            .forEach(function(p){
-              addCylinder(p[0], p[1], 0.42, 2.6, trunkMat2);
-              addSphere(p[0], 3.9, p[1], 2.0, leafMat2, { wire:true, scale:[1, 0.88, 1] });
-              addSphere(p[0] - 1.2, 3.1, p[1] + 0.5, 1.2, leafMat2, { wire:true });
-              addSphere(p[0] + 1.2, 3.2, p[1] - 0.4, 1.25, leafMat2, { wire:true });
-            });
+          /* cerca baixa: postes em volta da praca */
+          for (var fp = -21.5; fp <= 21.51; fp += 7.1667){
+            visualBox(fp, -21.55, 0.28, 0.28, 1.9, accentMat, 0);
+            visualBox(fp, 21.55, 0.28, 0.28, 1.9, accentMat, 0);
+            if (Math.abs(fp) < 21){
+              visualBox(-21.55, fp, 0.28, 0.28, 1.9, accentMat, 0);
+              visualBox(21.55, fp, 0.28, 0.28, 1.9, accentMat, 0);
+            }
+          }
           wallPlane(signTexture("PRAÇA DO RELÓGIO", "#d63a2f"),
-            9, 1.9, 0, 2.6, -21.9, 0);
+                    9, 1.9, 0, 2.0, 21.55, Math.PI);
         }
         else { /* telhado */
           var brickMat = lambert({ map: brickTexture() });
@@ -9655,6 +9810,10 @@
              de 0,55 era parede). No ar, só passa quem já está
              quase em cima, pra não atravessar cobertura pulando. */
           if (player.feetY >= c.top - 0.3) continue;
+          /* V5.6: laje/teto acima da cabeca nao barra quem
+             esta embaixo (interior das casas da praca) */
+          if (c.bottom != null &&
+              player.feetY + (player.crouch ? 1.35 : 1.8) <= c.bottom) continue;
           if (player.onGround && c.top <= player.feetY + STEP_UP) continue;
           var nx = clamp(x, c.minX, c.maxX), nz = clamp(z, c.minZ, c.maxZ);
           var dx = x - nx, dz = z - nz;
@@ -9960,10 +10119,13 @@
         }
         return g;
       }
-      function topAt(x, z){
+      function topAt(x, z, y){
         var t = 0;
         for (var i = 0; i < colliders.length; i++){
           var c = colliders[i];
+          /* com y: so conta o que esta no nivel de quem pergunta
+             (granada dentro da casa pousa no chao, nao na laje) */
+          if (y != null && (c.bottom || 0) > y) continue;
           if (x >= c.minX && x <= c.maxX && z >= c.minZ && z <= c.maxZ && c.top > t) t = c.top;
         }
         return t;
@@ -9980,6 +10142,10 @@
         for (var i = 0; i < colliders.length; i++){
           var c = colliders[i];
           if (c.top <= (feetY || 0) + STEP_UP) continue;
+          /* V5.6: bloco suspenso acima da cabeca (laje da casa,
+             verga da porta, parapeito do telhado) nao bloqueia
+             quem anda embaixo — e assim que a casa e entravel */
+          if (c.bottom != null && (feetY || 0) + 1.8 <= c.bottom) continue;
           if (x < c.minX - r || x > c.maxX + r ||
               z < c.minZ - r || z > c.maxZ + r) continue;
           var nx = clamp(x, c.minX, c.maxX), nz = clamp(z, c.minZ, c.maxZ);
@@ -10062,7 +10228,7 @@
         return freePointNear(sp[0], sp[1], 0.65, [], 0);
       }
       function pickSpawnPoint(idx){
-        return cornerFreePoint(SPAWN_POINTS[idx % SPAWN_POINTS.length]);
+        return cornerFreePoint(activeSpawnPoints[idx % activeSpawnPoints.length]);
       }
       /* o ponto está na linha de visão direta de quem olha?
          (olho de quem olha -> peito de quem nasce) */
@@ -10089,7 +10255,7 @@
                                              : (focus ? 16 : 0);
         var minOther = opts.minOther != null ? opts.minOther
                                              : (focus ? 6 : 16);
-        var cands = SPAWN_POINTS.map(function(sp, i){
+        var cands = activeSpawnPoints.map(function(sp, i){
           var p = cornerFreePoint(sp);
           var dOther = 99;
           others.forEach(function(o){
@@ -10168,7 +10334,7 @@
       }
       function addSpawnMarks(){
         spawnMarkMats = [];
-        SPAWN_POINTS.forEach(function(sp, i){
+        activeSpawnPoints.forEach(function(sp, i){
           var p = cornerFreePoint(sp);
           /* V2.9: marca menor (1,9 m) e OPACA com alphaTest.
              Transparente ela desenhava depois da arma (que usa
@@ -18193,7 +18359,7 @@
         /* ordem dos pontos sorteada com a seed do host: todo mundo
            nasce no mesmo lugar em todas as telas */
         var rng = seededRand(ROOM.match && ROOM.match.seed);
-        var cornerOrder = SPAWN_POINTS.map(function(_, i){ return i; });
+        var cornerOrder = activeSpawnPoints.map(function(_, i){ return i; });
         for (var ci = cornerOrder.length - 1; ci > 0; ci--){
           var cj = Math.floor(rng() * (ci + 1));
           var ctmp = cornerOrder[ci];
@@ -18685,14 +18851,15 @@
             removeBossProjectile(pr);
             continue;
           }
-          var groundY = topAt(pr.x, pr.z);
+          var groundY = topAt(pr.x, pr.z, pr.y);
           var hitWall = Math.abs(pr.x) > MAP_HALF - 0.15 ||
                         Math.abs(pr.z) > MAP_HALF - 0.15;
           var hitBlock = false;
           if (!hitWall){
             for (var ci = 0; ci < colliders.length; ci++){
               var c = colliders[ci];
-              if (pr.y < c.top && pr.x > c.minX && pr.x < c.maxX &&
+              if (pr.y < c.top && pr.y > (c.bottom || 0) &&
+                  pr.x > c.minX && pr.x < c.maxX &&
                   pr.z > c.minZ && pr.z < c.maxZ){ hitBlock = true; break; }
             }
           }
@@ -20173,6 +20340,7 @@
           for (var ci = 0; ci < colliders.length; ci++){
             var c = colliders[ci];
             if (pr.y - radius >= c.top) continue;
+            if (pr.y + radius <= (c.bottom || 0)) continue;
             if (pr.x < c.minX - radius || pr.x > c.maxX + radius ||
                 pr.z < c.minZ - radius || pr.z > c.maxZ + radius) continue;
             var penL = pr.x - (c.minX - radius), penR = (c.maxX + radius) - pr.x;
@@ -20185,7 +20353,7 @@
             break;
           }
           /* chão / topo de obstáculo: quica e rola */
-          var groundY = topAt(pr.x, pr.z);
+          var groundY = topAt(pr.x, pr.z, pr.y);
           if (pr.y <= groundY + radius && pr.vy < 0){
             impact = Math.max(impact, Math.abs(pr.vy));
             pr.y = groundY + radius;
@@ -20416,6 +20584,7 @@
         for (var i = 0; i < colliders.length; i++){
           var c = colliders[i];
           if (c.top < minTop) continue;
+          if ((c.bottom || 0) > 1.7) continue; /* laje/verga alta */
           if (c.maxX - c.minX > 15 || c.maxZ - c.minZ > 15) continue;
           var tmin = 0, tmax = 1, ok = true;
           if (Math.abs(dx) < 1e-6){
@@ -20447,6 +20616,7 @@
         for (var ci = 0; ci < colliders.length; ci++){
           var c = colliders[ci];
           if (c.top < 0.8) continue;
+          if ((c.bottom || 0) > 1.7) continue; /* laje/verga alta */
           var w = c.maxX - c.minX, d = c.maxZ - c.minZ;
           if (w > 15 || d > 15) continue;
           var pts = [];
