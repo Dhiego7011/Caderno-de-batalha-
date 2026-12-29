@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V4.9";
+      window.CADERNO_VERSION = "V5.0";
     </script>
     <style>
       :root{
@@ -332,6 +332,22 @@
       .room-panel .retry-net{background:#fff;border-color:var(--red);color:var(--red)}
       .versus-board .ping{color:var(--green);font-size:.72rem;font-variant-numeric:tabular-nums}
       .versus-board .ping.bad{color:var(--red)}
+      /* V5.0: ping sempre visível no HUD do multiplayer */
+      .ping-chip{
+        position:absolute;z-index:6;pointer-events:none;
+        left:calc(12px + env(safe-area-inset-left,0px));
+        top:calc(122px + env(safe-area-inset-top,0px));
+        background:rgba(255,253,241,.88);border:2px solid var(--ink);
+        border-radius:999px;box-shadow:2px 2px 0 var(--ink);
+        padding:2px 10px 3px;font-weight:800;font-size:.72rem;
+        font-variant-numeric:tabular-nums;white-space:nowrap;
+        color:var(--green);transform:rotate(-.6deg);
+      }
+      .ping-chip.mid{color:#b97a06}
+      .ping-chip.bad{color:var(--red)}
+      @media(max-height:500px){
+        .ping-chip{top:calc(96px + env(safe-area-inset-top,0px))}
+      }
       .room-note{margin:0;font-weight:700;line-height:1.5;font-size:.92rem;color:#24427c;min-height:1.4em}
       .room-note .red{color:var(--red)}
       .room-panel .create-room{background:var(--yellow)}
@@ -3463,6 +3479,8 @@
           <div class="versus-board" id="versusBoard" hidden role="button" aria-expanded="false"
                aria-label="Placar compacto: toque para ver o placar completo; no PC, segure Tab"
                title="Toque para ver o placar completo (no PC, segure Tab)"></div>
+          <div class="ping-chip" id="pingChip" hidden role="status"
+               aria-label="Ping da partida">ping —</div>
           <div class="respawn-overlay" id="respawnOverlay" hidden role="status" aria-live="polite">
             <div class="fallen">Você caiu!</div>
             <div class="by" id="respawnBy"></div>
@@ -10687,6 +10705,7 @@
         updateAmmoHud(false);
         updateHealthHud(false);
         updateGrappleUi(false);
+        updatePingHud();
       }
 
       /* ----- desempenho / qualidade (V2.5) -----
@@ -11970,11 +11989,10 @@
           if (!ROOM.code) return;
           tick++;
           if (ROOM.viaServer){
-            /* ping pro servidor a cada 2s: mede a latência (vai
-               pro roster/placar) e mantém a conexão acordada */
-            if (tick % 2 === 0)
-              srvSend({ type:"ping", t:Date.now(),
-                        aguardando:lobbyWaiting() });
+            /* V5.0: ping pro servidor a cada 1s — HUD mostra o
+               ms suavizado e a interpolação usa esse valor */
+            srvSend({ type:"ping", t:Date.now(),
+                      aguardando:lobbyWaiting() });
             /* half-open: ~7s sem nenhuma mensagem do servidor
                (nem pong) em lobby/partida conectado = queda;
                fecha e a reconexão automática assume (V4.8).
@@ -11995,9 +12013,9 @@
           if (ROOM.waiting && tick % 2 === 0)
             channelSend({ t:"hello", name:myName(),
                             token:ROOM.directToken });
-          /* ping a cada 2s: convidado mede até o host; host mede
-             cada convidado e divulga no roster/sync */
-          if (tick % 2 === 0){
+          /* V5.0: ping a cada 1s: convidado mede até o host;
+             host mede cada convidado e divulga no roster/sync */
+          {
             if (ROOM.isHost){
               ROOM.ping[ROOM.myId] = 0;
               ROOM.players.forEach(function(pl){
@@ -14063,8 +14081,8 @@
         if (!msg || !msg.type) return;
         if (msg.type === "pong"){
           if (!finNum(msg.t, 0, Date.now() + 300000)) return;
-          ROOM.ping[ROOM.myId] =
-            clampInt(Date.now() - msg.t, 1, 9999, 1);
+          notePing(ROOM.myId,
+            clampInt(Date.now() - msg.t, 1, 9999, 1));
           if ($("lobby").hidden === false) renderRoom();
           return;
         }
@@ -14441,6 +14459,13 @@
               G.flashes = p.flashes;
               updateThrowUi();
             }
+            /* V5.0 predição local + reconciliação suave: meu
+               personagem já anda na hora (sem esperar o servidor);
+               o snapshot só corrige divergência grande, em passos
+               pequenos — nunca teleporta nem puxa pra trás pelo
+               atraso normal da rede. */
+            if (p.alive && !awayP && !G.deadUntil)
+              reconcileSelf(cx, cz);
             return;
           }
           var r = rivalById(p.id);
@@ -14470,15 +14495,15 @@
             return;
           }
           if (r.away){ r.away = false; refreshNamePlate(r); }
-          if (Math.hypot(cx - r.x, cz - r.z) > 7){ r.x = cx; r.z = cz; }
-          r.tx = cx; r.tz = cz;
-          /* bot do servidor anda no chão (sobe só degrau baixo);
-             humano manda a altura dos pés de verdade */
-          r.tFeetY = p.bot ? groundHeightFor(cx, cz, 0) : (p.y || 0);
-          /* yaw do bot do servidor aponta pro alvo; o do humano é
-             o yaw da câmera dele, igual ao modo direto */
-          r.yaw = p.bot ? (p.yaw || 0) - Math.PI : (p.yaw || 0);
-          r.pitch = p.pitch || 0;
+          /* V5.0: snapshot entra no buffer e o rival é desenhado
+             interpolando entre amostras (sem deslize atrasado
+             nem teleporte). Bot do servidor anda no chão; humano
+             manda a altura dos pés. Yaw do bot aponta pro alvo;
+             o do humano é o yaw da câmera dele. */
+          netPush(r, cx, cz,
+                  p.bot ? groundHeightFor(cx, cz, 0) : (p.y || 0),
+                  p.bot ? (p.yaw || 0) - Math.PI : (p.yaw || 0),
+                  p.pitch || 0);
           r.crouch = !!p.crouch;
           r.guard = !!p.guard;   // V4.6 defesa da katana (servidor)
           var wId = CLI_WEAPON[p.weapon];
@@ -14496,6 +14521,7 @@
               srvForgetKillsOf(r.id);
               r.dead = false;
               r.x = cx; r.z = cz; r.tx = cx; r.tz = cz;
+              r.netBuf = [];
               r.feetY = r.tFeetY;
               r.displayHp = p.hp;
               r.group.visible = true;
@@ -15443,8 +15469,8 @@
         if (data.t === "pong"){
           if (!finNum(data.ts, 0, Date.now() + 300000)) return;
           var rtt = clampInt(Date.now() - data.ts, 1, 9999, 1);
-          if (ROOM.isHost) ROOM.ping[data.from] = rtt;
-          else ROOM.ping[ROOM.myId] = rtt;
+          if (ROOM.isHost) notePing(data.from, rtt);
+          else notePing(ROOM.myId, rtt);
           if ($("lobby").hidden === false) renderRoom();
           return;
         }
@@ -20537,10 +20563,176 @@
           }
         }
       }
+      /* ===== V5.0 ping alto: netcode do cliente =====
+         A distância até o servidor não muda — o que muda é como
+         o jogo lida com ela: meu personagem anda na hora
+         (predição local) e só é corrigido suave se divergir
+         muito; os rivais são desenhados interpolando entre os
+         snapshots guardados num buffer curto, com extrapolação
+         de no máximo ~150ms quando um pacote atrasa — sem
+         teleporte e sem o deslize atrasado de antes. O state
+         sai a 20Hz quando algo muda e cala quando estou parado
+         (heartbeat de 300ms), então o snapshot que o servidor
+         monta carrega menos tráfego inútil. */
+      var netPingSmooth = 0, netPingAt = 0;
+      function notePing(id, rtt){
+        var prev = ROOM.ping[id];
+        var v = prev ? Math.round(prev * 0.6 + rtt * 0.4) : rtt;
+        ROOM.ping[id] = v;
+        if (id === ROOM.myId){
+          netPingSmooth = v;
+          netPingAt = Date.now();
+          updatePingHud();
+        }
+        return v;
+      }
+      function updatePingHud(){
+        var chip = $("pingChip");
+        if (!chip) return;
+        var show = !!(G && G.versus && ROOM.code && !G.over);
+        if (chip.hidden === show) chip.hidden = !show;
+        if (!show) return;
+        var hostLocal = ROOM.isHost && !ROOM.viaServer;
+        var ping = hostLocal ? 0
+          : (netPingSmooth || ROOM.ping[ROOM.myId] || 0);
+        var stale = !hostLocal && netPingAt &&
+                    Date.now() - netPingAt > 4000;
+        var text = hostLocal ? "ping 0 ms • host"
+          : ping > 0 && !stale ? "ping " + ping + " ms"
+          : "ping …";
+        var cls = "ping-chip" +
+          (ping > 180 && !hostLocal ? " bad"
+           : ping > 90 && !hostLocal ? " mid" : "");
+        if (hudShown.pingChip !== text){
+          hudShown.pingChip = text;
+          chip.textContent = text;
+        }
+        if (chip.className !== cls) chip.className = cls;
+      }
+      function netPush(r, x, z, feetY, yaw, pitch){
+        var now = performance.now();
+        if (!r.netBuf) r.netBuf = [];
+        var last = r.netBuf[r.netBuf.length - 1];
+        /* salto grande = respawn/entrada: limpa e encosta já */
+        if (last && Math.hypot(x - last.x, z - last.z) > 7){
+          r.netBuf.length = 0;
+          r.x = x; r.z = z; r.feetY = feetY;
+          last = null;
+        }
+        if (last){
+          var gap = now - last.t;
+          if (gap < 8){   // rajada: funde na última amostra
+            last.x = x; last.z = z; last.y = feetY;
+            last.yaw = yaw; last.pitch = pitch;
+          } else {
+            /* ritmo real dos snapshots: o atraso do buffer se
+               ajusta a ele (nem falta nem sobra) */
+            r.netGap = r.netGap
+              ? r.netGap * 0.7 + Math.min(gap, 400) * 0.3
+              : Math.min(gap, 400);
+            r.netBuf.push({ t:now, x:x, z:z, y:feetY,
+                            yaw:yaw, pitch:pitch });
+          }
+        } else {
+          r.netBuf.push({ t:now, x:x, z:z, y:feetY,
+                          yaw:yaw, pitch:pitch });
+        }
+        while (r.netBuf.length > 14) r.netBuf.shift();
+        r.tx = x; r.tz = z; r.tFeetY = feetY;
+      }
+      function netSample(r, dt){
+        var buf = r.netBuf;
+        if (!buf || !buf.length){
+          var k0 = 1 - Math.exp(-dt * 12);
+          r.x += (r.tx - r.x) * k0;
+          r.z += (r.tz - r.z) * k0;
+          r.feetY += (r.tFeetY - r.feetY) * k0;
+          return;
+        }
+        var delay = clamp((r.netGap || 66) * 1.15 + 25, 70, 190);
+        var rt = performance.now() - delay;
+        var a = buf[0], b = null;
+        for (var i = 0; i < buf.length; i++){
+          if (buf[i].t <= rt) a = buf[i];
+          else { b = buf[i]; break; }
+        }
+        if (b && b.t > a.t){
+          var f = clamp((rt - a.t) / (b.t - a.t), 0, 1);
+          r.x = a.x + (b.x - a.x) * f;
+          r.z = a.z + (b.z - a.z) * f;
+          r.feetY = a.y + (b.y - a.y) * f;
+          var dyaw = Math.atan2(Math.sin(b.yaw - a.yaw),
+                                Math.cos(b.yaw - a.yaw));
+          r.yaw = a.yaw + dyaw * f;
+          r.pitch = a.pitch + (b.pitch - a.pitch) * f;
+        } else if (rt > a.t && buf.length > 1){
+          /* pacote atrasou: segue na velocidade da última
+             amostra por até 150ms, depois para de inventar */
+          var prev = buf[buf.length - 2];
+          var span = Math.max(16, a.t - prev.t) / 1000;
+          var vx = (a.x - prev.x) / span;
+          var vz = (a.z - prev.z) / span;
+          var sp = Math.hypot(vx, vz);
+          if (sp > 24){ vx *= 24 / sp; vz *= 24 / sp; }
+          var extra = Math.min(rt - a.t, 150) / 1000;
+          r.x = a.x + vx * extra;
+          r.z = a.z + vz * extra;
+          r.feetY = a.y;
+          r.yaw = a.yaw; r.pitch = a.pitch;
+        } else {
+          /* buffer ainda enchendo: encosta suave na 1ª amostra */
+          var k = 1 - Math.exp(-dt * 14);
+          r.x += (a.x - r.x) * k;
+          r.z += (a.z - r.z) * k;
+          r.feetY += (a.y - r.feetY) * k;
+          r.yaw = a.yaw; r.pitch = a.pitch;
+        }
+        /* descarta amostras velhas, guardando a que ancora */
+        while (buf.length > 2 && buf[1].t <= rt) buf.shift();
+      }
+      function reconcileSelf(sx, sz){
+        if (!G || G.over || G.deadUntil) return;
+        if (grapple.phase) return;   // corda manda na posição
+        var dx = sx - player.x, dz = sz - player.z;
+        var d = Math.hypot(dx, dz);
+        /* divergência esperada só pelo atraso: andei desde que
+           o servidor viu minha posição — isso NÃO se corrige */
+        var ping = netPingSmooth || ROOM.ping[ROOM.myId] || 100;
+        var expect = Math.hypot(player.vx, player.vz) *
+                     (ping / 1000 + 0.15) + 1.2;
+        if (d <= Math.max(2.2, expect)) return;
+        /* passou disso: corrige em passo pequeno por snapshot,
+           respeitando parede — sem teleporte, sem rubber-band */
+        var step = Math.min(d - expect, 0.45);
+        var nx = player.x + dx / d * step;
+        var nz = player.z + dz / d * step;
+        if (!collidesAt(nx, player.z)) player.x = nx;
+        if (!collidesAt(player.x, nz)) player.z = nz;
+      }
       function sendVersusState(force){
         if (!ROOM.code || !G || !G.versus) return;
-        if (!force && G.elapsed - G.lastStateSent < 66) return;
-        G.lastStateSent = G.elapsed;
+        /* V5.0: 20Hz (era ~15Hz) — posição mais fresca pros
+           outros; parado/mirando parado, o delta abaixo cala */
+        if (!force && G.elapsed - G.lastStateSent < 50) return;
+        /* chave do que importa: mudou posição/mira/arma/pose?
+           Se não mudou nada em 300ms, não manda (heartbeat só) */
+        var stateKey = Math.round(player.x * 50) + "|" +
+          Math.round(player.z * 50) + "|" +
+          Math.round(player.feetY * 50) + "|" +
+          Math.round(player.yaw * 100) + "|" +
+          Math.round(player.pitch * 100) + "|" +
+          (player.crouch ? 1 : 0) + (katanaGuardingMe() ? 2 : 0) +
+          "|" + G.weapon + "|" + (G.deadUntil ? 1 : 0) + "|" +
+          (grapple.phase && grapple.point
+            ? Math.round(grapple.point.x * 10) + "," +
+              Math.round(grapple.point.z * 10) : "");
+        var ownChanged = force || stateKey !== G.lastStateKey ||
+          G.elapsed - G.lastStateSent >= 300;
+        if (!ownChanged && ROOM.viaServer) return;
+        if (ownChanged){
+          G.lastStateKey = stateKey;
+          G.lastStateSent = G.elapsed;
+        }
         if (ROOM.viaServer){
           /* posição/rotação pro servidor validar e repassar no
              snapshot (morto não manda: ele ignora e o respawn
@@ -20550,6 +20742,8 @@
                     x:roundTo(player.x * SRV_SCALE, 2),
                     y:roundTo(player.feetY, 2),
                     z:roundTo(player.z * SRV_SCALE, 2),
+                    vx:roundTo(player.vx * SRV_SCALE, 2),
+                    vz:roundTo(player.vz * SRV_SCALE, 2),
                     yaw:roundTo(player.yaw, 3),
                     pitch:roundTo(player.pitch, 3),
                     crouch:!!player.crouch,
@@ -20563,7 +20757,7 @@
             srvState.skin = charState.equipped;
             G.lastSkinSent = charState.equipped;
           }
-          srvSend(srvState);
+          if (ownChanged) srvSend(srvState);
           return;
         }
         var myState = { t:"state", id:ROOM.myId,
@@ -20584,11 +20778,17 @@
         if (G.lastSkinSent !== charState.equipped){
           myState.skin = charState.equipped;
           G.lastSkinSent = charState.equipped;
+          ownChanged = true;
         }
-        channelSend(myState);
+        if (ownChanged) channelSend(myState);
         if (versusAuthority()){
+          /* bots do host a 20Hz também — sem isso, eu parado
+             (delta calado) faria o host mandar bot todo frame */
+          var botsDue = force ||
+            G.elapsed - (G.lastBotStateSent || 0) >= 50;
+          if (botsDue) G.lastBotStateSent = G.elapsed;
           G.rivals.forEach(function(r){
-            if (!r.bot) return;
+            if (!r.bot || !botsDue) return;
             channelSend({ t:"state", id:r.id,
                           x:roundTo(r.x, 2), z:roundTo(r.z, 2),
                           feetY:roundTo(r.feetY, 2),
@@ -20704,6 +20904,7 @@
         var r = rivalById(data.targetId);
         if (!r) return;
         r.x = data.x; r.z = data.z; r.tx = data.x; r.tz = data.z;
+        r.netBuf = [];
         r.feetY = 0; r.tFeetY = 0; r.vx = 0; r.vz = 0; r.vy = 0;
         r.hp = 100; r.dead = false; r.regenerating = false;
         r.displayHp = 100; r.prevPaintedHp = 100;
@@ -20735,10 +20936,9 @@
           if (!r) return;
           /* estado de bot só vale vindo do host */
           if (r.bot && !fromHost && !ROOM.isHost) return;
-          if (Math.hypot(data.x - r.x, data.z - r.z) > 7){ r.x = data.x; r.z = data.z; }
-          r.tx = data.x; r.tz = data.z;
-          r.tFeetY = data.feetY || 0;
-          r.yaw = data.yaw || 0;
+          /* V5.0: mesmo buffer de interpolação do servidor */
+          netPush(r, data.x, data.z, data.feetY || 0,
+                  data.yaw || 0, data.pitch || 0);
           r.crouch = !!data.crouch;
           if (!r.bot || !versusAuthority()){
             var stateHp = clampInt(data.hp, 0, 100, 0);
@@ -21169,10 +21369,9 @@
               botThink(r, aiDt);
             }
           } else {
-            var k = Math.min(1, dt * 9);
-            r.x += (r.tx - r.x) * k;
-            r.z += (r.tz - r.z) * k;
-            r.feetY += (r.tFeetY - r.feetY) * k;
+            /* V5.0: rival remoto interpolado entre snapshots,
+               com extrapolação curta se o pacote atrasar */
+            netSample(r, dt);
           }
           var mdx = r.x - prevX, mdz = r.z - prevZ;
           var instSpeed = dt > 0 ? Math.hypot(mdx, mdz) / dt : 0;

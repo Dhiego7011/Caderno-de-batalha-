@@ -31,7 +31,7 @@ conferir se o servidor está no ar.
 | `welcome` | `id`, `code`, `reconnectToken`, `reconnectGraceSeconds`, `reconnected` | Ao criar/entrar/voltar: seu id, código e token privado de reconexão (guardar no aparelho). |
 | `room` | `code`, `hostId`, `phase` (`lobby`/`playing`/`ended`), `map`, `players[]` | Lista da sala mudou. |
 | `started` | `map`, `goal` (20), `seconds` (600), `players[]` | Partida começou (ou você entrou no meio). |
-| `snapshot` | `timeLeft`, `players[]` | 10x/s durante a partida: posição, vida, placar de todos. |
+| `snapshot` | `seq`, `serverTime`, `timeLeft`, `players[]` | 20x/s durante a partida: posição, vida, placar de todos. Cliente descarta `seq` velho; ping = RTT do `ping`/`pong` (`t` ecoado + `serverTime`). |
 | `shot` | `byId`, `weapon`, `hit`, `reflected?` | Alguém atirou (para som/efeito). `reflected:true` = alvo de katana rebateu. |
 | `reflect` | `byId` (quem rebateu), `targetId` (atirador), `weapon`, `hit`, `damage`, `zone` | Katana rebateu a bala: `hit:true` = devolução acertou o atirador (vem `hit` em seguida com `reflected:true`). |
 | `hit` | `targetId`, `byId`, `damage`, `zone`, `weapon`, `hp`, `reflected?` | Dano aplicado pelo servidor. `reflected:true` = dano da bala rebatida pela katana (crédito de quem rebateu). |

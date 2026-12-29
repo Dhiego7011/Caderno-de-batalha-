@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.8.0'; // reconexão: vaga guardada por 2 min
+const SERVER_VERSION = '1.9.0'; // ping: tick 20Hz, snapshot enxuto, TCP_NODELAY
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -935,8 +935,9 @@ function publicPlayer(p) {
     kills: p.kills, deaths: p.deaths,
     grenades: p.grenades, flashes: p.flashes,
     connected: p.bot || p.connected === true,
-    disconnected: !p.bot && p.connected !== true,
-    reconnectUntil: (!p.bot && p.connected !== true) ? p.reconnectUntil : 0,
+    // Campos só quando caiu (snapshot enxuto = menos bytes/ping).
+    ...((!p.bot && p.connected !== true)
+      ? { disconnected: true, reconnectUntil: p.reconnectUntil } : {}),
   };
 }
 
@@ -954,7 +955,11 @@ function send(p, msg) {
 
 function broadcast(room, msg) {
   const data = JSON.stringify(msg);
-  for (const p of room.players.values()) wsSend(p.ws, data);
+  for (const p of room.players.values()) {
+    // Snapshot velho na fila só atrasa: pula pro próximo (fresco).
+    if (msg.type === 'snapshot' && p.ws && p.ws.bufferedAmount > 64 * 1024) continue;
+    wsSend(p.ws, data);
+  }
 }
 
 function parseFillBots(msg, fallback=false){ for(const k of ['fillBots','completarBots','bots']) if(typeof msg?.[k]==='boolean') return msg[k]; return fallback; }
@@ -1293,7 +1298,8 @@ function moveToward(p, dest, speed, dt) {
   p.z = Math.max(-MAP_BOUND, Math.min(MAP_BOUND, p.z));
 }
 
-// ---------- Loop do servidor (10x por segundo) ----------
+// ---------- Loop do servidor (20x por segundo: menos atraso) ----------
+const TICK_MS = 50;
 setInterval(() => {
   const now = Date.now();
   for (const room of rooms.values()) {
@@ -1328,7 +1334,7 @@ setInterval(() => {
       if (!p.bot && p.connected !== true) continue; // caiu: congelado na vaga
       // Regeneração: 4s sem dano -> +20/s até 100.
       if (p.alive && p.hp < 100 && now - p.lastDamageAt > REGEN_DELAY_MS) {
-        p.hp = Math.min(100, p.hp + REGEN_PER_SECOND / 10);
+        p.hp = Math.min(100, p.hp + REGEN_PER_SECOND * TICK_MS / 1000);
       }
       // Respawn após 3s, num canto longe dos adversários.
       if (!p.alive && now >= p.respawnAt) {
@@ -1342,21 +1348,23 @@ setInterval(() => {
 
     // Granadas/flashes em voo.
     for (const g of [...room.projectiles]) {
-      g.vy -= 22 * 0.1;
-      g.x += g.vx * 0.1; g.y += g.vy * 0.1; g.z += g.vz * 0.1;
+      const dt = TICK_MS / 1000;
+      g.vy -= 22 * dt;
+      g.x += g.vx * dt; g.y += g.vy * dt; g.z += g.vz * dt;
       if (g.y <= 0 || now >= g.explodeAt) {
         room.projectiles.delete(g);
         explode(room, g, now);
       }
     }
 
+    room.snapshotSeq = (room.snapshotSeq || 0) + 1;
     broadcast(room, {
-      type: 'snapshot', ...mapFields(room),
+      type: 'snapshot', seq: room.snapshotSeq, serverTime: now, ...mapFields(room),
       timeLeft: Math.max(0, Math.round((room.endsAt - now) / 1000)),
       players: [...room.players.values()].map(publicPlayer),
     });
   }
-}, 100);
+}, TICK_MS);
 
 function explode(room, g, now) {
   broadcast(room, { type: 'explosion', kind: g.kind, x: g.x, y: Math.max(0, g.y), z: g.z, byId: g.ownerId });
@@ -1382,7 +1390,8 @@ function explode(room, g, now) {
 // ---------- WebSocket ----------
 // maxPayload: mensagem do jogo é pequena; sem limite, um cliente
 // poderia mandar dezenas de MB e pesar na memória do servidor.
-const wss = new WebSocketServer({ server: httpServer, maxPayload: 16 * 1024 });
+const wss = new WebSocketServer({ server: httpServer, maxPayload: 16 * 1024,
+  perMessageDeflate: { threshold: 512, zlibDeflateOptions: { level: 1 } } });
 
 wss.on('error', (err) => console.error('WebSocket: erro do servidor.', err.message));
 
@@ -1396,6 +1405,7 @@ const wsPerIp = new Map(); // ip -> nº de conexões abertas
 const joinFailsByIp = new Map(); // ip -> { fails, lockedUntil, lastAt }
 
 wss.on('connection', (ws, req) => {
+  try { ws._socket && ws._socket.setNoDelay(true); } catch {} // TCP_NODELAY: sem esperar juntar pacote
   if (wss.clients.size > MAX_WS_CONNECTIONS) {
     ws.close(1013, 'Servidor lotado. Tente de novo já já.');
     return;
