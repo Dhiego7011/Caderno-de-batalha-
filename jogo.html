@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V5.2";
+      window.CADERNO_VERSION = "V5.3";
     </script>
     <style>
       :root{
@@ -2872,6 +2872,328 @@
         }
         #multiplayer .versus-cta{min-height:40px;font-size:1rem}
       }
+      /* ---------- V5.3: menus em telas (escolha de modo) ----------
+         Menu inicial numa tela só: título grande, atalhos no
+         topo (personagem/como jogar/config), prévia grande do
+         mapa com fita, grade de mapas em 2 colunas (escolhido
+         amarelo hachurado), seletores de modo e dificuldade e
+         os botões Jogar sozinho / Multiplayer / Versus.
+         Versus e Multiplayer viram telas próprias com voltar,
+         reaproveitando as mesmas caixas de sempre. */
+      #lobby[data-screen] .lobby-main{
+        grid-template-columns:minmax(0,1fr);
+        grid-template-rows:minmax(0,1fr);
+      }
+      #lobby[data-screen="home"] .multiplayer-section,
+      #lobby[data-screen="versus"] .multiplayer-section,
+      #lobby[data-screen="multiplayer"] .solo-section{display:none}
+      .menu-back{background:#fff;font-size:1.05rem}
+      .menu-back[hidden]{display:none}
+      /* título grande sublinhado de amarelo no menu inicial */
+      #lobby[data-screen="home"] .lobby-brand > svg{width:42px;height:42px}
+      #lobby[data-screen="home"] .lobby-head h1{
+        font-size:clamp(1.5rem,4.4vw,2.65rem);line-height:1;
+      }
+      #lobby[data-screen="home"] .lobby-head h1 .hl{
+        text-decoration:underline wavy var(--red);
+        text-decoration-thickness:3px;text-underline-offset:5px;
+      }
+      #lobby[data-screen="home"] .lobby-credit{font-size:.92rem}
+      @media(max-width:980px){
+        #lobby[data-screen="home"] .head-btn .head-btn-text{display:none}
+        #lobby[data-screen="home"] .head-btn{padding:6px 9px}
+      }
+      /* menu inicial: prévia | mapas | escolhas e botões */
+      #lobby[data-screen="home"] .solo-section{
+        display:grid;gap:9px 12px;min-height:0;
+        grid-template-columns:minmax(0,1.18fr) minmax(0,1fr) minmax(0,.92fr);
+        grid-template-rows:auto auto minmax(0,1fr) auto auto;
+        grid-template-areas:
+          "preview maps mode"
+          "preview maps diff"
+          "preview maps ."
+          "preview maps play"
+          "preview maps actions";
+      }
+      #lobby[data-screen="home"] .solo-section .panel-head,
+      #lobby[data-screen="home"] .seg-desc,
+      #lobby[data-screen="home"] .cta-note,
+      #lobby[data-screen="home"] .summary,
+      #lobby[data-screen="home"] .mode-versus,
+      #lobby[data-screen="home"] .char-btn{display:none !important}
+      #lobby[data-screen="home"] .preview-strip{grid-area:preview}
+      #lobby[data-screen="home"] .map-block{grid-area:maps}
+      #lobby[data-screen="home"] .mode-row{grid-area:mode}
+      #lobby[data-screen="home"] .diff-row{grid-area:diff}
+      #lobby[data-screen="home"] .play-row{grid-area:play}
+      #lobby[data-screen="home"] .home-actions{grid-area:actions}
+      /* prévia grande emoldurada, com fita nos cantos */
+      #lobby[data-screen="home"] .preview-strip{
+        flex-direction:column;align-items:stretch;gap:8px;
+        padding:12px;overflow:visible;min-height:0;
+        border-width:3px;transform:rotate(-.4deg);
+        box-shadow:6px 6px 0 var(--ink);
+      }
+      #lobby[data-screen="home"] .preview-strip::before,
+      #lobby[data-screen="home"] .preview-strip::after{
+        content:"";position:absolute;top:-11px;width:76px;height:22px;
+        background:rgba(255,217,59,.65);border:1.5px solid rgba(23,58,125,.35);
+        z-index:2;pointer-events:none;
+      }
+      #lobby[data-screen="home"] .preview-strip::before{left:16px;transform:rotate(-7deg)}
+      #lobby[data-screen="home"] .preview-strip::after{right:16px;transform:rotate(6deg)}
+      #lobby[data-screen="home"] .preview-strip .preview-scene{
+        flex:1 1 auto;width:100%;max-width:none;height:auto;min-height:0;
+        aspect-ratio:auto;align-self:stretch;
+      }
+      #lobby[data-screen="home"] .preview-text{flex:none;gap:3px}
+      #lobby[data-screen="home"] .preview-text h3{font-size:clamp(1.25rem,3.4dvh,1.7rem)}
+      #lobby[data-screen="home"] .preview-text p{
+        font-size:.88rem;-webkit-line-clamp:2;
+      }
+      #lobby[data-screen="home"] .preview-strip .preview-meta span{font-size:.72rem}
+      #lobby[data-screen="home"] .preview-strip .corner-stamp{display:inline-block}
+      /* grade de mapas: 2 colunas, escolhido amarelo hachurado */
+      #lobby[data-screen="home"] .map-block{
+        display:flex;flex-direction:column;min-height:0;min-width:0;
+      }
+      #lobby[data-screen="home"] .arena-grid{
+        flex:1;min-height:0;grid-template-columns:1fr 1fr;
+        grid-auto-rows:minmax(0,1fr);gap:8px;
+      }
+      #lobby[data-screen="home"] .arena-card{
+        min-height:0;padding:6px 9px;flex-direction:row;
+        align-items:center;justify-content:flex-start;gap:9px;
+        text-align:left;
+      }
+      #lobby[data-screen="home"] .arena-card svg{
+        display:block;width:64px;height:42px;flex:none;
+      }
+      #lobby[data-screen="home"] .arena-card .name{
+        font-size:1.02rem;white-space:normal;line-height:1.12;
+      }
+      #lobby .arena-card[aria-pressed="true"]{
+        background:
+          repeating-linear-gradient(45deg, rgba(255,217,59,.85) 0 10px, rgba(255,217,59,.45) 10px 20px),
+          #fff;
+      }
+      /* seletores de modo e dificuldade, grandes */
+      #lobby[data-screen="home"] .mode-row{
+        grid-template-columns:1fr 1fr;gap:8px;
+      }
+      #lobby[data-screen="home"] .mode-row button{
+        min-height:clamp(52px,10dvh,72px);
+        font-size:clamp(1.15rem,3dvh,1.45rem);
+      }
+      #lobby[data-screen="home"] .diff-row{
+        flex-direction:column;align-items:stretch;gap:4px;
+      }
+      #lobby[data-screen="home"] #diffSeg button{
+        min-height:clamp(42px,7.5dvh,56px);font-size:1.05rem;
+      }
+      /* botões: Jogar sozinho amarelo, Multiplayer, Versus cheio */
+      #lobby[data-screen="home"] .play-row{width:100%}
+      #lobby[data-screen="home"] .play-row .cta{
+        flex:1 1 auto;width:100%;
+        min-height:clamp(54px,10dvh,70px);
+        font-size:clamp(1.3rem,3.6dvh,1.65rem);
+      }
+      .home-actions{display:none}
+      #lobby[data-screen="home"] .home-actions{
+        display:flex;flex-direction:column;gap:8px;min-width:0;
+      }
+      .home-btn{
+        width:100%;min-height:clamp(48px,8.5dvh,62px);padding:6px 12px;
+        border:3px solid var(--ink);border-radius:16px 7px 18px 8px;
+        box-shadow:5px 5px 0 var(--ink);
+        font-family:var(--hand);font-weight:700;
+        font-size:clamp(1.15rem,3.2dvh,1.45rem);line-height:1.1;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      }
+      .home-btn small{
+        display:block;font-family:var(--body);font-weight:800;
+        font-size:.72rem;margin-top:1px;
+      }
+      .home-btn.home-multi{background:#fff;color:var(--ink);transform:rotate(.4deg)}
+      .home-btn.home-multi small{color:var(--red)}
+      .home-btn.home-versus{background:var(--red);color:#fff;transform:rotate(-.4deg)}
+      .home-btn.home-versus small{color:rgba(255,255,255,.92)}
+      .home-btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+      /* telas Versus e Multiplayer: caixa única, com respiro */
+      #lobby[data-screen="versus"] .mode-row,
+      #lobby[data-screen="versus"] .solo-section .section-badge,
+      #lobby[data-screen="multiplayer"] .multiplayer-section .section-badge{
+        display:none;
+      }
+      #lobby[data-screen="versus"] .panel-head h2,
+      #lobby[data-screen="multiplayer"] .panel-head h2{
+        font-size:clamp(1.3rem,3.4dvh,1.8rem);
+      }
+      @media(min-height:640px){
+        #lobby[data-screen="versus"] .arena-card svg{height:40px}
+        #lobby[data-screen="multiplayer"] .mp-map-chip svg{height:34px}
+        #lobby[data-screen="multiplayer"] .room-grid input,
+        #lobby[data-screen="multiplayer"] .room-grid .room-btn{min-height:52px}
+      }
+      /* celular em pé: empilha sem rolar */
+      @media(orientation:portrait) and (max-width:899px){
+        /* título grande em linha própria, atalhos embaixo à direita */
+        #lobby[data-screen="home"] .lobby-head{flex-wrap:wrap;row-gap:4px}
+        #lobby[data-screen="home"] .lobby-brand{flex:1 1 100%}
+        #lobby[data-screen="home"] .lobby-head h1{font-size:clamp(1.55rem,7.4vw,2.1rem)}
+        #lobby[data-screen="home"] .head-btn{min-height:38px;min-width:42px}
+        #lobby[data-screen="home"] .lobby-credit{font-size:.8rem}
+        #lobby[data-screen="home"] .solo-section{
+          grid-template-columns:minmax(0,1fr);
+          grid-template-rows:minmax(0,1.25fr) minmax(0,1.55fr) auto auto auto auto;
+          grid-template-areas:"preview" "maps" "mode" "diff" "play" "actions";
+          gap:7px;
+        }
+        #lobby[data-screen="home"] .preview-strip{padding:9px;gap:5px}
+        #lobby[data-screen="home"] .preview-text h3{font-size:1.18rem}
+        #lobby[data-screen="home"] .preview-text p{
+          font-size:.78rem;-webkit-line-clamp:1;
+        }
+        #lobby[data-screen="home"] .preview-strip .preview-meta{display:none}
+        #lobby[data-screen="home"] .arena-grid{gap:6px}
+        #lobby[data-screen="home"] .arena-card{padding:4px 7px;gap:7px}
+        #lobby[data-screen="home"] .arena-card svg{width:48px;height:32px}
+        #lobby[data-screen="home"] .arena-card .name{font-size:.94rem}
+        #lobby[data-screen="home"] .block-label{margin-bottom:3px}
+        #lobby[data-screen="home"] .mode-row button{min-height:52px;font-size:1.18rem}
+        #lobby[data-screen="home"] .diff-row{
+          flex-direction:row;align-items:center;gap:8px;
+        }
+        #lobby[data-screen="home"] #diffSeg button{min-height:42px;font-size:.98rem}
+        #lobby[data-screen="home"] .play-row .cta{min-height:54px;font-size:1.32rem}
+        .home-btn{min-height:48px;font-size:1.18rem}
+        #lobby[data-screen="home"] .home-actions{gap:7px}
+      }
+      /* celular deitado: altura curta, tudo encolhe junto */
+      @media(orientation:landscape) and (max-height:560px){
+        #lobby[data-screen="home"] .lobby-brand > svg{width:30px;height:30px}
+        #lobby[data-screen="home"] .lobby-head h1{font-size:1.55rem}
+        #lobby[data-screen="home"] .lobby-credit{font-size:.78rem}
+        #lobby[data-screen="home"] .solo-section{gap:6px 9px;padding:9px 11px}
+        #lobby[data-screen="home"] .preview-strip{padding:8px;gap:4px}
+        #lobby[data-screen="home"] .preview-text h3{font-size:1.12rem}
+        #lobby[data-screen="home"] .preview-text p{font-size:.72rem;-webkit-line-clamp:1}
+        #lobby[data-screen="home"] .preview-strip .preview-meta{display:none}
+        #lobby[data-screen="home"] .arena-grid{gap:6px}
+        #lobby[data-screen="home"] .arena-card{padding:3px 7px;gap:7px}
+        #lobby[data-screen="home"] .arena-card svg{width:50px;height:32px}
+        #lobby[data-screen="home"] .arena-card .name{font-size:.92rem}
+        #lobby[data-screen="home"] .mode-row button{min-height:46px;font-size:1.12rem}
+        #lobby[data-screen="home"] .mode-row button small{display:block;font-size:.64rem}
+        #lobby[data-screen="home"] #diffSeg button{min-height:38px;font-size:.96rem}
+        #lobby[data-screen="home"] #diffSeg button small{display:none}
+        #lobby[data-screen="home"] .play-row .cta{min-height:48px;font-size:1.22rem}
+        .home-btn{min-height:42px;font-size:1.08rem}
+        .home-btn small{display:inline;margin-left:7px;font-size:.68rem}
+        #lobby[data-screen="home"] .home-actions{gap:6px}
+      }
+
+      /* V5.3 ajustes das telas internas */
+      .credit-version{display:none}
+      @media(max-width:980px){
+        .head-btn .head-btn-text{display:none}
+      }
+      @media(max-width:640px){
+        .credit-version{display:inline;font-weight:800;color:var(--ink-soft)}
+        #lobby[data-screen="home"] .lobby-head h1{font-size:clamp(1.45rem,6.7vw,1.95rem)}
+        /* telas internas: título da seção manda, crédito fica */
+        #lobby[data-screen="versus"] .lobby-head h1,
+        #lobby[data-screen="multiplayer"] .lobby-head h1{display:none}
+        #lobby[data-screen="versus"] .lobby-credit,
+        #lobby[data-screen="multiplayer"] .lobby-credit{font-size:.84rem}
+        #lobby[data-screen="versus"] .panel-head h2{font-size:1.22rem}
+        #lobby[data-screen="versus"] .record-version{display:none}
+      }
+      /* Versus: mesma prévia grande e grade 2 colunas do menu */
+      #lobby[data-screen="versus"] .preview-strip{
+        flex-direction:column;align-items:stretch;gap:7px;
+        padding:11px;overflow:visible;min-height:0;
+        border-width:3px;transform:rotate(-.4deg);
+        box-shadow:6px 6px 0 var(--ink);
+      }
+      #lobby[data-screen="versus"] .preview-strip::before,
+      #lobby[data-screen="versus"] .preview-strip::after{
+        content:"";position:absolute;top:-11px;width:76px;height:22px;
+        background:rgba(255,217,59,.65);border:1.5px solid rgba(23,58,125,.35);
+        z-index:2;pointer-events:none;
+      }
+      #lobby[data-screen="versus"] .preview-strip::before{left:16px;transform:rotate(-7deg)}
+      #lobby[data-screen="versus"] .preview-strip::after{right:16px;transform:rotate(6deg)}
+      #lobby[data-screen="versus"] .preview-strip .preview-scene{
+        flex:1 1 auto;width:100%;max-width:none;height:auto;min-height:0;
+        aspect-ratio:auto;align-self:stretch;
+      }
+      #lobby[data-screen="versus"] .preview-text{flex:none;gap:3px}
+      #lobby[data-screen="versus"] .preview-text h3{font-size:clamp(1.2rem,3.2dvh,1.6rem)}
+      #lobby[data-screen="versus"] .preview-text p{font-size:.86rem;-webkit-line-clamp:2}
+      #lobby[data-screen="versus"] .arena-grid{
+        grid-template-columns:1fr 1fr;gap:7px;
+      }
+      #lobby[data-screen="versus"] .arena-card{
+        min-height:46px;padding:4px 8px;flex-direction:row;
+        align-items:center;justify-content:flex-start;gap:8px;text-align:left;
+      }
+      #lobby[data-screen="versus"] .arena-card svg{
+        display:block;width:54px;height:34px;flex:none;
+      }
+      #lobby[data-screen="versus"] .arena-card .name{font-size:.98rem;white-space:normal}
+      /* Multiplayer: vagas dos jogadores preenchem a tela */
+      #lobby[data-screen="multiplayer"] .roster-title{
+        display:block;margin:0 0 5px;font-family:var(--hand);
+        font-weight:700;font-size:1rem;line-height:1.1;
+      }
+      #lobby[data-screen="multiplayer"] .roster-title span{
+        font-family:var(--body);font-size:.72rem;font-weight:800;
+        color:var(--ink-soft);
+      }
+      #lobby[data-screen="multiplayer"] .roster-block{
+        flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+      }
+      #lobby[data-screen="multiplayer"] .roster{
+        flex:1;min-height:0;display:grid;gap:8px;
+        grid-template-columns:1fr 1fr;
+        grid-template-rows:repeat(4,minmax(0,1fr));
+      }
+      #lobby[data-screen="multiplayer"] .roster li{
+        min-height:0;font-size:.94rem;padding:6px 14px;
+      }
+      #lobby[data-screen="multiplayer"] .roster .tag{display:inline}
+      @media(orientation:landscape){
+        #lobby[data-screen="multiplayer"] .roster{
+          grid-template-columns:repeat(4,minmax(0,1fr));
+          grid-template-rows:repeat(2,minmax(0,1fr));
+        }
+        #lobby[data-screen="versus"] .arena-grid{
+          grid-template-columns:repeat(4,minmax(0,1fr));
+        }
+        #lobby[data-screen="versus"] .arena-card{min-height:40px}
+        #lobby[data-screen="versus"] .arena-card svg{width:42px;height:28px}
+        #lobby[data-screen="versus"] .arena-card .name{font-size:.9rem}
+      }
+
+      @media(max-width:640px){
+        #lobby[data-screen="versus"] .lobby-credit small,
+        #lobby[data-screen="multiplayer"] .lobby-credit small{display:none}
+        #lobby[data-screen="multiplayer"] .panel-head h2{font-size:1.22rem}
+        #lobby[data-screen="multiplayer"] .mp-map-grid{
+          grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+        }
+        #lobby[data-screen="multiplayer"] .mp-map-chip svg{height:30px}
+        #lobby[data-screen="multiplayer"] .mp-map-chip .mp-map-name{font-size:.66rem}
+      }
+      #lobby[data-screen="multiplayer"] .roster li{
+        border-radius:16px 7px 18px 8px;align-items:center;
+      }
+
+      @media(min-height:700px) and (min-width:900px){
+        #lobby[data-screen="home"] .arena-card svg{width:88px;height:58px}
+        #lobby[data-screen="home"] .arena-card .name{font-size:1.12rem}
+      }
     </style>
   </head>
   <body class="booting">
@@ -3049,17 +3371,19 @@
     <div class="wrap">
 
       <!-- ================= LOBBY (tela única, sem rolagem) ================= -->
-      <div id="lobby">
+      <div id="lobby" data-screen="home">
         <header class="lobby-head">
+          <button type="button" class="head-btn menu-back" id="menuBackBtn" hidden aria-label="Voltar pro menu de modos">←<span class="head-btn-text"> Modos</span></button>
           <div class="lobby-brand">
             <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round"><path d="M8 5 L32 4 L33 35 L9 36 Z" fill="#fff"/><path d="M13 5 L13 36" stroke="#d63a2f"/><path d="M17 13 L29 12 M17 19 L27 19 M17 25 L29 24" stroke-width="2"/><path d="M26 28 l1.6 3.4 3.7.4 -2.8 2.5 .8 3.6 -3.3-1.9 -3.2 2 .7-3.7 -2.8-2.4 3.7-.5 Z" fill="#ffd93b"/></g></svg>
             <div class="lobby-titlebox">
               <h1>CADERNO DE <span class="hl">BATALHA</span></h1>
-              <span class="lobby-credit">Criado por <a href="https://www.instagram.com/dhiego7011/" target="_blank" rel="noopener">Diego Freitas</a> <small>• feito com a Muse</small></span>
+              <span class="lobby-credit">Criado por <a href="https://www.instagram.com/dhiego7011/" target="_blank" rel="noopener">Diego Freitas</a> <small>• feito com a Muse</small><span class="credit-version"> • <span data-game-version></span></span></span>
             </div>
             <span class="version-chip" data-game-version></span>
           </div>
           <span class="lobby-head-spacer"></span>
+          <button type="button" class="head-btn" id="homeCharBtn" aria-haspopup="dialog" aria-label="Personagem"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6.4" r="3.6" fill="#f2c49b"/><path d="M8.6 5.2q3.4-2.6 6.8 0l1.2-1.4q-4.6-2.8-9.2 0Z" fill="#d63a2f"/><path d="M12 10.4v5M12 12.4l4.4 1.8M12 15.4l-3.2 5.4M12 15.4l3.4 5.2"/></g></svg><span class="head-btn-text">Personagem</span></button>
           <button type="button" class="head-btn" id="howBtn" aria-haspopup="dialog" aria-label="Como jogar"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2" fill="#fff"/><path d="M9.6 9.2q.3-2.6 2.7-2.5q2.3.1 2.3 2.1q0 1.6-1.5 2.2q-1.2.5-1.2 2" stroke="#d63a2f"/><circle cx="12" cy="16.9" r="1.15" fill="#d63a2f" stroke="none"/></g></svg><span class="head-btn-text">Como jogar</span></button>
           <button type="button" class="head-btn config-btn" id="configBtn" aria-haspopup="dialog" aria-label="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#173a7d"><rect x="10" y="1.4" width="4" height="5" rx="1.2" transform="rotate(0 12 12)"/><rect x="10" y="1.4" width="4" height="5" rx="1.2" transform="rotate(45 12 12)"/><rect x="10" y="1.4" width="4" height="5" rx="1.2" transform="rotate(90 12 12)"/><rect x="10" y="1.4" width="4" height="5" rx="1.2" transform="rotate(135 12 12)"/><rect x="10" y="1.4" width="4" height="5" rx="1.2" transform="rotate(180 12 12)"/><rect x="10" y="1.4" width="4" height="5" rx="1.2" transform="rotate(225 12 12)"/><rect x="10" y="1.4" width="4" height="5" rx="1.2" transform="rotate(270 12 12)"/><rect x="10" y="1.4" width="4" height="5" rx="1.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="6.1"/><circle cx="12" cy="12" r="3.3" fill="#ffd93b"/><circle cx="12" cy="12" r="1.3" fill="#173a7d"/></g></svg><span class="head-btn-text">Configurações</span></button>
         </header>
@@ -3114,6 +3438,10 @@
               <button class="cta" id="playBtn" type="button">▶ Jogar sozinho</button>
             </div>
             <p class="cta-note">Celular deitado: esquerda anda, direita mira, segure <b>ATIRAR</b> e arraste. PC: WASD + mouse.</p>
+            <div class="home-actions">
+              <button type="button" class="home-btn home-multi" id="homeMultiBtn">Multiplayer<small id="homeMultiTag">até 8 amigos</small></button>
+              <button type="button" class="home-btn home-versus" id="homeVersusBtn">Versus bots<small>20 eliminações</small></button>
+            </div>
           </section>
 
           <section class="play-section multiplayer-section" id="multiplayer" aria-labelledby="multiplayerTitle">
@@ -3171,6 +3499,7 @@
                 <div class="mp-map-grid" id="mpMapGrid" role="group" aria-label="Mapa do multiplayer"></div>
               </div>
               <div class="roster-block">
+                <p class="roster-title">Jogadores <span>até 8, sem limite de espera</span></p>
                 <ul class="roster" id="roster" aria-label="Jogadores na sala"></ul>
               </div>
               <div class="room-btns">
@@ -3980,6 +4309,9 @@
          seção própria, não uma opção de modo — sel.mode vira
          "amigos" só quando o versus começa de verdade */
       var soloMode = "ondas";
+      /* V5.3: tela do menu — "home" (escolha de modo),
+         "versus" (versus bots) ou "multiplayer" (sala) */
+      var menuMode = "home";
       var best = 0;      // recorde de pontos (nuvem, V1.8)
       var bestWave = 0;  // maior onda alcançada nas Ondas (nuvem, V1.8)
 
@@ -4203,8 +4535,11 @@
           '<span class="name">' + (a.short || a.name) + '</span><span class="tag">' + a.tag + "</span>";
         b.addEventListener("click", function(){
           /* mapa do Jogar sozinho não mexe no do multiplayer:
-             esse tem chips próprios na caixa da sala (V4.7) */
+             esse tem chips próprios na caixa da sala (V4.7).
+             Na tela Versus, o mapa escolhido é o da partida. */
           selectArena(a);
+          if (menuMode === "versus" && !ROOM.code)
+            setVersusMap(a.id, false);
         });
         arenaGrid.appendChild(b);
       });
@@ -4294,9 +4629,12 @@
       wireSeg("diffSeg", "diff", DIFFS, "diffDesc");
 
       function updateSummary(){
-        $("summary").innerHTML = "Partida: <b>" + sel.arena.name + "</b> • " +
-          MODES[soloMode].name + " • " + DIFFS[sel.diff].name +
-          (soloMode === "ondas" ? " • sem tempo, 20 por onda" : " • 45 segundos");
+        $("summary").innerHTML = menuMode === "versus"
+          ? "Partida: <b>" + sel.arena.name + "</b> • Versus bots • " +
+            DIFFS[sel.diff].name + " • primeiro a 20 eliminações"
+          : "Partida: <b>" + sel.arena.name + "</b> • " +
+            MODES[soloMode].name + " • " + DIFFS[sel.diff].name +
+            (soloMode === "ondas" ? " • sem tempo, 20 por onda" : " • 45 segundos");
         updatePlayUi();
       }
 
@@ -11562,10 +11900,15 @@
         $("lobby").hidden = false;
         syncMatchClass();
         $("recordTop").textContent = fmt(best);
-        if (sel.mode === "amigos"){
+        if (sel.mode === "amigos" && (ROOM.code || ROOM.connecting)){
+          showMenuScreen("multiplayer");
           showRoomPanel(true);
           $("versusBtn").focus({ preventScroll:true });
+        } else if (sel.mode === "amigos"){
+          showMenuScreen("versus");
+          $("playBtn").focus({ preventScroll:true });
         } else {
+          showMenuScreen("home");
           window.scrollTo(0, 0);
           $("playBtn").focus({ preventScroll:true });
         }
@@ -11677,7 +12020,9 @@
       }
       function updatePlayUi(){
         var solo = $("playBtn");
-        if (solo){ solo.disabled = false; solo.textContent = "▶ Jogar sozinho"; }
+        if (solo){ solo.disabled = false;
+          solo.textContent = menuMode === "versus"
+            ? "▶ Jogar Versus" : "▶ Jogar sozinho"; }
         var versus = $("versusBtn");
         if (!versus) return;
         /* V3.4: varredura rápida do Local (APK) e abertura do
@@ -11810,6 +12155,11 @@
         fb.setAttribute("aria-pressed", ROOM.fillBots ? "true" : "false");
         fb.textContent = "Completar com bots";
         var guestInRoom = !!ROOM.code && !ROOM.isHost;
+        var multiTag = document.getElementById("homeMultiTag");
+        if (multiTag) multiTag.textContent = ROOM.code
+          ? "sala " + ROOM.code + " aberta"
+          : ROOM.connecting ? "conectando…"
+          : "até 8 amigos";
         fb.disabled = guestInRoom;
         fb.title = guestInRoom
           ? "Quem criou a sala escolhe se os bots completam"
@@ -15997,6 +16347,8 @@
          "abrir" é só piscar a borda pra chamar o olho */
       function showRoomPanel(scroll){
         var panel = $("multiplayer");
+        if (!$("lobby").hidden && menuMode !== "multiplayer")
+          showMenuScreen("multiplayer");
         renderRoom();
         if (scroll && panel){
           panel.classList.remove("flash");
@@ -23062,6 +23414,11 @@
       $("charCloseBtn").addEventListener("click", function(){
         closeLobbyPanel("charOverlay");
       });
+      $("homeCharBtn").addEventListener("click", function(){
+        ensureAudio();
+        openLobbyPanel("charOverlay", "homeCharBtn");
+        renderCharPanel();
+      });
       $("howBtn").addEventListener("click", function(){
         ensureAudio();
         openLobbyPanel("howOverlay", "howBtn");
@@ -23086,6 +23443,9 @@
         if (!$("charOverlay").hidden) closeLobbyPanel("charOverlay");
         else if (!$("howOverlay").hidden) closeLobbyPanel("howOverlay");
         else if (!$("configOverlay").hidden) closeLobbyPanel("configOverlay");
+        else if (!$("lobby").hidden && menuMode !== "home" &&
+                 !/INPUT|TEXTAREA/.test((ev.target || {}).tagName || ""))
+          showMenuScreen("home");
       });
 
       /* som liga/desliga nas Configurações */
@@ -23189,8 +23549,59 @@
       }
       $("editHudLobbyBtn").addEventListener("click", openHudPreviewFromLobby);
 
+      /* ---------- V5.3: telas do menu ----------
+         home = escolha de modo (mapa/modo/dificuldade e os
+         botões Jogar sozinho, Multiplayer e Versus);
+         versus = versus bots; multiplayer = sala com amigos.
+         Voltar sempre cai na home, sem perder escolhas nem
+         desconectar da sala. */
+      function showMenuScreen(mode){
+        menuMode = mode;
+        $("lobby").dataset.screen = mode;
+        $("menuBackBtn").hidden = mode === "home";
+        $("soloTitle").textContent =
+          mode === "versus" ? "Versus bots" : "Jogar sozinho";
+        if (mode === "versus" && !ROOM.code)
+          setVersusMap(sel.arena.id, false);
+        if (mode === "multiplayer") renderRoom();
+        updateSummary();
+      }
+      function startVersusBots(){
+        /* já numa sala: versus é com a turma, na tela da sala */
+        if (ROOM.code || ROOM.connecting || ROOM.reconnecting){
+          showMenuScreen("multiplayer");
+          showRoomPanel(true);
+          return;
+        }
+        ROOM.fillBots = true;   // escolha explícita: bots ligados
+        renderRoom();
+        playVersus();
+      }
+      $("menuBackBtn").addEventListener("click", function(){
+        ensureAudio(); SFX.tick(1);
+        showMenuScreen("home");
+      });
+      $("homeVersusBtn").addEventListener("click", function(){
+        ensureAudio(); SFX.tick(1);
+        showMenuScreen("versus");
+      });
+      $("homeMultiBtn").addEventListener("click", function(){
+        ensureAudio(); SFX.tick(1);
+        /* multiplayer nasce sem bots (V3.8): o ligado do
+           Versus bots não vaza pra sala nova */
+        if (!ROOM.code && !ROOM.connecting) ROOM.fillBots = false;
+        showMenuScreen("multiplayer");
+        renderRoom();
+      });
+      /* convite/anfitrião local já conectando: abre na sala */
+      showMenuScreen(ROOM.code || ROOM.connecting
+        ? "multiplayer" : "home");
+
       /* ---------- wiring ---------- */
-      $("playBtn").addEventListener("click", playSolo);
+      $("playBtn").addEventListener("click", function(){
+        if (menuMode === "versus") startVersusBots();
+        else playSolo();
+      });
       $("versusModeBtn").addEventListener("click", playVersus);
       $("versusBtn").addEventListener("click", playVersus);
       $("pauseBtn").addEventListener("click", pauseGame);
