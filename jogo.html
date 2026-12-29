@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V6.3";
+      window.CADERNO_VERSION = "V6.4";
     </script>
     <style>
       :root{
@@ -3510,7 +3510,7 @@
               <div class="room-btns">
                 <button class="room-btn ghost" id="fillBotsBtn" type="button" aria-pressed="false">Completar com bots</button>
                 <button class="room-btn retry-net" id="retryNetBtn" type="button" hidden>Tentar de novo</button>
-                <button class="room-btn ghost" id="directNetBtn" type="button" hidden>Conexão direta</button>
+                <button class="room-btn ghost" id="directNetBtn" type="button" hidden>Ponte pelo servidor</button>
                 <button class="room-btn ghost" id="leaveRoomBtn" type="button" hidden>Sair da sala</button>
               </div>
               <button class="cta versus-cta" id="versusBtn" type="button">▶ Versus só com amigos — crie a sala</button>
@@ -3616,7 +3616,7 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="18" r="7" fill="#f2c49b"/><path d="M11 15 q6-6 12 0" stroke="#d63a2f" stroke-width="3.2"/><path d="M17 25 v12 M17 30 l-8 5 M17 37 l-6 10 M17 37 l7 9" stroke-width="3.2"/><circle cx="38" cy="18" r="7" fill="#f2c49b"/><path d="M32 15 q6-6 12 0" stroke="#2e8b57" stroke-width="3.2"/><path d="M38 25 v12 M38 30 l8-4 M38 37 l-6 10 M38 37 l7 9" stroke-width="3.2"/></g></svg>
               <h3>Multiplayer online</h3>
-              <p>Crie a sala e mande o <b>link ou código</b>. Até <b>8 pessoas</b> — por padrão é <b>só entre amigos, sem bots</b>; quem cria a sala pode ligar o <b>Completar com bots</b> se quiser bots completando as vagas e <b>escolhe o mapa</b> nos chips da sala — a revanche fica no mesmo mapa até o host trocar. O lobby aguarda jogadores <b>sem limite de tempo</b>.</p>
+              <p>Crie a sala e mande o <b>link ou código</b> — entra sozinho, <b>direto entre os aparelhos (P2P)</b>, ping baixo. Até <b>8 pessoas</b>, por padrão <b>só amigos, sem bots</b>; o host pode ligar bots e <b>escolhe o mapa</b>. Lobby <b>sem limite de espera</b>.</p>
               <span class="how-big">Primeiro a 20 eliminações vence!</span>
               <span class="how-small">Até 10 min • caiu? ressurge em 3s</span>
             </article>
@@ -4372,7 +4372,14 @@
         ping:{}, seenMsg:{}, seenMsgCount:0, rate:{},
         msgSeq:0, lastHostSeen:0,
         gotRoster:false, codeAttempts:0, leaving:false,
-        /* servidor dedicado (caminho principal do multiplayer):
+        /* V6.4: online é P2P por padrão (host no celular/PC de
+           quem cria; servidor só sinaliza via PeerJS, ponte de
+           reserva e save na nuvem). p2pPrimary marca a tentativa
+           direta; srvFallbackTried impede ping-pong direto<->ponte;
+           p2pRetries conta re-tentativas curtas antes da ponte. */
+        p2pPrimary:false, srvFallbackTried:false, p2pRetries:0,
+        ponteRetry:null,
+        /* servidor dedicado (ponte de reserva do multiplayer):
            viaServer liga quando a sala é do servidor; ws é a
            conexão, phase é a fase que o servidor anuncia
            (lobby/playing/ended) e connecting marca a espera
@@ -13145,7 +13152,7 @@
             ? "Aguardando jogadores… sem limite de tempo"
             : netMode === "local"
             ? "Conectando no servidor local…"
-            : "Acordando o servidor…";
+            : "Conectando pela ponte…";
         } else if (ROOM.code && ROOM.waiting){
           versus.disabled = true;
           versus.textContent = "Conectando na sala…";
@@ -13245,8 +13252,12 @@
           (ROOM.srvLocal
             ? "servidor local " + ROOM.srvAddr + " • " : "") +
           (ROOM.isHost
-            ? "você é o host • aguardando jogadores • sem limite de tempo"
-            : "na sala • aguardando o host • sem limite de tempo");
+            ? (ROOM.viaServer
+              ? "você é o host • ponte pelo servidor • aguardando jogadores"
+              : "você é o host direto (P2P) • ping baixo • aguardando jogadores")
+            : (ROOM.viaServer
+              ? "ponte pelo servidor • aguardando o host começar"
+              : "direto com o host (P2P) • aguardando começar"));
         updateLocalUi();
         $("leaveRoomBtn").hidden = !ROOM.code && !ROOM.connecting;
         /* V3.7/V3.8: a escolha do anfitrião vale em todo
@@ -13563,6 +13574,8 @@
         ROOM.lastSrvMsgAt = 0;
         ROOM.ping = {}; ROOM.gotRoster = false; ROOM.hostId = null;
         ROOM.lastHostSeen = 0; ROOM.codeAttempts = 0;
+        ROOM.p2pPrimary = false; ROOM.srvFallbackTried = false;
+        ROOM.p2pRetries = 0; ROOM.ponteRetry = null;
         showRetry(false);
       }
       function leaveRoom(silent){
@@ -13584,6 +13597,34 @@
           ? "Você saiu e seu <b>servidor local desligou</b>. Toca <b>Local</b> pra voltar — sem anfitrião na rede, você hospeda."
           : "Você saiu da sala. Crie outra ou entre com um código — ou jogue o treino contra bots.");
       }
+      /* V6.4: direto falhou antes de entrar — re-tenta curto
+         (host pode ainda estar abrindo a sala) e só depois cai
+         pra ponte pelo servidor, uma vez só, sem ping-pong. */
+      function p2pCanPonte(){
+        return netMode === "internet" && ROOM.p2pPrimary &&
+          !ROOM.srvFallbackTried && !ROOM.reconnecting &&
+          !ROOM.leaving;
+      }
+      function p2pGuestFailed(){
+        if (!ROOM.code || ROOM.isHost || ROOM.gotRoster ||
+            ROOM.reconnecting || !p2pCanPonte()) return false;
+        if (ROOM.p2pRetries < 2){
+          ROOM.p2pRetries++;
+          var code = ROOM.code;
+          roomNote('Procurando sala <span class="red">' +
+            escapeHtml(code) + '</span> <b>direto</b>…');
+          var t = setTimeout(function(){
+            if (ROOM.code !== code || ROOM.gotRoster ||
+                ROOM.isHost || ROOM.reconnecting ||
+                ROOM.leaving) return;
+            destroyPeer();
+            startGuestPeer(code);
+          }, 2200);
+          ROOM.timers.push(t);
+          return true;
+        }
+        return p2pFallbackToServer("join", ROOM.code);
+      }
       function setupConn(conn, isHostConn){
         conn._boundId = null;   // playerId amarrado no primeiro hello
         conn.on("open", function(){
@@ -13602,8 +13643,8 @@
             ROOM.online = false;
             if (ROOM.reconnecting) return;
             if (ROOM.gotRoster) startDirectReconnect();
-            else {
-              roomNote('A conexão com a sala <span class="red">caiu</span> antes de entrar. Confira o código e a internet — em algumas redes móveis a conexão direta falha. Toque em <b>Tentar conectar de novo</b>.');
+            else if (!p2pGuestFailed()) {
+              roomNote('A conexão com a sala <span class="red">caiu</span> antes de entrar. Confira o código e a internet. Toque em <b>Tentar de novo</b>.');
               showRetry(true);
               renderRoom();
             }
@@ -13616,8 +13657,9 @@
         conn.on("error", function(){
           if (!ROOM.code || ROOM.leaving) return;
           if (isHostConn && ROOM.hostConn !== conn) return;
-          if (isHostConn && !ROOM.gotRoster && !ROOM.reconnecting){
-            roomNote('Não consegui conectar direto com o host (pode ser a rede móvel/NAT). Toque em <b>Tentar conectar de novo</b> — trocar de Wi-Fi/dados móveis às vezes resolve.');
+          if (isHostConn && !ROOM.gotRoster && !ROOM.reconnecting &&
+              !p2pGuestFailed()){
+            roomNote('Não consegui conectar direto com o host. Toque em <b>Tentar de novo</b> — trocar de Wi-Fi/dados móveis às vezes resolve.');
             showRetry(true);
           }
         });
@@ -13627,8 +13669,9 @@
             pc.addEventListener("iceconnectionstatechange", function(){
               if (isHostConn && ROOM.hostConn !== conn) return;
               if (pc.iceConnectionState === "failed" && ROOM.code && !ROOM.leaving){
-                if (isHostConn && !ROOM.gotRoster && !ROOM.reconnecting){
-                  roomNote('A conexão direta <span class="red">falhou nesta rede</span> (NAT de dados móveis é o suspeito comum). Toque em <b>Tentar conectar de novo</b> ou tente outra rede/Wi-Fi.');
+                if (isHostConn && !ROOM.gotRoster &&
+                    !ROOM.reconnecting && !p2pGuestFailed()){
+                  roomNote('A conexão direta <span class="red">falhou nesta rede</span>. Toque em <b>Tentar de novo</b> ou tente outra rede/Wi-Fi.');
                   showRetry(true);
                 }
               }
@@ -13637,7 +13680,10 @@
       }
       function startHostPeer(){
         if (typeof Peer === "undefined"){
-          roomNote('A biblioteca de conexão online não carregou. Sem problema: abas deste aparelho ainda entram pelo código, e os <b>bots</b> completam a sala.');
+          if (p2pCanPonte() && ROOM.players.length <= 1 &&
+              p2pFallbackToServer("create", null)) return;
+          roomNote('A conexão online não carregou. Confira a internet e toque em <b>Tentar de novo</b>.');
+          showRetry(true);
           return;
         }
         var code = ROOM.code;
@@ -13660,8 +13706,9 @@
                 '<span class="red">' + escapeHtml(code) + "</span>.");
             return;
           }
-          roomNote('Sala pronta! Código <span class="red">' + escapeHtml(code) +
-            '</span> — manda o <b>link da sala</b> pros amigos e toca em <b>Começar versus</b>.');
+          roomNote('Sala <b>direta</b> pronta! Código <span class="red">' +
+            escapeHtml(code) + '</span> — manda o <b>link</b>, ' +
+            'ping baixo entre vocês. <b>Aguardando jogadores…</b>');
         });
         peer.on("connection", function(conn){
           if (ROOM.peer !== peer){ try{ conn.close(); }catch(e){} return; }
@@ -13706,7 +13753,12 @@
                      type === "socket-error" || type === "socket-closed"){
             ROOM.online = false;
             if (ROOM.reconnecting){ scheduleReconnect(2000); return; }
-            roomNote('A sala online <span class="red">não conectou</span> (rede ou serviço de sinalização). Toque em <b>Tentar conectar de novo</b> — enquanto isso, abas deste aparelho e os bots funcionam.');
+            /* sinalização caiu e ninguém entrou ainda: ponte
+               pelo servidor abre a sala (código novo dele) */
+            if (p2pCanPonte() && ROOM.players.length <= 1 &&
+                !inVersusMatch() &&
+                p2pFallbackToServer("create", null)) return;
+            roomNote('A sala online <span class="red">não conectou</span>. Toque em <b>Tentar de novo</b>.');
             showRetry(true);
             renderRoom();
           }
@@ -13714,7 +13766,10 @@
       }
       function startGuestPeer(code){
         if (typeof Peer === "undefined"){
-          roomNote('A biblioteca de conexão online não carregou — só dá pra entrar se o host estiver em outra aba deste aparelho. Confira sua internet e recarregue a página.');
+          if (p2pCanPonte() &&
+              p2pFallbackToServer("join", code)) return;
+          roomNote('A conexão online não carregou. Confira a internet e toque em <b>Tentar de novo</b>.');
+          showRetry(true);
           return;
         }
         var peer = new Peer(undefined, peerOptions());
@@ -13738,25 +13793,25 @@
           if (ROOM.gotRoster) return;
           var type = err && err.type;
           if (type === "peer-unavailable"){
-            roomNote('Não achei a sala <span class="red">' + escapeHtml(code) +
-              '</span> online. Confira se o código está certinho e se o host está com o jogo aberto na sala criada. Toque em <b>Tentar conectar de novo</b> pra repetir.');
+            if (p2pGuestFailed()) return;
+            roomNote('Não achei a sala <span class="red">' +
+              escapeHtml(code) + '</span>. Confira o código e se ' +
+              'o host está com a sala aberta. Toque em <b>Tentar de novo</b>.');
             showRetry(true);
           } else if (type === "network" || type === "server-error" ||
                      type === "socket-error" || type === "socket-closed"){
-            roomNote('A conexão online <span class="red">falhou</span> (rede ou serviço de sinalização). Confira a internet e toque em <b>Tentar conectar de novo</b>.');
+            if (p2pCanPonte() &&
+                p2pFallbackToServer("join", code)) return;
+            roomNote('A conexão online <span class="red">falhou</span>. Confira a internet e toque em <b>Tentar de novo</b>.');
             showRetry(true);
           }
         });
       }
-      /* ---------- servidor dedicado (caminho principal) ----------
-         Sala, bots, dano, vida/regeneração, placar, relógio,
-         mapa escolhido pelo host, respawn, granada/flash e revanche são do
-         servidor (WebSocket + JSON, ver PROTOCOLO.md dele). A
-         conexão direta entre aparelhos (PeerJS + abas do mesmo
-         aparelho) continua como reserva automática: se o
-         servidor estiver dormindo (o plano gratuito acorda em
-         até ~1 minuto) ou fora do ar, a sala cai pra ela — e dá
-         pra escolher a direta na mão enquanto ele acorda.
+      /* ---------- servidor dedicado (ponte de reserva) ----------
+         V6.4: o online nasce direto (P2P, host no aparelho de
+         quem cria). O servidor só entra se o direto falhar
+         (sinalização/NAT/sala antiga dele) e pro save na nuvem;
+         aí sala, dano, placar e revanche são dele (WebSocket).
          Escala: o mapa do servidor vai de -30 a 30 e o do jogo
          de -22 a 22, então posição/velocidade são convertidas. */
       var SRV_URL = "wss://caderno-de-batalha.onrender.com";
@@ -15009,8 +15064,41 @@
       }
       function fallbackDirect(action, code, note){
         ROOM.waiting = false;
+        /* veio da ponte: se o direto também falhar, não volta
+           pra ponte de novo (sem ping-pong) */
+        ROOM.srvFallbackTried = true;
         if (action === "create") createRoomDirect(note);
         else joinRoomDirect(code, note);
+      }
+      /* V6.4: direto não rolou — ponte pelo servidor, uma vez.
+         Desmonta o direto sem perder mapa/bots escolhidos;
+         criar ganha código novo do servidor, entrar usa o
+         mesmo código (sala antiga dele). */
+      function p2pFallbackToServer(action, code){
+        if (netMode !== "internet" || ROOM.srvFallbackTried ||
+            ROOM.reconnecting || ROOM.leaving) return false;
+        if (action === "join" && !validRoomCode(code || ""))
+          return false;
+        ROOM.srvFallbackTried = true;
+        ROOM.p2pPrimary = false;
+        var fill = ROOM.fillBots;
+        clearRoomTimers();
+        destroyPeer();
+        if (ROOM.channel){
+          try{ ROOM.channel.close(); }catch(e){}
+          ROOM.channel = null;
+        }
+        ROOM.code = null;
+        ROOM.isHost = false;
+        ROOM.hostId = null;
+        ROOM.gotRoster = false;
+        ROOM.players = [];
+        ROOM.ping = {};
+        ROOM.fillBots = action === "create" ? fill : false;
+        hideDirectBtn();
+        connectServer(action, code || null, null, false,
+          { noDirectFallback:true, p2pFallback:true });
+        return true;
       }
       function connectServer(action, code, override, fromAuto, opts){
         cancelSrvAttempt();
@@ -15026,6 +15114,11 @@
                         /* V4.8: volta automática pra vaga guardada */
                         reconnect:!!(opts && opts.reconnect),
                         plain:!!(opts && opts.plain),
+                        /* V6.4: veio do direto que falhou — se a
+                           ponte falhar, encerra sem voltar */
+                        noDirectFallback:!!(opts &&
+                          opts.noDirectFallback),
+                        p2pFallback:!!(opts && opts.p2pFallback),
                         timers:[], settled:false, cancelled:false,
                         startedAt:Date.now(),
                         local:override
@@ -15095,6 +15188,29 @@
           showRetry(true);
           roomNote(html);
         }
+        /* ponte também falhou: encerra limpo, Tentar de novo
+           recomeça pelo direto (retryNet/joinRoom) */
+        function failPonte(html){
+          if (attempt.settled) return;
+          attempt.settled = true;
+          clearAttemptTimers(attempt);
+          if (srvAttempt === attempt) srvAttempt = null;
+          if (attempt.ws){ try{ attempt.ws.close(); }catch(e){} }
+          ROOM.connecting = false;
+          ROOM.waiting = false;
+          ROOM.code = null;
+          ROOM.players = [];
+          ROOM.viaServer = false;
+          ROOM.phase = null;
+          ROOM.ponteRetry = { action:action, code:code || null };
+          if (action === "join" && code)
+            $("joinCode").value = code;
+          hideDirectBtn();
+          renderRoom();
+          updateSummary();
+          showRetry(true);
+          roomNote(html);
+        }
         srvAttempt = attempt;
         ROOM.connecting = true;
         if (!attempt.reconnect) ROOM.waiting = true;
@@ -15105,7 +15221,7 @@
                             host:false, bot:false }];
         }
         showRetry(false);
-        showDirectBtn(!attempt.local && !attempt.reconnect);
+        showDirectBtn(false);   // V6.4: ponte é reserva, sem botão
         renderRoom();
         updateSummary();
         function paintWait(){
@@ -15121,20 +15237,16 @@
           /* V3.5: entrando pelo código, o aviso fala da sala */
           if (action === "join"){
             roomNote(sec < 3
-              ? 'Procurando sala <span class="red">' +
-                escapeHtml(code) + '</span>…'
-              : 'Entrando na sala <span class="red">' +
-                escapeHtml(code) + '</span>… acordando o servidor, ' +
-                'já são <b>' + sec + 's</b> (na primeira vez pode ' +
-                'levar até ~1 minuto). Se preferir, toque em ' +
-                '<b>Usar conexão direta</b> e joga sem esperar.');
+              ? 'Direto não achou — procurando sala <span class="red">' +
+                escapeHtml(code) + '</span> pela <b>ponte</b>…'
+              : 'Ponte acordando… <b>' + sec + 's</b> ' +
+                '(pode levar até ~1 min na primeira vez).');
             return;
           }
           roomNote(sec < 3
-            ? "Conectando no <b>servidor dedicado</b>…"
-            : "Acordando o servidor… já são <b>" + sec + "s</b> " +
-              "(na primeira vez ele pode levar até ~1 minuto). " +
-              "Se preferir, toque em <b>Usar conexão direta</b> e joga sem esperar.");
+            ? "Direto não abriu — abrindo sala pela <b>ponte</b>…"
+            : "Ponte acordando… <b>" + sec + "s</b> " +
+              "(pode levar até ~1 min na primeira vez).");
         }
         paintWait();
         attempt.timers.push(setInterval(paintWait, 1000));
@@ -15142,6 +15254,11 @@
           if (srvAttempt !== attempt || attempt.settled ||
               attempt.cancelled) return;
           if (attempt.local){ failLocal(localFailNote(attempt.addr), true); return; }
+          if (attempt.noDirectFallback){
+            failPonte("A <b>ponte</b> não acordou. Confere a " +
+              "internet e toca em <b>Tentar de novo</b>.");
+            return;
+          }
           attempt.settled = true;
           clearAttemptTimers(attempt);
           srvAttempt = null;
@@ -15160,6 +15277,11 @@
         try{ ws = new WebSocket(attempt.url); }
         catch(e){
           if (attempt.local){ failLocal(localFailNote(attempt.addr), true); return; }
+          if (attempt.noDirectFallback){
+            failPonte("Não abriu a <b>ponte</b> neste navegador. " +
+              "Toca em <b>Tentar de novo</b>.");
+            return;
+          }
           attempt.settled = true;
           srvAttempt = null;
           ROOM.connecting = false;
@@ -15287,11 +15409,10 @@
                   "Código " + '<span class="red">' + escapeHtml(msg.code) +
                   "</span> — turma no <b>mesmo Wi-Fi</b> entra com ele.");
               else if (action === "create")
-                roomNote("<b>Aguardando jogadores… sem limite de tempo</b> " +
-                  "(até " + MAX_PLAYERS + ")! Código " +
-                  '<span class="red">' + escapeHtml(msg.code) + "</span> — manda o " +
-                  "<b>link da sala</b> pros amigos e começa quando quiser " +
-                  "em <b>Começar versus</b>.");
+                roomNote("Sala pela <b>ponte</b> pronta! Código " +
+                  '<span class="red">' + escapeHtml(msg.code) +
+                  "</span> — manda o <b>link</b>. " +
+                  "<b>Aguardando jogadores…</b>");
               return;
             }
             if (msg.type === "welcome"){
@@ -15307,6 +15428,11 @@
               }
               if (attempt.local){
                 failLocal('O <b>servidor local</b> respondeu fora do formato — confere se é o servidor do jogo mesmo, no <b>mesmo Wi-Fi</b>.');
+                return;
+              }
+              if (attempt.noDirectFallback){
+                failPonte("A <b>ponte</b> respondeu fora do " +
+                  "formato. Toca em <b>Tentar de novo</b>.");
                 return;
               }
               /* welcome com codigo/id fora do formato: nao aceita
@@ -15349,6 +15475,8 @@
                 return;
               }
               if (/cheia/i.test(msg.message || "")){
+                ROOM.ponteRetry = { action:action, code:code || null };
+                showRetry(true);
                 ROOM.code = null;
                 ROOM.waiting = false;
                 ROOM.players = [];
@@ -15356,7 +15484,7 @@
                 updateSummary();
                 roomNote(escapeHtml(msg.message) +
                   " Pede outro código ou cria a sua sala.");
-                if (attempt.auto){
+                if (attempt.auto || attempt.p2pFallback){
                   try{ $("joinCode").focus(); $("joinCode").select(); }catch(e){}
                 }
                 return;
@@ -15373,19 +15501,33 @@
                  corrigir as letras (corrigiu, procura de novo
                  sozinho) — sem cair pra conexão direta e travar
                  esperando um host que não existe */
-              if (attempt.auto && action === "join" &&
+              if ((attempt.auto || attempt.p2pFallback) &&
+                  action === "join" &&
                   /n[ãa]o encontr|n[ãa]o existe|inexistente/i
                     .test(msg.message || "")){
+                ROOM.ponteRetry = { action:"join", code:code };
                 ROOM.code = null;
                 ROOM.waiting = false;
                 ROOM.players = [];
                 renderRoom();
                 updateSummary();
+                showRetry(true);
                 roomNote('Sala <span class="red">' +
-                  escapeHtml(code) + '</span> não encontrada. ' +
-                  'Confere as letras com quem criou — é só ' +
-                  'corrigir o código que eu procuro de novo.');
+                  escapeHtml(code) + '</span> não encontrada ' +
+                  '(nem direto, nem pela ponte). Confere o ' +
+                  'código — corrigiu, procuro de novo sozinho.');
                 try{ $("joinCode").focus(); $("joinCode").select(); }catch(e){}
+                return;
+              }
+              if (attempt.noDirectFallback){
+                /* attempt já settled acima: limpa na mão */
+                ROOM.ponteRetry = { action:action, code:code || null };
+                ROOM.code = null; ROOM.waiting = false;
+                ROOM.players = []; ROOM.viaServer = false;
+                renderRoom(); updateSummary(); showRetry(true);
+                roomNote(escapeHtml(msg.message ||
+                  "A ponte recusou.") +
+                  " Toca em <b>Tentar de novo</b>.");
                 return;
               }
               /* sala não existe no servidor: pode ser sala de
@@ -15403,6 +15545,11 @@
           if (!attempt.settled){
             if (srvAttempt !== attempt || attempt.cancelled) return;
             if (attempt.local){ failLocal(localFailNote(attempt.addr), true); return; }
+            if (attempt.noDirectFallback){
+              failPonte("A <b>ponte</b> não respondeu. Confere " +
+                "a internet e toca em <b>Tentar de novo</b>.");
+              return;
+            }
             attempt.settled = true;
             clearAttemptTimers(attempt);
             srvAttempt = null;
@@ -15625,18 +15772,14 @@
         if ($("lobby").hidden !== false) return;
         if (wasWaiting && !ROOM.isHost){
           roomNote(ROOM.phase === "playing"
-            ? "Você entrou na sala do <b>" +
-              (ROOM.srvLocal ? "anfitrião local" : "servidor dedicado") +
-              "</b>! A partida já está rolando — você entra nela agora."
+            ? "Você entrou pela <b>" +
+              (ROOM.srvLocal ? "rede local" : "ponte") +
+              "</b>! Partida rolando — você entra nela agora."
             : ROOM.srvLocal
-            ? "Você entrou! <b>Aguardando o anfitrião começar… " +
-              "sem limite de tempo</b> — a partida abre sozinha " +
-              "aqui. (" + ROOM.players.length + " de " +
-              MAX_PLAYERS + " na sala)"
-            : "Você entrou na sala do <b>servidor dedicado</b>! " +
-              "<b>Aguardando o host começar… sem limite de tempo</b> — " +
-              "a partida abre sozinha aqui. Se o host sair, a " +
-              "partida continua.");
+            ? "Você entrou! <b>Aguardando o anfitrião começar…</b> (" +
+              ROOM.players.length + " de " + MAX_PLAYERS + ")"
+            : "Você entrou pela <b>ponte</b>! " +
+              "<b>Aguardando o host começar…</b>");
         } else if (!wasWaiting){
           var joined = humans.filter(function(p){
             return p.id !== ROOM.myId && !prevIds[p.id];
@@ -16293,7 +16436,8 @@
         renderRoom();
         updateSummary();
       }
-      /* criar/entrar: servidor primeiro, direta como reserva.
+      /* criar/entrar: V6.4 direto (P2P) primeiro no Internet,
+         ponte pelo servidor só se falhar. Local como antes.
          No Local do APK, Ser anfitrião hospeda direto neste
          aparelho (escolha explícita, sem procurar antes — a
          procura primeiro é do toque em Local); entrar em sala
@@ -16325,6 +16469,12 @@
         cancelSrvAttempt();
         if (ROOM.code || ROOM.viaServer || ROOM.localHost)
           leaveRoom(true);
+        ROOM.ponteRetry = null;
+        if (netMode === "internet"){
+          ROOM.srvFallbackTried = false;
+          createRoomDirect();
+          return;
+        }
         connectServer("create");
       }
       function joinRoom(fromAuto){
@@ -16357,8 +16507,14 @@
         }
         cancelSrvAttempt();
         if (ROOM.code || ROOM.viaServer) leaveRoom(true);
-        /* fromAuto só vale true de verdade: o clique no botão
-           Entrar passa o evento aqui e não conta como auto */
+        ROOM.ponteRetry = null;
+        if (netMode === "internet"){
+          /* código completo (digitado/colado/link) já entra
+             direto, sem tocar Entrar — fromAuto não muda nada */
+          ROOM.srvFallbackTried = false;
+          joinRoomDirect(code);
+          return;
+        }
         connectServer("join", code, null, fromAuto === true);
       }
       function newDirectToken(){
@@ -16367,7 +16523,11 @@
       }
       function createRoomDirect(noteOverride){
         ensureAudio();
+        var tried = ROOM.srvFallbackTried;
         if (ROOM.code) leaveRoom(true);
+        ROOM.srvFallbackTried = tried;
+        ROOM.p2pPrimary = netMode === "internet";
+        ROOM.p2pRetries = 0;
         ROOM.directToken = newDirectToken();
         ROOM.guestTokens = {};
         var alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -16387,9 +16547,9 @@
         renderRoom();
         updateSummary();
         roomNote(noteOverride ||
-          ('<b>Aguardando jogadores… sem limite de tempo</b> (até ' +
-           MAX_PLAYERS + ')! Código <span class="red">' + escapeHtml(code) +
-           '</span> — turma entra de qualquer rede.'));
+          ('Sala <b>direta (P2P)</b> • código <span class="red">' +
+           escapeHtml(code) + '</span> — manda o <b>link</b>. ' +
+           '<b>Aguardando jogadores…</b>'));
         startHostPeer();
       }
       function joinRoomDirect(code, noteOverride){
@@ -16400,7 +16560,11 @@
           return;
         }
         $("joinCode").value = code;
+        var tried = ROOM.srvFallbackTried;
         if (ROOM.code) leaveRoom(true);
+        ROOM.srvFallbackTried = tried;
+        ROOM.p2pPrimary = netMode === "internet";
+        ROOM.p2pRetries = 0;
         ROOM.directToken = newDirectToken();
         ROOM.fillBots = false;   // V3.8: host anuncia se ligou bots
         ROOM.code = code;
@@ -16418,17 +16582,24 @@
         renderRoom();
         updateSummary();
         showRetry(false);
+        /* botão manual da ponte enquanto procura direto */
+        showDirectBtn(p2pCanPonte());
         roomNote(noteOverride ||
-          ('Conectando na sala <span class="red">' + escapeHtml(code) +
-           '</span> pela internet…'));
+          ('Entrando <b>direto</b> na sala <span class="red">' +
+           escapeHtml(code) + '</span>…'));
         startGuestPeer(code);
+        /* 12s sem roster: ponte pelo servidor sozinha (sala
+           antiga dele / NAT travado). Já veio da ponte: só avisa. */
         var warn = setTimeout(function(){
-          if (ROOM.waiting && ROOM.code === code){
-            roomNote('Ainda procurando a sala <span class="red">' + escapeHtml(code) +
-              '</span> — <b>sem limite de tempo</b>, continuo tentando. Confira o código, se o host está com o jogo aberto e sua internet; em algumas redes móveis a conexão direta falha.');
-            showRetry(true);
-          }
-        }, 14000);
+          if (!ROOM.waiting || ROOM.code !== code ||
+              ROOM.gotRoster || ROOM.reconnecting) return;
+          if (p2pCanPonte() &&
+              p2pFallbackToServer("join", code)) return;
+          roomNote('Ainda procurando a sala <span class="red">' +
+            escapeHtml(code) + '</span>. Confira o código e se ' +
+            'o host está com a sala aberta.');
+          showRetry(true);
+        }, 12000);
         ROOM.timers.push(warn);
       }
       function retryNet(){
@@ -16456,6 +16627,18 @@
           } else connectServer("create");
           return;
         }
+        if (ROOM.ponteRetry && !ROOM.code && !ROOM.connecting &&
+            netMode === "internet"){
+          var pr = ROOM.ponteRetry;
+          ROOM.ponteRetry = null;
+          ensureAudio();
+          showRetry(false);
+          if (pr.action === "join" && pr.code){
+            $("joinCode").value = pr.code;
+            joinRoom();
+          } else createRoom();
+          return;
+        }
         if (ROOM.viaServer && !ROOM.ws && !ROOM.connecting){
           ensureAudio();
           showRetry(false);
@@ -16471,7 +16654,8 @@
             resetRoomState();
             renderRoom();
             updateSummary();
-            connectServer("create");
+            if (netMode === "internet") createRoom();
+            else connectServer("create");
           } else {
             /* volta com o token: retoma a vaga/placar se ela
                ainda estiver guardada no servidor */
@@ -16494,7 +16678,8 @@
         showRetry(false);
         if (ROOM.isHost){
           destroyPeer();
-          roomNote('Reconectando a sala online <span class="red">' + escapeHtml(ROOM.code) + '</span>…');
+          ROOM.srvFallbackTried = false;
+          roomNote('Reconectando a sala <span class="red">' + escapeHtml(ROOM.code) + '</span>…');
           startHostPeer();
         } else {
           $("joinCode").value = ROOM.code;
@@ -16951,6 +17136,7 @@
           ROOM.waiting = false;
           ROOM.gotRoster = true;
           showRetry(false);
+          hideDirectBtn();
           ROOM.players.forEach(function(pl){
             if (pl.away) markRivalAway(pl.id, true);
           });
@@ -16963,8 +17149,8 @@
             showMatchBanner("Novo host — partida continua!", 2200);
           } else if (wasWaiting)
             roomNote(data.inMatch
-              ? "Você entrou na sala! A partida já está rolando — você entra na <b>próxima</b>, quando o host começar de novo."
-              : "Você entrou na sala! <b>Aguardando o host começar… sem limite de tempo</b> — a partida abre sozinha aqui.");
+              ? "Você entrou <b>direto</b>! Partida rolando — você entra na <b>próxima</b>."
+              : "Você entrou <b>direto</b>! <b>Aguardando o host começar…</b>");
         } else if (data.t === "full"){
           if (data.to && data.to !== ROOM.myId) return;
           resetRoomState();
@@ -17130,7 +17316,7 @@
         }
         if (ROOM.connecting){
           if (ROOM.localHostStarting) hostWaitingNote();
-          else roomNote("Ainda <b>acordando o servidor</b>… espera ele responder ou toque em <b>Usar conexão direta</b>.");
+          else roomNote("Ainda conectando pela <b>ponte</b>… espera um instante.");
           showRoomPanel(true);
           return;
         }
@@ -17334,8 +17520,8 @@
       $("joinCode").addEventListener("keydown", function(ev){
         if (ev.key === "Enter") joinRoom();
       });
-      /* ---------- V3.5: código online entra sozinho ----------
-         No Internet (servidor, fora da rede local), completou
+      /* ---------- V3.5/V6.4: código entra sozinho, direto ----------
+         No Internet, completou
          as 4 letras digitando — ou colou o código/link — já
          procura a sala e entra, sem tocar Entrar. Debounce
          curto pra dar tempo de corrigir a última letra; mesmo
@@ -17426,16 +17612,19 @@
       });
       $("retryNetBtn").addEventListener("click", retryNet);
       $("directNetBtn").addEventListener("click", function(){
-        if (!srvAttempt) return;
         ensureAudio();
+        /* V6.4: botão é a ponte manual enquanto procura direto */
+        if (ROOM.code && !ROOM.isHost && ROOM.waiting &&
+            !ROOM.viaServer){
+          p2pFallbackToServer("join", ROOM.code);
+          return;
+        }
+        if (!srvAttempt) return;
         var action = srvAttempt.action, code = srvAttempt.code;
         cancelSrvAttempt();
         ROOM.waiting = false;
         fallbackDirect(action, code,
-          "Beleza, <b>conexão direta</b> entre os aparelhos então — " +
-          (action === "create"
-            ? "sala criada sem servidor."
-            : "entrando sem servidor."));
+          "Beleza, <b>direto</b> entre os aparelhos então.");
       });
       $("playerName").addEventListener("keydown", function(ev){
         if (ev.key !== "Enter") return;
@@ -22112,9 +22301,12 @@
           : (netPingSmooth || ROOM.ping[ROOM.myId] || 0);
         var stale = !hostLocal && netPingAt &&
                     Date.now() - netPingAt > 4000;
-        var text = hostLocal ? "ping 0 ms • host"
-          : ping > 0 && !stale ? "ping " + ping + " ms"
-          : "ping …";
+        var route = ROOM.srvLocal ? "local"
+          : ROOM.viaServer ? "ponte" : "direto";
+        var text = hostLocal ? "ping 0 ms • host direto"
+          : ping > 0 && !stale
+            ? "ping " + ping + " ms • " + route
+          : "ping … • " + route;
         var cls = "ping-chip" +
           (ping > 180 && !hostLocal ? " bad"
            : ping > 90 && !hostLocal ? " mid" : "");
