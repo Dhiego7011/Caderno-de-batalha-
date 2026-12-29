@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V6.0";
+      window.CADERNO_VERSION = "V6.1";
     </script>
     <style>
       :root{
@@ -5270,8 +5270,8 @@
         sniper:  { id:"sniper", name:"Sniper", full:"Sniper de precisão", key:"2", auto:false,
                    mag:5, reload:1900, interval:1450, switchMs:520, pellets:1,
                    hip:0.055, move:0.07, air:0.08, crouch:0.03, aimSpread:0,
-                   zoomFov:25, recoil:2.2, shake:0.75, tracer:0xd63a2f, tracerW:0.022,
-                   bulletSpeed:112, bulletLen:1.0,
+                   zoomFov:25, recoil:2.2, shake:0.75, tracer:0xd63a2f, tracerW:0.017,
+                   bulletSpeed:112, bulletLen:0.7,
                    fallStart:99, fallEnd:100, fallMin:1,
                    botInterval:2.6, botRange:[12, 18], headChance:0.24 },
         /* metralhadora: 20 tiros/s (interval 50ms) enquanto segura
@@ -7663,10 +7663,10 @@
             wallRun("x", backZ, cx, 6.8, 0, 3.55,
                     [{ at:-1.8, w:1.5, kind:"window" },
                      { at:1.8, w:1.5, kind:"window" }], mat);
-            /* salao vazio: viga no teto e reloginho na parede */
+            /* salao vazio: so as vigas no teto — V6.1: sem
+               reloginho nas casas, relogio so o da torre */
             visualBox(cx, cz - 1.6, 6.4, 0.28, 0.3, woodMat, 3.25);
             visualBox(cx, cz + 1.6, 6.4, 0.28, 0.3, woodMat, 3.25);
-            wallClock(cx, 2.35, backZ - sz * 0.24, sz > 0 ? Math.PI : 0);
             /* marquise + placa na porta da praca */
             addBox(innerX - sx * 0.55, cz, 1.1, 2.9, 0.16, accent,
                    { baseY:2.78, cast:false });
@@ -10846,14 +10846,18 @@
           new THREE.Vector3(0, 1, 0), dir);
         scene.add(mesh);
         if (opts.instant){
-          /* linha cheia que so apaga: corda do gancho que falhou,
-             nao e bala */
-          mesh.scale.set(radius, len, radius);
-          mesh.position.copy(from).addScaledVector(dir, len / 2);
+          /* V6.1: gancho que falhou mostra so um pedacinho saindo
+             da mao e apagando — nunca uma linha longa cruzando
+             o mapa (parecia bug, nao corda) */
+          var drawLen = Math.min(len, 3.2);
+          mesh.scale.set(radius, drawLen, radius);
+          mesh.position.copy(from).addScaledVector(dir, drawLen / 2);
           tracers.push({ mesh:mesh, instant:true, life:0, max:0.14 });
           return;
         }
-        var seg = Math.min(opts.seg || 0.55, len);
+        /* V6.1: teto duro no tamanho do segmento — bala e um
+           risquinho viajando, nunca linha de ponta a ponta */
+        var seg = Math.min(opts.seg || 0.55, len, 0.85);
         /* teto de 0,6s de voo: tiro pro ceu nao fica pendurado */
         var speed = Math.max(opts.speed || 68, len / 0.6);
         var tr = { mesh:mesh, from:from.clone(), to:to.clone(),
@@ -10909,6 +10913,24 @@
           scene.add(flash);
           particles.push({ sp:flash, vel:new THREE.Vector3(), life:0, max:0.045, grow:2.2 });
         }
+      }
+      /* V6.1: boca da arma do rival (bot/amigo/chefao) — o tiro
+         sai da ponta da arma na mao direita dele, nao do peito
+         nem da mao livre. Sem rig (troca de skin), peito +
+         um passo pra frente na direcao que ele encara. */
+      var MUZZLE_Z = { pistol:0.5, sniper:0.98, mg:0.78,
+                       shotgun:0.7, katana:0.55 };
+      function rivalMuzzleWorld(r, weaponId){
+        var gun = r && r.char && r.char.guns
+          ? r.char.guns[weaponId] : null;
+        if (gun){
+          gun.updateWorldMatrix(true, false);
+          return gun.localToWorld(new THREE.Vector3(
+            0, 0.03, MUZZLE_Z[weaponId] || 0.55));
+        }
+        var fx = Math.sin(r.faceYaw || 0), fz = Math.cos(r.faceYaw || 0);
+        return new THREE.Vector3(r.x + fx * 0.55,
+                                 r.feetY + 1.3, r.z + fz * 0.55);
       }
       /* tiro de rival/bot/amigo online: a bala sai da arma dele
          e viaja ate o alvo, igual a sua */
@@ -15752,7 +15774,7 @@
         var pitch = r.bot ? 0 : (r.pitch || 0);
         if (w.melee) r.swingUntil = G.elapsed + 300;
         else spawnTracerFrom(
-          new THREE.Vector3(r.x, r.feetY + 1.28, r.z),
+          rivalMuzzleWorld(r, w.id),
           new THREE.Vector3(
             r.x + dirX * Math.cos(pitch) * 30,
             r.feetY + 1.28 + Math.sin(pitch) * 30,
@@ -17267,19 +17289,19 @@
       var faceTexCache = null, starTexCache = null;
       function faceTexture(){
         if (faceTexCache) return faceTexCache;
-        /* V4.3: carinha da foto do Diego — dois olhos ovais de
-           caneta azul e um sorrisinho, nada além disso */
+        /* V6.1: carinha de rabisco — dois olhinhos redondos de
+           caneta e um sorrisinho pequeno, nada além disso */
         faceTexCache = makeTexture(256, 256, function(ctx){
           ctx.lineCap = "round"; ctx.lineJoin = "round";
           ctx.fillStyle = INK;
-          [80, 176].forEach(function(cx){
+          [86, 170].forEach(function(cx){
             ctx.beginPath();
-            ctx.ellipse(cx, 122, 15, 25, 0, 0, Math.PI * 2);
+            ctx.ellipse(cx, 120, 13, 17, 0, 0, Math.PI * 2);
             ctx.fill();
           });
-          inkStroke(ctx, 11);
+          inkStroke(ctx, 10);
           ctx.beginPath();
-          ctx.arc(128, 168, 36, Math.PI * 0.18, Math.PI * 0.82);
+          ctx.arc(128, 158, 30, Math.PI * 0.22, Math.PI * 0.78);
           ctx.stroke();
         });
         faceTexCache.userData.shared = true;
@@ -17407,8 +17429,8 @@
           hairColor:"#141e30", skin:"#6e4525", pants:"#173a7d",
           shoe:"#ffffff", accent:"#ffd93b" }
       ];
-      /* V4.3: personagem no estilo da foto do Diego — humano
-         blocado arredondado desenhado de caneta azul no caderno:
+      /* V6.1: personagem de papel no estilo rabisco (desenho
+         nosso) — humano blocado arredondado de caneta azul:
          cabeção quadrado arredondado com olhos ovais e
          sorrisinho, boné virado de lado, tronco blocado (moletom
          com bolso canguru e cordões), braços blocados, pernas
@@ -17437,21 +17459,36 @@
           espacial:"hachura", manto:"bolinhas" }[outfit] || "hachura";
         var pantsPattern = outfit === "terno" || outfit === "social"
           ? "risca" : "jeans";
-        var shirtMat = lambert({ color:shirtHex,
+        /* V6.1: personagem de papel igual ao genero rabisco —
+           corpo branco de folha pautada com contorno de caneta
+           e cor so no basico (bone, sapatao, detalhe da roupa).
+           A cor de cada um continua reconhecivel no bone e nos
+           detalhes; as variacoes do Diego (barba, bigode, calvo,
+           careca, terno, vestido, moletom...) ficam todas. */
+        function paperTint(hexInt, amt){
+          var c = new THREE.Color(hexInt);
+          c.lerp(new THREE.Color(0xfffdf4), amt);
+          return c.getHex();
+        }
+        var shirtMat = lambert({ color:paperTint(shirtHex, 0.8),
                                  map:charPatternTexture(pattern) });
         var skinMat = lambert({
-          color:hex(variant ? variant.skin : def.skin),
+          color:paperTint(hex(variant ? variant.skin : def.skin), 0.74),
           map:charPatternTexture("hachura") });
         var pantsMat = lambert({
-          color:hex(variant ? variant.pants : def.pants),
+          color:paperTint(hex(variant ? variant.pants : def.pants), 0.7),
           map:charPatternTexture(pantsPattern) });
         var shoeMat = lambert({ color:hex(variant ? variant.shoe : def.shoe) });
         var accentMat = lambert({ color:hex(variant ? variant.accent
                                                      : def.accent) });
-        var hatMat = lambert({ color:hex(def.hat),
+        var hatMat = lambert({ color:paperTint(hex(def.hat), 0.22),
                                map:charPatternTexture("hachura") });
-        var capMat = variant ? shirtMat : hatMat;
-        var hairMat = lambert({ color:hairHex });
+        /* bone na cor cheia do jogador: e ele que identifica */
+        var capMat = variant
+          ? lambert({ color:shirtHex,
+                      map:charPatternTexture("hachura") })
+          : hatMat;
+        var hairMat = lambert({ color:paperTint(hairHex, 0.14) });
         var inkMat = lambert({ color:0x173a7d });
         var goldMat = lambert({ color:0xf2b83b });
         var whiteMat = lambert({ color:0xfffdf1,
@@ -17528,9 +17565,9 @@
         var dressLike = outfit === "vestido" || outfit === "manto";
         var shorts = outfit === "esporte";
         /* ----- tronco blocado com roupa ----- */
-        rbox(0.56, 0.58, 0.36, 0.09, shirtMat, 0, 1.16, 0, body, 1.045);
-        rbox(0.5, 0.24, 0.34, 0.07, dressLike ? shirtMat : pantsMat,
-             0, 0.9, 0, body, 1.05);
+        rbox(0.52, 0.58, 0.35, 0.09, shirtMat, 0, 1.16, 0, body, 1.06);
+        rbox(0.47, 0.24, 0.33, 0.07, dressLike ? shirtMat : pantsMat,
+             0, 0.9, 0, body, 1.065);
         if (openCoat){
           /* blazer/casaco aberto sobre o bloco: camisa, lapelas,
              gravata e botões mantendo a silhueta da foto */
@@ -17689,17 +17726,17 @@
         }
         /* ----- cabeção quadrado arredondado da foto ----- */
         rbox(0.2, 0.16, 0.2, 0.05, skinMat, 0, 1.44, 0, body, 0, false);
-        var headBox = rbox(0.56, 0.54, 0.5, 0.14, skinMat,
-                           0, 1.7, 0, body, 1.04);
+        var headBox = rbox(0.62, 0.56, 0.52, 0.17, skinMat,
+                           0, 1.69, 0, body, 1.05);
         headBox.castShadow = true;
         [-1, 1].forEach(function(sd){
-          rbox(0.07, 0.15, 0.13, 0.03, skinMat, sd * 0.29, 1.68, 0,
+          rbox(0.07, 0.15, 0.13, 0.03, skinMat, sd * 0.32, 1.67, 0,
                body, 1.08, false);
         });
-        var face = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.52),
+        var face = new THREE.Mesh(new THREE.PlaneGeometry(0.57, 0.57),
           new THREE.MeshBasicMaterial({ map:faceTexture(),
                                         transparent:true }));
-        face.position.set(0, 1.7, 0.258);
+        face.position.set(0, 1.69, 0.268);
         body.add(face);
         /* cabelo blocado: placas arredondadas, coque, cachos,
            longo, calvo (só laterais/nuca) e careca (brilho) */
@@ -17715,14 +17752,14 @@
             markHead(shine);
           } else if (hairStyle === "calvo" || hairStyle === "branco"){
             [-1, 1].forEach(function(sd){
-              hairSlab(0.08, 0.3, 0.36, sd * 0.27, 1.72, -0.03);
+              hairSlab(0.08, 0.3, 0.38, sd * 0.3, 1.71, -0.03);
             });
-            hairSlab(0.5, 0.3, 0.08, 0, 1.72, -0.24);
+            hairSlab(0.56, 0.3, 0.08, 0, 1.71, -0.25);
           } else if (hairStyle === "longo"){
-            if (!covered) hairSlab(0.58, 0.18, 0.52, 0, 1.93, -0.01);
-            hairSlab(0.52, 0.64, 0.1, 0, 1.56, -0.25);
+            if (!covered) hairSlab(0.64, 0.18, 0.54, 0, 1.94, -0.01);
+            hairSlab(0.56, 0.64, 0.1, 0, 1.56, -0.26);
             [-1, 1].forEach(function(sd){
-              hairSlab(0.09, 0.56, 0.32, sd * 0.29, 1.58, -0.02);
+              hairSlab(0.09, 0.56, 0.34, sd * 0.32, 1.58, -0.02);
             });
           } else if (hairStyle === "cacheado"){
             [[-0.19,1.94,0.08],[-0.06,1.99,0.1],[0.08,1.99,0.08],
@@ -17732,29 +17769,29 @@
                                           p2[2], body));
             });
             [-1, 1].forEach(function(sd){
-              markHead(ball(0.09, hairMat, sd * 0.28, 1.82, 0, body));
-              markHead(ball(0.085, hairMat, sd * 0.29, 1.68, -0.04, body));
+              markHead(ball(0.09, hairMat, sd * 0.31, 1.82, 0, body));
+              markHead(ball(0.085, hairMat, sd * 0.32, 1.68, -0.04, body));
             });
           } else if (hairStyle === "coque"){
-            if (!covered) hairSlab(0.58, 0.17, 0.52, 0, 1.93, -0.01);
-            markHead(ball(0.11, hairMat, 0, 2.03, -0.16, body));
+            if (!covered) hairSlab(0.64, 0.17, 0.54, 0, 1.94, -0.01);
+            markHead(ball(0.11, hairMat, 0, 2.04, -0.16, body));
             [-1, 1].forEach(function(sd){
-              hairSlab(0.07, 0.22, 0.3, sd * 0.28, 1.76, -0.04);
+              hairSlab(0.07, 0.22, 0.32, sd * 0.31, 1.76, -0.04);
             });
           } else if (hairStyle === "penteado"){
-            var top = hairSlab(0.58, 0.17, 0.52, 0.01, 1.93, -0.02);
+            var top = hairSlab(0.64, 0.17, 0.54, 0.01, 1.94, -0.02);
             top.rotation.z = -0.05;
-            var fringe = hairSlab(0.5, 0.11, 0.07, 0.04, 1.89, 0.24);
+            var fringe = hairSlab(0.54, 0.11, 0.07, 0.04, 1.9, 0.25);
             fringe.rotation.z = -0.13;
           } else { /* curto */
             if (!covered){
-              hairSlab(0.58, 0.18, 0.52, 0, 1.93, -0.01);
-              hairSlab(0.52, 0.09, 0.06, 0, 1.88, 0.25);
+              hairSlab(0.64, 0.18, 0.54, 0, 1.94, -0.01);
+              hairSlab(0.56, 0.09, 0.06, 0, 1.89, 0.26);
             } else {
               [-1, 1].forEach(function(sd){
-                hairSlab(0.07, 0.18, 0.32, sd * 0.28, 1.78, -0.03);
+                hairSlab(0.07, 0.18, 0.34, sd * 0.31, 1.78, -0.03);
               });
-              hairSlab(0.5, 0.18, 0.07, 0, 1.78, -0.25);
+              hairSlab(0.56, 0.18, 0.07, 0, 1.78, -0.26);
             }
           }
         }
@@ -17798,18 +17835,18 @@
            de lado (direito/esquerdo), pra frente ou pra trás */
         function buildCap(style, mat){
           var dome = markHead(part(new THREE.SphereGeometry(
-            0.32, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.54),
+            0.345, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.54),
             mat, 0, 1.845, -0.01, body, false));
-          dome.scale.set(0.96, 0.7, 0.88);
+          dome.scale.set(0.97, 0.7, 0.88);
           dome.castShadow = true;
           outlined(dome, 1.035);
-          var band = markHead(part(new THREE.TorusGeometry(0.3, 0.028, 7, 24),
+          var band = markHead(part(new THREE.TorusGeometry(0.325, 0.028, 7, 24),
                                    mat, 0, 1.885, -0.01, body, false));
           band.rotation.x = Math.PI / 2;
           band.scale.set(1.0, 0.9, 1.0);
           [0, Math.PI / 2].forEach(function(ry){
             var seam = markHead(part(new THREE.TorusGeometry(
-              0.305, 0.011, 5, 20, Math.PI), inkMat, 0, 1.85, -0.01,
+              0.33, 0.011, 5, 20, Math.PI), inkMat, 0, 1.85, -0.01,
               body, false));
             seam.rotation.y = ry;
             seam.scale.set(0.97, 0.72, 0.9);
@@ -17819,7 +17856,7 @@
           if (style === "ladoD" || style === "ladoE"){
             var sd = style === "ladoD" ? 1 : -1;
             brim = markHead(rbox(0.38, 0.04, 0.3, 0.018, mat,
-                                 sd * 0.45, 1.885, -0.01, body, 1.05,
+                                 sd * 0.48, 1.885, -0.01, body, 1.05,
                                  false));
             brim.rotation.z = -sd * 0.07;
           } else if (style === "tras"){
@@ -17834,12 +17871,12 @@
         }
         function buildBeanie(mat){
           var dome = markHead(part(new THREE.SphereGeometry(
-            0.325, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.58),
+            0.35, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.58),
             mat, 0, 1.83, -0.01, body, false));
           dome.scale.set(0.97, 0.78, 0.9);
           dome.castShadow = true;
           outlined(dome, 1.035);
-          var band = markHead(cyl(0.315, 0.325, 0.11, accentMat,
+          var band = markHead(cyl(0.34, 0.35, 0.11, accentMat,
                                   0, 1.87, -0.01, body, 18, false));
           band.scale.set(0.98, 1, 0.9);
           markHead(ball(0.075, whiteMat, 0, 2.1, -0.01, body));
@@ -17956,29 +17993,29 @@
           var shoulder = new THREE.Group();
           shoulder.position.set(side * 0.375, 1.4, 0);
           body.add(shoulder);
-          rbox(0.22, 0.36, 0.24, 0.08,
+          rbox(0.19, 0.36, 0.21, 0.08,
                sleeveless ? skinMat : shirtMat,
-               0, -0.16, 0, shoulder, 1.06);
+               0, -0.16, 0, shoulder, 1.075);
           if (!longSleeve && !sleeveless)
-            rbox(0.235, 0.09, 0.255, 0.035, accentMat,
+            rbox(0.205, 0.09, 0.225, 0.035, accentMat,
                  0, -0.3, 0, shoulder, 0, false);
           var elbow = new THREE.Group();
           elbow.position.y = -0.34;
           shoulder.add(elbow);
-          rbox(0.19, 0.32, 0.21, 0.07,
+          rbox(0.165, 0.32, 0.185, 0.07,
                longSleeve ? shirtMat : skinMat,
-               0, -0.14, 0, elbow, 1.07);
+               0, -0.14, 0, elbow, 1.085);
           if (longSleeve)
-            rbox(0.205, 0.08, 0.225, 0.03,
+            rbox(0.18, 0.08, 0.2, 0.03,
                  outfit === "terno" || outfit === "uniforme"
                    ? whiteMat : accentMat,
                  0, -0.27, 0, elbow, 0, false);
           if (outfit === "esporte" || outfit === "espacial")
-            rbox(0.205, 0.08, 0.225, 0.03, accentMat,
+            rbox(0.18, 0.08, 0.2, 0.03, accentMat,
                  0, -0.24, 0, elbow, 0, false);
           /* mão blocada com polegar, igual à da foto */
-          rbox(0.17, 0.19, 0.17, 0.06, skinMat, 0, -0.38, 0.01,
-               elbow, 1.07);
+          rbox(0.16, 0.19, 0.16, 0.06, skinMat, 0, -0.38, 0.01,
+               elbow, 1.085);
           ball(0.045, skinMat, -side * 0.09, -0.36, 0.05, elbow,
                0.8, 1.1, 0.8);
           return { shoulder:shoulder, elbow:elbow };
@@ -18066,9 +18103,9 @@
           var hip = new THREE.Group();
           hip.position.set(side * 0.165, 0.84, 0);
           body.add(hip);
-          rbox(0.25, 0.42, 0.27, 0.08,
+          rbox(0.23, 0.42, 0.25, 0.08,
                dressLike || shorts ? skinMat : pantsMat,
-               0, -0.2, 0, hip, 1.06);
+               0, -0.2, 0, hip, 1.075);
           if (shorts)
             rbox(0.27, 0.24, 0.29, 0.08, pantsMat, 0, -0.11, 0, hip, 1.05);
           if (dressLike && outfit === "vestido")
@@ -18076,11 +18113,11 @@
           var knee = new THREE.Group();
           knee.position.y = -0.4;
           hip.add(knee);
-          rbox(0.22, 0.37, 0.24, 0.07,
+          rbox(0.2, 0.37, 0.22, 0.07,
                dressLike || shorts ? skinMat : pantsMat,
-               0, -0.175, 0, knee, 1.06);
+               0, -0.175, 0, knee, 1.075);
           if (!dressShoe && outfit !== "vestido")
-            rbox(0.235, 0.09, 0.255, 0.035, whiteMat,
+            rbox(0.215, 0.09, 0.235, 0.035, whiteMat,
                  0, -0.325, 0, knee, 0, false);
           var shoe = new THREE.Group();
           shoe.position.set(0, -0.365, 0);
@@ -18552,15 +18589,31 @@
         nameSp.position.y = 2.62;
         group.add(nameSp);
         scene.add(group);
-        /* corda do gancho do bot (escondida até ele fugir por ela) */
+        /* V6.1: corda do gancho do bot azul-caneta igual a sua,
+           com ganchinho na ponta — a linha vermelha sem ponta
+           parecia bug saindo da mao dele. Escondida ate fugir. */
         var ropeGeo = new THREE.BufferGeometry();
         ropeGeo.setAttribute("position",
           new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 3));
         var rope = new THREE.Line(ropeGeo,
-          new THREE.LineBasicMaterial({ color:0xd63a2f }));
+          new THREE.LineBasicMaterial({ color:0x173a7d }));
         rope.visible = false;
         rope.frustumCulled = false;
         scene.add(rope);
+        var ropeHook = new THREE.Group();
+        var hookClaw = new THREE.Mesh(
+          new THREE.ConeGeometry(0.15, 0.42, 10),
+          new THREE.MeshBasicMaterial({ color:0xd63a2f }));
+        hookClaw.rotation.x = Math.PI;
+        ropeHook.add(hookClaw);
+        var hookRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.13, 0.04, 8, 16),
+          new THREE.MeshBasicMaterial({ color:0xf2b83b }));
+        hookRing.position.y = -0.27;
+        ropeHook.add(hookRing);
+        ropeHook.visible = false;
+        ropeHook.frustumCulled = false;
+        scene.add(ropeHook);
         /* bots usam armas variadas (sorteadas); rival de outra aba
            avisa a arma pelo estado da sala */
         var botWeapon = entry.bossInfo ? "pistol"
@@ -18578,6 +18631,7 @@
           plateW:plateW, plateH:plateH,
           plateFactor:1, plateLocalFactor:1,
           displayHp:entry.bossInfo ? entry.bossInfo.hp : 100, rope:rope,
+          ropeHook:ropeHook,
           nameSp:nameSp, crouch:false, crouchAmt:0, grappleRemote:false,
           barBaseY:2.22, nameBaseY:nameSp.position.y,
           ropeAnchor:new THREE.Vector3(),
@@ -18627,6 +18681,13 @@
         if (r.rope){
           scene.remove(r.rope);
           r.rope.geometry.dispose(); r.rope.material.dispose();
+        }
+        if (r.ropeHook){
+          scene.remove(r.ropeHook);
+          r.ropeHook.traverse(function(o){
+            if (o.geometry) o.geometry.dispose();
+            if (o.material) o.material.dispose();
+          });
         }
         scene.remove(r.group);
         r.group.traverse(function(o){
@@ -20890,7 +20951,9 @@
           r.grappleUntil = G.elapsed + T * 1000 + 300;
           r.grappleReadyAt = G.elapsed + 8000;
           r.escapeCount = 0;
-          r.ropeAnchor.set(land[0], 3.4, land[1]);
+          /* V6.1: gancho prende alto na frente — a corda sobe
+             da mao ate ele, igual ao seu gancho */
+          r.ropeAnchor.set(land[0], 4.6, land[1]);
           r.rope.visible = true;
           spawnBurst(r.ropeAnchor.clone(), 0xffd93b);
           SFX.grapplePull();
@@ -21545,7 +21608,7 @@
         r.botAmmo--;
         r.nextShot = G.elapsed + G.diff.botShotMs * bw.botInterval *
           rand(0.8, 1.3) / waveMul;
-        var from = new THREE.Vector3(r.x, r.feetY + 1.28, r.z);
+        var from = rivalMuzzleWorld(r, bw.id);   /* V6.1: boca da arma */
         var chance = G.diff.botAim * (dist > 14 ? 0.72 : 1);
         /* Ondas: mira ruim no começo, certeira só nas avançadas */
         if (G.mode === "ondas" && !G.versus)
@@ -21564,9 +21627,9 @@
         SFX.shoot(bw.id);
         if (G.versus && ROOM.code)
           channelSend({ t:"shot", weapon:bw.id,
-                        x:roundTo(r.x, 2),
-                        y:roundTo(r.feetY + 1.28, 2),
-                        z:roundTo(r.z, 2),
+                        x:roundTo(from.x, 2),
+                        y:roundTo(from.y, 2),
+                        z:roundTo(from.z, 2),
                         tx:roundTo(target.x, 2),
                         ty:roundTo(target.y, 2),
                         tz:roundTo(target.z, 2) });
@@ -22160,9 +22223,15 @@
             var swinger = rivalById(data.from);
             if (swinger) swinger.swingUntil = G.elapsed + 300;
           } else {
-            spawnTracerFrom(new THREE.Vector3(data.x, data.y, data.z),
-                            new THREE.Vector3(data.tx, data.ty, data.tz),
-                            w.tracer, w.tracerW, bulletOpts(w, false));
+            /* V6.1: origem recalculada na boca da arma do rival
+               aqui na tela (cliente antigo mandava do peito) */
+            var shooter = rivalById(data.from);
+            spawnTracerFrom(
+              shooter && !shooter.dead
+                ? rivalMuzzleWorld(shooter, w.id)
+                : new THREE.Vector3(data.x, data.y, data.z),
+              new THREE.Vector3(data.tx, data.ty, data.tz),
+              w.tracer, w.tracerW, bulletOpts(w, false));
           }
           var dShot = Math.hypot(data.x - player.x, data.z - player.z);
           if (dShot < 26) SFX.shoot(w.id);
@@ -22457,6 +22526,16 @@
           var instSpeed = dt > 0 ? Math.hypot(mdx, mdz) / dt : 0;
           r.speedCur += (instSpeed - r.speedCur) * Math.min(1, dt * 10);
           var ground = groundHeightFor(r.x, r.z, r.feetY);
+          /* V6.1: corda de bot nunca fica pendurada — passou do
+             tempo do gancho e nao e corda remota, some */
+          if (r.bot && r.rope && r.rope.visible && !r.grappleRemote &&
+              G.elapsed > (r.grappleUntil || 0))
+            r.rope.visible = false;
+          if (r.ropeHook){
+            r.ropeHook.visible = !!(r.rope && r.rope.visible && !r.dead);
+            if (r.ropeHook.visible)
+              r.ropeHook.position.copy(r.ropeAnchor);
+          }
           var grappling = !!((r.bot && r.grappleUntil && G.elapsed < r.grappleUntil) ||
                              r.grappleRemote);
           var airborne = r.bot && rivalAuthority()
