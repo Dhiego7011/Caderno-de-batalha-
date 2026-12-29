@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V5.8";
+      window.CADERNO_VERSION = "V5.9";
     </script>
     <style>
       :root{
@@ -5258,13 +5258,15 @@
         pistol:  { id:"pistol", name:"Pistola", full:"Pistola rabiscada", key:"1", auto:true,
                    mag:12, reload:1200, interval:210, switchMs:300, pellets:1,
                    hip:0.0012, move:0.0032, air:0.009, crouch:0, aimSpread:0,
-                   zoomFov:0, recoil:1, shake:0.35, tracer:0xffd93b, tracerW:0.014,
+                   zoomFov:0, recoil:1, shake:0.35, tracer:0xd98e00, tracerW:0.015,
+                   bulletSpeed:68, bulletLen:0.6,
                    fallStart:99, fallEnd:100, fallMin:1,
                    botInterval:1, botRange:[5.5, 10.5], headChance:0.12 },
         sniper:  { id:"sniper", name:"Sniper", full:"Sniper de precisão", key:"2", auto:false,
                    mag:5, reload:1900, interval:1450, switchMs:520, pellets:1,
                    hip:0.055, move:0.07, air:0.08, crouch:0.03, aimSpread:0,
-                   zoomFov:25, recoil:2.2, shake:0.75, tracer:0xff5040, tracerW:0.03,
+                   zoomFov:25, recoil:2.2, shake:0.75, tracer:0xd63a2f, tracerW:0.022,
+                   bulletSpeed:112, bulletLen:1.0,
                    fallStart:99, fallEnd:100, fallMin:1,
                    botInterval:2.6, botRange:[12, 18], headChance:0.24 },
         /* metralhadora: 20 tiros/s (interval 50ms) enquanto segura
@@ -5273,13 +5275,15 @@
         mg:      { id:"mg", name:"Metralhadora", full:"Metralhadora rabiscada", key:"3", auto:true,
                    mag:60, reload:2600, interval:50, switchMs:420, pellets:1,
                    hip:0.006, move:0.01, air:0.016, crouch:0.003, aimSpread:0.004,
-                   zoomFov:0, recoil:0.32, shake:0.045, tracer:0xff8c2e, tracerW:0.011,
+                   zoomFov:0, recoil:0.32, shake:0.045, tracer:0xe06a00, tracerW:0.015,
+                   bulletSpeed:74, bulletLen:0.55,
                    fallStart:14, fallEnd:28, fallMin:0.55, moveMul:0.88,
                    botInterval:0.09, botRange:[5.5, 10], headChance:0.08 },
         shotgun: { id:"shotgun", name:"Escopeta", full:"Escopeta espalhada", key:"4", auto:false,
                    mag:6, reload:2100, interval:950, switchMs:420, pellets:6,
                    hip:0.042, move:0.046, air:0.05, crouch:0.034, aimSpread:0.02,
-                   zoomFov:0, recoil:2.6, shake:1, tracer:0xffb020, tracerW:0.011,
+                   zoomFov:0, recoil:2.6, shake:1, tracer:0xd97c06, tracerW:0.015,
+                   bulletSpeed:56, bulletLen:0.45,
                    fallStart:6, fallEnd:15, fallMin:0.25,
                    botInterval:1.7, botRange:[3.5, 7], headChance:0.08 },
         /* V4.3 katana: 5ª arma, corpo a corpo — sem pente nem
@@ -5290,7 +5294,8 @@
                    melee:true, range:2.7,
                    mag:0, reload:0, interval:430, switchMs:260, pellets:1,
                    hip:0, move:0, air:0, crouch:0, aimSpread:0,
-                   zoomFov:0, recoil:0.4, shake:0.12, tracer:0x9fd0ff, tracerW:0.02,
+                   zoomFov:0, recoil:0.4, shake:0.12, tracer:0x3f7fd0, tracerW:0.018,
+                   bulletSpeed:80, bulletLen:0.65,
                    fallStart:99, fallEnd:100, fallMin:1, moveMul:1.08,
                    botInterval:0.62, botRange:[0, 1.85], headChance:0.08 }
       };
@@ -9725,7 +9730,8 @@
           /* feedback de falha: corda curta no vazio + aviso */
           var end = hit ? hit.point.clone()
                         : raycaster.ray.at(10, new THREE.Vector3());
-          spawnTracerFrom(grappleHandWorld(), end, 0x173a7d, 0.03);
+          spawnTracerFrom(grappleHandWorld(), end, 0x173a7d, 0.03,
+                          { instant:true });
           scorePop(!hit ? "sem ponto pro gancho!" :
                            "perto demais pro gancho!", true);
           SFX.grappleFail();
@@ -10704,8 +10710,8 @@
         }
       }
       var particles = [], tracers = [];
-      function spawnBurst(pos, colorHex){
-        var burstN = qualityTier === 2 ? 16 : qualityTier === 1 ? 10 : 6;
+      function spawnBurst(pos, colorHex, count){
+        var burstN = count || (qualityTier === 2 ? 16 : qualityTier === 1 ? 10 : 6);
         for (var i = 0; i < burstN && particles.length < particleCap(); i++){
           var sp = new THREE.Sprite(new THREE.SpriteMaterial({
             map:burstTex, color:colorHex, transparent:true, depthWrite:false }));
@@ -10718,29 +10724,106 @@
           particles.push({ sp:sp, vel:v, life:0, max:rand(0.4, 0.65) });
         }
       }
-      function spawnTracer(to, color, width){
-        if (tracers.length >= tracerCap()) return;
-        var from = new THREE.Vector3();
-        muzzle.getWorldPosition(from);
-        var dir = to.clone().sub(from);
-        var len = dir.length();
-        if (len < 0.1) return;
-        var tw = width || (color ? 0.03 : 0.014);
-        var geo = new THREE.CylinderGeometry(tw, tw, len, 6);
-        var mat = new THREE.MeshBasicMaterial({ color:color || 0xffd93b, transparent:true, opacity:0.9, depthWrite:false });
-        var mesh = new THREE.Mesh(geo, mat);
-        mesh.position.copy(from).addScaledVector(dir, 0.5);
-        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-        mesh.renderOrder = 15;
-        scene.add(mesh);
-        tracers.push({ mesh:mesh, life:0 });
+      /* V5.9 balas visiveis no trajeto, sem exagero: em vez da
+         linha instantanea de ponta a ponta (sumia em 80ms), cada
+         tiro e um segmentinho curto e fino de tinta que VIAJA da
+         boca da arma ate o ponto de impacto em velocidade legivel
+         (bulletSpeed/bulletLen por arma) e so entao mostra o
+         impacto. Dano continua hitscan (hitmarker na hora); a
+         bala e o visual do trajeto. Vale pra voce, bots, amigos
+         online (servidor e sala direta) e bala rebatida da
+         katana — todos passam por spawnTracer/spawnTracerFrom.
+         Pool de meshes com geometria unitaria compartilhada:
+         rajada de metralhadora nao aloca geometria/material por
+         tiro; lotou o teto da qualidade, recicla a bala mais
+         velha em vez de esconder o tiro novo. */
+      var bulletPool = [], bulletGeo = null;
+      function bulletMesh(){
+        var mesh = bulletPool.pop();
+        if (!mesh){
+          if (!bulletGeo)
+            bulletGeo = new THREE.CylinderGeometry(1, 1, 1, 6);
+          mesh = new THREE.Mesh(bulletGeo,
+            new THREE.MeshBasicMaterial({ color:0xd98e00,
+              transparent:true, opacity:0.95, depthWrite:false }));
+          mesh.renderOrder = 15;
+          mesh.frustumCulled = false;
+        }
+        return mesh;
+      }
+      function retireBullet(tr){
+        if (scene) scene.remove(tr.mesh);
+        if (bulletPool.length < 48) bulletPool.push(tr.mesh);
+      }
+      function bulletOpts(w, impact, burst, burstN){
+        return { speed:w.bulletSpeed, seg:w.bulletLen,
+                 impact:!!impact, burst:burst || 0, burstN:burstN || 0 };
+      }
+      function spawnImpactDot(pos, color){
         if (qualityTier === 0 || particles.length >= particleCap()) return;
         var dot = new THREE.Sprite(new THREE.SpriteMaterial({
-          map:burstTex, transparent:true, depthWrite:false }));
-        dot.position.copy(to);
-        dot.scale.set(0.5, 0.5, 1);
+          map:burstTex, color:color, transparent:true, depthWrite:false }));
+        dot.position.copy(pos);
+        dot.scale.set(0.34, 0.34, 1);
         scene.add(dot);
-        particles.push({ sp:dot, vel:new THREE.Vector3(), life:0, max:0.3, grow:1.6 });
+        particles.push({ sp:dot, vel:new THREE.Vector3(), life:0,
+                         max:0.22, grow:1.4 });
+      }
+      function spawnBullet(from, to, color, width, opts){
+        if (!scene || !from || !to) return;
+        opts = opts || {};
+        var dir = to.clone().sub(from);
+        var len = dir.length();
+        if (len < 0.15){
+          if (opts.impact) spawnImpactDot(to, color || 0xd98e00);
+          return;
+        }
+        dir.normalize();
+        while (tracers.length >= tracerCap())
+          retireBullet(tracers.shift());
+        var mesh = bulletMesh();
+        var radius = Math.max(0.014, Math.min(0.03, width || 0.015));
+        mesh.material.color.setHex(color || 0xd98e00);
+        mesh.material.opacity = 0.95;
+        mesh.quaternion.setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0), dir);
+        scene.add(mesh);
+        if (opts.instant){
+          /* linha cheia que so apaga: corda do gancho que falhou,
+             nao e bala */
+          mesh.scale.set(radius, len, radius);
+          mesh.position.copy(from).addScaledVector(dir, len / 2);
+          tracers.push({ mesh:mesh, instant:true, life:0, max:0.14 });
+          return;
+        }
+        var seg = Math.min(opts.seg || 0.55, len);
+        /* teto de 0,6s de voo: tiro pro ceu nao fica pendurado */
+        var speed = Math.max(opts.speed || 68, len / 0.6);
+        var tr = { mesh:mesh, from:from.clone(), to:to.clone(),
+                   dir:dir, len:len, seg:seg, speed:speed,
+                   radius:radius, head:seg, life:0,
+                   color:color || 0xd98e00,
+                   impact:!!opts.impact, burst:opts.burst || 0,
+                   burstN:opts.burstN || 0 };
+        tracers.push(tr);
+        placeBullet(tr);
+      }
+      function placeBullet(tr){
+        var tail = Math.max(0, tr.head - tr.seg);
+        var segNow = Math.max(0.02, tr.head - tail);
+        tr.mesh.scale.set(tr.radius, segNow, tr.radius);
+        tr.mesh.position.copy(tr.from)
+          .addScaledVector(tr.dir, tail + segNow / 2);
+        /* tiro no vazio some de leve no fim do voo; com impacto,
+           fica firme ate bater */
+        tr.mesh.material.opacity = tr.impact ? 0.95
+          : 0.95 * Math.min(1, (tr.len - tr.head) / (tr.len * 0.18 + 0.001));
+      }
+      function spawnTracer(to, color, width, opts){
+        if (!muzzle) return;
+        var from = new THREE.Vector3();
+        muzzle.getWorldPosition(from);
+        spawnBullet(from, to, color, width, opts);
       }
       /* metralhadora: cápsula dourada voando pro lado + clarão na boca */
       function spawnCasingAndFlash(){
@@ -10772,28 +10855,10 @@
           particles.push({ sp:flash, vel:new THREE.Vector3(), life:0, max:0.045, grow:2.2 });
         }
       }
-      /* rastro do tiro de um rival/bot (origem fora da câmera) */
-      function spawnTracerFrom(from, to, color, width){
-        if (tracers.length >= tracerCap()) return;
-        var dir = to.clone().sub(from);
-        var len = dir.length();
-        if (len < 0.1) return;
-        var tw2 = width || 0.016;
-        var mesh = new THREE.Mesh(
-          new THREE.CylinderGeometry(tw2, tw2, len, 6),
-          new THREE.MeshBasicMaterial({ color:color || 0xffd93b, transparent:true, opacity:0.9, depthWrite:false }));
-        mesh.position.copy(from).addScaledVector(dir, 0.5);
-        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-        mesh.renderOrder = 15;
-        scene.add(mesh);
-        tracers.push({ mesh:mesh, life:0 });
-        if (qualityTier === 0 || particles.length >= particleCap()) return;
-        var dot = new THREE.Sprite(new THREE.SpriteMaterial({
-          map:burstTex, transparent:true, depthWrite:false }));
-        dot.position.copy(to);
-        dot.scale.set(0.45, 0.45, 1);
-        scene.add(dot);
-        particles.push({ sp:dot, vel:new THREE.Vector3(), life:0, max:0.28, grow:1.6 });
+      /* tiro de rival/bot/amigo online: a bala sai da arma dele
+         e viaja ate o alvo, igual a sua */
+      function spawnTracerFrom(from, to, color, width, opts){
+        spawnBullet(from, to, color, width, opts);
       }
       function updateEffects(dt){
         var i;
@@ -10830,13 +10895,31 @@
         for (i = tracers.length - 1; i >= 0; i--){
           var tr = tracers[i];
           tr.life += dt;
-          tr.mesh.material.opacity = Math.max(0, 0.9 - tr.life * 13);
-          if (tr.life > 0.08){
-            scene.remove(tr.mesh);
-            tr.mesh.geometry.dispose(); tr.mesh.material.dispose();
+          if (tr.instant){
+            tr.mesh.material.opacity =
+              Math.max(0, 0.95 * (1 - tr.life / tr.max));
+            if (tr.life >= tr.max){
+              retireBullet(tr);
+              tracers[i] = tracers[tracers.length - 1];
+              tracers.pop();
+            }
+            continue;
+          }
+          tr.head += tr.speed * dt;
+          if (tr.head >= tr.len){
+            /* chegou: impacto discreto no ponto certo, na hora
+               certa (parede respinga tinta; rival, pontinho) */
+            if (tr.impact){
+              spawnImpactDot(tr.to, tr.color);
+              if (tr.burst)
+                spawnBurst(tr.to, tr.burst, tr.burstN || undefined);
+            }
+            retireBullet(tr);
             tracers[i] = tracers[tracers.length - 1];
             tracers.pop();
+            continue;
           }
+          placeBullet(tr);
         }
       }
 
@@ -11034,13 +11117,16 @@
           raycaster.far = 90;
           var hits = raycaster.intersectObjects(shootables, false);
           if (!hits.length){
-            spawnTracer(raycaster.ray.at(55, new THREE.Vector3()), w.tracer, w.tracerW);
+            spawnTracer(raycaster.ray.at(55, new THREE.Vector3()),
+                        w.tracer, w.tracerW, bulletOpts(w, false));
             continue;
           }
           var hit = hits[0];
           var dist = hit.distance;
           if (hit.object.userData.rival){
             anyHit = true;
+            spawnTracer(hit.point, w.tracer, w.tracerW,
+                        bulletOpts(w, true));
             var r = hit.object.userData.rival;
             var rz = hit.object.userData.zone || "torso";
             var rk = G.rivals.indexOf(r);
@@ -11055,8 +11141,9 @@
               rivalHits[rk].zone = "limb";
             rivalHits[rk].point = hit.point;
           } else {
-            spawnTracer(hit.point, w.tracer, w.tracerW);
-            spawnBurst(hit.point, 0xffd93b);
+            spawnTracer(hit.point, w.tracer, w.tracerW,
+                        bulletOpts(w, true, w.tracer,
+                          w.id === "mg" ? 3 : w.pellets > 1 ? 4 : 0));
           }
         }
         if (isTouch) (G.rivals || []).forEach(function(r){
@@ -11767,6 +11854,7 @@
         grapple.phase = null; grapple.point = null; grapple.dest = null;
         grapple.rope = null; grapple.hook = null;
         colliders = []; solids = []; clouds = []; particles = []; tracers = [];
+        bulletPool = [];
         sunLight = null;
         spawnMarkMats = [];
       }
@@ -15493,7 +15581,7 @@
             r.x + dirX * Math.cos(pitch) * 30,
             r.feetY + 1.28 + Math.sin(pitch) * 30,
             r.z + dirZ * Math.cos(pitch) * 30),
-          w.tracer, w.tracerW);
+          w.tracer, w.tracerW, bulletOpts(w, false));
         var now = performance.now();
         if (Math.hypot(r.x - player.x, r.z - player.z) < 26 &&
             now - (r.lastShotSfxAt || 0) > 90){
@@ -19745,7 +19833,9 @@
                                  atkY + rand(-0.4, 0.9),
                                  atkZ + dx / d * off);
         }
-        spawnTracerFrom(from, to, 0x9fd0ff, 0.02);
+        spawnTracerFrom(from, to, WEAPONS.katana.tracer,
+                        WEAPONS.katana.tracerW,
+                        bulletOpts(WEAPONS.katana, hit));
         SFX.reflect();
         if (defId === ROOM.myId){
           katanaSwingAt = G.elapsed;   // flick visual da defesa
@@ -19958,7 +20048,6 @@
       function hitRival(r, point, dmg, zone, pellets, srvZone){
         if (r.dead) return;
         var w = currentWeapon();
-        if (!w.melee) spawnTracer(point, w.tracer, w.tracerW);
         spawnBurst(point, zone === "head" ? 0xd63a2f : 0xffd93b);
         /* no servidor não há proteção de ressurgimento */
         var protNow = (G.versus && ROOM.viaServer) ? false
@@ -21334,11 +21423,13 @@
               target.y + aimY + (bw.pellets > 1 ? rand(-0.25, 0.25)
                                  : humanTarget ? rand(-0.15, 0.15) : 0),
               target.z + rand(-jit, jit));
-            spawnTracerFrom(from, hitPoint, bw.tracer, bw.tracerW);
+            spawnTracerFrom(from, hitPoint, bw.tracer, bw.tracerW,
+                            bulletOpts(bw, true));
           } else {
             spawnTracerFrom(from, new THREE.Vector3(
               target.x + rand(-2.2, 2.2), target.y + rand(-0.9, 1.1),
-              target.z + rand(-2.2, 2.2)), bw.tracer, bw.tracerW);
+              target.z + rand(-2.2, 2.2)), bw.tracer, bw.tracerW,
+              bulletOpts(bw, false));
           }
         }
         if (totalDmg > 0){
@@ -21881,7 +21972,7 @@
           } else {
             spawnTracerFrom(new THREE.Vector3(data.x, data.y, data.z),
                             new THREE.Vector3(data.tx, data.ty, data.tz),
-                            w.tracer, w.tracerW);
+                            w.tracer, w.tracerW, bulletOpts(w, false));
           }
           var dShot = Math.hypot(data.x - player.x, data.z - player.z);
           if (dShot < 26) SFX.shoot(w.id);
