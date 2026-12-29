@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V5.4";
+      window.CADERNO_VERSION = "V5.5";
     </script>
     <style>
       :root{
@@ -4162,15 +4162,15 @@
           '<path d="M16 222 h368" stroke-width="2.4"/>',
           "Desenho da planta da farmácia, com geladeiras, mesas, armários e dois pilares"),
         relogio: svgWrap(
-          '<path d="M186 214 L190 92 h20 L214 214" fill="#fff"/>' +
-          '<path d="M178 92 L200 44 L222 92" fill="' + RED + '"/>' +
-          '<circle cx="200" cy="38" r="7" fill="' + YEL + '"/>' +
-          '<path d="M188 128 h24 M187 164 h26" stroke="' + RED + '" stroke-width="3"/>' +
-          '<circle cx="200" cy="112" r="21" fill="#fff"/>' +
-          '<circle cx="200" cy="112" r="21" fill="none" stroke="' + RED + '" stroke-width="4"/>' +
-          '<path d="M200 96 v5 M200 123 v5 M184 112 h5 M211 112 h5" stroke-width="3"/>' +
-          '<path d="M200 112 L191 102 M200 112 L213 106" stroke-width="4"/>' +
-          '<circle cx="200" cy="112" r="3.4" fill="' + YEL + '" stroke="none"/>' +
+          '<path d="M186 214 L190 68 h20 L214 214" fill="#fff"/>' +
+          '<path d="M178 68 L200 22 L222 68" fill="' + RED + '"/>' +
+          '<circle cx="200" cy="16" r="7" fill="' + YEL + '"/>' +
+          '<path d="M188 122 h24 M187 164 h26" stroke="' + RED + '" stroke-width="3"/>' +
+          '<circle cx="200" cy="90" r="21" fill="#fff"/>' +
+          '<circle cx="200" cy="90" r="21" fill="none" stroke="' + RED + '" stroke-width="4"/>' +
+          '<path d="M200 74 v5 M200 101 v5 M184 90 h5 M211 90 h5" stroke-width="3"/>' +
+          '<path d="M200 90 L191 80 M200 90 L213 84" stroke-width="4"/>' +
+          '<circle cx="200" cy="90" r="3.4" fill="' + YEL + '" stroke="none"/>' +
           '<path d="M194 214 v-22 h12 v22" fill="#fff"/>' +
           '<path d="M118 214 h164 M132 214 l14-18 h108 l14 18" stroke-width="3"/>' +
           '<path d="M146 196 h108" stroke="' + RED + '" stroke-width="3"/>' +
@@ -5221,6 +5221,12 @@
       var MAP_HALF = 30;           // paredes em ±30
       var MAP_BLUEPRINT_HALF = 22; // planta em que os layouts nascem
       var MAP_SCALE = MAP_HALF / MAP_BLUEPRINT_HALF;
+      /* V5.5 step-up: degrau de até 0,78 sobe andando, sem
+         pular — escadas/rampas do Relógio (0,55), bancos
+         (0,55-0,6), cadeiras (0,58) e arquibancada da Quadra
+         (0,65 + 0,62). Mesa (0,92) e cobertura (1,15) seguem
+         pedindo pulo. Vale igual pra jogador e bots. */
+      var STEP_UP = 0.78;
       var EYE = 1.7;               // altura dos olhos em pé
       var EYE_CROUCH = 1.22;       // olhos agachado (cabeça da pose articulada)
       var MAG_SIZE = 12;           // tracinhos do HUD (proporção do pente)
@@ -7370,7 +7376,7 @@
             addSphere(pt[0], 3.5, pt[1], 0.26, yellowMat, { cast:false });
           });
 
-          /* escadas norte/sul (degraus de 0,55: sobe andando) */
+          /* escadas norte/sul (degraus de 0,55: sobe andando, V5.5 step-up) */
           [1, -1].forEach(function(dir){
             addBox(0, dir * 6.95, 3.2, 0.9, 1.65, accentMat);
             addBox(0, dir * 7.85, 3.2, 0.9, 1.1, accentMat);
@@ -7392,15 +7398,20 @@
             addBox(dir * 10.4, 0, 1.1, 3.2, 0.55, whiteMat);
           });
 
-          /* a torre-lapis: corpo branco, faixas vermelhas,
-             janelinhas, porta no terraco e cone de ponta */
-          addBox(0, 0, 5.4, 5.4, 10.6, whiteMat);
+          /* V5.5 a torre-lapis bem mais alta: corpo de 15,8
+             (era 10,6), mostrador grande no topo, faixas e
+             duas fileiras de janelinhas, porta no terraco e
+             cone de ponta — total ~20,8, domina a praca */
+          addBox(0, 0, 5.4, 5.4, 15.8, whiteMat);
           addBox(0, 0, 5.9, 5.9, 0.5, redMat, { baseY:4.6, collide:false });
           addBox(0, 0, 5.9, 5.9, 0.5, yellowMat, { baseY:6.1, collide:false });
-          addBox(0, 0, 6.1, 6.1, 0.55, redMat, { baseY:10.6, collide:false });
+          addBox(0, 0, 5.9, 5.9, 0.5, redMat, { baseY:11.0, collide:false });
+          addBox(0, 0, 6.1, 6.1, 0.55, redMat, { baseY:15.8, collide:false });
           wallPlane(doorTexture("TORRE", "#d63a2f"), 2.1, 3.3, 0, 3.85, 2.76, 0);
           [[0, 5.6, 2.76, 0], [0, 5.6, -2.76, Math.PI],
-           [2.76, 5.6, 0, Math.PI / 2], [-2.76, 5.6, 0, -Math.PI / 2]]
+           [2.76, 5.6, 0, Math.PI / 2], [-2.76, 5.6, 0, -Math.PI / 2],
+           [0, 9.3, 2.76, 0], [0, 9.3, -2.76, Math.PI],
+           [2.76, 9.3, 0, Math.PI / 2], [-2.76, 9.3, 0, -Math.PI / 2]]
             .forEach(function(wd){
               var win2 = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.5),
                 lambert({ color:0xe3eef8, emissive:0xd6e6f5, emissiveIntensity:0.3 }));
@@ -7410,34 +7421,34 @@
               solids.push(win2);
             });
           var cone = new THREE.Mesh(new THREE.ConeGeometry(4.5, 3.4, 4), roofMat);
-          cone.position.set(0, 12.85, 0);
+          cone.position.set(0, 18.05, 0);
           cone.rotation.y = Math.PI / 4;
           cone.castShadow = true;
           addEdges(cone, 0.55);
           scene.add(cone);
           solids.push(cone);
-          addCylinder(0, 0, 0.12, 1.3, inkMat, { baseY:14.4, collide:false });
-          addSphere(0, 15.25, 0, 0.42, yellowMat, {});
+          addCylinder(0, 0, 0.12, 1.3, inkMat, { baseY:19.5, collide:false });
+          addSphere(0, 20.45, 0, 0.42, yellowMat, {});
 
           /* mostradores nos 4 lados: aro vermelho, tracinhos
              e ponteiros-regua (hora amarela, minuto azul,
              segundeiro vermelho fino) — estilo novo */
           function bigClock(x, z, rotY){
             var g = new THREE.Group();
-            g.position.set(x, 8.55, z);
+            g.position.set(x, 13.6, z);
             g.rotation.y = rotY;
             scene.add(g);
-            var face = new THREE.Mesh(new THREE.CircleGeometry(1.9, 28),
+            var face = new THREE.Mesh(new THREE.CircleGeometry(2.05, 28),
               lambert({ color:0xfffdf1 }));
             g.add(face);
             solids.push(face);
-            var rim2 = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.17, 8, 32), redMat);
+            var rim2 = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.18, 8, 32), redMat);
             g.add(rim2);
             for (var tk = 0; tk < 12; tk++){
               var ta = tk / 12 * Math.PI * 2;
               var tick = new THREE.Mesh(
                 new THREE.BoxGeometry(0.11, tk % 3 === 0 ? 0.42 : 0.26, 0.05), inkMat);
-              tick.position.set(Math.sin(ta) * 1.58, Math.cos(ta) * 1.58, 0.05);
+              tick.position.set(Math.sin(ta) * 1.72, Math.cos(ta) * 1.72, 0.05);
               tick.rotation.z = -ta;
               g.add(tick);
             }
@@ -7448,9 +7459,9 @@
               hd.rotation.z = -ang;
               g.add(hd);
             }
-            hand(1.05, 0.24, yellowMat, 2.35);   /* hora ~4h30 */
-            hand(1.5, 0.17, inkMat, 3.55);       /* minuto */
-            hand(1.62, 0.06, redMat, 5.6);       /* segundeiro */
+            hand(1.15, 0.26, yellowMat, 2.35);   /* hora ~4h30 */
+            hand(1.62, 0.18, inkMat, 3.55);      /* minuto */
+            hand(1.76, 0.06, redMat, 5.6);       /* segundeiro */
             var hub = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), redMat);
             hub.position.z = 0.12;
             g.add(hub);
@@ -9639,7 +9650,12 @@
       function collidesAt(x, z){
         for (var i = 0; i < colliders.length; i++){
           var c = colliders[i];
-          if (player.feetY >= c.top - 0.3) continue;   // já está em cima / pulou por cima
+          /* V5.5: no chão, degrau de até STEP_UP não barra —
+             sobe andando (antes barrava em top-0,3 e a escada
+             de 0,55 era parede). No ar, só passa quem já está
+             quase em cima, pra não atravessar cobertura pulando. */
+          if (player.feetY >= c.top - 0.3) continue;
+          if (player.onGround && c.top <= player.feetY + STEP_UP) continue;
           var nx = clamp(x, c.minX, c.maxX), nz = clamp(z, c.minZ, c.maxZ);
           var dx = x - nx, dz = z - nz;
           if (dx * dx + dz * dz < PLAYER_R * PLAYER_R) return true;
@@ -9647,14 +9663,7 @@
         return false;
       }
       function groundHeightAt(x, z){
-        var g = 0;
-        for (var i = 0; i < colliders.length; i++){
-          var c = colliders[i];
-          if (x >= c.minX - 0.12 && x <= c.maxX + 0.12 &&
-              z >= c.minZ - 0.12 && z <= c.maxZ + 0.12 &&
-              c.top <= player.feetY + 0.65 && c.top > g) g = c.top;
-        }
-        return g;
+        return groundHeightFor(x, z, player.feetY, player.onGround);
       }
       function updatePlayer(dt){
         var fwd = 0, strafe = 0;
@@ -9824,7 +9833,12 @@
             player.onGround = false;
           }
         } else {
-          player.feetY = ground; player.vy = 0; player.onGround = true;
+          /* V5.5: subindo degrau/rampa, o pé desliza até o topo
+             em ~0,15s em vez de teleportar 0,55 de uma vez */
+          if (ground > player.feetY)
+            player.feetY += (ground - player.feetY) * Math.min(1, dt * 16);
+          else player.feetY = ground;
+          player.vy = 0; player.onGround = true;
           player.jumpsUsed = 0;
         }
 
@@ -9931,13 +9945,18 @@
            penetração é sempre aceito (moveActor) — dá pra sair;
          - preso por ~0,8s dispara manobra de escape (recuar pro lado
            livre + pulo) em quem chama. */
-      function groundHeightFor(x, z, feetY){
+      function groundHeightFor(x, z, feetY, stepping){
+        /* no chão subindo: aceita o próximo degrau mesmo com o
+           pé ainda deslizando pro topo do anterior (margem
+           acima do STEP_UP); no ar, teto baixo pra pousar sem
+           ser puxado pra cima de bloco vizinho mais alto */
+        var cap = feetY + (stepping ? STEP_UP + 0.35 : 0.65);
         var g = 0;
         for (var i = 0; i < colliders.length; i++){
           var c = colliders[i];
           if (x >= c.minX - 0.12 && x <= c.maxX + 0.12 &&
               z >= c.minZ - 0.12 && z <= c.maxZ + 0.12 &&
-              c.top <= feetY + 0.65 && c.top > g) g = c.top;
+              c.top <= cap && c.top > g) g = c.top;
         }
         return g;
       }
@@ -9949,9 +9968,10 @@
         }
         return t;
       }
-      /* bloqueia só o que é mais alto que um degrau acima dos pés:
-         banquinho (0,55) sobe andando; bloco de 1,1 precisa pular;
-         já em cima do bloco, ele não bloqueia mais. */
+      /* bloqueia só o que é mais alto que um degrau (STEP_UP)
+         acima dos pés: escada, rampa, banco e arquibancada
+         sobem andando; bloco de 1,1 precisa pular; já em cima
+         do bloco, ele não bloqueia mais. */
       function blockedAt(x, z, r, feetY){
         return penetrationAt(x, z, r, feetY) > 0.001;
       }
@@ -9959,7 +9979,7 @@
         var worst = 0;
         for (var i = 0; i < colliders.length; i++){
           var c = colliders[i];
-          if (c.top <= (feetY || 0) + 0.55) continue;
+          if (c.top <= (feetY || 0) + STEP_UP) continue;
           if (x < c.minX - r || x > c.maxX + r ||
               z < c.minZ - r || z > c.maxZ + r) continue;
           var nx = clamp(x, c.minX, c.maxX), nz = clamp(z, c.minZ, c.maxZ);
@@ -20321,7 +20341,7 @@
         return !_losHits.length || _losHits[0].distance >= dist - 0.7;
       }
       function botPhysics(r, dt){
-        var ground = groundHeightFor(r.x, r.z, r.feetY);
+        var ground = groundHeightFor(r.x, r.z, r.feetY, r.onGround);
         if (!r.onGround || r.feetY > ground + 0.001){
           r.vy -= 15.5 * dt;
           r.feetY += r.vy * dt;
@@ -20332,7 +20352,11 @@
             r.onGround = false;
           }
         } else {
-          r.feetY = ground; r.vy = 0; r.onGround = true; r.airJumps = 0;
+          /* mesmo deslize do jogador ao subir escada/rampa */
+          if (ground > r.feetY)
+            r.feetY += (ground - r.feetY) * Math.min(1, dt * 16);
+          else r.feetY = ground;
+          r.vy = 0; r.onGround = true; r.airJumps = 0;
         }
         r.tx = r.x; r.tz = r.z; r.tFeetY = r.feetY;
       }
@@ -20855,7 +20879,7 @@
         if (!escaping && r.onGround && radial > 0 && wantLen > 0.01){
           var jx = r.x + wantX / wantLen * 1.0, jz = r.z + wantZ / wantLen * 1.0;
           var jTop = topAt(jx, jz);
-          if (jTop > r.feetY + 0.55 && jTop <= r.feetY + 1.3 &&
+          if (jTop > r.feetY + STEP_UP && jTop <= r.feetY + 1.3 &&
               penetrationAt(jx, jz, 0.5, r.feetY) > 0){
             jumpOver = true;
             dirX = wantX / wantLen; dirZ = wantZ / wantLen;
