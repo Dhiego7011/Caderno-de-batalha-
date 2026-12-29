@@ -173,14 +173,16 @@ Regras:
 **Rebater bala:** alvo com katana equipada **olhando pro atirador** (cone frontal de ~40° pra cada lado) nega o dano de bala (pistola/sniper/metralhadora/escopeta) e devolve o tiro com **precisão reduzida**: chance de acertar quem atirou de 75% (colado e alinhado) caindo com distância/desalinhamento até piso de 25%, zona sorteada de novo (cabeça 8% / tronco 52% / membros 40%, dano pela tabela da arma original), no máximo uma devolução a cada 300ms por defensor (a negação vale sempre). De costas/lado, sem katana, contra katana ou granada: dano normal. Servidor manda `shot` com `reflected:true`, depois `reflect` e, se a devolução acertar, `hit` com `reflected:true` no atirador (eliminação conta pra quem rebateu). Vale também contra tiro de bot.
 
 ## Escolha de mapa (multiplayer)
-- 8 mapas, ids: `patio`, `sala`, `cantina`, `biblioteca`, `quadra`,
-  `corredor`, `telhado`, `farmacia` (Pátio da Escola, Sala de Aula,
-  Cantina, Biblioteca, Quadra Coberta, Corredor da Escola, Telhado,
-  Farmácia — planta do almoxarifado; alias `almoxarifado`).
+- 9 mapas, ids: `patio`, `sala`, `cantina`, `biblioteca`, `quadra`,
+  `corredor`, `telhado`, `farmacia`, `relogio` (Pátio da Escola, Sala
+  de Aula, Cantina, Biblioteca, Quadra Coberta, Corredor da Escola,
+  Telhado, Farmácia — planta do almoxarifado, alias `almoxarifado`;
+  Relógio — mapa grande da torre, alias `torre do relogio`).
+  Limite de posição do servidor: -45..45 (mapas maiores).
 - Host escolhe em `create`/`start` ou no lobby com
   `{type:"setMap", map:"cantina"}` (aliases `setMapa`/`map`/`mapa`/
   `arena`/`chooseMap`/`escolherMapa`; `config` também aceita mapa).
-  Valor: id, nome (com ou sem acento/caixa) ou índice 0–7, nos campos
+  Valor: id, nome (com ou sem acento/caixa) ou índice 0–8, nos campos
   `map`/`mapa`/`mapId`/`arena`/`arenaId`/`mapIdx`/`mapIndex`.
   Inválido não troca (setMap responde erro); convidado não troca;
   durante a partida não troca.
@@ -188,7 +190,7 @@ Regras:
   `welcome`, `room`, `started` e `snapshot`; `matchEnd` traz
   `nextMap`/`nextMapId`.
 - Mapa escolhido pelo host: a revanche automática mantém o mesmo mapa.
-  Sem escolha (padrão Pátio): revanche segue o rodízio dos 8 mapas.
+  Sem escolha (padrão Pátio): revanche segue o rodízio dos 9 mapas.
 
 ## Reconexão (amigo cai no meio da partida)
 - Todo `welcome` traz **`reconnectToken`** (alias `resumeToken`) privado
