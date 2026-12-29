@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V5.1";
+      window.CADERNO_VERSION = "V5.2";
     </script>
     <style>
       :root{
@@ -5007,36 +5007,40 @@
       var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       /* ----- temas visuais de cada arena ----- */
-      /* V5.1 papel em branco: todos os mapas na mesma folha
-         pautada branca, tinta azul. Cor só no básico — um
-         acento suave por mapa (placa/porta/perigo/spawn
-         seguem coloridos nos objetos). Personagem e arma
-         destacam porque o cenário quase não tem cor. */
+      /* V5.2 branco de verdade: a V5.1 pintou as texturas
+         de branco, mas o mapa saía CINZA — o three moderno
+         divide a luz difusa por pi (BRDF_Lambert) e o ACES
+         achatava o resto, então parede branca longe do sol
+         caía pra ~60% de cinza. Agora: sem tone mapping,
+         ambiente forte de papel (ver buildMap), céu/fog/
+         chão/parede branco puro, pauta azul clarinha e cor
+         só no básico. Sombra fica leve, contorno azul
+         segura o desenho. */
       var THEMES = {
-        patio:      { sky:0xf4f8fd, fog:0xf4f8fd, ground:"#fffef9", wall:"#fffef9", accent:0x9db8a4,
-                      hemiSky:0xffffff, hemiGround:0xf2f0e6, hemi:1.0, sun:0xffffff, sunI:1.55, sunPos:[18,30,10],
-                      skyline:"#eef2f8", cloud:"#ffffff" },
-        quadra:     { sky:0xfbf7ee, fog:0xfbf7ee, ground:"#fffef9", wall:"#fffef9", accent:0xd9a066,
-                      hemiSky:0xffffff, hemiGround:0xf2f0e6, hemi:1.0, sun:0xffffff, sunI:1.5, sunPos:[-14,30,16],
-                      skyline:"#f2eee4", cloud:"#ffffff" },
-        biblioteca: { sky:0xfaf6ec, fog:0xfaf6ec, ground:"#fffef9", wall:"#fffef9", accent:0xc4a189,
-                      hemiSky:0xffffff, hemiGround:0xf2f0e6, hemi:0.98, sun:0xffffff, sunI:1.45, sunPos:[10,28,-18],
-                      skyline:"#f2eee4", cloud:"#ffffff" },
-        sala:       { sky:0xf7f8f2, fog:0xf7f8f2, ground:"#fffef9", wall:"#fffef9", accent:0x9db8a4,
-                      hemiSky:0xffffff, hemiGround:0xf2f0e6, hemi:1.02, sun:0xffffff, sunI:1.5, sunPos:[14,30,8],
-                      skyline:"#eef2f8", cloud:"#ffffff" },
-        cantina:    { sky:0xfbf7ee, fog:0xfbf7ee, ground:"#fffef9", wall:"#fffef9", accent:0xd9a066,
-                      hemiSky:0xffffff, hemiGround:0xf2f0e6, hemi:1.02, sun:0xffffff, sunI:1.5, sunPos:[14,30,8],
-                      skyline:"#f2eee4", cloud:"#ffffff" },
-        corredor:   { sky:0xf2f6fc, fog:0xf2f6fc, ground:"#fffef9", wall:"#fffef9", accent:0x8aa5cc,
-                      hemiSky:0xffffff, hemiGround:0xeef0f4, hemi:1.02, sun:0xffffff, sunI:1.5, sunPos:[14,30,8],
-                      skyline:"#eef2f8", cloud:"#ffffff" },
-        farmacia:   { sky:0xf2f8f5, fog:0xf2f8f5, ground:"#fffef9", wall:"#fffef9", accent:0x9fc9be,
-                      hemiSky:0xffffff, hemiGround:0xeef2ec, hemi:1.02, sun:0xffffff, sunI:1.5, sunPos:[14,30,8],
-                      skyline:"#eef2f8", cloud:"#ffffff" },
-        telhado:    { sky:0xe6ecf7, fog:0xe6ecf7, ground:"#f7f9fc", wall:"#f2f5fa", accent:0xc94a42,
-                      hemiSky:0xf4f8ff, hemiGround:0xe4e9f2, hemi:0.95, sun:0xffffff, sunI:1.35, sunPos:[-20,26,-12],
-                      skyline:"#dde6f2", cloud:"#ffffff" }
+        patio:      { sky:0xfffef8, fog:0xfffef8, ground:"#fffef6", wall:"#fffef6", accent:0xd7e4d8,
+                      hemiSky:0xffffff, hemiGround:0xa9c2e4, hemi:1.05, sun:0xffffff, sunI:1.35, sunPos:[18,30,10],
+                      skyline:"#fffef6", cloud:"#ffffff" },
+        quadra:     { sky:0xfffef8, fog:0xfffef8, ground:"#fffef6", wall:"#fffef6", accent:0xecd9bd,
+                      hemiSky:0xffffff, hemiGround:0xa9c2e4, hemi:1.05, sun:0xffffff, sunI:1.35, sunPos:[-14,30,16],
+                      skyline:"#fffef6", cloud:"#ffffff" },
+        biblioteca: { sky:0xfffef8, fog:0xfffef8, ground:"#fffef6", wall:"#fffef6", accent:0xe6d8ca,
+                      hemiSky:0xffffff, hemiGround:0xa9c2e4, hemi:1.05, sun:0xffffff, sunI:1.35, sunPos:[10,28,-18],
+                      skyline:"#fffef6", cloud:"#ffffff" },
+        sala:       { sky:0xfffef8, fog:0xfffef8, ground:"#fffef6", wall:"#fffef6", accent:0xd7e4d8,
+                      hemiSky:0xffffff, hemiGround:0xa9c2e4, hemi:1.05, sun:0xffffff, sunI:1.35, sunPos:[14,30,8],
+                      skyline:"#fffef6", cloud:"#ffffff" },
+        cantina:    { sky:0xfffef8, fog:0xfffef8, ground:"#fffef6", wall:"#fffef6", accent:0xecd9bd,
+                      hemiSky:0xffffff, hemiGround:0xa9c2e4, hemi:1.05, sun:0xffffff, sunI:1.35, sunPos:[14,30,8],
+                      skyline:"#fffef6", cloud:"#ffffff" },
+        corredor:   { sky:0xfffef8, fog:0xfffef8, ground:"#fffef6", wall:"#fffef6", accent:0xd3def0,
+                      hemiSky:0xffffff, hemiGround:0xa9c2e4, hemi:1.05, sun:0xffffff, sunI:1.35, sunPos:[14,30,8],
+                      skyline:"#fffef6", cloud:"#ffffff" },
+        farmacia:   { sky:0xfffef8, fog:0xfffef8, ground:"#fffef6", wall:"#fffef6", accent:0xd8ebe4,
+                      hemiSky:0xffffff, hemiGround:0xa9c2e4, hemi:1.05, sun:0xffffff, sunI:1.35, sunPos:[14,30,8],
+                      skyline:"#fffef6", cloud:"#ffffff" },
+        telhado:    { sky:0xfffef8, fog:0xfffef8, ground:"#fffef6", wall:"#fffef6", accent:0xe8b3ac,
+                      hemiSky:0xffffff, hemiGround:0xa9c2e4, hemi:1.05, sun:0xffffff, sunI:1.35, sunPos:[-20,26,-12],
+                      skyline:"#fffef6", cloud:"#ffffff" }
       };
 
       /* ----- utilidades ----- */
@@ -5767,7 +5771,7 @@
       function groundTexture(arenaId, theme){
         return makeTexture(512, 512, function(ctx, w, h){
           ctx.fillStyle = theme.ground; ctx.fillRect(0, 0, w, h);
-          ruledLines(ctx, w, h, 36, 0.26);
+          ruledLines(ctx, w, h, 64, 0.3);
           ctx.fillStyle = "rgba(214,58,47,.32)"; ctx.fillRect(30, 0, 3, h);
           ctx.lineCap = "round";
           if (arenaId === "quadra"){
@@ -5797,7 +5801,7 @@
       function wallTexture(theme, night){
         var tex = makeTexture(512, 256, function(ctx, w, h){
           ctx.fillStyle = theme.wall; ctx.fillRect(0, 0, w, h);
-          ruledLines(ctx, w, h, 42, 0.16);
+          ruledLines(ctx, w, h, 56, 0.2);
           ctx.fillStyle = "rgba(23,58,125,.55)"; ctx.fillRect(0, 0, w, 6);
           ctx.fillStyle = "rgba(214,58,47,.35)"; ctx.fillRect(0, 12, w, 4);
         });
@@ -5806,7 +5810,10 @@
       }
       function crateTexture(){
         return makeTexture(256, 256, function(ctx, w, h){
-          ctx.fillStyle = "#fffef8"; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#fffef6"; ctx.fillRect(0, 0, w, h);
+          hatch(ctx, w, h, 30, 0.08);
+          ctx.fillStyle = "rgba(214,58,47,.85)";
+          ctx.beginPath(); ctx.arc(w - 42, 42, 13, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = "rgba(23,58,125,.75)"; ctx.lineWidth = 8;
           ctx.lineCap = "round"; ctx.lineJoin = "round";
           ctx.strokeRect(10, 10, w - 20, h - 20);
@@ -5819,11 +5826,11 @@
       }
       function booksTexture(){
         return makeTexture(512, 512, function(ctx, w, h){
-          ctx.fillStyle = "#fffef8"; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
           /* lombadas quase brancas; uma corzinha suave de
              vez em quando só pra ler "livro" */
-          var colors = ["#fffef8", "#eef2f8", "#f4efe2", "#e9f0ea",
-                        "#f6e9e7", "#eef2f8", "#fffef8", "#dfe9f5"];
+          var colors = ["#fffef6", "#eef2f8", "#f2df9e", "#a9c6b2",
+                        "#f2b8b0", "#eef2f8", "#fffef6", "#a8c0dd"];
           for (var row = 0; row < 4; row++){
             var y = 18 + row * 126, x = 16;
             while (x < w - 40){
@@ -5842,7 +5849,7 @@
       }
       function brickTexture(){
         var tex = makeTexture(256, 256, function(ctx, w, h){
-          ctx.fillStyle = "#fdfcf7"; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
           ctx.strokeStyle = "rgba(23,58,125,.32)"; ctx.lineWidth = 3.5;
           for (var row = 0; row < 6; row++){
             var y = row * 43;
@@ -5872,7 +5879,7 @@
       }
       function schoolMapTexture(){
         return makeTexture(640, 420, function(ctx, w, h){
-          ctx.fillStyle = "#fffef8"; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
           ctx.strokeStyle = "rgba(92,144,224,.25)"; ctx.lineWidth = 2;
           for (var i = 1; i < 8; i++){
             ctx.beginPath(); ctx.moveTo(i * w / 8, 0); ctx.lineTo(i * w / 8, h); ctx.stroke();
@@ -5905,7 +5912,7 @@
         /* V5.1: armário de papel branco, só o contorno de
            tinta azul (a cor antiga do parâmetro não entra) */
         return makeTexture(512, 512, function(ctx, w, h){
-          ctx.fillStyle = "#fffef8"; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
           for (var col = 0; col < 4; col++) for (var row = 0; row < 2; row++){
             var x = 14 + col * 124, y = 14 + row * 248;
             ctx.strokeStyle = "rgba(23,58,125,.7)"; ctx.lineWidth = 6;
@@ -5937,7 +5944,7 @@
       }
       function fridgeTexture(){
         return makeTexture(512, 512, function(ctx, w, h){
-          ctx.fillStyle = "#fffef8"; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
           var cols = ["#f6e9e7", "#e9f0ea", "#f4efe2", "#eef2f8"];
           for (var door = 0; door < 3; door++){
             var x = 16 + door * 166;
@@ -5982,9 +5989,9 @@
            cima e na placa — dá pra identificar a sala sem
            pintar a parede inteira */
         return makeTexture(320, 560, function(ctx, w, h){
-          ctx.fillStyle = "#fffef8"; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
           ctx.fillStyle = color; ctx.fillRect(0, 0, w, 34);
-          ctx.fillStyle = "#eef4fa";
+          ctx.fillStyle = "#bcd6ef";
           ctx.fillRect(70, 74, 180, 176);
           ctx.strokeStyle = "rgba(23,58,125,.7)"; ctx.lineWidth = 7;
           ctx.strokeRect(70, 74, 180, 176);
@@ -6009,7 +6016,7 @@
       }
       function noticeTexture(){
         return makeTexture(640, 420, function(ctx, w, h){
-          ctx.fillStyle = "#fffef8"; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
           var titles = ["FESTA!", "prova 6ª", "time da", "perdeu?", "reunião", "desenho"];
           for (var i = 0; i < 6; i++){
             var x = 36 + (i % 3) * 200, y = 36 + Math.floor(i / 3) * 190;
@@ -6316,9 +6323,24 @@
       }
 
       function addEdges(mesh, opacity){
+        var geo = new THREE.EdgesGeometry(mesh.geometry);
+        /* V5.2: contorno tremido de caneta — cada vértice
+           desvia um fio, o canto vira traço duplo de mão */
+        geo.computeBoundingBox();
+        var bb = geo.boundingBox;
+        var size = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y,
+                            bb.max.z - bb.min.z);
+        var jit = Math.min(0.02, size * 0.02);
+        var pos = geo.attributes.position;
+        for (var vi = 0; vi < pos.count; vi++){
+          pos.setXYZ(vi,
+            pos.getX(vi) + rand(-jit, jit),
+            pos.getY(vi) + rand(-jit, jit),
+            pos.getZ(vi) + rand(-jit, jit));
+        }
         var edges = new THREE.LineSegments(
-          new THREE.EdgesGeometry(mesh.geometry),
-          new THREE.LineBasicMaterial({ color:0x173a7d, transparent:true, opacity:opacity == null ? 0.55 : opacity })
+          geo,
+          new THREE.LineBasicMaterial({ color:0x173a7d, transparent:true, opacity:opacity == null ? 0.8 : opacity })
         );
         mesh.add(edges);
         return mesh;
@@ -6377,7 +6399,7 @@
                      arena.id === "corredor" || arena.id === "farmacia";
         scene = new THREE.Scene();
         scene.background = new THREE.Color(theme.sky);
-        scene.fog = new THREE.Fog(theme.fog, 34, 95);
+        scene.fog = new THREE.Fog(theme.fog, 52, 135);
         colliders = []; solids = []; clouds = []; spawnMarkMats = [];
 
         camera = new THREE.PerspectiveCamera(72, 1, 0.05, 220);
@@ -6397,7 +6419,12 @@
         sun.shadow.camera.far = 90;
         sun.shadow.bias = -0.0006;
         scene.add(sun);
-        scene.add(new THREE.AmbientLight(0xffffff, 0.38));
+        /* V5.2: ambiente forte compensa o /pi do Lambert.
+           Topo no sol satura em branco-creme, sombra cai
+           só pra ~96% (sombra leve de desenho) e a lateral
+           longe do sol pega o azul-acinzentado do hemi —
+           modelado de hachura, não cinza chapado */
+        scene.add(new THREE.AmbientLight(0xf4f8ff, 1.9));
 
         /* chão pautado */
         var ground = new THREE.Mesh(
@@ -6465,10 +6492,10 @@
 
         /* materiais compartilhados */
         var crateMat = lambert({ map: crateTexture() });
-        var woodMat = lambert({ color:0xe6dcc8 });
+        var woodMat = lambert({ color:0xf6efe0 });
         var inkMat = lambert({ color:0x4a6fa5 });
         var redMat = lambert({ color:0xc94a42 });
-        var whiteMat = lambert({ color:0xfffdf1 });
+        var whiteMat = lambert({ color:0xffffff });
         var accentMat = lambert({ color:theme.accent });
 
         function crate(x, z, s, baseY){
@@ -6491,7 +6518,7 @@
         }
         /* luminárias penduradas + vigas do teto (ambiente fechado) */
         function hangingLamps(){
-          var beamMat = lambert({ color:0xd9c9ae });
+          var beamMat = lambert({ color:0xeee3cc });
           [-14, -4.7, 4.7, 14].forEach(function(bz){
             addBox(0, bz, 44, 0.5, 0.45, beamMat,
               { baseY:5.15, collide:false, cast:false });
@@ -6513,7 +6540,7 @@
         }
         function plantPot(x, z){
           addCylinder(x, z, 0.55, 0.8, lambert({ color:0xe0c4b8 }), { rTop:0.68 });
-          var leaf = lambert({ color:0xb9d2bd, flatShading:true });
+          var leaf = lambert({ color:0xd3e4d4, flatShading:true });
           addSphere(x, 1.55, z, 0.85, leaf, { wire:true, scale:[1, 0.9, 1] });
           addSphere(x - 0.55, 1.25, z + 0.3, 0.5, leaf, { wire:true });
           addSphere(x + 0.55, 1.3, z - 0.25, 0.52, leaf, { wire:true });
@@ -6542,8 +6569,8 @@
         }
 
         if (arena.id === "patio"){
-          var trunkMat = lambert({ color:0xd9c9ae });
-          var leafMat = lambert({ color:0xb9d2bd, flatShading:true });
+          var trunkMat = lambert({ color:0xeee3cc });
+          var leafMat = lambert({ color:0xd3e4d4, flatShading:true });
           [[-13, -12], [13, -13], [-14, 9], [14, 11], [-6, -17]].forEach(function(p){
             addCylinder(p[0], p[1], 0.42, 2.6, trunkMat);
             addSphere(p[0], 3.9, p[1], 2.1, leafMat, { wire:true, scale:[1, 0.88, 1] });
@@ -6657,7 +6684,7 @@
             { baseY:1.18, collide:false });
           addBox(3.4, -17.2, 1.5, 1.5, 1.5, crateMat);
           /* carteiras em fileiras (cobertura agachado) */
-          var deskTop = lambert({ color:0xf1e8d2 });
+          var deskTop = lambert({ color:0xfaf4e4 });
           var chairMat = lambert({ color:0x7d9cc4 });
           var bookCols = [0xd9a49e, 0xa9c6b2, 0xd9a066, 0xb9b3d9, 0xa8c8d8];
           [-13.5, -8, -2.5, 3, 8.5, 14].forEach(function(dx, ci){
@@ -6679,7 +6706,7 @@
           var globe = addSphere(18.6, 2.15, -18.4, 0.85,
             lambert({ color:0xbcd6ef }), { wire:true });
           addSphere(18.25, 2.45, -17.75, 0.34,
-            lambert({ color:0xb9d2bd }), { cast:false });
+            lambert({ color:0xd3e4d4 }), { cast:false });
           plantPot(-19.2, -18.6);
           plantPot(19.4, 18.2);
           crate(-18.5, 6, 1.5); crate(18.5, -2, 1.5);
@@ -6701,7 +6728,7 @@
             addSphere(px, 1.62, -17.6, 0.42, lambert({ color:0xe3c98a }), { cast:false });
           });
           [1.5, 4.6].forEach(function(px){
-            addCylinder(px, -17.7, 0.85, 0.75, lambert({ color:0xd3dae6 }),
+            addCylinder(px, -17.7, 0.85, 0.75, lambert({ color:0xe9eff7 }),
               { baseY:1.44, collide:false });
             addCylinder(px, -17.7, 0.9, 0.14, inkMat,
               { baseY:2.19, collide:false, cast:false });
@@ -6805,7 +6832,7 @@
              Spawns nos cantos/bordas livres (SPAWN_POINTS). */
           hangingLamps();
           var partMat = lambert({ color:0xffffff });
-          var deskMat = lambert({ color:0xf3ead2 });
+          var deskMat = lambert({ color:0xfaf4e4 });
           var chairMat2 = lambert({ color:0x9fc9be });
           var screenMat = lambert({ color:0x7d9cc4 });
           function partition(x, z, w, d){
@@ -6856,8 +6883,8 @@
           partition(-21, -14, 2, 0.7);
           wallPlane(signTexture("CASA DE MÁQUINAS", "#2c4f9e"),
             4.8, 1.2, -20.3, 3.7, -13.6, 0);
-          addBox(-20.7, -19.5, 2.2, 3.4, 2.1, lambert({ color:0xd3dae6 }));
-          addBox(-20.7, -16.2, 2.2, 2.2, 1.5, lambert({ color:0xc3cede }));
+          addBox(-20.7, -19.5, 2.2, 3.4, 2.1, lambert({ color:0xe9eff7 }));
+          addBox(-20.7, -16.2, 2.2, 2.2, 1.5, lambert({ color:0xdfe7f2 }));
           addCylinder(-18.9, -20.6, 0.34, 3.6, inkMat);
           addCylinder(-18.9, -19.6, 0.26, 3.6, redMat);
 
@@ -6926,7 +6953,7 @@
         }
         else { /* telhado */
           var brickMat = lambert({ map: brickTexture() });
-          var metalMat = lambert({ color:0xd3dae6 });
+          var metalMat = lambert({ color:0xe9eff7 });
           [[-12, -11], [12, -8], [-8, 8], [14, 13]].forEach(function(p){
             addBox(p[0], p[1], 2.4, 2.4, 3.0, brickMat);
             addBox(p[0], p[1], 2.9, 2.9, 0.4, metalMat, { baseY:3.0, collide:false });
@@ -10887,8 +10914,12 @@
         renderer.setPixelRatio(qualityPixelRatio());
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFShadowMap;
-        if (THREE.ACESFilmicToneMapping) renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.12;
+        /* V5.2: SEM tone mapping — o ACES filmic era o
+           principal culpado do mapa cinza (branco virava
+           cinza e a cor básica dessaturava). Papel em
+           branco é NoToneMapping + luz calibrada. */
+        renderer.toneMapping = THREE.NoToneMapping;
+        renderer.toneMappingExposure = 1;
         stage.appendChild(renderer.domElement);
         raycaster = new THREE.Raycaster();
         burstTex = starBurstTexture();
@@ -17691,7 +17722,7 @@
           var mesh = new THREE.Mesh(geo, mat);
           mesh.position.set(x, y, z);
           mesh.castShadow = true;
-          if (edges) addEdges(mesh, 0.55);
+          if (edges) addEdges(mesh, 0.7);
           parent.add(mesh);
           if (flash && flashMats.indexOf(mat) < 0) flashMats.push(mat);
           return mesh;
