@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V6.1";
+      window.CADERNO_VERSION = "V6.2";
     </script>
     <style>
       :root{
@@ -6183,34 +6183,34 @@
         ctx.stroke();
       }
 
-      /* V5.1 chão = folha pautada em branco: pauta azul
-         clarinha, margem vermelha fina e SÓ a marcação
-         essencial de cada mapa (linha da quadra, cruz da
-         farmácia, centro do pátio/corredor). Sem grama,
-         tapete, lajota xadrez nem sujeira — menos cor,
-         menos informação, textura menor (512) = mais FPS. */
+      /* V6.2 chão = a folha mais clara da cena: papel
+         quente quase vazio, pauta horizontal fina por cima
+         (camada repetida em buildMap) e só a marcação
+         essencial de cada mapa nesta base. Parede e teto
+         usam hachura azul-acinzentada, então o olho separa
+         piso de parede mesmo dentro das casas. */
       function groundTexture(arenaId, theme){
         return makeTexture(512, 512, function(ctx, w, h){
           ctx.fillStyle = theme.ground; ctx.fillRect(0, 0, w, h);
-          ruledLines(ctx, w, h, 64, 0.3);
-          ctx.fillStyle = "rgba(214,58,47,.32)"; ctx.fillRect(30, 0, 3, h);
+          ruledLines(ctx, w, h, 32, 0.22);
+          ctx.fillStyle = "rgba(214,58,47,.42)"; ctx.fillRect(30, 0, 3, h);
           ctx.lineCap = "round";
           if (arenaId === "quadra"){
-            ctx.strokeStyle = "rgba(23,58,125,.5)"; ctx.lineWidth = 4;
+            ctx.strokeStyle = "rgba(23,58,125,.62)"; ctx.lineWidth = 4;
             ctx.strokeRect(44, 44, w - 88, h - 88);
             ctx.beginPath(); ctx.moveTo(44, h / 2); ctx.lineTo(w - 44, h / 2); ctx.stroke();
             ctx.beginPath(); ctx.arc(w / 2, h / 2, 66, 0, Math.PI * 2); ctx.stroke();
           } else if (arenaId === "patio"){
-            ctx.strokeStyle = "rgba(23,58,125,.35)"; ctx.lineWidth = 4;
+            ctx.strokeStyle = "rgba(23,58,125,.48)"; ctx.lineWidth = 4;
             ctx.beginPath(); ctx.arc(w / 2, h / 2, 62, 0, Math.PI * 2); ctx.stroke();
           } else if (arenaId === "corredor"){
-            ctx.strokeStyle = "rgba(92,144,224,.45)"; ctx.lineWidth = 5;
+            ctx.strokeStyle = "rgba(92,144,224,.58)"; ctx.lineWidth = 5;
             ctx.setLineDash([26, 20]);
             ctx.beginPath(); ctx.moveTo(w / 2, 18); ctx.lineTo(w / 2, h - 18); ctx.stroke();
             ctx.setLineDash([]);
           } else if (arenaId === "farmacia"){
             /* cruz vermelha pequena: o básico da farmácia */
-            ctx.fillStyle = "rgba(214,58,47,.5)";
+            ctx.fillStyle = "rgba(214,58,47,.62)";
             ctx.fillRect(w / 2 - 11, 330, 22, 66);
             ctx.fillRect(w / 2 - 33, 352, 66, 22);
           } else if (arenaId === "relogio"){
@@ -6218,35 +6218,177 @@
                EXATAMENTE no meio (centro 256,256 = torre em
                x=0/z=0), saidas das 4 escadarias nos eixos e
                o desenho das 4 casas dos cantos */
-            ctx.strokeStyle = "rgba(23,58,125,.38)"; ctx.lineWidth = 4;
+            ctx.strokeStyle = "rgba(23,58,125,.5)"; ctx.lineWidth = 4;
             ctx.strokeRect(42, 42, w - 84, h - 84);
             ctx.strokeRect(189, 139, 134, 234);
-            ctx.strokeStyle = "rgba(214,58,47,.32)";
+            ctx.strokeStyle = "rgba(214,58,47,.45)";
             ctx.beginPath();
             ctx.moveTo(w / 2, 373); ctx.lineTo(w / 2, h - 42);
             ctx.moveTo(w / 2, 139); ctx.lineTo(w / 2, 42);
             ctx.moveTo(189, h / 2); ctx.lineTo(42, h / 2);
             ctx.moveTo(323, h / 2); ctx.lineTo(w - 42, h / 2);
             ctx.stroke();
-            ctx.strokeStyle = "rgba(23,58,125,.28)";
+            ctx.strokeStyle = "rgba(23,58,125,.42)";
             [[49, 99], [385, 99], [49, 344], [385, 344]].forEach(function(hp){
               ctx.strokeRect(hp[0], hp[1], 78, 69);
             });
           } else if (arenaId === "telhado"){
-            ctx.strokeStyle = "rgba(92,144,224,.35)"; ctx.lineWidth = 4;
+            ctx.strokeStyle = "rgba(92,144,224,.5)"; ctx.lineWidth = 4;
             ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
           }
         });
       }
-      function wallTexture(theme, night){
-        var tex = makeTexture(512, 256, function(ctx, w, h){
-          ctx.fillStyle = theme.wall; ctx.fillRect(0, 0, w, h);
-          ruledLines(ctx, w, h, 56, 0.2);
-          ctx.fillStyle = "rgba(23,58,125,.55)"; ctx.fillRect(0, 0, w, 6);
-          ctx.fillStyle = "rgba(214,58,47,.35)"; ctx.fillRect(0, 12, w, 4);
+      /* V6.2 linguagem de superfície por orientação (desenho
+         nosso, técnica geral de rabisco): piso claro e quase
+         vazio com pauta horizontal fina; parede vertical em
+         hachura cruzada azul-acinzentada média; a face vizinha
+         fica mais vazia pra esquina aparecer; teto/fundo com
+         hachura cruzada densa e mais escura; contorno grosso
+         no topo e rodapé com sombra de contato na base. As
+         texturas são compartilhadas por todos os mapas. */
+      var surfaceTexCache = null;
+      function crossHatch(ctx, w, h, gap, alphaA, alphaB){
+        ctx.lineWidth = 2; ctx.lineCap = "round";
+        ctx.strokeStyle = "rgba(52,82,125," + alphaA + ")";
+        ctx.beginPath();
+        for (var x = -h; x < w + h; x += gap){
+          ctx.moveTo(x, h); ctx.lineTo(x + h, 0);
+        }
+        ctx.stroke();
+        if (alphaB){
+          ctx.strokeStyle = "rgba(52,82,125," + alphaB + ")";
+          ctx.beginPath();
+          for (var x2 = -h; x2 < w + h; x2 += gap){
+            ctx.moveTo(x2, 0); ctx.lineTo(x2 + h, h);
+          }
+          ctx.stroke();
+        }
+      }
+      function verticalHatch(ctx, w, h, gap, alpha){
+        ctx.strokeStyle = "rgba(52,82,125," + alpha + ")";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (var x = gap; x < w; x += gap){
+          ctx.moveTo(x, 0); ctx.lineTo(x, h);
+        }
+        ctx.stroke();
+      }
+      function wallSurfaceTexture(strong){
+        return makeTexture(256, 384, function(ctx, w, h){
+          var g = ctx.createLinearGradient(0, 0, 0, h);
+          if (strong){
+            g.addColorStop(0, "#eef3f8");
+            g.addColorStop(0.72, "#dfe9f2");
+            g.addColorStop(1, "#cfdeec");
+          } else {
+            g.addColorStop(0, "#f8fafc");
+            g.addColorStop(0.72, "#edf2f7");
+            g.addColorStop(1, "#dde7f0");
+          }
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+          if (strong){
+            crossHatch(ctx, w, h, 32, 0.3, 0.2);
+            verticalHatch(ctx, w, h, 64, 0.16);
+          } else {
+            crossHatch(ctx, w, h, 48, 0.13, 0);
+            verticalHatch(ctx, w, h, 96, 0.1);
+          }
+          /* sombra de contato subindo da base + rodapé */
+          var sg = ctx.createLinearGradient(0, h - 104, 0, h - 52);
+          sg.addColorStop(0, "rgba(23,58,125,0)");
+          sg.addColorStop(1, strong ? "rgba(23,58,125,.24)"
+                                    : "rgba(23,58,125,.16)");
+          ctx.fillStyle = sg; ctx.fillRect(0, h - 104, w, 52);
+          ctx.fillStyle = strong ? "#a9bfd4" : "#c2d0df";
+          ctx.fillRect(0, h - 54, w, 54);
+          ctx.save();
+          ctx.translate(0, h - 54);
+          crossHatch(ctx, w, 54, 24, strong ? 0.22 : 0.12, 0);
+          ctx.restore();
+          /* faixa do topo */
+          ctx.fillStyle = strong ? "#c3d2e2" : "#d5e0ec";
+          ctx.fillRect(0, 0, w, 30);
+          /* contorno grosso de caneta: topo, rodapé e base */
+          ctx.fillStyle = strong ? "rgba(23,58,125,.88)"
+                                 : "rgba(23,58,125,.72)";
+          ctx.fillRect(0, 0, w, 8);
+          ctx.fillRect(0, 30, w, 4);
+          ctx.fillRect(0, h - 58, w, 5);
+          ctx.fillRect(0, h - 10, w, 10);
         });
-        tex.wrapS = THREE.RepeatWrapping; tex.repeat.set(7, 1);
-        return tex;
+      }
+      function surfaceTextures(){
+        if (surfaceTexCache) return surfaceTexCache;
+        var floor = makeTexture(256, 256, function(ctx, w, h){
+          ctx.fillStyle = "#fffef7"; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = "rgba(92,144,224,.14)"; ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (var y = 32; y < h; y += 32){
+            ctx.moveTo(0, y); ctx.lineTo(w, y);
+          }
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(70,116,190,.38)"; ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          for (var y2 = 64; y2 < h; y2 += 64){
+            ctx.moveTo(0, y2); ctx.lineTo(w, y2);
+          }
+          ctx.stroke();
+        });
+        var floorLines = makeTexture(256, 256, function(ctx, w, h){
+          ctx.clearRect(0, 0, w, h);
+          ctx.strokeStyle = "rgba(92,144,224,.15)"; ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (var y = 32; y < h; y += 32){
+            ctx.moveTo(0, y); ctx.lineTo(w, y);
+          }
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(70,116,190,.44)"; ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (var y2 = 64; y2 < h; y2 += 64){
+            ctx.moveTo(0, y2); ctx.lineTo(w, y2);
+          }
+          ctx.stroke();
+        });
+        var ceiling = makeTexture(256, 256, function(ctx, w, h){
+          ctx.fillStyle = "#c9d8e8"; ctx.fillRect(0, 0, w, h);
+          crossHatch(ctx, w, h, 24, 0.34, 0.26);
+          ctx.strokeStyle = "rgba(23,58,125,.24)"; ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (var i = 64; i < w; i += 64){
+            ctx.moveTo(i, 0); ctx.lineTo(i, h);
+            ctx.moveTo(0, i); ctx.lineTo(w, i);
+          }
+          ctx.stroke();
+        });
+        var sky = makeTexture(256, 256, function(ctx, w, h){
+          ctx.fillStyle = "#c3d2e3"; ctx.fillRect(0, 0, w, h);
+          crossHatch(ctx, w, h, 24, 0.3, 0.21);
+        });
+        var contact = makeTexture(128, 128, function(ctx, w, h){
+          var img = ctx.createImageData(w, h);
+          for (var y = 0; y < h; y++) for (var x = 0; x < w; x++){
+            var d = Math.max(Math.abs(x / (w - 1) - 0.5),
+                             Math.abs(y / (h - 1) - 0.5)) * 2;
+            var a = Math.max(0, Math.min(1, (1 - d) / 0.34));
+            var k = (y * w + x) * 4;
+            img.data[k] = 23; img.data[k + 1] = 58;
+            img.data[k + 2] = 125;
+            img.data[k + 3] = Math.round(104 * a * a);
+          }
+          ctx.putImageData(img, 0, 0);
+        });
+        surfaceTexCache = {
+          floor:floor, floorLines:floorLines,
+          wallStrong:wallSurfaceTexture(true),
+          wallLight:wallSurfaceTexture(false),
+          ceiling:ceiling, sky:sky, contact:contact
+        };
+        Object.keys(surfaceTexCache).forEach(function(key){
+          var tex = surfaceTexCache[key];
+          tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+          tex.userData.shared = true;
+        });
+        return surfaceTexCache;
       }
       function crateTexture(){
         return makeTexture(256, 256, function(ctx, w, h){
@@ -6488,9 +6630,9 @@
           ctx.fillStyle = theme.skyline; ctx.fillRect(0, 0, w, h);
           for (var y = 30; y < h - 34; y += 52){
             for (var x = 26; x < w - 34; x += 54){
-              ctx.fillStyle = "rgba(255,255,255,.8)";
+              ctx.fillStyle = "rgba(169,194,228,.75)";
               ctx.fillRect(x, y, 28, 32);
-              ctx.strokeStyle = "rgba(23,58,125,.35)"; ctx.lineWidth = 3;
+              ctx.strokeStyle = "rgba(23,58,125,.55)"; ctx.lineWidth = 3;
               ctx.strokeRect(x, y, 28, 32);
             }
           }
@@ -6780,20 +6922,136 @@
         }
         var edges = new THREE.LineSegments(
           geo,
-          new THREE.LineBasicMaterial({ color:0x173a7d, transparent:true, opacity:opacity == null ? 0.8 : opacity })
+          new THREE.LineBasicMaterial({ color:0x173a7d, transparent:true, opacity:opacity == null ? 0.95 : opacity })
         );
         mesh.add(edges);
         return mesh;
       }
+
+      /* V6.2: material por face. Sem depender da luz (que
+         saturava tudo de branco), cada orientação ganha seu
+         desenho: topo = piso claro pautado, base = teto
+         denso, lados norte/sul = parede hachurada média,
+         lados leste/oeste = parede mais vazia. A cor original
+         tinge a textura, então casa rosa continua rosa — só
+         que agora dá pra saber onde é chão, parede e teto. */
+      var SURFACE_TILE = 3.2;
+      function surfaceRoleMaterial(material, role){
+        if (!material || Array.isArray(material)) return material;
+        if (material.transparent ||
+            (material.emissiveIntensity > 0 && material.emissive &&
+             material.emissive.getHex() !== 0))
+          return material;
+        if (!material.userData) material.userData = {};
+        var cache = material.userData.surfaceMats ||
+                    (material.userData.surfaceMats = {});
+        if (cache[role]) return cache[role];
+        var tex = surfaceTextures()[role];
+        var color = material.color ? material.color.clone()
+                                   : new THREE.Color(0xffffff);
+        if (material.map && (role === "wallStrong" || role === "wallLight")){
+          tex = material.map;
+          if (role === "wallLight")
+            color.multiply(new THREE.Color(0xd7e2ee));
+        }
+        cache[role] = new THREE.MeshBasicMaterial({
+          map:tex, color:color, side:material.side, fog:true
+        });
+        return cache[role];
+      }
+      function orientedBoxMaterials(material){
+        return [
+          surfaceRoleMaterial(material, "wallLight"),
+          surfaceRoleMaterial(material, "wallLight"),
+          surfaceRoleMaterial(material, "floor"),
+          surfaceRoleMaterial(material, "ceiling"),
+          surfaceRoleMaterial(material, "wallStrong"),
+          surfaceRoleMaterial(material, "wallStrong")
+        ];
+      }
+      /* V da parede: rodapé e faixa do topo têm altura fixa,
+         o miolo hachurado estica — parede alta não ganha
+         rodapé gigante nem parede baixa perde o contorno */
+      function wallV(localY, h){
+        var t = localY + h / 2;
+        if (h <= 0.95) return t / h;
+        var base = 0.34, top = 0.24;
+        if (t < base) return t / base * 0.1406;
+        if (t > h - top) return 0.9219 + (t - (h - top)) / top * 0.0781;
+        return 0.1406 + (t - base) / (h - base - top) * 0.7813;
+      }
+      function orientBoxGeometry(geo, x, z, w, d, h, material){
+        var pos = geo.attributes.position, uv = geo.attributes.uv;
+        /* material com desenho próprio (caixa, estante,
+           armário, prédio) mantém o UV da face lateral;
+           só topo/base ganham piso/teto */
+        var mapped = !!(material && material.map);
+        geo.groups.forEach(function(group){
+          var face = group.materialIndex;
+          for (var k = group.start; k < group.start + group.count; k++){
+            var i = geo.index ? geo.index.getX(k) : k;
+            var px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
+            if (face === 2 || face === 3)
+              uv.setXY(i, (x + px) / SURFACE_TILE,
+                          (z + pz) / SURFACE_TILE);
+            else if (!mapped && (face === 0 || face === 1))
+              uv.setXY(i, (z + pz) / SURFACE_TILE, wallV(py, h));
+            else if (!mapped)
+              uv.setXY(i, (x + px) / SURFACE_TILE, wallV(py, h));
+          }
+        });
+        uv.needsUpdate = true;
+        return geo;
+      }
+      function orientCylinderGeometry(geo, x, z, r, h){
+        var pos = geo.attributes.position, uv = geo.attributes.uv;
+        var around = Math.max(1, Math.round(2 * Math.PI * r / SURFACE_TILE));
+        geo.groups.forEach(function(group){
+          for (var k = group.start; k < group.start + group.count; k++){
+            var i = geo.index ? geo.index.getX(k) : k;
+            if (group.materialIndex === 0)
+              uv.setXY(i, Math.atan2(pos.getZ(i), pos.getX(i)) /
+                            (Math.PI * 2) * around,
+                          wallV(pos.getY(i), h));
+            else
+              uv.setXY(i, (x + pos.getX(i)) / SURFACE_TILE,
+                          (z + pos.getZ(i)) / SURFACE_TILE);
+          }
+        });
+        uv.needsUpdate = true;
+        return geo;
+      }
+      /* sombra de contato macia no piso, em volta da base de
+         parede/pilar/estante — cola a parede no chão */
+      function addContactShadow(x, z, w, d, baseY, rotY){
+        var shadow = new THREE.Mesh(
+          new THREE.PlaneGeometry(w + 0.95, d + 0.95),
+          new THREE.MeshBasicMaterial({
+            map:surfaceTextures().contact, transparent:true,
+            depthWrite:false, fog:true
+          })
+        );
+        shadow.rotation.x = -Math.PI / 2;
+        if (rotY) shadow.rotation.z = rotY;
+        shadow.position.set(x, (baseY || 0) + 0.04, z);
+        shadow.renderOrder = 3;
+        scene.add(shadow);
+        return shadow;
+      }
       function addBox(x, z, w, d, h, material, opts){
         opts = opts || {};
-        var mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+        var geo = orientBoxGeometry(
+          new THREE.BoxGeometry(w, h, d, 1, h > 0.95 ? 8 : 1, 1),
+          x, z, w, d, h, material);
+        var mesh = new THREE.Mesh(geo, orientedBoxMaterials(material));
         mesh.position.set(x, (opts.baseY || 0) + h / 2, z);
         if (opts.rotY) mesh.rotation.y = opts.rotY;
         mesh.castShadow = opts.cast !== false;
         mesh.receiveShadow = true;
         if (opts.edges !== false) addEdges(mesh, opts.edgeOpacity);
         scene.add(mesh);
+        if (opts.contact || h >= 2.2)
+          addContactShadow(x, z, w, d, opts.baseY || 0, opts.rotY);
         solids.push(mesh);
         if (opts.collide !== false && !opts.rotY){
           colliders.push({ minX:x - w / 2, maxX:x + w / 2, minZ:z - d / 2, maxZ:z + d / 2,
@@ -6804,11 +7062,21 @@
       }
       function addCylinder(x, z, r, h, material, opts){
         opts = opts || {};
-        var mesh = new THREE.Mesh(new THREE.CylinderGeometry(opts.rTop || r, r, h, opts.seg || 14), material);
+        var geo = orientCylinderGeometry(
+          new THREE.CylinderGeometry(opts.rTop || r, r, h,
+                                     opts.seg || 14, h > 0.95 ? 8 : 1),
+          x, z, r, h);
+        var mesh = new THREE.Mesh(geo, [
+          surfaceRoleMaterial(material, "wallStrong"),
+          surfaceRoleMaterial(material, "floor"),
+          surfaceRoleMaterial(material, "ceiling")
+        ]);
         mesh.position.set(x, (opts.baseY || 0) + h / 2, z);
         mesh.castShadow = opts.cast !== false;
         mesh.receiveShadow = true;
         scene.add(mesh);
+        if (opts.contact || h >= 2.2)
+          addContactShadow(x, z, r * 2, r * 2, opts.baseY || 0, 0);
         solids.push(mesh);
         if (opts.collide !== false){
           colliders.push({ minX:x - r, maxX:x + r, minZ:z - r, maxZ:z + r,
@@ -6843,8 +7111,11 @@
         var indoor = arena.id === "sala" || arena.id === "cantina" ||
                      arena.id === "corredor" || arena.id === "farmacia";
         scene = new THREE.Scene();
-        scene.background = new THREE.Color(theme.sky);
-        scene.fog = new THREE.Fog(theme.fog, 68, 170);
+        /* V6.2: fundo azul-acinzentado (céu/teto hachurados
+           entram no fim do buildMap) — o piso claro e as
+           paredes médias se destacam dele */
+        scene.background = new THREE.Color(indoor ? 0xc9d8e8 : 0xdbe6f1);
+        scene.fog = new THREE.Fog(0xe6eef6, 68, 170);
         colliders = []; solids = []; clouds = []; spawnMarkMats = [];
 
         camera = new THREE.PerspectiveCamera(72, 1, 0.05, 280);
@@ -6867,14 +7138,13 @@
         sun.shadow.camera.far = 120;
         sun.shadow.bias = -0.0006;
         scene.add(sun);
-        /* V5.2: ambiente forte compensa o /pi do Lambert.
-           Topo no sol satura em branco-creme, sombra cai
-           só pra ~96% (sombra leve de desenho) e a lateral
-           longe do sol pega o azul-acinzentado do hemi —
-           modelado de hachura, não cinza chapado */
+        /* V6.2: a luz forte continua pros personagens e
+           objetos redondos; chão/parede/teto não dependem
+           mais dela (material por face, ver addBox) */
         scene.add(new THREE.AmbientLight(0xf4f8ff, 1.9));
 
-        /* chão pautado */
+        /* chão claro + pauta horizontal fina repetida por
+           cima (a mesma pauta dos pisos elevados) */
         var ground = new THREE.Mesh(
           new THREE.PlaneGeometry(48, 48),
           lambert({ map: groundTexture(arena.id, theme) })
@@ -6883,9 +7153,23 @@
         ground.receiveShadow = true;
         scene.add(ground);
         solids.push(ground);
+        var floorLinesGeo = new THREE.PlaneGeometry(48, 48);
+        var flUv = floorLinesGeo.attributes.uv;
+        for (var fli = 0; fli < flUv.count; fli++)
+          flUv.setXY(fli, flUv.getX(fli) * 48 / SURFACE_TILE,
+                          flUv.getY(fli) * 48 / SURFACE_TILE);
+        var floorLines = new THREE.Mesh(floorLinesGeo,
+          new THREE.MeshBasicMaterial({
+            map:surfaceTextures().floorLines, transparent:true,
+            depthWrite:false, fog:true
+          }));
+        floorLines.rotation.x = -Math.PI / 2;
+        floorLines.position.y = 0.012;
+        floorLines.renderOrder = 2;
+        scene.add(floorLines);
 
-        /* paredes do perímetro */
-        var wallMat = lambert({ map: wallTexture(theme, night) });
+        /* paredes do perímetro: cor de papel, desenho por face */
+        var wallMat = lambert({ color: theme.wall });
         /* V5.7: muro da praca mais alto (2,35: acima da
            cabeca, nao da pra pular por cima; do terraco e
            dos telhados ainda se ve a rua e os predios) */
@@ -6906,9 +7190,15 @@
           var dist = arena.id === "relogio" ? rand(34, 44) : rand(38, 50),
               bw = rand(8, 14),
               bh = arena.id === "relogio" ? rand(9, 20) : rand(7, 19);
-          var b = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), skyMat);
-          b.position.set(Math.cos(a) * dist, bh / 2 - 0.5, Math.sin(a) * dist);
+          var bx = Math.cos(a) * dist, bz = Math.sin(a) * dist;
+          var b = new THREE.Mesh(
+            orientBoxGeometry(
+              new THREE.BoxGeometry(bw, bh, bw, 1, 8, 1),
+              bx, bz, bw, bw, bh, skyMat),
+            orientedBoxMaterials(skyMat));
+          b.position.set(bx, bh / 2 - 0.5, bz);
           b.rotation.y = -a + Math.PI / 4;
+          addEdges(b, 0.55);
           skylineGroup.add(b);
         }
         scene.add(skylineGroup);
@@ -7325,9 +7615,16 @@
             addBox(x + dir * 1.72, z, 0.16, 0.9, 0.62, chairMat2,
               { baseY:0.58, collide:false });
           }
-          /* parede amarela do fundo leste (a da foto) */
-          var yellowWall = new THREE.Mesh(new THREE.PlaneGeometry(30, 5.6),
-            lambert({ color:0xf7ecc8 }));
+          /* parede amarela do fundo leste (a da foto), na
+             mesma hachura média tingida de amarelo */
+          var yellowGeo = new THREE.PlaneGeometry(30, 5.6, 1, 8);
+          var ywPos = yellowGeo.attributes.position;
+          var ywUv = yellowGeo.attributes.uv;
+          for (var ywi = 0; ywi < ywUv.count; ywi++)
+            ywUv.setXY(ywi, ywPos.getX(ywi) / SURFACE_TILE,
+                            wallV(ywPos.getY(ywi), 5.6));
+          var yellowWall = new THREE.Mesh(yellowGeo,
+            surfaceRoleMaterial(lambert({ color:0xf7ecc8 }), "wallStrong"));
           yellowWall.position.set(21.92, 2.8, 3);
           yellowWall.rotation.y = -Math.PI / 2;
           yellowWall.receiveShadow = true;
@@ -7435,7 +7732,11 @@
           /* caixa so visual: nao entra em solids nem colisores
              (moldura, poste da cerca, faixa, viga) */
           function visualBox(x, z, w, d, h, mat, baseY){
-            var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+            var m = new THREE.Mesh(
+              orientBoxGeometry(
+                new THREE.BoxGeometry(w, h, d, 1, h > 0.95 ? 8 : 1, 1),
+                x, z, w, d, h, mat),
+              orientedBoxMaterials(mat));
             m.position.set(x, (baseY || 0) + h / 2, z);
             m.receiveShadow = true;
             scene.add(m);
@@ -7645,7 +7946,7 @@
           function house(cx, cz, sx, sz, mat, accent, signColor){
             var innerX = cx - sx * 3.4, outerX = cx + sx * 3.4;
             var centerZ = cz - sz * 3, backZ = cz + sz * 3;
-            visualBox(cx, cz, 6.5, 5.7, 0.07, accent, 0);
+            visualBox(cx, cz, 6.5, 5.7, 0.025, accent, 0);
             /* frente pra praca e fundo da rua: porta larga no
                meio (atravessa a casa) + janela alta */
             wallRun("z", innerX, cz, 6, 0, 3.55,
@@ -7839,6 +8140,40 @@
           c.minZ *= MAP_SCALE; c.maxZ *= MAP_SCALE;
         });
         mapGroup.updateMatrixWorld(true);
+
+        /* V6.2 fundo: ambiente fechado ganha teto de hachura
+           densa (só a face de baixo existe — de cima, com
+           gancho/pulo, continua vendo o interior); mapa
+           aberto ganha céu de hachura densa mais escura no
+           alto clareando no horizonte. Fora do grupo do mapa
+           pra escala não esticar o desenho. */
+        if (indoor){
+          var ceilGeo = new THREE.PlaneGeometry(61, 61);
+          var ceilUv = ceilGeo.attributes.uv;
+          for (var cei = 0; cei < ceilUv.count; cei++)
+            ceilUv.setXY(cei, ceilUv.getX(cei) * 61 / SURFACE_TILE,
+                               ceilUv.getY(cei) * 61 / SURFACE_TILE);
+          var ceiling = new THREE.Mesh(ceilGeo,
+            new THREE.MeshBasicMaterial({
+              map:surfaceTextures().ceiling, fog:true
+            }));
+          ceiling.rotation.x = Math.PI / 2;
+          ceiling.position.y = 5.62;
+          scene.add(ceiling);
+          solids.push(ceiling);
+        } else {
+          var skyGeo = new THREE.SphereGeometry(175, 28, 14);
+          var skyUv = skyGeo.attributes.uv;
+          for (var ski = 0; ski < skyUv.count; ski++)
+            skyUv.setXY(ski, skyUv.getX(ski) * 36, skyUv.getY(ski) * 18);
+          var skyDome = new THREE.Mesh(skyGeo,
+            new THREE.MeshBasicMaterial({
+              map:surfaceTextures().sky, side:THREE.BackSide,
+              depthWrite:false, fog:false
+            }));
+          skyDome.renderOrder = -10;
+          scene.add(skyDome);
+        }
 
         /* marcas de ressurgimento (depois da escala, pra marca
            cair no ponto livre de verdade do mapa maior) */
