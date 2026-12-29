@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V5.7";
+      window.CADERNO_VERSION = "V5.8";
     </script>
     <style>
       :root{
@@ -4177,7 +4177,7 @@
           '<path d="M176 210 h48 M184 196 h32" stroke="' + RED + '" stroke-width="3.4"/>' +
           '<circle cx="42" cy="132" r="13" fill="rgba(46,139,87,.18)"/><circle cx="358" cy="132" r="13" fill="rgba(46,139,87,.18)"/>' +
           '<path d="M16 226 h368" stroke-width="2.4"/>',
-          "Desenho da praça do relógio, com terraço, torre no fundo e quatro casas abertas"),
+          "Desenho da praça do relógio, com torre no meio do terraço e quatro casas abertas nos cantos"),
         telhado: svgWrap(
           '<path d="M322 30 a26 26 0 1 0 18 44 a32 32 0 1 1-18-44Z" fill="' + YEL + '"/>' +
           '<path d="M52 40 l2.5 6.5 7 .7 -5.3 4.7 1.5 6.9 -5.7-3.5 -5.6 3.6 1.3-7 -5.4-4.6 7-.8 Z" fill="#fff"/>' +
@@ -4452,8 +4452,10 @@
       /* V5.4: spawns nos cantos/bordas do mapa maior (60x60) */
       var SPAWN_POINTS = [[-22, -22], [22, -22], [-22, 22], [22, 22],
                           [0, -23], [23, 0], [0, 23], [-23, 0]];
-      /* V5.6 Praca do Relogio: nascer nas ruas do anel, nao
-         colado na escada das casas dos cantos */
+      /* V5.8 Praca do Relogio: spawns simetricos em volta do
+         centro (torre em x=0/z=0) — meio de cada rua do anel
+         + pares espelhados nas ruas do fundo/frente, longe
+         das escadas das casas dos cantos */
       var RELOGIO_SPAWN_POINTS = [[-24, 0], [24, 0], [0, -24], [0, 24],
                                   [-18, -24], [18, 24], [18, -24], [-18, 24]];
       var activeSpawnPoints = SPAWN_POINTS;
@@ -6175,21 +6177,23 @@
             ctx.fillRect(w / 2 - 11, 330, 22, 66);
             ctx.fillRect(w / 2 - 33, 352, 66, 22);
           } else if (arenaId === "relogio"){
-            /* V5.6 praca retangular alongada: anel de ruas,
-               terraco no meio e o desenho das 4 casas */
+            /* V5.8 praca simetrica: anel de ruas, terraco
+               EXATAMENTE no meio (centro 256,256 = torre em
+               x=0/z=0), saidas das 4 escadarias nos eixos e
+               o desenho das 4 casas dos cantos */
             ctx.strokeStyle = "rgba(23,58,125,.38)"; ctx.lineWidth = 4;
             ctx.strokeRect(42, 42, w - 84, h - 84);
-            ctx.strokeRect(188, 126, 136, 235);
+            ctx.strokeRect(189, 139, 134, 234);
             ctx.strokeStyle = "rgba(214,58,47,.32)";
             ctx.beginPath();
-            ctx.moveTo(w / 2, 361); ctx.lineTo(w / 2, h - 42);
-            ctx.moveTo(w / 2, 126); ctx.lineTo(w / 2, 42);
-            ctx.moveTo(188, 303); ctx.lineTo(42, 303);
-            ctx.moveTo(324, 303); ctx.lineTo(w - 42, 303);
+            ctx.moveTo(w / 2, 373); ctx.lineTo(w / 2, h - 42);
+            ctx.moveTo(w / 2, 139); ctx.lineTo(w / 2, 42);
+            ctx.moveTo(189, h / 2); ctx.lineTo(42, h / 2);
+            ctx.moveTo(323, h / 2); ctx.lineTo(w - 42, h / 2);
             ctx.stroke();
             ctx.strokeStyle = "rgba(23,58,125,.28)";
-            [[58, 101], [381, 101], [58, 347], [381, 347]].forEach(function(hp){
-              ctx.strokeRect(hp[0], hp[1], 73, 64);
+            [[49, 99], [385, 99], [49, 344], [385, 344]].forEach(function(hp){
+              ctx.strokeRect(hp[0], hp[1], 78, 69);
             });
           } else if (arenaId === "telhado"){
             ctx.strokeStyle = "rgba(92,144,224,.35)"; ctx.lineWidth = 4;
@@ -7365,13 +7369,15 @@
           addBox(-3.4, 10.8, 5.2, 1.1, 1.12, accentMat);
         }
         else if (arena.id === "relogio"){
-          /* V5.6 Praca do Relogio refeita, limpa e aberta
+          /* V5.8 Praca do Relogio limpa, aberta e SIMETRICA
              (funcao/layout inspirados no genero, desenho
              nosso): praca retangular larga com anel de ruas
-             livre, terraco central alongado elevado um
-             pavimento, torre alta deslocada no fundo (base
-             entravel, atravessa pro fundo), escadarias largas
-             nos 4 lados do terraco, 4 casas baixas nos cantos
+             livre, terraco alongado elevado um pavimento
+             centrado em x=0/z=0 e a torre alta EXATAMENTE
+             no meio do mapa/terraco (x=0, z=0; base
+             entravel, atravessa norte-sul), escadarias
+             largas nos 4 lados do terraco alinhadas aos
+             eixos, 4 casas baixas nos cantos
              ENTRAVEIS (salao vazio, portas largas dos dois
              lados + lateral, janelas altas, telhado plano com
              parapeito e escada externa), pouquissimas
@@ -7465,11 +7471,13 @@
             });
           }
 
-          /* ----- terraco central alongado (1 pavimento) ----- */
-          addBox(0, -1.2, 12.6, 22, terraceY, whiteMat);
-          visualBox(0, -1.2, 12.0, 0.35, 0.06, yellowMat, terraceY);
-          visualBox(-6.0, -1.2, 0.35, 21.4, 0.06, yellowMat, terraceY);
-          visualBox(6.0, -1.2, 0.35, 21.4, 0.06, yellowMat, terraceY);
+          /* ----- terraco alongado no MEIO (1 pavimento):
+             centro x=0/z=0, z de -11 a 11, x de -6,3 a 6,3 ----- */
+          addBox(0, 0, 12.6, 22, terraceY, whiteMat);
+          visualBox(0, -10.6, 12.0, 0.35, 0.06, yellowMat, terraceY);
+          visualBox(0, 10.6, 12.0, 0.35, 0.06, yellowMat, terraceY);
+          visualBox(-6.0, 0, 0.35, 21.4, 0.06, yellowMat, terraceY);
+          visualBox(6.0, 0, 0.35, 21.4, 0.06, yellowMat, terraceY);
           /* escadarias largas nos 4 lados (degrau 0,53: sobe
              andando, sem pular) */
           function terraceStair(edgeX, edgeZ, dirX, dirZ, width){
@@ -7481,23 +7489,35 @@
                      i % 2 ? whiteMat : accentMat);
             }
           }
-          terraceStair(0, 9.8, 0, 1, 5.8);      /* principal, sul */
-          terraceStair(0, -12.2, 0, -1, 4.8);   /* fundo, atras da torre */
-          terraceStair(6.3, 4.4, 1, 0, 4.6);    /* leste */
-          terraceStair(-6.3, 4.4, -1, 0, 4.6);  /* oeste */
+          /* escadarias ao redor, nos eixos: sul/norte iguais
+             (5,8) e leste/oeste iguais (4,6), todas apontando
+             pra torre no centro */
+          terraceStair(0, 11, 0, 1, 5.8);       /* sul */
+          terraceStair(0, -11, 0, -1, 5.8);     /* norte */
+          terraceStair(6.3, 0, 1, 0, 4.6);      /* leste */
+          terraceStair(-6.3, 0, -1, 0, 4.6);    /* oeste */
           /* mureta do terraco com vaos nas escadarias */
-          parapetRun("x", 9.55, 0, 12.6, terraceY, 0.72, 0, 5.8, whiteMat);
-          parapetRun("x", -11.95, 0, 12.6, terraceY, 0.72, 0, 4.8, whiteMat);
-          parapetRun("z", 6.05, -1.2, 22, terraceY, 0.72, 5.6, 4.6, whiteMat);
-          parapetRun("z", -6.05, -1.2, 22, terraceY, 0.72, 5.6, 4.6, whiteMat);
-          /* so 2 bancos + 2 caixas no terraco */
-          addBox(-4.2, 7.6, 2.6, 0.75, 0.55, woodMat, { baseY:terraceY });
-          addBox(4.2, 7.6, 2.6, 0.75, 0.55, woodMat, { baseY:terraceY });
-          crate(-4.6, -3.6, 1.15, terraceY);
-          crate(4.6, -3.6, 1.15, terraceY);
+          parapetRun("x", 10.75, 0, 12.6, terraceY, 0.72, 0, 5.8, whiteMat);
+          parapetRun("x", -10.75, 0, 12.6, terraceY, 0.72, 0, 5.8, whiteMat);
+          parapetRun("z", 6.05, 0, 22, terraceY, 0.72, 0, 4.6, whiteMat);
+          parapetRun("z", -6.05, 0, 22, terraceY, 0.72, 0, 4.6, whiteMat);
+          /* bancos e caixas nos 4 quadrantes, espelhados —
+             nada bloqueia as saidas das escadarias */
+          [[-4.2, -7.8], [4.2, -7.8], [-4.2, 7.8], [4.2, 7.8]]
+            .forEach(function(bp){
+              addBox(bp[0], bp[1], 2.6, 0.75, 0.55, woodMat,
+                     { baseY:terraceY });
+            });
+          [[-4.6, -4.4], [4.6, -4.4], [-4.6, 4.4], [4.6, 4.4]]
+            .forEach(function(cp2){
+              crate(cp2[0], cp2[1], 1.15, terraceY);
+            });
 
-          /* ----- torre alta deslocada no fundo do terraco ----- */
-          var towerZ = -8;
+          /* ----- torre alta EXATAMENTE no meio do mapa e do
+             terraco: x=0, z=0 (todas as pecas abaixo usam
+             x=0 / towerZ, entao o eixo da torre e o centro
+             da praca) ----- */
+          var towerZ = 0;
           /* base entravel: salao vazio, porta larga sul/norte
              (atravessa), janela alta leste/oeste */
           wallRun("x", towerZ + 2.52, 0, 5.4, terraceY, 4.55,
@@ -7644,7 +7664,7 @@
 
           /* ----- poucas coberturas baixas no anel ----- */
           addBox(-10.7, -5.8, 0.75, 3.8, 1.05, accentMat);
-          addBox(10.7, -5.8, 0.75, 3.8, 1.05, accentMat);
+          addBox(10.7, 5.8, 0.75, 3.8, 1.05, accentMat);
           addBox(-8.5, -16.8, 3.0, 0.8, 0.55, woodMat);
           addBox(8.5, 16.8, 3.0, 0.8, 0.55, woodMat);
 
