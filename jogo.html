@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V5.6";
+      window.CADERNO_VERSION = "V5.7";
     </script>
     <style>
       :root{
@@ -6842,8 +6842,11 @@
 
         /* paredes do perímetro */
         var wallMat = lambert({ map: wallTexture(theme, night) });
+        /* V5.7: muro da praca mais alto (2,35: acima da
+           cabeca, nao da pra pular por cima; do terraco e
+           dos telhados ainda se ve a rua e os predios) */
         var H = MAP_BLUEPRINT_HALF, wallH = indoor ? 5.6 :
-          arena.id === "relogio" ? 1.25 : 3.4, t = 1.2;
+          arena.id === "relogio" ? 2.35 : 3.4, t = 1.2;
         addBox(0, -H - t / 2, H * 2 + t * 2, t, wallH, wallMat, { collide:false });
         addBox(0,  H + t / 2, H * 2 + t * 2, t, wallH, wallMat, { collide:false });
         addBox(-H - t / 2, 0, t, H * 2, wallH, wallMat, { collide:false });
@@ -6956,6 +6959,9 @@
           var g = new THREE.Group();
           g.position.set(x, y, z);
           g.rotation.y = rotY || 0;
+          /* V5.7: contra-escala o esticamento x/z do mapa,
+             senao o reloginho vira elipse (ver bigClock) */
+          g.scale.x = 1 / MAP_SCALE;
           scene.add(g);
           var faceM = new THREE.Mesh(new THREE.CircleGeometry(0.85, 24),
             lambert({ color:0xfffdf1 }));
@@ -7370,7 +7376,7 @@
              lados + lateral, janelas altas, telhado plano com
              parapeito e escada externa), pouquissimas
              coberturas baixas, 2 pergolas, arvores nos cantos,
-             cerca baixa com postes e predios ao fundo.
+             muro alto com colunas embutidas e predios ao fundo.
              Spawns nas ruas do anel (RELOGIO_SPAWN_POINTS). */
           var yellowMat = lambert({ color:0xf2d492 });
           var leafMat2 = lambert({ color:0xd3e4d4, flatShading:true });
@@ -7531,22 +7537,28 @@
           visualBox(2.48, towerZ, 0.12, 0.8, 1.3, inkMat, 8.6);
           visualBox(-2.48, towerZ, 0.12, 0.8, 1.3, inkMat, 8.6);
           /* mostradores nos 4 lados: aro vermelho e
-             ponteiros-regua (hora amarela, minuto azul) */
+             ponteiros-regua (hora amarela, minuto azul).
+             V5.7: o grupo do mapa estica x/z por MAP_SCALE e
+             o mostrador virava elipse larga, parecendo fora
+             do centro da torre; contra-escala o x local pra
+             voltar a ser circulo, centrado na face (x=0/z=
+             towerZ, y=13,9 = meio do nivel 11,85..15,95) */
           function bigClock(x, z, rotY){
             var g = new THREE.Group();
             g.position.set(x, 13.9, z);
             g.rotation.y = rotY;
+            g.scale.x = 1 / MAP_SCALE;
             scene.add(g);
-            var face = new THREE.Mesh(new THREE.CircleGeometry(1.65, 28),
+            var face = new THREE.Mesh(new THREE.CircleGeometry(1.72, 28),
               lambert({ color:0xfffdf1 }));
             g.add(face);
             solids.push(face);
-            var rim2 = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.15, 8, 32), redMat);
+            var rim2 = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.13, 8, 32), redMat);
             g.add(rim2);
             for (var tk = 0; tk < 4; tk++){
               var ta = tk / 4 * Math.PI * 2;
               var tick = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.4, 0.05), inkMat);
-              tick.position.set(Math.sin(ta) * 1.38, Math.cos(ta) * 1.38, 0.05);
+              tick.position.set(Math.sin(ta) * 1.45, Math.cos(ta) * 1.45, 0.05);
               tick.rotation.z = -ta;
               g.add(tick);
             }
@@ -7557,9 +7569,9 @@
               hd.rotation.z = -ang;
               g.add(hd);
             }
-            hand(0.95, 0.24, yellowMat, 2.35);
-            hand(1.32, 0.16, inkMat, 3.55);
-            hand(1.45, 0.06, redMat, 5.6);
+            hand(1.0, 0.24, yellowMat, 2.35);
+            hand(1.4, 0.16, inkMat, 3.55);
+            hand(1.52, 0.06, redMat, 5.6);
             var hub = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), redMat);
             hub.position.z = 0.12;
             g.add(hub);
@@ -7666,17 +7678,38 @@
                         { wire:true });
             });
 
-          /* cerca baixa: postes em volta da praca */
-          for (var fp = -21.5; fp <= 21.51; fp += 7.1667){
-            visualBox(fp, -21.55, 0.28, 0.28, 1.9, accentMat, 0);
-            visualBox(fp, 21.55, 0.28, 0.28, 1.9, accentMat, 0);
-            if (Math.abs(fp) < 21){
-              visualBox(-21.55, fp, 0.28, 0.28, 1.9, accentMat, 0);
-              visualBox(21.55, fp, 0.28, 0.28, 1.9, accentMat, 0);
+          /* V5.7: colunas DENTRO do muro — pilastras no eixo
+             do muro perimetral (centro em ±22,6, espessura
+             1,2: face interna em ±22), so 0,04 pra fora de
+             cada face, subindo um palmo acima do muro novo
+             (2,35) com capitel. Antes eram postes soltos em
+             ±21,55, destacados do muro na rua. Canto tem
+             coluna quadrada compartilhada; no muro sul o
+             meio fica livre pra placa. */
+          function wallColumn(x, z, alongX){
+            visualBox(x, z, alongX ? 0.62 : 1.28,
+                      alongX ? 1.28 : 0.62, 2.78, accentMat, 0);
+            visualBox(x, z, alongX ? 0.92 : 1.52,
+                      alongX ? 1.52 : 0.92, 0.22, roofMat, 2.78);
+          }
+          for (var ci = 0; ci <= 6; ci++){
+            var cp = -22.6 + ci * (45.2 / 6);
+            if (ci === 0 || ci === 6){
+              [[cp, -22.6], [cp, 22.6]].forEach(function(cn){
+                visualBox(cn[0], cn[1], 1.28, 1.28, 2.78, accentMat, 0);
+                visualBox(cn[0], cn[1], 1.52, 1.52, 0.22, roofMat, 2.78);
+              });
+            } else {
+              wallColumn(cp, -22.6, true);
+              if (ci !== 3) wallColumn(cp, 22.6, true);
+              wallColumn(-22.6, cp, false);
+              wallColumn(22.6, cp, false);
             }
           }
+          /* placa encostada na face interna do muro sul
+             (largura ja desconta o esticamento x do mapa) */
           wallPlane(signTexture("PRAÇA DO RELÓGIO", "#d63a2f"),
-                    9, 1.9, 0, 2.0, 21.55, Math.PI);
+                    6.6, 1.9, 0, 1.32, 21.96, Math.PI);
         }
         else { /* telhado */
           var brickMat = lambert({ map: brickTexture() });
