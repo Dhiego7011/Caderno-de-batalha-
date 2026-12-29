@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V6.6";
+      window.CADERNO_VERSION = "V6.7";
     </script>
     <style>
       :root{
@@ -332,11 +332,17 @@
       .room-panel .retry-net{background:#fff;border-color:var(--red);color:var(--red)}
       .versus-board .ping{color:var(--green);font-size:.72rem;font-variant-numeric:tabular-nums}
       .versus-board .ping.bad{color:var(--red)}
-      /* V5.0: ping sempre visível no HUD do multiplayer */
-      .ping-chip{
+      /* V5.0: ping sempre visível no HUD do multiplayer.
+         V6.7: ping + FPS juntos no canto DIREITO, abaixo do HUD
+         de cima — o placar mora na esquerda e nada fica em cima
+         dele (nem no celular, nem no PC, nem no editor de HUD) */
+      .perf-chips{
         position:absolute;z-index:6;pointer-events:none;
-        left:calc(12px + env(safe-area-inset-left,0px));
-        top:calc(122px + env(safe-area-inset-top,0px));
+        right:calc(12px + env(safe-area-inset-right,0px));
+        top:calc(114px + env(safe-area-inset-top,0px));
+        display:flex;align-items:center;justify-content:flex-end;gap:6px;
+      }
+      .ping-chip{
         background:rgba(255,253,241,.88);border:2px solid var(--ink);
         border-radius:999px;box-shadow:2px 2px 0 var(--ink);
         padding:2px 10px 3px;font-weight:800;font-size:.72rem;
@@ -345,8 +351,11 @@
       }
       .ping-chip.mid{color:#b97a06}
       .ping-chip.bad{color:var(--red)}
-      @media(max-height:500px){
-        .ping-chip{top:calc(96px + env(safe-area-inset-top,0px))}
+      @media(orientation:landscape) and (max-height:560px){
+        .perf-chips{
+          right:calc(10px + env(safe-area-inset-right,0px));
+          top:calc(100px + env(safe-area-inset-top,0px));
+        }
       }
       .room-note{margin:0;font-weight:700;line-height:1.5;font-size:.92rem;color:#24427c;min-height:1.4em}
       .room-note .red{color:var(--red)}
@@ -559,39 +568,50 @@
         border-radius:12px 4px 14px 5px;box-shadow:var(--shadow-sm);padding:3px 15px;
         animation:dmgDir 1.15s ease-out forwards;
       }
-      /* placar do versus (até 8 jogadores): compacto por padrão —
-         uma faixa pequena no canto com posição, suas eliminações e
-         o líder, sem tapar o mapa nem os controles. A lista
-         completa só abre ao tocar na faixa (some sozinha em
-         segundos) ou segurando Tab no PC. */
+      /* placar do versus (até 8 jogadores): V6.7 mini-lista no
+         canto com os TRÊS PRIMEIROS sempre visíveis; se você
+         está fora do top 3, sua linha entra embaixo, destacada.
+         A lista completa só abre ao tocar no placar (some
+         sozinha em segundos) ou segurando Tab no PC. */
       .versus-board{
         position:absolute;z-index:6;pointer-events:auto;cursor:pointer;
         left:calc(12px + env(safe-area-inset-left,0px));
         top:calc(84px + env(safe-area-inset-top,0px));
-        background:rgba(255,253,241,.88);border:2px solid var(--ink);
-        border-radius:999px;box-shadow:2px 2px 0 var(--ink);
-        padding:4px 11px 5px;max-width:min(350px,56vw);transform:rotate(-.6deg);
+        background:rgba(255,253,241,.9);border:2px solid var(--ink);
+        border-radius:14px 5px 16px 6px;box-shadow:2px 2px 0 var(--ink);
+        padding:5px 8px 6px;min-width:198px;max-width:min(268px,58vw);
+        transform:rotate(-.6deg);
         user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
         touch-action:none;
       }
-      .vb-compact{
+      .vb-mini{display:flex;flex-direction:column;gap:1px}
+      .vb-mini-head{
+        display:flex;align-items:center;justify-content:space-between;gap:8px;
+        font-weight:800;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;
+        color:var(--ink-soft);padding:0 6px 2px;white-space:nowrap;
+      }
+      .vb-row{
         display:flex;align-items:center;gap:6px;white-space:nowrap;
-        font-weight:800;font-size:.8rem;line-height:1.2;overflow:hidden;
+        font-weight:800;font-size:.8rem;line-height:1.25;
+        padding:1px 6px;border-radius:8px 3px 9px 4px;
       }
-      .vb-compact .vb-pos{font-family:var(--hand);font-weight:700;font-size:.95rem;color:var(--red)}
-      .vb-compact .vb-sep{color:var(--ink-faint)}
-      .vb-compact .vb-leader{
-        display:inline-flex;align-items:center;gap:4px;color:var(--ink-soft);min-width:0;
+      .vb-row .vb-pos{
+        font-family:var(--hand);font-weight:700;font-size:.92rem;
+        color:var(--ink-soft);min-width:2ch;flex:none;
       }
-      /* nome longo encurta, mas o placar do líder nunca some */
-      .vb-compact .vb-leader-name{
-        overflow:hidden;text-overflow:ellipsis;max-width:16ch;
+      .vb-row.first .vb-pos{color:var(--red)}
+      .vb-row .dot{flex:none;margin-right:0}
+      /* nome longo encurta, mas as eliminações nunca somem */
+      .vb-row .vb-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+      .vb-row .vb-kills{font-variant-numeric:tabular-nums;flex:none}
+      /* você: destacado dentro ou fora do top 3 */
+      .vb-row.me{
+        background:rgba(255,217,59,.78);color:var(--red);
+        box-shadow:inset 0 0 0 1.5px rgba(214,58,47,.55);
       }
-      .vb-compact .vb-leader b{color:var(--ink)}
-      .vb-compact .vb-more{
-        font-family:var(--hand);font-weight:700;font-size:.72rem;color:var(--ink-soft);
-        border-left:1.5px dashed var(--ink-faint);padding-left:7px;flex:none;
-      }
+      .vb-row.me .vb-pos{color:var(--red)}
+      /* fora do top 3: separador tracejado antes da sua linha */
+      .vb-gap{border-top:2px dashed var(--ink-faint);margin:3px 5px 2px}
       .vb-full{display:none}
       .versus-board.expanded{
         /* aberto é só pra olhar: o toque atravessa e o andar/mirar
@@ -601,7 +621,7 @@
         padding:6px 11px 7px;min-width:216px;max-width:min(330px,82vw);
         max-height:calc(100% - 190px);overflow:hidden;
       }
-      .versus-board.expanded .vb-compact{display:none}
+      .versus-board.expanded .vb-mini{display:none}
       .versus-board.expanded .vb-full{display:block}
       .versus-board .vb-title{
         font-family:var(--hand);font-weight:700;font-size:.88rem;margin-bottom:2px;
@@ -660,9 +680,10 @@
       #game.dead .crosshair,#game.dead .crouch-chip{display:none}
       #game.dead .touch-btns,#game.dead .joystick{opacity:.35}
       @media(orientation:landscape) and (max-height:560px){
-        .versus-board{top:calc(58px + env(safe-area-inset-top,0px));padding:3px 9px 4px}
-        .vb-compact{font-size:.74rem;gap:5px}
-        .vb-compact .vb-pos{font-size:.86rem}
+        .versus-board{top:calc(58px + env(safe-area-inset-top,0px));padding:4px 7px 5px;min-width:182px}
+        .vb-mini-head{font-size:.6rem;padding-bottom:1px}
+        .vb-row{font-size:.74rem;padding:0 5px;gap:5px}
+        .vb-row .vb-pos{font-size:.84rem}
         .versus-board.expanded{padding:5px 10px 6px;max-height:calc(100% - 150px)}
         .versus-board.expanded .vb-goal{display:none}
         .versus-board .vb-title{font-size:.8rem;margin-bottom:1px}
@@ -2223,10 +2244,10 @@
       .quality-btns .btn[aria-pressed="false"]{background:#e8e2c8;color:var(--ink-soft)}
       @media(max-width:640px){.quality-btns{grid-template-columns:1fr 1fr}}
       .fps-counter{
-        position:absolute;left:10px;top:84px;z-index:30;pointer-events:none;
+        pointer-events:none;white-space:nowrap;
         font-family:var(--hand);font-weight:800;font-size:.95rem;color:var(--ink);
         background:rgba(255,255,255,.82);border:2px solid var(--ink);
-        border-radius:10px 4px 12px 5px;padding:1px 9px;
+        border-radius:10px 4px 12px 5px;padding:1px 9px;transform:rotate(.6deg);
       }
       /* volume da musica de guerra (V2.4): mesma barrinha da mira */
       .music-volume{
@@ -3813,8 +3834,11 @@
           <div class="versus-board" id="versusBoard" hidden role="button" aria-expanded="false"
                aria-label="Placar compacto: toque para ver o placar completo; no PC, segure Tab"
                title="Toque para ver o placar completo (no PC, segure Tab)"></div>
-          <div class="ping-chip" id="pingChip" hidden role="status"
-               aria-label="Ping da partida">ping —</div>
+          <div class="perf-chips">
+            <div class="ping-chip" id="pingChip" hidden role="status"
+                 aria-label="Ping da partida">ping —</div>
+            <div class="fps-counter" id="fpsCounter" hidden aria-hidden="true">-- FPS</div>
+          </div>
           <div class="respawn-overlay" id="respawnOverlay" hidden role="status" aria-live="polite">
             <div class="fallen">Você caiu!</div>
             <div class="by" id="respawnBy"></div>
@@ -3843,7 +3867,6 @@
           <div class="wave-banner" id="waveBanner" hidden></div>
           <div class="lock-prompt" id="lockPrompt" hidden>Clique no mapa pra mirar com o mouse</div>
           <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta pra última arma, roda/1–5: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G: granada &nbsp;•&nbsp; F: flash &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho, recarga 1s (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço pula 2× = pulo duplo &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
-          <div class="fps-counter" id="fpsCounter" hidden aria-hidden="true">-- FPS</div>
           <div class="fps-error" id="fpsError" hidden></div>
 
           <div class="touch-ui">
@@ -20629,11 +20652,12 @@
         waveTimeout = setTimeout(function(){ if (!G || !G.deadUntil) b.hidden = true; }, 1700);
         SFX.wave();
       }
-      /* placar compacto x completo: durante a partida só a faixa
-         (posição + você + líder); a lista dos 8 abre ao tocar na
-         faixa — e fecha sozinha em 6s, com o toque atravessando — ou
-         enquanto o Tab estiver segurado no PC. O resultado final
-         segue mostrando o placar inteiro. */
+      /* placar mini x completo: durante a partida os três
+         primeiros sempre visíveis (+ você destacado se fora do
+         top 3); a lista dos 8 abre ao tocar no placar — e fecha
+         sozinha em 6s, com o toque atravessando — ou enquanto o
+         Tab estiver segurado no PC. O resultado final segue
+         mostrando o placar inteiro. */
       var versusBoardTimer = null;
       var versusBoardTabHeld = false;
       function setVersusBoardOpen(open, autoCloseMs){
@@ -20696,13 +20720,16 @@
         rows.forEach(function(row, i){
           if (row.id === ROOM.myId){ myPos = i + 1; myRow = row; }
         });
-        /* assinatura barata do que a faixa mostra: igual, nem
-           monta HTML. Fechado, vida/ping dos outros não entram
-           na conta (a faixa não mostra) nem na montagem. */
+        /* assinatura barata do que a mini-lista mostra: igual,
+           nem monta HTML. Fechado, vida/ping dos outros não
+           entram na conta (a mini-lista não mostra). */
         var sig = (expanded ? "full" : "mini") + "|" + myPos + "|" +
-          (myRow ? myRow.kills : 0) + "|" +
-          (leader ? leader.id + ":" + leader.name + ":" +
-                    leader.kills : "-");
+          (myRow ? myRow.name + ":" + myRow.kills + ":" +
+                    myRow.colorIdx : "-");
+        rows.slice(0, 3).forEach(function(row){
+          sig += "|" + row.id + ":" + row.name + ":" + row.kills +
+                 ":" + row.colorIdx;
+        });
         var rowData = null;
         if (expanded){
           rowData = rows.map(function(row){
@@ -20731,20 +20758,32 @@
         }
         if (sig === lastBoardSig && boardEl.children.length) return;
         lastBoardSig = sig;
-        var leaderTxt;
-        if (!leader || leader.kills <= 0)
-          leaderTxt = "meta <b>" + VERSUS_KILL_TARGET + "</b>";
-        else if (leader.id === ROOM.myId)
-          leaderTxt = "você lidera";
-        else
-          leaderTxt = '<span class="vb-leader-name">líder ' + escapeHtml(leader.name) +
-            "</span><b>" + leader.kills + "/" + VERSUS_KILL_TARGET + "</b>";
-        var html = '<div class="vb-compact"><span class="vb-pos">' + myPos + 'º</span>' +
-          "<span>você <b>" + (myRow ? myRow.kills : 0) + "/" + VERSUS_KILL_TARGET + "</b></span>" +
-          '<span class="vb-sep">•</span><span class="vb-leader">' + leaderTxt + "</span>" +
-          '<span class="vb-more">placar ▾</span></div>';
+        /* V6.7: três primeiros sempre; fora do top 3, sua linha
+           entra embaixo do separador, destacada */
+        var miniHtml = '<div class="vb-mini"><div class="vb-mini-head">' +
+          "<span>Placar • meta " + VERSUS_KILL_TARGET + "</span><span>▾</span></div>";
+        var miniRow = function(row, pos){
+          var me = row.id === ROOM.myId;
+          return '<div class="vb-row' + (pos === 1 ? " first" : "") +
+            (me ? " me" : "") + '">' +
+            '<span class="vb-pos">' + pos + 'º</span>' +
+            '<span class="dot" style="background:' +
+              PLAYER_COLORS[row.colorIdx] + '"></span>' +
+            '<span class="vb-name">' +
+              (pos === 1 && row.kills > 0
+                ? '<span class="crown">★</span>' : "") +
+              escapeHtml(row.name) + (me ? " (você)" : "") + "</span>" +
+            '<span class="vb-kills">' + row.kills + "/" +
+              VERSUS_KILL_TARGET + "</span></div>";
+        };
+        rows.slice(0, 3).forEach(function(row, i){
+          miniHtml += miniRow(row, i + 1);
+        });
+        if (myRow && myPos > 3)
+          miniHtml += '<div class="vb-gap"></div>' + miniRow(myRow, myPos);
+        var html = miniHtml + "</div>";
         if (!expanded){
-          /* fechado monta só a faixa; a lista dos 8 nasce ao abrir */
+          /* fechado monta só a mini-lista; a lista dos 8 nasce ao abrir */
           html += '<div class="vb-full"></div>';
           if (html !== lastBoardHtml){
             lastBoardHtml = html;
@@ -23939,11 +23978,20 @@
         var board = $("versusBoard");
         lastBoardHtml = "";
         hudBoardPlaceholder = !board.innerHTML.trim();
-        if (hudBoardPlaceholder)
-          board.innerHTML = '<div class="vb-compact"><span class="vb-pos">1º</span>' +
-            '<span>você <b>0/' + VERSUS_KILL_TARGET + '</b></span>' +
-            '<span class="vb-sep">•</span><span class="vb-leader">meta <b>' +
-            VERSUS_KILL_TARGET + '</b></span><span class="vb-more">placar ▾</span></div>';
+        if (hudBoardPlaceholder){
+          var phRow = function(pos, name, me){
+            return '<div class="vb-row' + (pos === 1 ? " first" : "") +
+              (me ? " me" : "") + '"><span class="vb-pos">' + pos + 'º</span>' +
+              '<span class="dot" style="background:' +
+                PLAYER_COLORS[(pos - 1) % PLAYER_COLORS.length] + '"></span>' +
+              '<span class="vb-name">' + name + '</span>' +
+              '<span class="vb-kills">0/' + VERSUS_KILL_TARGET + '</span></div>';
+          };
+          board.innerHTML = '<div class="vb-mini"><div class="vb-mini-head">' +
+            '<span>Placar • meta ' + VERSUS_KILL_TARGET + '</span><span>▾</span></div>' +
+            phRow(1, "você (você)", true) + phRow(2, "amigo", false) +
+            phRow(3, "amigo", false) + "</div>";
+        }
         board.classList.remove("expanded");
         $("hudEdNote").hidden = !(G.versus && ROOM.code);
         $("pauseOverlay").hidden = true;
