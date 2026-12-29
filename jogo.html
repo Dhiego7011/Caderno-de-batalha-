@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V5.9";
+      window.CADERNO_VERSION = "V6.0";
     </script>
     <style>
       :root{
@@ -996,6 +996,11 @@
       @keyframes fireRingSpin{to{transform:rotate(360deg)}}
       @media(prefers-reduced-motion:reduce){
         .fire-btn{transition:none}
+        .fire-btn.held::before{animation:none}
+      }
+      /* V6.0 térmica: anel do ATIRAR aparece, mas não gira
+         sem parar no celular enquanto o dedo está nele */
+      @media(pointer:coarse){
         .fire-btn.held::before{animation:none}
       }
       .act-btn{
@@ -3694,7 +3699,7 @@
             <output class="sens-slider-value" id="musicVolumeValue" for="musicVolume">55</output>
           </div>
           <div class="quality-row" role="group" aria-label="Qualidade e desempenho">
-            <div class="quality-head">Qualidade <small>Auto equilibra o visual pra segurar o FPS; Leve é o mais rápido no celular.</small></div>
+            <div class="quality-head">Qualidade <small>Auto segura 60 FPS no celular e esfria o aparelho; Leve é o mais rápido.</small></div>
             <div class="quality-btns">
               <button class="btn" id="qualityAutoBtn" type="button" aria-pressed="true">Auto</button>
               <button class="btn" id="qualityAltaBtn" type="button" aria-pressed="false">Alta</button>
@@ -5617,6 +5622,7 @@
       var menuBus = null;        // barramento da música suave do menu
       var musicNoiseBuf = null;  // ruído branco p/ caixa/chimbal
       var musicTimer = null;     // agendador com folga (lookahead)
+      var musicTimerMs = 0;      // ritmo atual do agendador
       var musicStep = 0;         // passo da guerra: 32 semicolcheias
       var musicNextAt = 0;       // quando o próximo passo soa
       var musicLevel = 0;        // intensidade suavizada 0..2
@@ -5986,7 +5992,7 @@
           musicLevel = musicTargetLevel();
         }
         var targetLevel = musicTargetLevel();
-        while (musicNextAt < now + 0.25){
+        while (musicNextAt < now + (thermalTouch() ? 0.38 : 0.25)){
           musicLevel += (targetLevel - musicLevel) * 0.08;
           var stepDur = 60 / (104 + musicLevel * 16) / 4;
           musicScheduleStep(musicStep, musicNextAt, musicLevel, stepDur);
@@ -5999,7 +6005,7 @@
            reiniciar a melodia); só realinha o relógio se atrasou */
         if (menuNextAt < now - 0.25) menuNextAt = now + 0.06;
         var stepDur = 60 / 72 / 2;   // colcheias a 72 bpm
-        while (menuNextAt < now + 0.35){
+        while (menuNextAt < now + (thermalTouch() ? 0.5 : 0.35)){
           menuScheduleStep(menuStep, menuNextAt, stepDur);
           menuNextAt += stepDur;
           menuStep = (menuStep + 1) % 64;
@@ -6034,11 +6040,37 @@
          navegador já permitir áudio): o agendador fica de
          prontidão e quem decide o que toca é o tick */
       function musicStart(){
+        if (document.hidden) return;
         ensureAudio();
         if (!audioCtx) return;
         musicEnsureBus();
-        if (!musicTimer) musicTimer = setInterval(musicTick, 90);
+        /* celular: agendador a cada 150ms com folga maior e
+           arranjo lite (musicLite) — mesma música, menos
+           osciladores e menos acordadas por segundo */
+        var every = thermalTouch() ? 150 : 90;
+        if (musicTimer && musicTimerMs !== every){
+          clearInterval(musicTimer);
+          musicTimer = null;
+        }
+        if (!musicTimer){
+          musicTimerMs = every;
+          musicTimer = setInterval(musicTick, every);
+        }
         musicTick();
+      }
+      /* segundo plano: cala e desliga o agendador de verdade;
+         voltar pra tela religa pelo visibilitychange */
+      function musicBackgroundPause(){
+        if (musicTimer){ clearInterval(musicTimer); musicTimer = null; }
+        musicTimerMs = 0;
+        musicMode = null;
+        musicPrevMode = null;
+        musicWasPlaying = false;
+        if (audioCtx && musicBus){
+          var now = audioCtx.currentTime;
+          musicBus.gain.setTargetAtTime(0, now, 0.03);
+          if (menuBus) menuBus.gain.setTargetAtTime(0, now, 0.03);
+        }
       }
       /* prévia curtinha ao ligar/ajustar fora do menu (pausa):
          no menu/lobby a própria música suave já é a prévia */
@@ -6124,9 +6156,9 @@
         draw(c.getContext("2d"), w, h);
         var tex = new THREE.CanvasTexture(c);
         if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-        /* V4.6: filtro suave + anisotropia alta — textura de
-           perto (katana na mão!) não pode ficar pixelada */
-        tex.anisotropy = 16;
+        /* filtro suave; anisotropia 4 no celular (16 custava
+           GPU em toda textura do mapa) e 8 no PC */
+        tex.anisotropy = thermalTouch() ? 4 : 8;
         tex.magFilter = THREE.LinearFilter;
         tex.minFilter = THREE.LinearMipmapLinearFilter;
         tex.generateMipmaps = true;
@@ -6825,8 +6857,11 @@
         sunLight = sun;
         sun.position.set(theme.sunPos[0], theme.sunPos[1], theme.sunPos[2]);
         sun.castShadow = qualityTier > 0;
-        var shadowSize = qualityTier === 2 ? 1024 : 512;
+        var shadowSize = qualityTier === 2
+          ? (thermalTouch() ? 768 : 1024) : 512;
         sun.shadow.mapSize.set(shadowSize, shadowSize);
+        if (renderer && renderer.shadowMap)
+          renderer.shadowMap.needsUpdate = true;
         sun.shadow.camera.left = -38; sun.shadow.camera.right = 38;
         sun.shadow.camera.top = 38; sun.shadow.camera.bottom = -38;
         sun.shadow.camera.far = 120;
@@ -8620,7 +8655,7 @@
           if (G && !G.over && resumeAfterRotate){
             G.paused = false;
             $("pauseOverlay").hidden = true;
-            lastFrame = performance.now();
+            startLoop();
             $("lockPrompt").hidden = isTouch || locked;
             reviveHeldControls();
           }
@@ -10710,11 +10745,33 @@
         }
       }
       var particles = [], tracers = [];
+      /* V6.0: sprites de partícula reutilizados — rajada não
+         aloca material novo a cada impacto (menos GC/calor) */
+      var particlePool = [];
+      function particleSprite(tex, colorHex){
+        var sp = particlePool.pop();
+        if (!sp)
+          sp = new THREE.Sprite(new THREE.SpriteMaterial({
+            transparent:true, depthWrite:false }));
+        sp.material.map = tex;
+        sp.material.color.setHex(colorHex);
+        sp.material.opacity = 1;
+        sp.material.rotation = 0;
+        sp.visible = true;
+        return sp;
+      }
+      function retireParticle(p){
+        if (scene) scene.remove(p.sp);
+        if (particlePool.length < 120) particlePool.push(p.sp);
+        else p.sp.material.dispose();
+      }
       function spawnBurst(pos, colorHex, count){
-        var burstN = count || (qualityTier === 2 ? 16 : qualityTier === 1 ? 10 : 6);
+        if (!scene) return;
+        var burstN = count || (thermalTouch()
+          ? (qualityTier === 2 ? 11 : qualityTier === 1 ? 7 : 4)
+          : (qualityTier === 2 ? 16 : qualityTier === 1 ? 10 : 6));
         for (var i = 0; i < burstN && particles.length < particleCap(); i++){
-          var sp = new THREE.Sprite(new THREE.SpriteMaterial({
-            map:burstTex, color:colorHex, transparent:true, depthWrite:false }));
+          var sp = particleSprite(burstTex, colorHex);
           sp.position.copy(pos);
           var sc = rand(0.16, 0.36);
           sp.scale.set(sc, sc, 1);
@@ -10760,9 +10817,9 @@
                  impact:!!impact, burst:burst || 0, burstN:burstN || 0 };
       }
       function spawnImpactDot(pos, color){
-        if (qualityTier === 0 || particles.length >= particleCap()) return;
-        var dot = new THREE.Sprite(new THREE.SpriteMaterial({
-          map:burstTex, color:color, transparent:true, depthWrite:false }));
+        if (!scene || qualityTier === 0 ||
+            particles.length >= particleCap()) return;
+        var dot = particleSprite(burstTex, color);
         dot.position.copy(pos);
         dot.scale.set(0.34, 0.34, 1);
         scene.add(dot);
@@ -10833,8 +10890,7 @@
         var fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
         var pos = new THREE.Vector3(0.46, -0.24, -0.72);
         camera.localToWorld(pos);
-        var sp = new THREE.Sprite(new THREE.SpriteMaterial({
-          map:dotTex, color:0xf2b83b, transparent:true, depthWrite:false }));
+        var sp = particleSprite(dotTex, 0xf2b83b);
         sp.position.copy(pos);
         sp.scale.set(0.035, 0.095, 1);
         scene.add(sp);
@@ -10846,8 +10902,7 @@
         if (muzzle && qualityTier > 0){
           var mp = new THREE.Vector3();
           muzzle.getWorldPosition(mp);
-          var flash = new THREE.Sprite(new THREE.SpriteMaterial({
-            map:burstTex, color:0xffb020, transparent:true, depthWrite:false }));
+          var flash = particleSprite(burstTex, 0xffb020);
           flash.position.copy(mp);
           var fs = rand(0.24, 0.38);
           flash.scale.set(fs, fs, 1);
@@ -10881,7 +10936,7 @@
           var p = particles[i];
           p.life += dt;
           if (p.life >= p.max){
-            scene.remove(p.sp); p.sp.material.dispose();
+            retireParticle(p);
             particles[i] = particles[particles.length - 1];
             particles.pop(); continue;
           }
@@ -11565,28 +11620,55 @@
         updatePingHud();
       }
 
-      /* ----- desempenho / qualidade (V2.5) -----
-         O FPS caia no celular: resolucao 1.8x, sombra 1024, IA de
-         todos os bots + raycast de visao todo frame, HUD redesenhado
-         todo frame e particulas sem teto. Agora sao 3 niveis
-         (0 leve, 1 equilibrado, 2 alta); no Auto comeca equilibrado
-         e sobe/desce conforme o FPS medido, sem mudar controles. */
+      /* ----- desempenho / qualidade (V6.0 térmica) -----
+         Celular aquecendo: tela de 90/120Hz rodava o jogo a
+         77-101 FPS sem teto. No toque, o loop inteiro (simulação
+         + desenho) trava em 60 FPS; o Auto não sobe pro nível
+         Alta, usa resolução dinâmica em degraus pequenos,
+         sombra 512 atualizada em quadros alternados, menos
+         partículas, bots/música/rede em ritmo menor e nada de
+         loop 3D acordando no lobby ou em segundo plano. A cor
+         do papel não muda: NoToneMapping e luz seguem iguais. */
       var qualityMode = "auto";   // auto | alta | leve (Configuracoes)
       var qualityTier = 1;        // nivel vigente 0..2
       var showFps = false;
       var sunLight = null;        // sol da arena (sombra liga/desliga)
       var fpsEma = 60;            // FPS suavizado
+      var frameMsEma = 1000 / 60; // tempo de quadro suavizado
       var fpsWindowAt = 0, fpsGoodWindows = 0, fpsCounterAt = 0;
       var fpsTierUpAt = 0;   // ultima subida de tier no Auto
+      var dynScale = 0.94;   // resolução dinâmica do Auto no celular
+      var dynGoodWindows = 0;
+      function thermalTouch(){
+        return !!(isTouch || coarsePointer());
+      }
       function qualityPixelRatio(){
         var dpr = window.devicePixelRatio || 1;
-        var cap = qualityTier === 2 ? (isTouch ? 1.5 : 1.8)
-                : qualityTier === 1 ? (isTouch ? 1.25 : 1.5) : 1;
-        return Math.min(dpr, cap);
+        var touch = thermalTouch();
+        var cap = qualityTier === 2 ? (touch ? 1.35 : 1.8)
+                : qualityTier === 1 ? (touch ? 1.25 : 1.5) : 1;
+        if (touch && qualityMode === "auto")
+          cap *= dynScale;
+        return Math.max(0.72, Math.min(dpr, cap));
       }
-      function particleCap(){ return qualityTier === 2 ? 240 : qualityTier === 1 ? 140 : 70; }
-      function tracerCap(){ return qualityTier === 2 ? 40 : qualityTier === 1 ? 26 : 14; }
-      function musicLite(){ return qualityTier === 0; }
+      function particleCap(){
+        if (thermalTouch())
+          return qualityTier === 2 ? 150 : qualityTier === 1 ? 90 : 45;
+        return qualityTier === 2 ? 240 : qualityTier === 1 ? 140 : 70;
+      }
+      function tracerCap(){
+        if (thermalTouch())
+          return qualityTier === 2 ? 32 : qualityTier === 1 ? 24 : 14;
+        return qualityTier === 2 ? 40 : qualityTier === 1 ? 26 : 14;
+      }
+      function musicLite(){
+        return qualityTier === 0 ||
+          (thermalTouch() && qualityMode !== "alta");
+      }
+      function shadowRefreshEvery(){
+        return thermalTouch() && qualityMode !== "alta" &&
+          qualityTier > 0 ? 2 : 1;
+      }
       function applyQualityTier(tier){
         tier = Math.max(0, Math.min(2, tier));
         var changed = tier !== qualityTier;
@@ -11597,7 +11679,8 @@
         }
         if (sunLight){
           sunLight.castShadow = qualityTier > 0;
-          var size = qualityTier === 2 ? 1024 : 512;
+          var size = qualityTier === 2
+            ? (thermalTouch() ? 768 : 1024) : 512;
           if (sunLight.shadow.mapSize.x !== size){
             sunLight.shadow.mapSize.set(size, size);
             if (sunLight.shadow.map){
@@ -11606,13 +11689,27 @@
             }
           }
         }
+        if (renderer && renderer.shadowMap)
+          renderer.shadowMap.needsUpdate = true;
         return changed;
       }
       function setQualityMode(mode){
         qualityMode = mode;
         fpsGoodWindows = 0; fpsWindowAt = 0; fpsTierUpAt = 0;
+        dynGoodWindows = 0;
+        dynScale = thermalTouch() && mode === "auto" ? 0.94 : 1;
+        fpsEma = 60; frameMsEma = 1000 / 60;
         applyQualityTier(mode === "alta" ? 2 : mode === "leve" ? 0 : 1);
         syncQualityUi();
+      }
+      function applyDynScale(next){
+        next = Math.max(0.72, Math.min(1, next));
+        if (Math.abs(next - dynScale) < 0.015) return;
+        dynScale = next;
+        if (renderer){
+          renderer.setPixelRatio(qualityPixelRatio());
+          resize();
+        }
       }
       function syncQualityUi(){
         [["qualityAutoBtn", "auto"], ["qualityAltaBtn", "alta"],
@@ -11629,29 +11726,54 @@
         var fc = $("fpsCounter");
         if (fc) fc.hidden = !showFps;
       }
-      /* mede o FPS real e, no Auto, ajusta o nivel com histerese:
-         cai rapido se travar, sobe devagar so com folga de sobra */
+      /* mede o quadro real e, no Auto, ajusta com histerese:
+         no celular primeiro baixa a resolução em degraus de
+         8% (visual branco intacto, só menos pixel pra GPU);
+         sombra só cai se nem a resolução mínima segurar 60.
+         Subir é bem mais lento que descer, pra não oscilar. */
       function perfFrame(now, rawDt){
-        if (rawDt > 0 && rawDt < 0.5)
+        if (rawDt > 0.003 && rawDt < 0.5){
           fpsEma += (1 / rawDt - fpsEma) * 0.05;
+          frameMsEma += (rawDt * 1000 - frameMsEma) * 0.06;
+        }
         if (showFps && now - fpsCounterAt > 500){
           fpsCounterAt = now;
           var fc = $("fpsCounter");
           if (fc && !fc.hidden)
-            fc.textContent = Math.round(fpsEma) + " FPS";
+            fc.textContent = Math.round(thermalTouch()
+              ? Math.min(60, fpsEma) : fpsEma) + " FPS";
         }
         if (qualityMode !== "auto" || !playing()) return;
         if (!fpsWindowAt){ fpsWindowAt = now; return; }
-        if (now - fpsWindowAt < 1500) return;
+        if (now - fpsWindowAt < 1200) return;
         fpsWindowAt = now;
+        var touch = thermalTouch();
+        var struggling = frameMsEma > 19.5 || fpsEma < 52;
+        var comfortable = frameMsEma < 17.4 && fpsEma > 57;
+        if (touch){
+          if (struggling){
+            dynGoodWindows = 0; fpsGoodWindows = 0;
+            if (dynScale > 0.73) applyDynScale(dynScale - 0.08);
+            else if (qualityTier > 0 && frameMsEma > 23)
+              applyQualityTier(qualityTier - 1);
+          } else if (comfortable){
+            if (++dynGoodWindows >= 5){
+              dynGoodWindows = 0;
+              if (dynScale < 1) applyDynScale(dynScale + 0.04);
+              else if (qualityTier < 1 &&
+                       now - fpsTierUpAt >= 10000){
+                applyQualityTier(1);
+                fpsTierUpAt = now;
+              }
+            }
+          } else dynGoodWindows = 0;
+          return;
+        }
         if (fpsEma < 45 && qualityTier > 0){
           applyQualityTier(qualityTier - 1);
           fpsGoodWindows = 0;
         } else if (fpsEma > 57 && qualityTier < 2){
           if (++fpsGoodWindows >= 3){
-            /* subir de novo só depois de ~8s da última subida
-               (queda continua rápida, limiares iguais): sem isso
-               o Auto fica sobe-desce no limite do FPS */
             if (now - fpsTierUpAt >= 8000){
               applyQualityTier(qualityTier + 1);
               fpsTierUpAt = now;
@@ -11664,12 +11786,50 @@
       /* ----- loop principal ----- */
       var rafId = null, lastFrame = 0, lastRenderAt = 0;
       var frameSeq = 0;   // contador de quadros (orcamento de IA)
-      function loop(now){
+      var renderSeq = 0;  // quadros desenhados (sombra alternada)
+      var frameCapNextAt = 0;
+      /* V6.0: teto térmico de 60 FPS no celular. Agenda o
+         próximo quadro em vez de só pular callback: em tela
+         120Hz roda um sim/um não; em 90Hz mantém média de 60
+         sem rajada de quadros atrasados. PC segue sem teto. */
+      function frameDue(now){
+        if (!thermalTouch()) return true;
+        var interval = 1000 / 60;
+        if (!frameCapNextAt || now - frameCapNextAt > 120){
+          frameCapNextAt = now + interval;
+          return true;
+        }
+        if (now + 1 < frameCapNextAt) return false;
+        frameCapNextAt += interval;
+        if (frameCapNextAt <= now) frameCapNextAt = now + interval;
+        return true;
+      }
+      function startLoop(){
+        if (rafId || document.hidden || !gameVisible()) return;
+        lastFrame = performance.now();
+        lastRenderAt = 0;
+        frameCapNextAt = 0;
         rafId = requestAnimationFrame(loop);
+      }
+      function stopLoop(){
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+        lastFrame = 0;
+        frameCapNextAt = 0;
+      }
+      function loop(now){
+        rafId = null;
+        /* lobby, menu ou segundo plano: o loop 3D para de
+           verdade (sem acordar 90/120x por segundo à toa).
+           startLoop religa ao entrar/voltar pra partida. */
+        if (document.hidden || !gameVisible()){
+          lastFrame = 0;
+          frameCapNextAt = 0;
+          return;
+        }
+        rafId = requestAnimationFrame(loop);
+        if (!frameDue(now)) return;
         if (!renderer || !scene || !camera) return;
-        /* tela do jogo escondida (lobby): nao simula nem desenha
-           a cena 3D invisivel a 60fps gastando bateria */
-        if (!gameVisible()){ lastFrame = now; return; }
         frameSeq++;
         var rawDt = lastFrame ? (now - lastFrame) / 1000 : 0.016;
         var dt = Math.min(0.05, rawDt || 0.016);
@@ -11727,11 +11887,11 @@
               }
             }
           }
-          /* pausa/resultado: desenha em taxa reduzida (~10fps);
-             a simulacao online atras do menu segue no ritmo
-             normal, so o desenho desacelera */
-          var reducedRender = !!(G && (G.paused || G.over ||
-                                        pauseMenuOpen()));
+          /* pausa/resultado/carregamento/editor: desenha em
+             taxa reduzida (~10fps) atrás da folha; a simulação
+             online segue no ritmo normal, só o desenho esfria */
+          var reducedRender = !!(matchLoadHold || hudEditing ||
+            (G && (G.paused || G.over || pauseMenuOpen())));
           if (!reducedRender || now - lastRenderAt >= 100){
             var effDt = lastRenderAt
               ? Math.min(0.25, (now - lastRenderAt) / 1000) : dt;
@@ -11746,6 +11906,13 @@
                  transparente pintar por cima da arma) */
               updateEffects(effDt);
             }
+            /* sombra do sol em quadros alternados no Auto do
+               celular: metade do custo do mapa de sombra, sem
+               apagar a sombra nem mudar a cor do papel */
+            if (renderer.shadowMap &&
+                renderSeq % shadowRefreshEvery() === 0)
+              renderer.shadowMap.needsUpdate = true;
+            renderSeq++;
             renderer.render(scene, camera);
           }
         }catch(err){
@@ -11820,10 +11987,15 @@
           showFpsError(new Error("biblioteca 3D não carregou"));
           return false;
         }
-        renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:"high-performance" });
+        renderer = new THREE.WebGLRenderer({
+          antialias:true, alpha:false, stencil:false,
+          powerPreference:thermalTouch() ? "default" : "high-performance"
+        });
         renderer.setPixelRatio(qualityPixelRatio());
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFShadowMap;
+        renderer.shadowMap.autoUpdate = false;
+        renderer.shadowMap.needsUpdate = true;
         /* V5.2: SEM tone mapping — o ACES filmic era o
            principal culpado do mapa cinza (branco virava
            cinza e a cor básica dessaturava). Papel em
@@ -12058,8 +12230,7 @@
            corrige as posições pra dentro da tela (e grava a
            correção) antes de a partida valer — placar incluso */
         hudEnsureOnScreen(true);
-        lastFrame = performance.now();
-        if (!rafId) rafId = requestAnimationFrame(loop);
+        startLoop();
         finishMatchLoad();
       }
 
@@ -12124,7 +12295,7 @@
           resumeAfterRotate = false;
           G.paused = false;
           $("pauseOverlay").hidden = true;
-          lastFrame = performance.now();
+          startLoop();
           reviveHeldControls();   // dedo segurado volta a valer (B5)
           if (!isTouch && !coarsePointer()){
             if (!dragMode) requestLock();
@@ -12471,6 +12642,7 @@
         $("overOverlay").hidden = true;
         $("game").hidden = true;
         $("lobby").hidden = false;
+        stopLoop();   // menu leve: sem loop 3D acordando no lobby
         syncMatchClass();
         $("recordTop").textContent = fmt(best);
         if (sel.mode === "amigos" && (ROOM.code || ROOM.connecting)){
@@ -12863,10 +13035,13 @@
           if (!ROOM.code) return;
           tick++;
           if (ROOM.viaServer){
-            /* V5.0: ping pro servidor a cada 1s — HUD mostra o
-               ms suavizado e a interpolação usa esse valor */
-            srvSend({ type:"ping", t:Date.now(),
-                      aguardando:lobbyWaiting() });
+            /* ping: 1s aguardando no lobby (espera sem prazo);
+               em partida no celular, 2s — snapshot já prova
+               vida e o HUD usa o ms suavizado */
+            var waiting = lobbyWaiting();
+            if (waiting || !thermalTouch() || tick % 2 === 0)
+              srvSend({ type:"ping", t:Date.now(),
+                        aguardando:waiting });
             /* half-open: ~7s sem nenhuma mensagem do servidor
                (nem pong) em lobby/partida conectado = queda;
                fecha e a reconexão automática assume (V4.8).
@@ -12887,9 +13062,9 @@
           if (ROOM.waiting && tick % 2 === 0)
             channelSend({ t:"hello", name:myName(),
                             token:ROOM.directToken });
-          /* V5.0: ping a cada 1s: convidado mede até o host;
-             host mede cada convidado e divulga no roster/sync */
-          {
+          /* ping direto: 1s no lobby, 2s em partida no celular;
+             heartbeat de 1s acima continua igual */
+          if (lobbyWaiting() || !thermalTouch() || tick % 2 === 0){
             if (ROOM.isHost){
               ROOM.ping[ROOM.myId] = 0;
               ROOM.players.forEach(function(pl){
@@ -14935,6 +15110,7 @@
         if (isTouch) $("game").classList.add("touch");
         window.scrollTo(0, 0);
         resize();
+        startLoop();
         /* mesma partida, sem force: respeita quem saiu manualmente */
         var reenterGen = matchGen;
         lockWithTimeout(false, true).then(function(){
@@ -19039,9 +19215,17 @@
         var dist = Math.max(0.001, Math.hypot(dx, dz));
         r.yaw = Math.atan2(-dx, -dz);
         r.targetDist = dist;
-        r.hasLos = !G.deadUntil && lineOfSight(
-          r.x, r.feetY + 1.5 * r.baseScale, r.z,
-          player.x, player.feetY + 1.1, player.z);
+        /* visão do chefão espaçada (movimento/ataque seguem
+           todo quadro; só o raycast espera 100ms no celular) */
+        var bossLosEvery = thermalTouch() ? 100 : 60;
+        if (G.deadUntil) r.hasLos = false;
+        else if (r.bossLosAt == null ||
+                 G.elapsed - r.bossLosAt >= bossLosEvery){
+          r.bossLosAt = G.elapsed;
+          r.hasLos = lineOfSight(
+            r.x, r.feetY + 1.5 * r.baseScale, r.z,
+            player.x, player.feetY + 1.1, player.z);
+        }
         if (G.deadUntil){ botPhysics(r, dt); return; }
         if (G.elapsed < (r.stunUntil || 0)){
           r.vx = 0; r.vz = 0; botPhysics(r, dt); return;
@@ -20295,7 +20479,8 @@
         if (kind === "grenade"){
           spawnBurst(pos, 0xff8c2e);
           spawnBurst(pos, 0xd63a2f);
-          if (qualityTier > 0){
+          if (qualityTier > 0 &&
+              !(thermalTouch() && qualityMode !== "alta")){
             spawnBurst(pos, 0xffd93b);
             spawnBurst(pos, 0x173a7d);
           }
@@ -20906,9 +21091,11 @@
         var dx = target.x - r.x, dz = target.z - r.z;
         var dist = Math.max(0.001, Math.hypot(dx, dz));
         r.yaw = Math.atan2(-dx, -dz);
-        /* raycast de visao no maximo a cada 60-150ms por bot
-           (conforme a qualidade), nao todo frame */
-        var losEvery = qualityTier === 2 ? 60 : qualityTier === 1 ? 100 : 150;
+        /* raycast de visão espaçado por bot (V6.0: celular
+           pensa visão a cada 90-190ms, não todo quadro) */
+        var losEvery = thermalTouch()
+          ? (qualityTier === 2 ? 90 : qualityTier === 1 ? 140 : 190)
+          : (qualityTier === 2 ? 60 : qualityTier === 1 ? 100 : 150);
         if (r.losAt == null) r.losAt = G.elapsed - Math.random() * losEvery;
         if (wandering) r.hasLos = false;
         else if (G.elapsed - r.losAt >= losEvery){
@@ -21602,7 +21789,8 @@
            outros; parado/mirando parado, o delta abaixo cala */
         if (!force && G.elapsed - G.lastStateSent < 50) return;
         /* chave do que importa: mudou posição/mira/arma/pose?
-           Se não mudou nada em 300ms, não manda (heartbeat só) */
+           Parado, heartbeat espaçado no celular (700ms);
+           andando/mirando, segue 20Hz pra não piorar o ping */
         var stateKey = Math.round(player.x * 50) + "|" +
           Math.round(player.z * 50) + "|" +
           Math.round(player.feetY * 50) + "|" +
@@ -21614,7 +21802,8 @@
             ? Math.round(grapple.point.x * 10) + "," +
               Math.round(grapple.point.z * 10) : "");
         var ownChanged = force || stateKey !== G.lastStateKey ||
-          G.elapsed - G.lastStateSent >= 300;
+          G.elapsed - G.lastStateSent >=
+            (thermalTouch() && qualityMode !== "alta" ? 700 : 300);
         if (!ownChanged && ROOM.viaServer) return;
         if (ownChanged){
           G.lastStateKey = stateKey;
@@ -21669,10 +21858,11 @@
         }
         if (ownChanged) channelSend(myState);
         if (versusAuthority()){
-          /* bots do host a 20Hz também — sem isso, eu parado
-             (delta calado) faria o host mandar bot todo frame */
+          /* bots do host: 20Hz no PC/Alta, ~15Hz no Auto do
+             celular (interpolação cobre; menos JSON/rádio) */
           var botsDue = force ||
-            G.elapsed - (G.lastBotStateSent || 0) >= 50;
+            G.elapsed - (G.lastBotStateSent || 0) >=
+              (thermalTouch() && qualityMode !== "alta" ? 67 : 50);
           if (botsDue) G.lastBotStateSent = G.elapsed;
           G.rivals.forEach(function(r){
             if (!r.bot || !botsDue) return;
@@ -22243,11 +22433,14 @@
           } else if (r.boss && rivalAuthority()){
             bossThink(r, dt);
           } else if (r.bot && rivalAuthority()){
-            /* IA escalonada (V2.5): equilibrado pensa a ~30Hz por
-               bot, leve a ~20Hz, acumulando o dt pra velocidade
-               nao mudar; alta mantem todo frame */
-            var aiEvery = qualityTier === 2 ? 0
-                        : qualityTier === 1 ? 1 / 30 : 1 / 20;
+            /* IA escalonada: no celular Alta ~30Hz, Auto ~20Hz
+               e Leve ~15Hz por bot, acumulando o dt pra
+               velocidade não mudar; PC Alta segue todo quadro */
+            var aiEvery = thermalTouch()
+              ? (qualityTier === 2 ? 1 / 30
+                 : qualityTier === 1 ? 1 / 20 : 1 / 15)
+              : (qualityTier === 2 ? 0
+                 : qualityTier === 1 ? 1 / 30 : 1 / 20);
             if (r.aiAcc == null) r.aiAcc = Math.random() * aiEvery;
             r.aiAcc += dt;
             if (r.aiAcc >= aiEvery){
@@ -22285,9 +22478,19 @@
           r.faceYaw += faceDiff * Math.min(1, dt * 9);
           r.char.rig.rotation.y = r.faceYaw;
           r.group.position.set(r.x, r.feetY, r.z);
-          /* V3.9: agachar é pose articulada (animateCharacter),
-             nunca escala — o personagem não encolhe */
-          animateCharacter(r, dt, r.speedCur, airborne, grappling);
+          /* V6.0: rival longe (>18) anima em quadros alternados
+             no celular, acumulando o dt; perto/chefão, todo
+             quadro. Posição continua todo quadro. */
+          var pdx = r.x - player.x, pdz = r.z - player.z;
+          var farRival = thermalTouch() && !r.boss &&
+            pdx * pdx + pdz * pdz > 324;
+          r.animAcc = (r.animAcc || 0) + dt;
+          if (!farRival ||
+              (frameSeq + (r.colorIdx || 0)) % 2 === 0){
+            animateCharacter(r, Math.min(r.animAcc, 0.05),
+                             r.speedCur, airborne, grappling);
+            r.animAcc = 0;
+          }
           if (r.boss){
             /* braço do chefão: balança andando e levanta pra bater/jogar */
             if (G.elapsed < r.attackAnimUntil){
@@ -22327,8 +22530,12 @@
             pos.needsUpdate = true;
           }
           r.barGroup.quaternion.copy(camera.quaternion);
-          updateNamePlate(r);
-          paintOverheadBar(r, clamp(r.hp, 0, r.maxHp || MAX_HP), r.maxHp || MAX_HP, dt);
+          if (!farRival ||
+              (frameSeq + (r.colorIdx || 0)) % 2 === 0){
+            updateNamePlate(r);
+            paintOverheadBar(r, clamp(r.hp, 0, r.maxHp || MAX_HP),
+              r.maxHp || MAX_HP, dt * (farRival ? 2 : 1));
+          }
           var flashHex = G.elapsed < r.flashUntil ? 0x8f1d14 : 0x000000;
           if (r.flashHexShown !== flashHex){
             r.flashHexShown = flashHex;
@@ -22431,7 +22638,7 @@
           var elapsed = performance.now() - matchLoadShownAt;
           var p = 4 + 88 * Math.min(1, elapsed / MATCH_LOAD_MIN_MS);
           paintMatchLoad(matchLoadReady && elapsed >= MATCH_LOAD_MIN_MS ? 100 : p);
-        }, 50);
+        }, thermalTouch() ? 100 : 50);
         /* segurança: nunca prende o jogador na folha */
         clearTimeout(matchLoadSafety);
         matchLoadSafety = setTimeout(function(){
@@ -22739,6 +22946,7 @@
             releaseOrientation();
             $("game").hidden = true;
             $("lobby").hidden = false;
+            stopLoop();
             syncMatchClass();
             openLobbyPanel("configOverlay", "editHudLobbyBtn");
             if (save){
@@ -24211,13 +24419,23 @@
       document.addEventListener("visibilitychange", function(){
         if (document.hidden){
           /* saiu da tela: a revanche automática não dispara
-             escondida — ao voltar, o botão espera o toque */
+             escondida — ao voltar, o botão espera o toque.
+             V6.0: loop 3D e música param de verdade no fundo */
           cancelRematchCountdown();
           if (matchLoadActive && G && G.over) hideMatchLoad(true);
           if (playing()) pauseGame();
+          stopLoop();
+          musicBackgroundPause();
+        } else {
+          if (gameVisible()) startLoop();
+          if (musicOn) musicStart();
         }
       });
-      window.addEventListener("pagehide", cancelRematchCountdown);
+      window.addEventListener("pagehide", function(){
+        cancelRematchCountdown();
+        stopLoop();
+        musicBackgroundPause();
+      });
     </script>
   </body>
 </html>
