@@ -73,7 +73,7 @@ const HEARTBEAT_TIMEOUT_MS = Math.max(1, +process.env.HEARTBEAT_TIMEOUT_MS || 90
 // Dano por zona: cabeça / tronco / membros. minInterval = cadência máxima.
 const WEAPONS = {
   caneta:      { head: 100, torso: 34, limb: 17, minIntervalMs: 260, range: 90 }, // 90 > diagonal do mapa (84,9)
-  sniper:      { head: 100, torso: 50, limb: 25, minIntervalMs: 1100, range: 95 },
+  sniper:      { head: 100, torso: 50, limb: 25, minIntervalMs: 1100, range: 95, magazine: 10 },
   metralhadora:{ head: 20,  torso: 10, limb: 5,  minIntervalMs: 45, range: 65 }, // 20 tiros/s
   escopeta:    { head: 34,  torso: 20, limb: 10, minIntervalMs: 800, pellets: 6, range: 45 },
   katana:      { head: 100, torso: 70, limb: 40, minIntervalMs: 450, range: 2.8 }, // corpo a corpo: perto e forte
@@ -886,7 +886,7 @@ function newPlayer(ws, name, skin) {
     hp: 100, alive: true, kills: 0, deaths: 0,
     lastDamageAt: 0, lastShotAt: 0, respawnAt: 0, lastReflectAt: 0,
     moveCredit: 4, yCredit: 2, // baldes anti-teleporte (ciclo 2)
-    grenades: 2, flashes: 2,
+    grenades: 6, flashes: 2,
     // estado dos bots
     coverTarget: null, nextThinkAt: 0, blindUntil: 0,
     color: BOT_COLORS[Math.floor(Math.random() * BOT_COLORS.length)],
@@ -1128,7 +1128,7 @@ function startMatch(room) {
     const s = pickSpawn(room, p);
     p.x = s.x; p.z = s.z; p.y = 0;
     p.hp = 100; p.alive = p.bot || p.connected === true; p.kills = 0; p.deaths = 0;
-    p.grenades = 2; p.flashes = 2; p.blindUntil = 0;
+    p.grenades = 6; p.flashes = 2; p.blindUntil = 0;
     p.lastStateAt = Date.now(); p.lastShotAt = 0; p.lastDamageAt = 0; p.lastReflectAt = 0;
   }
   broadcast(room, {
@@ -1340,7 +1340,7 @@ setInterval(() => {
       if (!p.alive && now >= p.respawnAt) {
         const s = pickSpawn(room, p);
         p.x = s.x; p.z = s.z; p.y = 0; p.hp = 100; p.alive = true;
-        p.grenades = 2; p.flashes = 2; p.lastStateAt = now;
+        p.grenades = 6; p.flashes = 2; p.lastStateAt = now;
         broadcast(room, { type: 'respawn', id: p.id, x: p.x, z: p.z });
       }
       if (p.bot) botThink(room, p, now);

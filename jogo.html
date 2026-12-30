@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V7.1";
+      window.CADERNO_VERSION = "V7.2";
     </script>
     <style>
       :root{
@@ -3220,6 +3220,135 @@
         #lobby[data-screen="home"] .arena-card svg{width:88px;height:58px}
         #lobby[data-screen="home"] .arena-card .name{font-size:1.12rem}
       }
+
+      /* ===== V7.2 página inicial legível =====
+         Menos texto miúdo, letra maior e contraste forte:
+         some a descrição/chips da prévia e os subtítulos
+         pequenos; nome do mapa, modos e botões crescem.
+         Continua tudo numa tela só (paisagem, retrato e PC). */
+      #lobby[data-screen="home"] .lobby-credit{
+        font-size:1.05rem;color:var(--ink);
+      }
+      #lobby[data-screen="home"] .lobby-credit small{display:none}
+      #lobby[data-screen="home"] .version-chip{font-size:.95rem;padding:3px 14px}
+      #lobby[data-screen="home"] .head-btn{
+        min-height:48px;font-size:1.12rem;padding:7px 14px;
+      }
+      #lobby[data-screen="home"] .solo-section{
+        grid-template-columns:minmax(0,.9fr) minmax(0,1.12fr) minmax(0,1fr);
+      }
+      #lobby[data-screen="home"] .preview-text p,
+      #lobby[data-screen="home"] .preview-meta,
+      #lobby[data-screen="home"] .preview-strip .corner-stamp,
+      #lobby[data-screen="home"] .block-label small{display:none !important}
+      #lobby[data-screen="home"] .preview-text h3{
+        font-size:clamp(1.55rem,4dvh,2.05rem);white-space:normal;line-height:1.05;
+      }
+      #lobby[data-screen="home"] .block-label{font-size:1.22rem;margin-bottom:6px}
+      #lobby[data-screen="home"] .arena-card{gap:10px;padding:7px 11px}
+      #lobby[data-screen="home"] .arena-card svg{width:56px;height:38px}
+      #lobby[data-screen="home"] .arena-card .name{
+        font-size:1.26rem;line-height:1.08;color:var(--ink);
+      }
+      #lobby[data-screen="home"] .arena-card[aria-pressed="true"]{
+        background:var(--yellow);
+      }
+      #lobby[data-screen="home"] .mode-row button{
+        min-height:clamp(56px,10.5dvh,76px);
+        font-size:clamp(1.3rem,3.4dvh,1.6rem);
+      }
+      #lobby[data-screen="home"] .mode-row button small,
+      #lobby[data-screen="home"] #diffSeg button small,
+      #lobby[data-screen="home"] .home-btn small{
+        font-size:.88rem;color:var(--ink);margin-top:3px;
+      }
+      #lobby[data-screen="home"] .diff-row{gap:5px}
+      #lobby[data-screen="home"] #diffSeg button{
+        min-height:clamp(48px,8dvh,60px);font-size:1.18rem;
+      }
+      #lobby[data-screen="home"] .play-row .cta{
+        min-height:clamp(58px,10.5dvh,74px);
+        font-size:clamp(1.45rem,3.9dvh,1.8rem);
+      }
+      #lobby[data-screen="home"] .home-btn{
+        min-height:clamp(54px,9.5dvh,68px);
+        font-size:clamp(1.32rem,3.6dvh,1.6rem);
+      }
+      #lobby[data-screen="home"] .home-btn.home-multi small{color:var(--red)}
+      #lobby[data-screen="home"] .home-btn.home-versus small{color:#fff}
+      @media(min-height:700px) and (min-width:900px){
+        #lobby[data-screen="home"] .arena-card svg{width:52px;height:36px}
+        #lobby[data-screen="home"] .arena-card .name{font-size:1.3rem;white-space:nowrap}
+      }
+      /* celular em pé: mesma letra grande, empilhado sem rolar */
+      @media(orientation:portrait) and (max-width:899px){
+        #lobby[data-screen="home"] .lobby-head h1{
+          font-size:clamp(1.45rem,6.6vw,2rem);
+        }
+        #lobby[data-screen="home"] .lobby-credit{font-size:.98rem}
+        #lobby[data-screen="home"] .head-btn{min-height:44px;min-width:46px}
+        #lobby[data-screen="home"] .solo-section{
+          grid-template-columns:minmax(0,1fr);
+          grid-template-rows:minmax(0,.8fr) minmax(0,1.95fr) auto auto auto auto;
+        }
+        #lobby[data-screen="home"] .credit-version{display:none}
+        #lobby[data-screen="home"] .lobby-credit{margin-top:3px}
+        #lobby[data-screen="home"] .preview-text h3{font-size:1.45rem}
+        #lobby[data-screen="home"] .block-label{font-size:1.12rem;margin-bottom:4px}
+        #lobby[data-screen="home"] .arena-card{padding:4px 9px;gap:8px;min-height:36px;overflow:hidden}
+        #lobby[data-screen="home"] .arena-card svg{width:38px;height:26px}
+        #lobby[data-screen="home"] .arena-card .name{font-size:1.1rem}
+        #lobby[data-screen="home"] .mode-row button{
+          min-height:56px;font-size:1.34rem;
+        }
+        #lobby[data-screen="home"] .mode-row button small{font-size:.84rem}
+        #lobby[data-screen="home"] .diff-row .block-label{font-size:1rem}
+        #lobby[data-screen="home"] #diffSeg button{
+          min-height:46px;font-size:1.02rem;padding:4px 2px;white-space:nowrap;
+        }
+        #lobby[data-screen="home"] .play-row .cta{
+          min-height:58px;font-size:1.5rem;
+        }
+        #lobby[data-screen="home"] .home-btn{min-height:54px;font-size:1.36rem}
+        #lobby[data-screen="home"] .home-btn small{font-size:.84rem}
+      }
+      /* celular deitado: altura curta, letra continua grande */
+      @media(orientation:landscape) and (max-height:560px){
+        #lobby[data-screen="home"] .lobby-brand > svg{width:34px;height:34px}
+        #lobby[data-screen="home"] .lobby-head h1{font-size:1.72rem}
+        #lobby[data-screen="home"] .lobby-credit{font-size:.95rem}
+        #lobby[data-screen="home"] .head-btn{min-height:42px;min-width:44px}
+        #lobby[data-screen="home"] .solo-section{
+          gap:6px 10px;padding:9px 12px;
+          grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr) minmax(0,1fr);
+        }
+        #lobby[data-screen="home"] .preview-strip{padding:9px;gap:5px}
+        #lobby[data-screen="home"] .preview-text h3{font-size:1.42rem}
+        #lobby[data-screen="home"] .block-label{font-size:1.08rem;margin-bottom:3px}
+        #lobby[data-screen="home"] .arena-grid{gap:6px}
+        #lobby[data-screen="home"] .arena-card{padding:4px 9px;gap:8px}
+        #lobby[data-screen="home"] .arena-card svg{width:46px;height:31px}
+        #lobby[data-screen="home"] .arena-card .name{font-size:1.12rem}
+        #lobby[data-screen="home"] .mode-row button{
+          min-height:48px;font-size:1.32rem;padding:4px 6px;
+        }
+        #lobby[data-screen="home"] .mode-row button small{
+          display:block;font-size:.8rem;margin-top:1px;
+        }
+        #lobby[data-screen="home"] #diffSeg button{
+          min-height:42px;font-size:1.14rem;
+        }
+        #lobby[data-screen="home"] .play-row .cta{
+          min-height:52px;font-size:1.46rem;
+        }
+        #lobby[data-screen="home"] .home-actions{gap:7px}
+        #lobby[data-screen="home"] .home-btn{
+          min-height:48px;font-size:1.3rem;padding:4px 10px;
+        }
+        #lobby[data-screen="home"] .home-btn small{
+          display:inline;margin-left:8px;font-size:.82rem;
+        }
+      }
     </style>
   </head>
   <body class="booting">
@@ -3587,7 +3716,7 @@
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14 L34 11 L42 12 L12 16 Z" fill="#fffdf1"/><path d="M12 13.6 l2.4 1.8 M19 12.9 l2.4 1.8 M26 12.2 l2.4 1.8" stroke-width="1.3" opacity=".45"/><path d="M16 8 h11 M18 8 v3 M25 8 v3" stroke="#d63a2f"/><circle cx="21.5" cy="6.5" r="2.6" fill="#cfe8ff"/><path d="M8 16 l-2 5 M14 15.5 l1 4"/></g></svg>
                   <h4><span class="w-num">2</span>Sniper</h4>
-                  <p>Um tiro por toque, <b>luneta com zoom</b>. Pente de 5.</p>
+                  <p>Um tiro por toque, <b>luneta com zoom</b>. Pente de 10.</p>
                 </div>
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9 L27 9 L27 13.5 L9 13.5 Z" fill="#fffdf1"/><path d="M11 9.6 l2.4 3.2 M16.5 9.6 l2.4 3.2 M22 9.6 l2.4 3.2" stroke-width="1.3" opacity=".45"/><path d="M27 10.2 L39 10.2 L39 12.6 L27 12.6 Z" fill="#fffdf1"/><path d="M39 9.4 L42.5 10 L42.5 13 L39 12.6" fill="#d63a2f"/><path d="M7 9 L2.5 11 L3.5 15.5 L9 13.5" fill="#f3e2c2"/><path d="M13 9 V5.5 h8 V9" stroke="#d63a2f"/><path d="M17 13.5 q1.5 5 -1.5 8 l4.5 1 q4 -4.5 3 -9 Z" fill="#e07b24"/><path d="M10 13.5 l-1 5 h4 l1.2-5" fill="#dfe9f5"/><path d="M33 12.6 l-3.5 7.4 M35.5 12.6 l3.5 7.4"/></g></svg>
@@ -3611,7 +3740,7 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="34" r="12" fill="#e4f4e8"/><path d="M8.5 27 q9.5 5 19 0 M6.5 34 h23 M8.5 41 q9.5-5 19 0" stroke="#2e8b57"/><path d="M12 28 l3 5 M19 27.5 l3 5" stroke-width="1.6" opacity=".45"/><path d="M18 22 v-5 M18 17 h8" stroke="#d63a2f"/><circle cx="29" cy="17" r="3.4" stroke="#d63a2f"/><path d="M40 26 l2.2 5.4 5.8.6 -4.4 3.9 1.3 5.7 -5-3 -5 3.1 1.2-5.7 -4.4-3.8 5.8-.7 Z" fill="#ffd93b"/></g></svg>
               <h3>Granada e flash</h3>
-              <p><b>2 granadas + 2 flash</b> por vida. Granada explode em área; flash cega quem olhar.</p>
+              <p><b>6 granadas + 2 flash</b> por vida. Granada explode em área; flash cega quem olhar.</p>
               <span class="how-small">PC: G granada • F flash — vire de costas pra sua própria flash!</span>
             </article>
 
@@ -3809,7 +3938,7 @@
               <div class="ammo-pips" id="ammoPips" aria-hidden="true"></div>
               <div class="reload-track"><div class="reload-fill" id="reloadFill"></div></div>
               <span class="ammo-sub ready" id="grappleStatus">gancho pronto</span>
-              <span class="throw-counts" id="throwCounts">granada <b>×2</b> • flash <b>×2</b></span>
+              <span class="throw-counts" id="throwCounts">granada <b>×6</b> • flash <b>×2</b></span>
             </div>
             <div class="hud hud-hits">
               <span class="label" id="hudHitsLabel">Derrotados</span>
@@ -3887,7 +4016,7 @@
                 <button class="act-btn throw-btn" id="grenadeBtn" type="button" aria-label="Jogar granada">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="15" r="6.5" fill="#2e8b57"/><path d="M6.5 11.5 q4.5 2.6 9 0 M5.8 15 h10.4 M6.5 18.5 q4.5-2.6 9 0"/><path d="M11 8.5 V5 M11 5 h5" stroke="#d63a2f"/><circle cx="18.5" cy="5.5" r="2.4" stroke="#d63a2f"/></g></svg>
                   granada
-                  <span class="count" id="grenadeCount">2</span>
+                  <span class="count" id="grenadeCount">6</span>
                 </button>
                 <button class="act-btn throw-btn" id="flashBtn" type="button" aria-label="Jogar bomba de luz">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 h7 l1.6 12 H7.4 Z" fill="#e8e2c8"/><path d="M8.6 11.5 h7.8" stroke="#f2b83b" stroke-width="3"/><path d="M12.5 4 V1.5 M18 5.5 l2-2 M7 5.5 l-2-2" stroke="#f2b83b"/></g></svg>
@@ -3976,7 +4105,7 @@
           <span><b>Mirar (luneta)</b> — botão direito ou Shift / botão MIRA no celular</span>
           <span><b>Defesa da katana</b> — com a katana na mão, segure a MIRA: ela rebate bala que vem da frente de volta em quem atirou (precisão e dano reduzidos). De costas, não protege!</span>
           <span><b>Recarregar</b> — R / botão (cada arma tem seu pente)</span>
-          <span><b>Granada / flash</b> — G / F (2 de cada por vida); flash cega quem olhar</span>
+          <span><b>Granada / flash</b> — G / F (6 granadas e 2 flash por vida); flash cega quem olhar</span>
           <span><b>Agachar</b> — segurar C ou V / botão</span>
           <span><b>Gancho</b> — E ou botão do meio do mouse / GANCHO (recarga de 1s); prende em parede/muro/teto/estrutura, não no ar; acertou um bot, ele vem pra perto atordoado</span>
           <span><b>Correr</b> — joystick de andar no fundo / no PC, toque duplo no W (Shift é mirar)</span>
@@ -5383,7 +5512,7 @@
                    fallStart:18, fallEnd:34, fallMin:0.55,
                    botInterval:1, botRange:[5.5, 10.5], headChance:0.12 },
         sniper:  { id:"sniper", name:"Sniper", full:"Sniper de precisão", key:"2", auto:false,
-                   mag:5, reload:1900, interval:1450, switchMs:520, pellets:1,
+                   mag:10, reload:1900, interval:1450, switchMs:520, pellets:1,
                    hip:0.055, move:0.07, air:0.08, crouch:0.03, aimSpread:0,
                    zoomFov:25, recoil:2.4, shake:0.85, kick:0.088, kickYaw:0.012, recover:3.4, tracer:0xd63a2f, tracerW:0.017,
                    bulletSpeed:112, bulletLen:0.7,
@@ -13269,7 +13398,7 @@
           hp:100, lastDamageAt:-1e9, regenerating:false,
           ammo:MAG_SIZE, reloading:false, reloadStart:0, reloadEnd:0,
           grappleReadyAt:0, invulnUntil:0, spawnProtectUntil:0,
-          grenades:2, flashes:2, throwReadyAt:0, blindUntil:0, blindPeak:0,
+          grenades:6, flashes:2, throwReadyAt:0, blindUntil:0, blindPeak:0,
           weapon:"pistol", weapons:freshWeaponState(), switchUntil:0,
           paused:false, over:false,
           arena:matchArena, mode:sel.mode, diff:DIFFS[sel.diff]
@@ -17905,7 +18034,7 @@
                                      : !!(r && r.dead),
               lastDmgAt:-1e9, protUntil:0, invulnUntil:0,
               respawnAt:r && r.respawnAt ? r.respawnAt : 0,
-              grenades:2, flashes:2 };
+              grenades:6, flashes:2 };
           });
         }
         if (G && G.rivals) G.rivals.forEach(function(r){
@@ -20448,7 +20577,7 @@
           lastAttackerId:null, lastHitFromX:0, lastHitFromZ:0,
           blindUntil:0, blindDirX:1, blindDirZ:0, blindDirUntil:0,
           hookPull:null, stunUntil:0, airJumps:0,
-          grenades:2, flashes:2, nextThrowAt:rand(7000, 15000)
+          grenades:6, flashes:2, nextThrowAt:rand(7000, 15000)
         };
         if (r.boss) group.scale.set(r.baseScale, r.baseScale, r.baseScale);
         char.rig.rotation.y = r.faceYaw;
@@ -20591,7 +20720,7 @@
         entries.forEach(function(e){
           if (!e.bot) AUTH[e.id] = { hp:100, dead:false, lastDmgAt:-1e9,
             protUntil:SPAWN_PROTECT_MS, invulnUntil:0, respawnAt:0,
-            grenades:2, flashes:2 };
+            grenades:6, flashes:2 };
         });
         if (ROOM.viaServer && ROOM.srvSpawn){
           srvSend({ type:"state", x:roundTo(ROOM.srvSpawn.x, 2), y:0,
@@ -21378,7 +21507,7 @@
           if (!G.bossEnterAt){
             G.bossEnterAt = G.elapsed + 1800;
             G.hp = Math.min(MAX_HP, G.hp + 30);
-            G.grenades = 2; G.flashes = 2;
+            G.grenades = 6; G.flashes = 2;
             updateThrowUi();
             updateHealthHud(true);
             showMatchBanner("Só falta o chefão…" +
@@ -21420,7 +21549,7 @@
         player.pitch = -0.02; player.vx = 0; player.vz = 0;
         player.crouch = false; player.crouchKey = false;
         G.hp = Math.min(MAX_HP, G.hp + 45);
-        G.grenades = 2; G.flashes = 2;
+        G.grenades = 6; G.flashes = 2;
         G.glueUntil = 0; G.blindUntil = 0;
         G.invulnUntil = G.elapsed + SPAWN_PROTECT_MS;
         G.spawnProtectUntil = G.invulnUntil;
@@ -21797,7 +21926,7 @@
         r.hookPull = null; r.stunUntil = 0; r.airJumps = 0;
         r.cmdX = 0; r.cmdZ = 0; r.thinkPrevAt = 0;
         r.coverCooldownUntil = 0; r.exposedSince = 0;
-        r.grenades = 2; r.flashes = 2;
+        r.grenades = 6; r.flashes = 2;
         r.nextThrowAt = G.elapsed + rand(7000, 15000);
       }
       function killRival(r, attacker){
@@ -22132,7 +22261,7 @@
       }
 
       /* ===== granadas e bombas de luz =====
-         2 de cada por vida (voltam no ressurgimento). Arremesso em
+         6 granadas e 2 flash por vida (voltam no ressurgimento). Arremesso em
          arco com quique/rolamento; granada explode em ~2s (ou
          impacto forte) com dano em área bloqueado por parede;
          flash cega quem estiver olhando com linha de visão.
@@ -22665,7 +22794,7 @@
         G.spawnProtectUntil = ROOM.viaServer ? 0 : G.elapsed + SPAWN_PROTECT_MS;
         G.invulnUntil = G.spawnProtectUntil;
         refillAllWeapons();
-        G.grenades = 2; G.flashes = 2;
+        G.grenades = 6; G.flashes = 2;
         G.blindUntil = 0;
         updateThrowUi();
         G.reloading = false;
@@ -24393,7 +24522,7 @@
             var sp = pickCornerSpawn(others,
               { minOther:16, sightFromOthers:true });
             a.dead = false; a.hp = 100; a.lastDmgAt = -1e9;
-            a.grenades = 2; a.flashes = 2;
+            a.grenades = 6; a.flashes = 2;
             a.protUntil = G.elapsed + SPAWN_PROTECT_MS;
             a.invulnUntil = a.protUntil;
             var ev = { t:"respawn", targetId:id,
