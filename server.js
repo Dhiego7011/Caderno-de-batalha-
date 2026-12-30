@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.10.0'; // V7.0: pistola 100/34/17, wj no snapshot
+const SERVER_VERSION = '1.11.0'; // V7.1: mapa Piscina (indice 9)
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -44,13 +44,13 @@ const REMATCH_SECONDS = 5;
 const RESPAWN_SECONDS = 3;
 const REGEN_DELAY_MS = 4000;   // 4s sem dano começa a regenerar
 const REGEN_PER_SECOND = 20;   // 20 pontos por segundo
-// 9 mapas do jogo (mesma ordem/ids das ARENAS do cliente).
+// 10 mapas do jogo (mesma ordem/ids das ARENAS do cliente).
 const MAPS = ['Pátio da Escola', 'Sala de Aula', 'Cantina', 'Biblioteca',
-  'Quadra Coberta', 'Corredor da Escola', 'Telhado', 'Farmácia', 'Relógio'];
-const MAP_IDS = ['patio', 'sala', 'cantina', 'biblioteca', 'quadra', 'corredor', 'telhado', 'farmacia', 'relogio'];
+  'Quadra Coberta', 'Corredor da Escola', 'Telhado', 'Farmácia', 'Relógio', 'Piscina'];
+const MAP_IDS = ['patio', 'sala', 'cantina', 'biblioteca', 'quadra', 'corredor', 'telhado', 'farmacia', 'relogio', 'piscina'];
 const MAP_ALIASES = { patio:0, 'patio da escola':0, sala:1, 'sala de aula':1,
   cantina:2, biblioteca:3, quadra:4, 'quadra coberta':4,
-  corredor:5, 'corredor da escola':5, telhado:6, farmacia:7, 'almoxarifado farmacia':7, almoxarifado:7, relogio:8, 'torre do relogio':8 };
+  corredor:5, 'corredor da escola':5, telhado:6, farmacia:7, 'almoxarifado farmacia':7, almoxarifado:7, relogio:8, 'torre do relogio':8, piscina:9 };
 const MAP_BOUND = 45;          // mapas maiores: -45..45 nos eixos x/z
 const MAX_SPEED = 14;          // unidades/s (validação leve de movimento)
 // Tetos anti-DoS simples: sem eles, um script abre centenas de salas
@@ -1595,7 +1595,7 @@ wss.on('connection', (ws, req) => {
         if (!room || !me) return fail('Entre numa sala primeiro.');
         if (room.hostId !== me.id) return fail('Só quem criou a sala pode escolher o mapa.');
         if (room.phase === 'playing') return fail('Troque o mapa no lobby, antes de começar.');
-        if (!applyMapChoice(room, msg)) return fail('Mapa inválido. Escolha um dos 7 mapas.');
+        if (!applyMapChoice(room, msg)) return fail('Mapa inválido. Escolha um dos 10 mapas.');
         broadcast(room, roomState(room));
         break;
       }

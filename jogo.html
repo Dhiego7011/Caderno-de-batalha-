@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V7.0";
+      window.CADERNO_VERSION = "V7.1";
     </script>
     <style>
       :root{
@@ -4208,6 +4208,20 @@
           '<circle cx="42" cy="132" r="13" fill="rgba(46,139,87,.18)"/><circle cx="358" cy="132" r="13" fill="rgba(46,139,87,.18)"/>' +
           '<path d="M16 226 h368" stroke-width="2.4"/>',
           "Desenho da praça do relógio, com torre no meio do terraço e quatro casas abertas nos cantos"),
+        piscina: svgWrap(
+          '<path d="M24 30 h352 v180 H24 Z" fill="#fffef6"/>' +
+          '<path d="M52 58 h52 v124 H52 Z M296 58 h52 v124 h-52 Z" fill="#fff"/>' +
+          '<path d="M52 92 h52 M52 126 h52 M52 160 h52 M296 92 h52 M296 126 h52 M296 160 h52" stroke-width="2.4"/>' +
+          '<path d="M78 58 v124 M322 58 v124" stroke-width="2.2"/>' +
+          '<path d="M132 44 h136 v152 H132 Z" fill="#a8d8f2"/>' +
+          '<path d="M166 44 v152 M200 44 v152 M234 44 v152" stroke="#2c6fb8" stroke-width="2.6"/>' +
+          '<path d="M146 74 q8-7 16 0 q8 7 16 0 M214 120 q8-7 16 0 q8 7 16 0 M150 166 q8-7 16 0 q8 7 16 0" stroke="#fff" stroke-width="3"/>' +
+          '<path d="M120 30 h160 v14 H120 Z" fill="#fff"/>' +
+          '<path d="M188 44 h24 v34 h-24 Z" fill="' + YEL + '"/>' +
+          '<circle cx="200" cy="96" r="5" fill="' + RED + '"/>' +
+          '<path d="M104 196 h34 M262 196 h34" stroke-width="3"/>' +
+          '<path d="M16 226 h368" stroke-width="2.4"/>',
+          "Desenho da piscina, com água azul no meio, vestiários dos lados e trampolim"),
         telhado: svgWrap(
           '<path d="M322 30 a26 26 0 1 0 18 44 a32 32 0 1 1-18-44Z" fill="' + YEL + '"/>' +
           '<path d="M52 40 l2.5 6.5 7 .7 -5.3 4.7 1.5 6.9 -5.7-3.5 -5.6 3.6 1.3-7 -5.4-4.6 7-.8 Z" fill="#fff"/>' +
@@ -4260,6 +4274,10 @@
           desc:"Praça aberta e casas que dá pra entrar.",
           meta:["Casas abertas","Terraço","Pontos +30%"],
           size:1, life:1, points:1.3 },
+        { id:"piscina", name:"Piscina", short:"Piscina", tag:"mergulha ou mira",
+          desc:"Piscina no meio, vestiários dos lados e trampolim.",
+          meta:["Água freia","Trampolim","Pontos +35%"],
+          size:1, life:1, points:1.35 },
         { id:"telhado", name:"Telhado", short:"Telhado", tag:"só pros corajosos",
           desc:"Noite, chaminés e gato vigia.",
           meta:["Somem rápido","Gato vigia","Pontos +40%"],
@@ -4268,7 +4286,7 @@
       /* rotação das Ondas: cada onda num mapa, na ordem,
          voltando ao começo depois do Telhado */
       var WAVE_ARENA_IDS = ["patio", "sala", "cantina", "biblioteca",
-                            "quadra", "corredor", "farmacia", "relogio", "telhado"];
+                            "quadra", "corredor", "farmacia", "relogio", "piscina", "telhado"];
       function arenaById(id){
         for (var i = 0; i < ARENAS.length; i++)
           if (ARENAS[i].id === id) return ARENAS[i];
@@ -4508,6 +4526,18 @@
          das escadas das casas dos cantos */
       var RELOGIO_SPAWN_POINTS = [[-24, 0], [24, 0], [0, -24], [0, 24],
                                   [-18, -24], [18, 24], [18, -24], [-18, 24]];
+      /* V7.1 Piscina: spawns nos corredores/deck (nunca na
+         agua), simetricos em volta da piscina central */
+      var PISCINA_SPAWN_POINTS = [[-15, -24], [15, 24], [15, -24], [-15, 24],
+                                  [-15, -12], [15, 12], [15, 0], [-15, 0]];
+      /* retangulo da agua em coordenadas do mundo (60x60);
+         null fora da Piscina — agua freia quem anda nela */
+      var poolRect = null;
+      function inPoolWater(x, z, feetY){
+        return !!poolRect && feetY < 0.5 &&
+          x > poolRect.minX && x < poolRect.maxX &&
+          z > poolRect.minZ && z < poolRect.maxZ;
+      }
       var activeSpawnPoints = SPAWN_POINTS;
       var RESPAWN_MS = 3000;       // espera pra ressurgir: 3 segundos
       var SPAWN_PROTECT_MS = 1000; // proteção ao ressurgir: ~1 segundo
@@ -4520,7 +4550,7 @@
          HOST, nos chips da caixa multiplayer (miniatura +
          nome); convidado só vê o escolhido aceso.
          V6.9: terminou a partida (P2P/local), a revanche gira
-         sozinha pro PRÓXIMO mapa da rotação dos 9 (depois do
+         sozinha pro PRÓXIMO mapa da rotação dos 10 (depois do
          Telhado volta pro Pátio) — o escolhido não trava mais.
          versusMapId é o mapa vigente da sala: o inicial
          escolhido, e depois do fim já o próximo da rotação
@@ -4590,7 +4620,7 @@
         }
         setVersusMap(ARENAS[idx].id, false);
       }
-      /* V6.9 rotação do multiplayer: próximo dos 9 mapas, na
+      /* V6.9 rotação do multiplayer: próximo dos 10 mapas, na
          ordem das ARENAS, voltando ao começo depois do último */
       function nextVersusArenaIdx(fromIdx){
         var base = (typeof fromIdx === "number" && isFinite(fromIdx))
@@ -5525,6 +5555,9 @@
         relogio:    { sky:0xfffef8, fog:0xfffef8, ground:"#fffef6", wall:"#fffef6", accent:0xf2df9e,
                       hemiSky:0xffffff, hemiGround:0xa9c2e4, hemi:1.05, sun:0xffffff, sunI:1.35, sunPos:[16,30,12],
                       skyline:"#fffef6", cloud:"#ffffff" },
+        piscina:    { sky:0xfffef8, fog:0xfffef8, ground:"#fffef6", wall:"#fffef6", accent:0xcfe6f5,
+                      hemiSky:0xffffff, hemiGround:0xa9c2e4, hemi:1.05, sun:0xffffff, sunI:1.35, sunPos:[16,30,12],
+                      skyline:"#fffef6", cloud:"#ffffff" },
         telhado:    { sky:0xfffef8, fog:0xfffef8, ground:"#fffef6", wall:"#fffef6", accent:0xe8b3ac,
                       hemiSky:0xffffff, hemiGround:0xa9c2e4, hemi:1.05, sun:0xffffff, sunI:1.35, sunPos:[-20,26,-12],
                       skyline:"#fffef6", cloud:"#ffffff" }
@@ -5678,6 +5711,9 @@
         botDie:    function(){ tone(620, 0.2, "sawtooth", 0.07, 110); tone(990, 0.12, "triangle", 0.08, 1400, 0.05); },
         hurt:  function(){ tone(160, 0.22, "sawtooth", 0.12, 70); tone(90, 0.26, "sine", 0.14, 55, 0.02); },
         crouch:function(){ tone(260, 0.08, "sine", 0.04, 190); },
+        /* V7.1 respingo da piscina: curtinho e baixo */
+        splash:function(){ tone(900, 0.09, "sine", 0.035, 420);
+          tone(1400, 0.06, "triangle", 0.02, 700, 0.02); },
         wave:  function(){ tone(587, 0.12, "triangle", 0.11); tone(880, 0.16, "triangle", 0.11, null, 0.11); },
         boss:  function(){ tone(196, 0.34, "sawtooth", 0.13, 98); tone(147, 0.42, "sawtooth", 0.12, 73, 0.14); tone(392, 0.2, "triangle", 0.1, 587, 0.3); },
         tick:  function(n){ tone(n === 1 ? 880 : 560, 0.09, "triangle", 0.09); },
@@ -6330,6 +6366,22 @@
             [[49, 99], [385, 99], [49, 344], [385, 344]].forEach(function(hp){
               ctx.strokeRect(hp[0], hp[1], 78, 69);
             });
+          } else if (arenaId === "piscina"){
+            /* V7.1 piscina no meio: retangulo da agua com
+               raias, corredores laterais e vestiarios */
+            ctx.fillStyle = "rgba(168,216,242,.55)";
+            ctx.fillRect(176, 118, 160, 276);
+            ctx.strokeStyle = "rgba(44,111,184,.6)"; ctx.lineWidth = 4;
+            ctx.strokeRect(176, 118, 160, 276);
+            ctx.lineWidth = 3;
+            [216, 256, 296].forEach(function(lx){
+              ctx.beginPath(); ctx.moveTo(lx, 118);
+              ctx.lineTo(lx, 394); ctx.stroke();
+            });
+            ctx.strokeStyle = "rgba(23,58,125,.42)";
+            ctx.strokeRect(52, 130, 92, 252);
+            ctx.strokeRect(368, 130, 92, 252);
+            ctx.strokeRect(140, 42, 232, 52);
           } else if (arenaId === "telhado"){
             ctx.strokeStyle = "rgba(92,144,224,.5)"; ctx.lineWidth = 4;
             ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
@@ -7240,7 +7292,15 @@
       function buildMap(arena){
         navGridCache = {};
         activeSpawnPoints = arena.id === "relogio"
-          ? RELOGIO_SPAWN_POINTS : SPAWN_POINTS;
+          ? RELOGIO_SPAWN_POINTS
+          : arena.id === "piscina" ? PISCINA_SPAWN_POINTS
+          : SPAWN_POINTS;
+        /* V7.1 agua da piscina (planta x ±5,9 / z ±9,9 ja
+           esticada pra 60x60); fora dela, sem agua */
+        poolRect = arena.id === "piscina"
+          ? { minX:-5.9 * MAP_SCALE, maxX:5.9 * MAP_SCALE,
+              minZ:-9.9 * MAP_SCALE, maxZ:9.9 * MAP_SCALE }
+          : null;
         var theme = THEMES[arena.id];
         var night = arena.id === "telhado";
         var indoor = arena.id === "sala" || arena.id === "cantina" ||
@@ -8220,6 +8280,268 @@
              (largura ja desconta o esticamento x do mapa) */
           wallPlane(signTexture("PRAÇA DO RELÓGIO", "#d63a2f"),
                     6.6, 1.9, 0, 1.32, 21.96, Math.PI);
+        }
+        else if (arena.id === "piscina"){
+          /* V7.1 Piscina (inspirada no pool do CS, desenho e
+             medidas nossos, sem encher de obstaculo): piscina
+             retangular no meio (planta 13x21), corredores
+             laterais livres, vestiarios entraveis dos dois
+             lados compridos (3 portas pra piscina, armarios,
+             bancos e duchas), mezanino numa ponta com duchas
+             embaixo e trampolim sobre a agua, deck aberto na
+             outra ponta com espreguicadeiras e guarda-sois.
+             Agua azul-clara freia quem anda nela (inPoolWater)
+             com respingo leve. Spawns nos corredores/deck. */
+          var yellowMat2 = lambert({ color:0xf2d492 });
+          var blueMat = lambert({ color:0x7fb8dd });
+          var deepBlueMat = lambert({ color:0x2c6fb8 });
+          var lockerMat = lambert({ color:0xbcd6f5 });
+          var roofMat2 = lambert({ color:0xcfe6f5 });
+          var glassMat2 = lambert({ color:0xdcecf8, transparent:true,
+                                    opacity:0.35, depthWrite:false });
+          function visualBox(x, z, w, d, h, mat, baseY){
+            var m = new THREE.Mesh(
+              orientBoxGeometry(
+                new THREE.BoxGeometry(w, h, d, 1, h > 0.95 ? 8 : 1, 1),
+                x, z, w, d, h, mat),
+              orientedBoxMaterials(mat));
+            m.position.set(x, (baseY || 0) + h / 2, z);
+            m.receiveShadow = true;
+            scene.add(m);
+            return m;
+          }
+          function wallRun(axis, fixed, center, length, baseY, height,
+                           openings, mat, opts){
+            opts = opts || {};
+            var doorH = opts.doorH || 2.65;
+            var sillH = opts.sillH || 1.12;
+            var winTop = opts.winTop || 2.62;
+            function seg(from, to, y0, y1, segMat, main){
+              if (to - from < 0.05 || y1 - y0 < 0.05) return;
+              var mid = center + (from + to) / 2, len = to - from;
+              if (axis === "x")
+                addBox(mid, fixed, len, 0.35, y1 - y0, segMat,
+                       { baseY:y0, cast:!!main, edges:main ? undefined : false });
+              else
+                addBox(fixed, mid, 0.35, len, y1 - y0, segMat,
+                       { baseY:y0, cast:!!main, edges:main ? undefined : false });
+            }
+            var ops = openings.slice().sort(function(a, b){ return a.at - b.at; });
+            var cursor = -length / 2;
+            ops.forEach(function(op){
+              var a = op.at - op.w / 2, b = op.at + op.w / 2;
+              seg(cursor, a, baseY, baseY + height, mat, true);
+              if (op.kind === "door"){
+                seg(a, b, baseY + doorH, baseY + height, mat, false);
+              } else {
+                seg(a, b, baseY, baseY + sillH, mat, false);
+                seg(a, b, baseY + winTop, baseY + height, mat, false);
+                var gy = baseY + (sillH + winTop) / 2;
+                var glass = new THREE.Mesh(
+                  new THREE.PlaneGeometry(op.w, winTop - sillH), glassMat2);
+                if (axis === "x") glass.position.set(center + op.at, gy, fixed);
+                else {
+                  glass.position.set(fixed, gy, center + op.at);
+                  glass.rotation.y = Math.PI / 2;
+                }
+                scene.add(glass);
+              }
+              cursor = b;
+            });
+            seg(cursor, length / 2, baseY, baseY + height, mat, true);
+          }
+          function parapetRun(axis, fixed, center, length, baseY, height,
+                              gapAt, gapW, mat){
+            var parts = gapW
+              ? [[-length / 2, gapAt - gapW / 2], [gapAt + gapW / 2, length / 2]]
+              : [[-length / 2, length / 2]];
+            parts.forEach(function(pt){
+              if (pt[1] - pt[0] < 0.1) return;
+              var mid = center + (pt[0] + pt[1]) / 2, len = pt[1] - pt[0];
+              if (axis === "x")
+                addBox(mid, fixed, len, 0.32, height, mat,
+                       { baseY:baseY, cast:false });
+              else
+                addBox(fixed, mid, 0.32, len, height, mat,
+                       { baseY:baseY, cast:false });
+            });
+          }
+          function showerHead(x, z){
+            addCylinder(x, z, 0.06, 2.2, inkMat,
+                        { collide:false, cast:false });
+            addSphere(x, 2.28, z, 0.17, blueMat, { cast:false });
+            visualBox(x, z, 1.1, 1.1, 0.04, blueMat, 0);
+          }
+
+          /* ----- piscina central: borda baixa (sobe andando),
+             fundo azul com raias e agua azul-clara ----- */
+          addBox(-6.2, 0, 0.6, 21, 0.5, whiteMat);
+          addBox(6.2, 0, 0.6, 21, 0.5, whiteMat);
+          addBox(0, -10.2, 13, 0.6, 0.5, whiteMat);
+          addBox(0, 10.2, 13, 0.6, 0.5, whiteMat);
+          visualBox(0, 0, 11.8, 19.8, 0.04, blueMat, 0);
+          [-3, 0, 3].forEach(function(lx){
+            visualBox(lx, 0, 0.3, 18.4, 0.05, deepBlueMat, 0.04);
+          });
+          var waterTex = makeTexture(256, 256, function(ctx, w, h){
+            ctx.fillStyle = "rgba(143,208,242,.78)";
+            ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = "rgba(255,255,255,.75)";
+            ctx.lineWidth = 4; ctx.lineCap = "round";
+            for (var wy = 26; wy < h; wy += 44){
+              ctx.beginPath();
+              for (var wx = 8; wx < w - 8; wx += 32){
+                ctx.moveTo(wx, wy);
+                ctx.quadraticCurveTo(wx + 8, wy - 8, wx + 16, wy);
+                ctx.quadraticCurveTo(wx + 24, wy + 8, wx + 32, wy);
+              }
+              ctx.stroke();
+            }
+          });
+          var water = new THREE.Mesh(
+            new THREE.PlaneGeometry(11.8, 19.8),
+            lambert({ map:waterTex, transparent:true, opacity:0.9,
+                      depthWrite:false }));
+          water.rotation.x = -Math.PI / 2;
+          water.position.y = 0.34;
+          water.renderOrder = 3;
+          water.userData.noGrapple = true;   // agua nao segura gancho
+          scene.add(water);
+          /* boias de raia flutuando (so desenho) */
+          [-1.5, 1.5].forEach(function(rx){
+            visualBox(rx, 0, 0.18, 18.8, 0.07, yellowMat2, 0.34);
+          });
+          /* degraus submersos na ponta sul + escadinhas de metal */
+          addBox(0, 9.25, 5, 1.3, 0.36, whiteMat);
+          addBox(0, 8.35, 5, 0.7, 0.22, whiteMat);
+          [[6.2, -5], [-6.2, 5]].forEach(function(lp){
+            [-0.35, 0.35].forEach(function(off){
+              addCylinder(lp[0], lp[1] + off, 0.05, 1.1, inkMat,
+                          { collide:false, cast:false });
+            });
+            [0.35, 0.7, 1.02].forEach(function(ry){
+              visualBox(lp[0], lp[1], 0.09, 0.8, 0.07, inkMat, ry);
+            });
+          });
+
+          /* ----- vestiarios laterais entraveis ----- */
+          [-1, 1].forEach(function(sx){
+            var cx = sx * 17;
+            /* parede pra piscina: 3 portas + janelas altas */
+            wallRun("z", sx * 12.5, 0, 18, 0, 3.4,
+                    [{ at:-5.5, w:2.2, kind:"door" },
+                     { at:0, w:2.2, kind:"door" },
+                     { at:5.5, w:2.2, kind:"door" },
+                     { at:-8, w:1.2, kind:"window" },
+                     { at:8, w:1.2, kind:"window" }], whiteMat);
+            /* parede do fundo: porta no meio + janelas */
+            wallRun("z", sx * 21.5, 0, 18, 0, 3.4,
+                    [{ at:0, w:2.2, kind:"door" },
+                     { at:-5.5, w:1.5, kind:"window" },
+                     { at:5.5, w:1.5, kind:"window" }], whiteMat);
+            /* pontas: porta no meio de cada uma */
+            wallRun("x", -9, cx, 9, 0, 3.4,
+                    [{ at:0, w:2, kind:"door" }], whiteMat);
+            wallRun("x", 9, cx, 9, 0, 3.4,
+                    [{ at:0, w:2, kind:"door" }], whiteMat);
+            /* armarios no fundo, bancos no meio, duchas na
+               ponta norte de dentro */
+            [-5.5, 5.5].forEach(function(lz){
+              addBox(sx * 20.55, lz, 1.3, 4.2, 2.2, lockerMat);
+            });
+            [-3, 3].forEach(function(bz){
+              addBox(cx, bz, 0.85, 4, 0.55, woodMat);
+            });
+            [-2.4, 0, 2.4].forEach(function(dx){
+              showerHead(cx + dx, -8.35);
+            });
+            wallPlane(signTexture("VESTIÁRIO", "#2c6fb8"), 4.4, 1.1,
+                      sx * 12.28, 2.9, 0, -sx * Math.PI / 2);
+            /* telhado plano jogavel + escada externa sul */
+            addBox(cx, 0, 9.6, 18.6, 0.35, roofMat2, { baseY:3.4 });
+            parapetRun("z", cx - 4.65, 0, 18.6, 3.75, 0.7, 0, 0, whiteMat);
+            parapetRun("z", cx + 4.65, 0, 18.6, 3.75, 0.7, 0, 0, whiteMat);
+            parapetRun("x", -9.15, cx, 9.6, 3.75, 0.7, 0, 0, whiteMat);
+            parapetRun("x", 9.15, cx, 9.6, 3.75, 0.7, sx * 2.5, 2, whiteMat);
+            for (var si = 0; si < 7; si++){
+              addBox(sx * 19.5, 14.2 - si * 0.82, 1.7, 0.85,
+                     0.54 * (si + 1), si % 2 ? whiteMat : accentMat);
+            }
+          });
+
+          /* ----- mezanino na ponta norte: laje sobre pilares,
+             duchas embaixo, escadas dos dois lados e
+             trampolim sobre a agua ----- */
+          addBox(0, -18.25, 18, 6.5, 0.35, whiteMat, { baseY:2.35 });
+          [[-8.4, -15.4], [-4.2, -15.4], [4.2, -15.4], [8.4, -15.4]]
+            .forEach(function(pp){
+              addBox(pp[0], pp[1], 0.7, 0.7, 2.35, whiteMat);
+            });
+          wallRun("x", -21.3, 0, 18, 0, 2.35,
+                  [{ at:-6, w:1.4, kind:"window" },
+                   { at:6, w:1.4, kind:"window" }], whiteMat,
+                  { sillH:1.3, winTop:2.1 });
+          [-6, -3, 0, 3, 6].forEach(function(dx){
+            showerHead(dx, -20.7);
+          });
+          [-1, 1].forEach(function(sx){
+            for (var si = 0; si < 5; si++){
+              addBox(sx * 7.6, -12.0 - si * 0.75, 2.6, 0.8,
+                     0.54 * (si + 1), si % 2 ? whiteMat : accentMat);
+            }
+          });
+          parapetRun("x", -15.2, -3.7, 5, 2.7, 0.75, 0, 0, whiteMat);
+          parapetRun("x", -15.2, 3.7, 5, 2.7, 0.75, 0, 0, whiteMat);
+          parapetRun("z", -8.85, -18.25, 6.5, 2.7, 0.75, 0, 0, whiteMat);
+          parapetRun("z", 8.85, -18.25, 6.5, 2.7, 0.75, 0, 0, whiteMat);
+          parapetRun("x", -21.3, 0, 18, 2.7, 0.75, 0, 0, whiteMat);
+          /* trampolim: prancha do mezanino ate sobre a agua */
+          addBox(0, -14.7, 1.3, 0.9, 3.05, whiteMat);
+          addBox(0, -12.4, 1.7, 5.6, 0.18, yellowMat2, { baseY:3.05 });
+          addCylinder(-2.6, -15.3, 0.09, 2.0, inkMat,
+                      { baseY:2.7, collide:false, cast:false });
+          addCylinder(2.6, -15.3, 0.09, 2.0, inkMat,
+                      { baseY:2.7, collide:false, cast:false });
+          wallPlane(signTexture("PISCINA", "#2c6fb8"), 5.6, 1.4,
+                    0, 4.9, -15.3, 0);
+
+          /* ----- deck sul: espreguicadeiras, guarda-sois e
+             poucas caixas de cobertura ----- */
+          [[-4.2, 14.6], [-1.6, 14.6], [1.6, 14.6], [4.2, 14.6]]
+            .forEach(function(lp){
+              addBox(lp[0], lp[1], 1.1, 2.5, 0.5, whiteMat);
+              addBox(lp[0], lp[1] + 1.15, 1.1, 0.35, 0.75, accentMat,
+                     { baseY:0.5 });
+            });
+          [[-2.9, 13.2], [2.9, 13.2]].forEach(function(up){
+            addCylinder(up[0], up[1], 0.09, 2.5, inkMat);
+            var umb = new THREE.Mesh(
+              new THREE.ConeGeometry(2.0, 0.75, 10), redMat);
+            umb.position.set(up[0], 2.65, up[1]);
+            umb.castShadow = true;
+            umb.userData.noGrapple = true;
+            scene.add(umb);
+            solids.push(umb);
+          });
+          crateStack(-10.5, 13.5);
+          crateStack(10.5, -13.2);
+          crate(-10.5, -6.5, 1.5);
+          crate(10.5, 7.5, 1.5);
+          plantPot(-13.5, 17.5);
+          plantPot(13.5, 17.5);
+
+          /* cadeira do salva-vidas no corredor leste */
+          addBox(10.3, 3.5, 1.7, 1.7, 0.25, whiteMat, { baseY:2.0 });
+          addBox(11.05, 3.5, 0.25, 1.7, 1.0, redMat, { baseY:2.25 });
+          [[9.65, 2.85], [9.65, 4.15], [10.95, 2.85], [10.95, 4.15]]
+            .forEach(function(lp){
+              addCylinder(lp[0], lp[1], 0.09, 2.0, inkMat,
+                          { collide:false, cast:false });
+            });
+          for (var li = 0; li < 3; li++){
+            addBox(8.55 + li * 0.55, 3.5, 0.55, 1.2,
+                   0.67 * (li + 1), li % 2 ? whiteMat : accentMat);
+          }
         }
         else { /* telhado */
           var brickMat = lambert({ map: brickTexture() });
@@ -10695,6 +11017,9 @@
         var speed = player.crouch ? 3.1 : sprint ? 9.2 : 6.4;
         speed *= cw.moveMul || 1;   // metralhadora pesa: anda mais devagar
         if (G && G.elapsed < (G.glueUntil || 0)) speed *= 0.45;   // cola do chefão
+        /* V7.1 agua da piscina freia quem anda nela */
+        if (player.onGround && inPoolWater(player.x, player.z, player.feetY))
+          speed *= 0.55;
         if (aimAmount > 0.05)
           speed *= 1 - aimAmount * (cw.zoomFov ? 0.58 : 0.32);
         var wishX = 0, wishZ = 0;
@@ -10759,6 +11084,25 @@
           if (player.wallJumpCount) resetWallJump();
         }
 
+        /* V7.1 respingo leve andando/caindo na agua (poucas
+           particulas do pool, com freio — sem esquentar) */
+        var inWaterNow = player.onGround &&
+          inPoolWater(player.x, player.z, player.feetY);
+        if (inWaterNow && G){
+          var wSpeed = Math.hypot(player.vx, player.vz);
+          if (!player.wasInWater && player.vy <= 0 && wSpeed < 9){
+            spawnBurst(new THREE.Vector3(player.x, 0.42, player.z),
+                       0x9fd4f2, 9);
+            SFX.splash();
+            player.splashAt = G.elapsed + 300;
+          } else if (wSpeed > 1.3 && G.elapsed >= (player.splashAt || 0)){
+            spawnBurst(new THREE.Vector3(player.x, 0.4, player.z),
+                       0x9fd4f2, 4);
+            SFX.splash();
+            player.splashAt = G.elapsed + 300;
+          }
+        }
+        player.wasInWater = inWaterNow;
         var hSpeed = Math.hypot(player.vx, player.vz);
         if (player.onGround && hSpeed > 0.6 && !reducedMotion){
           player.bobPhase += dt * hSpeed * 1.55;
@@ -15349,7 +15693,7 @@
       /* ===== PROTOCOLO DO MAPA (servidor online/local) =====
          O host escolhe o mapa inicial nos chips do lobby.
          V6.9: terminou a partida, a revanche gira pro próximo
-         dos 9 mapas — no matchEnd o host manda setMap do
+         dos 10 mapas — no matchEnd o host manda setMap do
          próximo (phase ended) e o servidor abre a revanche
          nele; convidado adota o mesmo próximo na tela dele.
          Cliente -> servidor:
@@ -15374,7 +15718,12 @@
          servidor online (Render) e o local (APK) precisam incluir
          "farmacia" na lista de arenas que ele valida, senão o
          setMap/start da Farmácia é rejeitado e a sala volta pro
-         mapa anterior. O cliente já manda map+mapId em tudo. */
+         mapa anterior. O cliente já manda map+mapId em tudo.
+         V7.1: idem pro mapa novo mapId "piscina" (nome
+         "Piscina", índice 8 de 10) — servidor online/local e
+         a ponte nativa do APK precisam aceitar "piscina" na
+         validação de arenas (rotação de 10 mapas), senão o
+         setMap/start da Piscina é rejeitado igual. */
       function srvSend(obj){
         if (ROOM.ws && ROOM.ws.readyState === 1){
           try{ ROOM.ws.send(JSON.stringify(obj)); }catch(e){}
@@ -22398,8 +22747,15 @@
         }
         var accel = r.onGround ? 9 : 2.6;
         var blend = 1 - Math.exp(-accel * dt);
-        r.vx += ((r.cmdX || 0) - r.vx) * blend;
-        r.vz += ((r.cmdZ || 0) - r.vz) * blend;
+        /* V7.1 agua da piscina freia o bot igual ao jogador,
+           com respingo leve de vez em quando */
+        var wMul = (r.onGround &&
+                    inPoolWater(r.x, r.z, r.feetY)) ? 0.6 : 1;
+        if (wMul < 1 && Math.hypot(r.vx, r.vz) > 1.5 &&
+            Math.random() < dt * 2.2)
+          spawnBurst(new THREE.Vector3(r.x, 0.4, r.z), 0x9fd4f2, 3);
+        r.vx += ((r.cmdX || 0) * wMul - r.vx) * blend;
+        r.vz += ((r.cmdZ || 0) * wMul - r.vz) * blend;
         moveActor(r, r.vx * dt, r.vz * dt, 0.5, r.feetY);
         botPhysics(r, dt);
       }
