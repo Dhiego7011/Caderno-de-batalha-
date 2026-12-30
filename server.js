@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.9.0'; // ping: tick 20Hz, snapshot enxuto, TCP_NODELAY
+const SERVER_VERSION = '1.10.0'; // V7.0: pistola 100/34/17, wj no snapshot
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -72,7 +72,7 @@ const HEARTBEAT_TIMEOUT_MS = Math.max(1, +process.env.HEARTBEAT_TIMEOUT_MS || 90
 
 // Dano por zona: cabeça / tronco / membros. minInterval = cadência máxima.
 const WEAPONS = {
-  caneta:      { head: 100, torso: 50, limb: 25, minIntervalMs: 110, range: 90 }, // 90 > diagonal do mapa (84,9)
+  caneta:      { head: 100, torso: 34, limb: 17, minIntervalMs: 260, range: 90 }, // 90 > diagonal do mapa (84,9)
   sniper:      { head: 100, torso: 50, limb: 25, minIntervalMs: 1100, range: 95 },
   metralhadora:{ head: 20,  torso: 10, limb: 5,  minIntervalMs: 45, range: 65 }, // 20 tiros/s
   escopeta:    { head: 34,  torso: 20, limb: 10, minIntervalMs: 800, pellets: 6, range: 45 },
@@ -882,7 +882,7 @@ function newPlayer(ws, name, skin) {
     bot: !ws,
     skin: sanitizeSkin(skin),
     x: 0, y: 0, z: 0, yaw: 0, pitch: 0,
-    crouch: false, weapon: 'caneta',
+    crouch: false, wj: 0, weapon: 'caneta',
     hp: 100, alive: true, kills: 0, deaths: 0,
     lastDamageAt: 0, lastShotAt: 0, respawnAt: 0, lastReflectAt: 0,
     moveCredit: 4, yCredit: 2, // baldes anti-teleporte (ciclo 2)
@@ -929,7 +929,7 @@ function publicPlayer(p) {
     id: p.id, name: p.name, bot: p.bot, color: p.color, skin: p.skin || 'aluno',
     x: finiteRounded(p.x, 2), y: finiteRounded(p.y, 2), z: finiteRounded(p.z, 2),
     yaw: finiteRounded(p.yaw, 3), pitch: finiteRounded(p.pitch, 3),
-    crouch: p.crouch, weapon: p.weapon,
+    crouch: p.crouch, wj: p.wj || 0, weapon: p.weapon,
     hp: Number.isFinite(p.hp) ? Math.max(0, Math.round(p.hp)) : 0,
     alive: p.alive,
     kills: p.kills, deaths: p.deaths,
@@ -1656,6 +1656,7 @@ wss.on('connection', (ws, req) => {
         me.yaw = Number.isFinite(yawRaw) ? yawRaw % (Math.PI * 2) : 0;
         me.pitch = Math.max(-1.2, Math.min(1.2, +msg.pitch || 0));
         me.crouch = !!msg.crouch;
+        me.wj = (msg.wj === 1 || msg.wj === -1) ? msg.wj : 0;
         if (weaponDef(msg.weapon)) me.weapon = canonicalWeapon(msg.weapon);
         break;
       }

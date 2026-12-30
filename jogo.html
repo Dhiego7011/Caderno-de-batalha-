@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V6.9";
+      window.CADERNO_VERSION = "V7.0";
     </script>
     <style>
       :root{
@@ -776,7 +776,7 @@
         animation:popUp .85s ease-out forwards;
       }
       .score-pop.miss{color:var(--red);text-shadow:0 0 8px rgba(255,253,241,.95);font-size:1.15rem}
-      /* número de dano flutuante no alvo: -50, -25, FATAL */
+      /* palavra flutuante no alvo: FATAL / PONTO FRACO (sem número solto) */
       .damage-pops{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
       .damage-pop{
         position:absolute;transform:translate(-50%,-50%) rotate(-3deg);
@@ -3278,6 +3278,7 @@
           "Sem tomar dano por 4 segundos, a vida volta a encher sozinha.",
           "Metralhadora: 20 tiros por segundo — rajada curta acerta mais.",
           "Pulo duplo: toque pular de novo no ar e voe mais alto!",
+          "Encostou na parede ou no muro no ar? Pula: impulso pra cima e pra fora!",
           "No versus, o primeiro a 20 eliminações vence a partida.",
           "Completa desafios pra desbloquear personagens novos no lobby!"
         ];
@@ -3567,12 +3568,12 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="11" r="6.5" fill="#f2c49b"/><path d="M20 8.5 q6-5.5 12 0" stroke="#d63a2f" stroke-width="3.4"/><path d="M26 18 v14" stroke-width="4.4"/><path d="M26 23 l-11 6 M26 23 l11-5 M26 32 l-8 14 M26 32 l9 13" stroke-width="3.6"/><path d="M40 8 l1.4 3 3.3.4 -2.4 2.2 .7 3.2 -3-1.7 -2.9 1.8 .6-3.3 -2.5-2.1 3.3-.5 Z" fill="#ffd93b"/></g></svg>
               <h3>Dano por zona</h3>
-              <div class="zone-chips" aria-label="Cabeça fatal, tronco 50, braços e pernas 25">
+              <div class="zone-chips" aria-label="Cabeça fatal, tronco 50, braços e pernas 25; pistola tira menos">
                 <span class="fatal">Cabeça <b>FATAL!</b></span>
                 <span>Tronco <b>50</b></span>
                 <span>Braços e pernas <b>25</b></span>
               </div>
-              <span class="how-small">100 de vida pra todo mundo. Sem dano por 4s, a vida volta sozinha.</span>
+              <span class="how-small">100 de vida pra todo mundo. Pistola tira menos (tronco 34). Sem dano por 4s, a vida volta.</span>
             </article>
 
             <article class="how-card wide">
@@ -3581,7 +3582,7 @@
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5 h29 l4.5 2.2 -1.2 4.2 H18 l-1.5 3.2 H9.5 L8 11.8 H5 Z" fill="#fffdf1"/><path d="M10 6.2 l2.6 4.6 M16 6.2 l2.6 4.6 M22 6.2 l2.6 4.6" stroke-width="1.3" opacity=".45"/><path d="M34 5.5 l4.5 2.2 M9 5.5 V3.8 M31 5.5 V3.8" stroke="#d63a2f"/><path d="M13.5 15.1 L11 22 h7.2 l2.3-6.9 Z" fill="#f3e2c2"/><path d="M14.6 16.2 l-1.4 4.6" stroke-width="1.3" opacity=".45"/><path d="M20.5 15.1 q4.8.4 4.2 3.6" stroke="#f2b83b"/><circle cx="15" cy="8.6" r="1.15" fill="#ffd93b" stroke="none"/></g></svg>
                   <h4><span class="w-num">1</span>Pistola</h4>
-                  <p><b>Rajada rápida</b> e equilibrada, com uma mão só, igual se segura. Pente de 12.</p>
+                  <p><b>Leve e rápida</b>, dano menor e recuo leve, com uma mão só. Pente de 12.</p>
                 </div>
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14 L34 11 L42 12 L12 16 Z" fill="#fffdf1"/><path d="M12 13.6 l2.4 1.8 M19 12.9 l2.4 1.8 M26 12.2 l2.4 1.8" stroke-width="1.3" opacity=".45"/><path d="M16 8 h11 M18 8 v3 M25 8 v3" stroke="#d63a2f"/><circle cx="21.5" cy="6.5" r="2.6" fill="#cfe8ff"/><path d="M8 16 l-2 5 M14 15.5 l1 4"/></g></svg>
@@ -3624,7 +3625,7 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46 q16-3 22-17" stroke-dasharray="1 4.5"/><path d="M30 29 L42 10" stroke-width="3.2"/><path d="M42 10 q6.5 2 4.8 8.2 q-1.5 5.4-7.6 4.4" stroke="#d63a2f" stroke-width="3.2"/><circle cx="8" cy="46" r="3" fill="#173a7d" stroke="none"/><path d="M12 14 l1.6 3.6 3.9.5 -2.9 2.7 .8 3.8 -3.4-1.9 -3.4 2 .7-3.9 -2.9-2.6 3.9-.5 Z" fill="#ffd93b"/></g></svg>
               <h3>Gancho pra todo lado!</h3>
-              <p>Mire pra <b>qualquer direção</b> — alto, lado ou chão — e voe até lá. Acertou um <b>bot</b>? Ele é <b>puxado pra perto de você</b>, atordoado. Vem cá!</p>
+              <p>Mire numa <b>parede, muro, teto ou estrutura</b> e voe até lá — no céu/ar ele não prende. Acertou um <b>bot</b>? Ele é <b>puxado pra perto de você</b>, atordoado. Vem cá!</p>
               <span class="how-small">PC: E lança o gancho (botão do meio do mouse também), recarga de 1s • C, V ou Ctrl agacha (mira firme) — cuidado: Ctrl+W fecha a aba, prefere o V</span>
             </article>
 
@@ -3866,7 +3867,7 @@
           <div class="score-pops" id="scorePops" aria-live="polite"></div>
           <div class="wave-banner" id="waveBanner" hidden></div>
           <div class="lock-prompt" id="lockPrompt" hidden>Clique no mapa pra mirar com o mouse</div>
-          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta pra última arma, roda/1–5: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G: granada &nbsp;•&nbsp; F: flash &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho, recarga 1s (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço pula 2× = pulo duplo &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
+          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta pra última arma, roda/1–5: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G: granada &nbsp;•&nbsp; F: flash &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho, recarga 1s (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço: pulo duplo / impulso na parede &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
           <div class="fps-error" id="fpsError" hidden></div>
 
           <div class="touch-ui">
@@ -3899,13 +3900,13 @@
                   <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20.5 2.8v4.4h-4.4" stroke="#d63a2f"/></g></svg>
                   recarregar
                 </button>
-                <button class="act-btn" id="jumpBtn" type="button" aria-label="Pular — toque de novo no ar pro pulo duplo, mais alto">
+                <button class="act-btn" id="jumpBtn" type="button" aria-label="Pular — no ar de novo pro pulo duplo; encostado na parede ou no muro, impulso pra cima e pra fora">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V6"/><path d="M5.5 11.5 12 5l6.5 6.5" stroke="#d63a2f"/></g></svg>
                   pular 2×
                 </button>
               </div>
               <div class="touch-col">
-                <button class="act-btn grapple-btn" id="grappleBtn" type="button" aria-label="Lançar o gancho com corda — qualquer direção, recarga de 1 segundo; se acertar um bot, puxa ele pra perto">
+                <button class="act-btn grapple-btn" id="grappleBtn" type="button" aria-label="Lançar o gancho com corda — prende em parede, muro, teto ou estrutura, recarga de 1 segundo; se acertar um bot, puxa ele pra perto">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 q7-1 9-7" stroke-dasharray="1 3.4"/><path d="M13 13 L19 4"/><path d="M19 4 q3.5 1 2.6 4.4 q-.8 3-4.1 2.4" stroke="#d63a2f"/><circle cx="4" cy="20" r="1.8" fill="#173a7d" stroke="none"/></g></svg>
                   GANCHO
                 </button>
@@ -3977,12 +3978,12 @@
           <span><b>Recarregar</b> — R / botão (cada arma tem seu pente)</span>
           <span><b>Granada / flash</b> — G / F (2 de cada por vida); flash cega quem olhar</span>
           <span><b>Agachar</b> — segurar C ou V / botão</span>
-          <span><b>Gancho</b> — E ou botão do meio do mouse / GANCHO (recarga de 1s, o HUD mostra), pra qualquer direção; acertou um bot, ele vem pra perto atordoado</span>
+          <span><b>Gancho</b> — E ou botão do meio do mouse / GANCHO (recarga de 1s); prende em parede/muro/teto/estrutura, não no ar; acertou um bot, ele vem pra perto atordoado</span>
           <span><b>Correr</b> — joystick de andar no fundo / no PC, toque duplo no W (Shift é mirar)</span>
           <span><b>No celular</b> — esquerda anda, direita arrasta pra mirar; mira verde forte = acompanhando o alvo</span>
-          <span><b>Pular</b> — Espaço / botão; toque de novo no ar pro pulo duplo, mais alto</span>
+          <span><b>Pular</b> — Espaço / botão; no ar, de novo = pulo duplo; encostado na parede/muro, pular = impulso pra cima e pra fora</span>
           <span><b>Placar (versus)</b> — toque na faixa do canto / segure Tab no PC</span>
-          <span class="full">Cabeça é FATAL, tronco 50, braços e pernas 25. Sem dano por 4s, a vida volta sozinha.</span>
+          <span class="full">Cabeça é FATAL; tronco 50 (pistola 34), braços e pernas 25 (pistola 17). Sem dano por 4s, a vida volta.</span>
         </div>
         <div class="sens-sliders" role="group" aria-label="Velocidade da mira por arma no celular">
           <div class="sens-sliders-head">Velocidade da mira por arma (celular) + mouse (PC)</div>
@@ -4755,7 +4756,7 @@
         '<circle cx="40" cy="17" r="10" fill="#f2c49b"/><path d="M30 13 q10-9 20 0 l3-4 q-13-8-26 0 Z" fill="' + RED + '"/>' +
         '<path d="M40 27 v22 M40 34 l17 6 M40 36 l-13 9 M40 49 l-10 22 M40 49 l11 21" stroke-width="4"/>' +
         '<path d="M53 38 l14-3" stroke="' + RED + '" stroke-width="4.4"/></g></svg>' +
-        "<figcaption>Bot rabiscado / amigo<br>100 de vida • tronco 50 • cabeça fatal<br>nas Ondas, mais forte a cada onda</figcaption></figure>" +
+        "<figcaption>Bot rabiscado / amigo<br>100 de vida • tronco até 50 • cabeça fatal<br>nas Ondas, mais forte a cada onda</figcaption></figure>" +
         '<figure><svg viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">' +
         '<path d="M28 14 l4-8 6 6 6-8 4 10" fill="#ffd93b"/>' +
         '<rect x="20" y="16" width="40" height="34" rx="7" fill="#f6a8c1"/>' +
@@ -5325,10 +5326,15 @@
          Cada arma tem pente/recarga/cadência/dispersão próprios, mas
          o DANO depende da parte do corpo (vida de todo mundo =
          100): cabeça FATAL (100), tronco 50, braços/pernas 25.
-         Exceções: a metralhadora, que tira pouco por tiro
-         (20/10/5) mas dispara 20x por segundo, e a escopeta,
-         cujos 6 projéteis tiram menos cada um (34/20/10) e
-         somam; fall* reduz o dano conforme a distância nas duas.
+         Exceções: a pistola (V7.0, menos apelona: 100/34/17,
+         cadência mais lenta e dano caindo de longe), a
+         metralhadora, que tira pouco por tiro (20/10/5) mas
+         dispara 20x por segundo, e a escopeta, cujos 6 projéteis
+         tiram menos cada um (34/20/10) e somam; fall* reduz o
+         dano conforme a distância. kick = quanto a mira sobe no
+         tiro (radianos) e recover = quão rápido ela volta pro
+         lugar: escopeta/sniper fortes, metralhadora contínua
+         enquanto segura, pistola leve, katana sem recuo de tiro.
          auto: true na pistola e na metralhadora (rajada enquanto
          o gatilho estiver apertado); sniper e escopeta são
          semiautomáticas, 1 tiro por toque. moveMul: velocidade
@@ -5339,16 +5345,17 @@
       var WEAPON_ORDER = ["pistol", "sniper", "mg", "shotgun", "katana"];
       var WEAPONS = {
         pistol:  { id:"pistol", name:"Pistola", full:"Pistola rabiscada", key:"1", auto:true,
-                   mag:12, reload:1200, interval:210, switchMs:300, pellets:1,
-                   hip:0.0012, move:0.0032, air:0.009, crouch:0, aimSpread:0,
-                   zoomFov:0, recoil:1, shake:0.35, tracer:0xd98e00, tracerW:0.015,
+                   mag:12, reload:1200, interval:290, switchMs:300, pellets:1,
+                   hip:0.0016, move:0.0038, air:0.01, crouch:0, aimSpread:0,
+                   zoomFov:0, recoil:0.55, shake:0.22, tracer:0xd98e00, tracerW:0.015,
+                   kick:0.017, kickYaw:0.004, recover:9,
                    bulletSpeed:68, bulletLen:0.6,
-                   fallStart:99, fallEnd:100, fallMin:1,
+                   fallStart:18, fallEnd:34, fallMin:0.55,
                    botInterval:1, botRange:[5.5, 10.5], headChance:0.12 },
         sniper:  { id:"sniper", name:"Sniper", full:"Sniper de precisão", key:"2", auto:false,
                    mag:5, reload:1900, interval:1450, switchMs:520, pellets:1,
                    hip:0.055, move:0.07, air:0.08, crouch:0.03, aimSpread:0,
-                   zoomFov:25, recoil:2.2, shake:0.75, tracer:0xd63a2f, tracerW:0.017,
+                   zoomFov:25, recoil:2.4, shake:0.85, kick:0.088, kickYaw:0.012, recover:3.4, tracer:0xd63a2f, tracerW:0.017,
                    bulletSpeed:112, bulletLen:0.7,
                    fallStart:99, fallEnd:100, fallMin:1,
                    botInterval:2.6, botRange:[12, 18], headChance:0.24 },
@@ -5358,14 +5365,14 @@
         mg:      { id:"mg", name:"Metralhadora", full:"Metralhadora rabiscada", key:"3", auto:true,
                    mag:60, reload:2600, interval:50, switchMs:420, pellets:1,
                    hip:0.006, move:0.01, air:0.016, crouch:0.003, aimSpread:0.004,
-                   zoomFov:0, recoil:0.32, shake:0.045, tracer:0xe06a00, tracerW:0.015,
+                   zoomFov:0, recoil:0.34, shake:0.045, kick:0.0065, kickYaw:0.0022, recover:5.2, tracer:0xe06a00, tracerW:0.015,
                    bulletSpeed:74, bulletLen:0.55,
                    fallStart:14, fallEnd:28, fallMin:0.55, moveMul:0.88,
                    botInterval:0.09, botRange:[5.5, 10], headChance:0.08 },
         shotgun: { id:"shotgun", name:"Escopeta", full:"Escopeta espalhada", key:"4", auto:false,
                    mag:6, reload:2100, interval:950, switchMs:420, pellets:6,
                    hip:0.042, move:0.046, air:0.05, crouch:0.034, aimSpread:0.02,
-                   zoomFov:0, recoil:2.6, shake:1, tracer:0xd97c06, tracerW:0.015,
+                   zoomFov:0, recoil:2.8, shake:1, kick:0.105, kickYaw:0.02, recover:3.9, tracer:0xd97c06, tracerW:0.015,
                    bulletSpeed:56, bulletLen:0.45,
                    fallStart:6, fallEnd:15, fallMin:0.25,
                    botInterval:1.7, botRange:[3.5, 7], headChance:0.08 },
@@ -5377,7 +5384,7 @@
                    melee:true, range:2.7,
                    mag:0, reload:0, interval:430, switchMs:260, pellets:1,
                    hip:0, move:0, air:0, crouch:0, aimSpread:0,
-                   zoomFov:0, recoil:0.4, shake:0.12, tracer:0x3f7fd0, tracerW:0.018,
+                   zoomFov:0, recoil:0, shake:0.12, kick:0, kickYaw:0, recover:9, tracer:0x3f7fd0, tracerW:0.018,
                    bulletSpeed:80, bulletLen:0.65,
                    fallStart:99, fallEnd:100, fallMin:1, moveMul:1.08,
                    botInterval:0.62, botRange:[0, 1.85], headChance:0.08 }
@@ -5386,6 +5393,11 @@
          tronco metade da barra, braços/pernas um quarto */
       var MAX_HP = 100;
       var ZONE_DAMAGE = { head:100, torso:50, limb:25 };
+      /* V7.0 pistola menos apelona: cabeça continua FATAL, mas
+         tronco precisa de 3 tiros (34) e braço/perna de 6 (17);
+         de longe o falloff derruba mais. Vale pra você e pros
+         bots/amigos — ninguém mata de 2 tiros de pistola no corpo. */
+      var PISTOL_DAMAGE = { head:100, torso:34, limb:17 };
       /* escopeta: dano por projétil (somam; falloff por distância) */
       var PELLET_DAMAGE = { head:34, torso:20, limb:10 };
       /* metralhadora: dano por tiro (20 tiros/s compensam) */
@@ -5410,6 +5422,9 @@
       };
       function damageForZone(weapon, zone, dist){
         if (weapon && weapon.melee) return KATANA_DAMAGE[zone];
+        if (weapon && weapon.id === "pistol")
+          return zone === "head" ? PISTOL_DAMAGE.head
+            : PISTOL_DAMAGE[zone] * weaponFalloff(weapon, dist || 0);
         if (weapon && weapon.id === "mg")
           return MG_DAMAGE[zone] * weaponFalloff(weapon, dist || 0);
         if (weapon && weapon.pellets > 1)
@@ -5630,6 +5645,11 @@
         miss:  function(){ tone(150, 0.1, "triangle", 0.07, 90); },
         flee:  function(){ tone(520, 0.16, "sine", 0.05, 300); },
         jump:  function(){ tone(320, 0.1, "sine", 0.05, 520); },
+        /* V7.0 impulso na parede: risquinho de lápis no papel,
+           curto e baixo — empurrão, não explosão */
+        wallJump: function(){ tone(240, 0.09, "sawtooth", 0.028, 110);
+          tone(1150, 0.05, "triangle", 0.022, 620, 0.015);
+          tone(430, 0.1, "sine", 0.04, 760, 0.03); },
         doubleJump: function(){ tone(540, 0.13, "sine", 0.06, 940);
           tone(810, 0.12, "triangle", 0.05, 1350, 0.05); },
         dry:   function(){ tone(1150, 0.045, "square", 0.055, 500); },
@@ -6796,8 +6816,15 @@
       var raycaster = null;
       var player = { x:0, z:17, feetY:0, vy:0, yaw:0, pitch:0, vx:0, vz:0, onGround:true,
                      bobPhase:0, bobAmt:0, crouch:false, crouchKey:false, crouchAmt:0, eyeCur:EYE,
-                     deadLift:0, jumpsUsed:0 };
+                     deadLift:0, jumpsUsed:0,
+                     wallJumpKeys:{}, wallJumpCount:0,
+                     wallKickUntil:0, wallKickSide:1 };
       var recoil = 0, shake = 0;
+      /* V7.0 recuo da mira: deslocamento temporário da câmera
+         (sobe no tiro e volta sozinho pra onde estava, sem
+         arrastar o pitch do jogador). recover vem da arma. */
+      var recoilPitch = 0, recoilYaw = 0, recoilRecover = 7;
+      var perimeterWallH = 3.4;   // altura do muro do mapa atual
       var sprayHeat = 0;   // metralhadora: dispersão abre segurando o gatilho
       /* gancho com corda: phase null | "flying" (gancho voando) |
          "pulling" (corda puxa o jogador até o ponto mirado, em
@@ -7283,6 +7310,7 @@
            dos telhados ainda se ve a rua e os predios) */
         var H = MAP_BLUEPRINT_HALF, wallH = indoor ? 5.6 :
           arena.id === "relogio" ? 2.35 : 3.4, t = 1.2;
+        perimeterWallH = wallH;   // V7.0: impulso no muro sabe a altura dele
         addBox(0, -H - t / 2, H * 2 + t * 2, t, wallH, wallMat, { collide:false });
         addBox(0,  H + t / 2, H * 2 + t * 2, t, wallH, wallMat, { collide:false });
         addBox(-H - t / 2, 0, t, H * 2, wallH, wallMat, { collide:false });
@@ -7364,6 +7392,7 @@
           m.position.set(x, y, z);
           m.rotation.y = rotY || 0;
           m.receiveShadow = true;
+          m.userData.noGrapple = true;   // placa/quadro na parede não segura gancho
           scene.add(m);
           solids.push(m);
           return m;
@@ -7524,6 +7553,7 @@
               lambert({ color:0xe3eef8, emissive:0xd6e6f5, emissiveIntensity:0.35 }));
             win.position.set(21.9, 3.2, wz);
             win.rotation.y = -Math.PI / 2;
+            win.userData.noGrapple = true;   // vidro da janela não segura gancho
             scene.add(win);
             solids.push(win);
             addBox(21.85, wz, 0.12, 0.18, 3.1, whiteMat,
@@ -7577,6 +7607,7 @@
           var glass = new THREE.Mesh(new THREE.BoxGeometry(9, 1.15, 1.5),
             lambert({ color:0xe3eef8, transparent:true, opacity:0.4 }));
           glass.position.set(-8.5, 2.0, -17.6);
+          glass.userData.noGrapple = true;   // vitrine de vidro não segura gancho
           scene.add(glass);
           solids.push(glass);
           [-11.5, -8.5, -5.5].forEach(function(px){
@@ -7662,6 +7693,7 @@
           var trophyGlass = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.5, 1.2),
             lambert({ color:0xe3eef8, transparent:true, opacity:0.35 }));
           trophyGlass.position.set(16.8, 3.25, -17.6);
+          trophyGlass.userData.noGrapple = true;
           scene.add(trophyGlass);
           solids.push(trophyGlass);
           [15.9, 16.8, 17.7].forEach(function(tx){
@@ -7988,10 +8020,18 @@
                  { baseY:11.45, collide:false, cast:false });
           addBox(0, towerZ, 4.5, 4.5, 4.1, whiteMat, { baseY:11.85 });
           addBox(0, towerZ, 5.1, 5.1, 0.45, roofMat, { baseY:15.95 });
-          parapetRun("x", towerZ + 2.4, 0, 5.1, 16.4, 0.65, 0, 0, whiteMat);
-          parapetRun("x", towerZ - 2.4, 0, 5.1, 16.4, 0.65, 0, 0, whiteMat);
-          parapetRun("z", 2.4, towerZ, 5.1, 16.4, 0.65, 0, 0, whiteMat);
-          parapetRun("z", -2.4, towerZ, 5.1, 16.4, 0.65, 0, 0, whiteMat);
+          /* V7.0 plataforma do topo segura: parapeito de 1,05
+             (acima do degrau que sobe andando) nos 4 lados —
+             dá pra ficar lá em cima sem cair andando; entrar/
+             sair é pulando, de gancho ou impulso na parede */
+          parapetRun("x", towerZ + 2.4, 0, 5.1, 16.4, 1.05, 0, 0, whiteMat);
+          parapetRun("x", towerZ - 2.4, 0, 5.1, 16.4, 1.05, 0, 0, whiteMat);
+          parapetRun("z", 2.4, towerZ, 5.1, 16.4, 1.05, 0, 0, whiteMat);
+          parapetRun("z", -2.4, towerZ, 5.1, 16.4, 1.05, 0, 0, whiteMat);
+          /* base da agulha é sólida: ninguém atravessa o cone
+             andando na plataforma (colisor na planta, escala junto) */
+          colliders.push({ minX:-0.95, maxX:0.95, minZ:towerZ - 0.95,
+                           maxZ:towerZ + 0.95, bottom:16.4, top:18.3 });
           var spire = new THREE.Mesh(new THREE.ConeGeometry(1.5, 2.4, 4), roofMat);
           spire.position.set(0, 17.6, towerZ);
           spire.rotation.y = Math.PI / 4;
@@ -8020,6 +8060,7 @@
             scene.add(g);
             var face = new THREE.Mesh(new THREE.CircleGeometry(1.72, 28),
               lambert({ color:0xfffdf1 }));
+            face.userData.noGrapple = true;   // mostrador é desenho; gancho vai na torre
             g.add(face);
             solids.push(face);
             var rim2 = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.13, 8, 32), redMat);
@@ -9906,6 +9947,136 @@
           $("lockPrompt").hidden = false;
       });
 
+      /* ===== V7.0 impulso na parede/muro =====
+         No ar, encostado numa parede ou no muro e apertando
+         pular (Espaço no PC, botão no celular): a perna empurra
+         a parede e o corpo ganha impulso pra CIMA e pra FORA,
+         ajudando a subir. Não gasta o pulo duplo (dá pra usar
+         depois do impulso). A MESMA parede só dá um impulso por
+         subida — encostar de novo nela não voa infinito; parede
+         oposta/outra parede dá outro, até 4 por vez no ar, cada
+         um um tiquinho mais fraco. Pousou, recarrega tudo.
+         Parede de verdade: topo bem acima do pé (cobertura baixa
+         e degrau não empurram) e corpo ao lado dela (laje acima
+         da cabeça, não). O muro do perímetro entra com a altura
+         do mapa (Praça: 2,35). */
+      function findWallContact(){
+        var margin = PLAYER_R + 0.28;
+        var fwdX = -Math.sin(player.yaw), fwdZ = -Math.cos(player.yaw);
+        var best = null, bestScore = 1e9;
+        function consider(nx, nz, dist, key, px, pz){
+          /* prefere a parede que o jogador está encarando/indo
+             pra cima dela (canto com duas paredes) */
+          var facing = Math.max(0, -(fwdX * nx + fwdZ * nz));
+          var score = dist - facing * 0.18;
+          if (score < bestScore){
+            bestScore = score;
+            best = { nx:nx, nz:nz, key:key, x:px, z:pz };
+          }
+        }
+        for (var i = 0; i < colliders.length; i++){
+          var c = colliders[i];
+          if (c.top < player.feetY + 1.05) continue;
+          if ((c.bottom || 0) > player.feetY + 1.25) continue;
+          var qx = clamp(player.x, c.minX, c.maxX);
+          var qz = clamp(player.z, c.minZ, c.maxZ);
+          var dx = player.x - qx, dz = player.z - qz;
+          var dist = Math.hypot(dx, dz);
+          if (dist > margin) continue;
+          var nx, nz, px, pz;
+          if (dist > 0.001){
+            nx = dx / dist; nz = dz / dist; px = qx; pz = qz;
+          } else {
+            /* centro dentro da planta (beirada do telhado):
+               sai pela face mais perto */
+            var dl = player.x - c.minX, dr = c.maxX - player.x;
+            var dn = player.z - c.minZ, ds = c.maxZ - player.z;
+            var m = Math.min(dl, dr, dn, ds);
+            if (m === dl){ nx = -1; nz = 0; px = c.minX; pz = player.z; }
+            else if (m === dr){ nx = 1; nz = 0; px = c.maxX; pz = player.z; }
+            else if (m === dn){ nx = 0; nz = -1; px = player.x; pz = c.minZ; }
+            else { nx = 0; nz = 1; px = player.x; pz = c.maxZ; }
+            dist = 0;
+          }
+          /* identidade da parede = plano dela (normal + onde o
+             plano fica): segmentos vizinhos da mesma parede de
+             casa contam como a mesma; parede oposta, outra */
+          var key = Math.abs(nx) >= Math.abs(nz)
+            ? "x" + (nx > 0 ? 1 : -1) + ":" +
+              Math.round((nx > 0 ? c.maxX : c.minX) * 2)
+            : "z" + (nz > 0 ? 1 : -1) + ":" +
+              Math.round((nz > 0 ? c.maxZ : c.minZ) * 2);
+          consider(nx, nz, dist, key, px, pz);
+        }
+        /* muro do perímetro (sem colisor: quem barra é a borda
+           do mapa) — só enquanto o pé está abaixo do topo dele */
+        if (player.feetY + 0.55 < perimeterWallH){
+          if (player.x > MAP_HALF - margin)
+            consider(-1, 0, MAP_HALF - player.x, "muro+x",
+                     MAP_HALF, player.z);
+          if (player.x < -MAP_HALF + margin)
+            consider(1, 0, MAP_HALF + player.x, "muro-x",
+                     -MAP_HALF, player.z);
+          if (player.z > MAP_HALF - margin)
+            consider(0, -1, MAP_HALF - player.z, "muro+z",
+                     player.x, MAP_HALF);
+          if (player.z < -MAP_HALF + margin)
+            consider(0, 1, MAP_HALF + player.z, "muro-z",
+                     player.x, -MAP_HALF);
+        }
+        return best;
+      }
+      function tryWallJump(){
+        if (player.onGround || grapple.phase === "pulling") return false;
+        if ((player.wallJumpCount || 0) >= 4) return false;
+        var hit = findWallContact();
+        if (!hit) return false;
+        if (player.wallJumpKeys && player.wallJumpKeys[hit.key])
+          return false;   // mesma parede nesta subida: sem voar infinito
+        if (!player.wallJumpKeys) player.wallJumpKeys = {};
+        player.wallJumpKeys[hit.key] = true;
+        player.wallJumpCount = (player.wallJumpCount || 0) + 1;
+        /* pra cima (um tiquinho mais fraco a cada repetição) e
+           pra fora da parede, mantendo o embalo de lado */
+        player.vy = 6.7 - (player.wallJumpCount - 1) * 0.25;
+        var vNormal = player.vx * hit.nx + player.vz * hit.nz;
+        var vTanX = player.vx - vNormal * hit.nx;
+        var vTanZ = player.vz - vNormal * hit.nz;
+        var tanLen = Math.hypot(vTanX, vTanZ);
+        if (tanLen > 7){ vTanX *= 7 / tanLen; vTanZ *= 7 / tanLen; }
+        player.vx = vTanX * 0.92 + hit.nx * 5.6;
+        player.vz = vTanZ * 0.92 + hit.nz * 5.6;
+        player.x = clamp(player.x + hit.nx * 0.06,
+                         -MAP_HALF + PLAYER_R, MAP_HALF - PLAYER_R);
+        player.z = clamp(player.z + hit.nz * 0.06,
+                         -MAP_HALF + PLAYER_R, MAP_HALF - PLAYER_R);
+        player.onGround = false;
+        if (player.crouch) setCrouch(false);
+        /* caiu da borda e empurrou na parede: vale como 1º pulo,
+           ainda sobra o duplo (não os dois) */
+        if ((player.jumpsUsed || 0) < 1) player.jumpsUsed = 1;
+        player.wallKickSide = -(player.wallKickSide || 1);
+        player.wallKickUntil = (G ? G.elapsed : 0) + 340;
+        recoil = Math.max(recoil, 0.35);   // arma dá um coicinho
+        if (scene){
+          /* risquinho de papel onde o pé empurrou a parede */
+          spawnBurst(new THREE.Vector3(hit.x,
+                       player.feetY + 0.35, hit.z), 0x173a7d, 5);
+          spawnBurst(new THREE.Vector3(
+                       player.x - hit.nx * PLAYER_R,
+                       player.feetY + 0.18,
+                       player.z - hit.nz * PLAYER_R), 0xffd93b, 3);
+        }
+        SFX.wallJump();
+        if (G && G.versus && ROOM.code) sendVersusState(true);
+        return true;
+      }
+      function resetWallJump(){
+        player.wallJumpKeys = {};
+        player.wallJumpCount = 0;
+        player.wallKickUntil = 0;
+      }
+
       /* pulo duplo (V1.7): 1º toque pulo baixo; 2º toque no ar
          impulso bem mais alto, com rabisco de estrela nos pés.
          Caiu de um bloco sem pular? O 1º toque no ar vale o
@@ -9926,6 +10097,9 @@
           SFX.jump();
           return;
         }
+        /* V7.0: no ar encostado na parede/muro, pular empurra
+           nela (cima + fora) antes de gastar o pulo duplo */
+        if (tryWallJump()) return;
         if ((player.jumpsUsed || 0) >= 2) return;
         if (player.jumpsUsed === 0){
           player.vy = 4.2;        // caiu da borda: vale o pulo baixo
@@ -10234,9 +10408,13 @@
           SFX.grappleFail();
           return;
         }
-        /* qualquer direção vale: cenário (parede, chão, teto,
-           bloco) e personagem — quem estiver na mira, mais perto */
-        var targets = solids.slice();
+        /* V7.0: gancho só prende em objeto SÓLIDO do mapa
+           (parede, muro, teto, estrutura, chão) ou personagem —
+           céu/ar, nuvem, vidro e placa decorativa não seguram.
+           Qualquer direção vale; quem estiver na mira, mais perto. */
+        var targets = solids.filter(function(m){
+          return !(m.userData && m.userData.noGrapple);
+        });
         (G.rivals || []).forEach(function(r){
           if (!r.dead) targets = targets.concat(r.hitboxes);
         });
@@ -10251,7 +10429,7 @@
                         : raycaster.ray.at(10, new THREE.Vector3());
           spawnTracerFrom(grappleHandWorld(), end, 0x173a7d, 0.03,
                           { instant:true });
-          scorePop(!hit ? "sem ponto pro gancho!" :
+          scorePop(!hit ? "sem sólido pro gancho!" :
                            "perto demais pro gancho!", true);
           SFX.grappleFail();
           G.grappleReadyAt = G.elapsed + GRAPPLE_COOLDOWN;
@@ -10271,7 +10449,7 @@
         var back = new THREE.Vector3(player.x, eyeY, player.z)
           .sub(hit.point).normalize().multiplyScalar(1.15);
         grapple.dest = hit.point.clone().add(back);
-        grapple.dest.y = clamp(grapple.dest.y, 0.35, 9);
+        grapple.dest.y = clamp(grapple.dest.y, 0.35, 17.2);   // topo da torre incluso
         grapple.dest.x = clamp(grapple.dest.x, -MAP_HALF + 0.5, MAP_HALF - 0.5);
         grapple.dest.z = clamp(grapple.dest.z, -MAP_HALF + 0.5, MAP_HALF - 0.5);
         grapple.phase = "flying";
@@ -10559,13 +10737,14 @@
 
         var ground = groundHeightAt(player.x, player.z);
         if (pulling){
-          player.feetY = clamp(player.feetY + player.vy * dt, 0, 9);
+          player.feetY = clamp(player.feetY + player.vy * dt, 0, 17.5);
         } else if (!player.onGround || player.feetY > ground + 0.001){
           player.vy -= 15.5 * dt;
           player.feetY += player.vy * dt;
           if (player.feetY <= ground){
             player.feetY = ground; player.vy = 0; player.onGround = true;
             player.jumpsUsed = 0;
+            resetWallJump();   // pousou: impulso na parede recarrega
           } else {
             player.onGround = false;
           }
@@ -10577,6 +10756,7 @@
           else player.feetY = ground;
           player.vy = 0; player.onGround = true;
           player.jumpsUsed = 0;
+          if (player.wallJumpCount) resetWallJump();
         }
 
         var hSpeed = Math.hypot(player.vx, player.vz);
@@ -10609,9 +10789,24 @@
         player.deadLift += (liftTarget - player.deadLift) * Math.min(1, dt * 2.6);
         camera.position.set(player.x + shakeX,
           player.feetY + player.eyeCur + player.deadLift + bobY + shakeY, player.z);
-        camera.rotation.y = player.yaw;
-        camera.rotation.x = player.pitch + recoil * 0.012;
-        camera.rotation.z = clamp(-strafe * 0.012, -0.02, 0.02) * (reducedMotion ? 0 : 1) + shakeRoll;
+        /* V7.0 recuo: a mira sobe no tiro e volta sozinha pro
+           lugar (decaimento exponencial na velocidade da arma);
+           segurar a metralhadora mantém a subida enquanto atira */
+        if (dt > 0 && (recoilPitch || recoilYaw)){
+          var rk = Math.exp(-recoilRecover * dt);
+          recoilPitch *= rk; recoilYaw *= rk;
+          if (Math.abs(recoilPitch) < 0.0004) recoilPitch = 0;
+          if (Math.abs(recoilYaw) < 0.0004) recoilYaw = 0;
+        }
+        camera.rotation.y = player.yaw + recoilYaw;
+        camera.rotation.x = player.pitch + recoilPitch;
+        /* impulso na parede: inclinadinha rápida pro lado do
+           empurrão, some junto com a animação da perna */
+        var wallRoll = 0;
+        if (!reducedMotion && G && player.wallKickUntil > G.elapsed)
+          wallRoll = Math.sin((1 - (player.wallKickUntil - G.elapsed) / 340) *
+                     Math.PI) * 0.035 * (player.wallKickSide || 1);
+        camera.rotation.z = clamp(-strafe * 0.012, -0.02, 0.02) * (reducedMotion ? 0 : 1) + shakeRoll + wallRoll;
 
         /* arma: balanço, recuo, agachado e animação de recarga */
         recoil = Math.max(0, recoil - dt * (player.crouch ? 11 : 7));
@@ -11370,33 +11565,67 @@
         muzzle.getWorldPosition(from);
         spawnBullet(from, to, color, width, opts);
       }
-      /* metralhadora: cápsula dourada voando pro lado + clarão na boca */
-      function spawnCasingAndFlash(){
-        if (!scene || !camera || particles.length >= particleCap()) return;
+      /* V7.0 efeito de arma conforme a potência, pra TODAS as
+         armas de fogo (antes só a metralhadora tinha): clarão na
+         boca (escopeta/sniper grandes, pistola pequeno), cápsula
+         ejetada pro lado (cartucho da escopeta maior e vermelho)
+         e fumacinha subindo da boca. Katana não tem nada disso.
+         Qualidade Leve corta clarão/fumaça; cápsula fica. */
+      var WEAPON_FX = {
+        pistol:  { flash:0.3,  casing:0.8,  shell:0xf2b83b, smoke:0.5 },
+        sniper:  { flash:0.58, casing:1.15, shell:0xf2b83b, smoke:1 },
+        mg:      { flash:0.36, casing:0.85, shell:0xf2b83b, smoke:0.45 },
+        shotgun: { flash:0.68, casing:1.5,  shell:0xd63a2f, smoke:1 }
+      };
+      function spawnMuzzleFlashAt(pos, weaponId){
+        if (!scene || qualityTier === 0 ||
+            particles.length >= particleCap()) return;
+        var fx = WEAPON_FX[weaponId] || WEAPON_FX.pistol;
+        var flash = particleSprite(burstTex, 0xffb020);
+        flash.position.copy(pos);
+        var fs = fx.flash * rand(0.85, 1.2);
+        flash.scale.set(fs, fs, 1);
+        flash.material.rotation = rand(0, Math.PI * 2);
+        scene.add(flash);
+        particles.push({ sp:flash, vel:new THREE.Vector3(),
+                         life:0, max:0.05, grow:2.4 });
+        /* fumacinha: sobe, expande e some (sem gravidade) */
+        if (Math.random() < fx.smoke &&
+            particles.length < particleCap()){
+          var smoke = particleSprite(dotTex, 0xb9c4d4);
+          smoke.position.copy(pos);
+          smoke.scale.set(0.12, 0.12, 1);
+          smoke.material.opacity = 0.4;
+          scene.add(smoke);
+          particles.push({ sp:smoke, smoke:true,
+            vel:new THREE.Vector3(rand(-0.15, 0.15), rand(0.5, 0.8),
+                                  rand(-0.15, 0.15)),
+            life:0, max:rand(0.5, 0.8), grow:1.6, fade:0.4 });
+        }
+      }
+      function spawnCasingAndFlash(w){
+        if (!scene || !camera || !w || w.melee) return;
+        var fx = WEAPON_FX[w.id] || WEAPON_FX.pistol;
+        if (muzzle){
+          var mp = new THREE.Vector3();
+          muzzle.getWorldPosition(mp);
+          spawnMuzzleFlashAt(mp, w.id);
+        }
+        if (particles.length >= particleCap()) return;
         var right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
         var up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
         var fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
         var pos = new THREE.Vector3(0.46, -0.24, -0.72);
         camera.localToWorld(pos);
-        var sp = particleSprite(dotTex, 0xf2b83b);
+        var sp = particleSprite(dotTex, fx.shell);
         sp.position.copy(pos);
-        sp.scale.set(0.035, 0.095, 1);
+        sp.scale.set(0.035 * fx.casing, 0.095 * fx.casing, 1);
         scene.add(sp);
         var vel = right.multiplyScalar(rand(1.3, 2))
           .addScaledVector(up, rand(1.7, 2.5))
           .addScaledVector(fwd, rand(-0.25, 0.2));
         vel.x += player.vx; vel.z += player.vz;
         particles.push({ sp:sp, vel:vel, life:0, max:0.55 });
-        if (muzzle && qualityTier > 0){
-          var mp = new THREE.Vector3();
-          muzzle.getWorldPosition(mp);
-          var flash = particleSprite(burstTex, 0xffb020);
-          flash.position.copy(mp);
-          var fs = rand(0.24, 0.38);
-          flash.scale.set(fs, fs, 1);
-          scene.add(flash);
-          particles.push({ sp:flash, vel:new THREE.Vector3(), life:0, max:0.045, grow:2.2 });
-        }
       }
       /* V6.1: boca da arma do rival (bot/amigo/chefao) — o tiro
          sai da ponta da arma na mao direita dele, nao do peito
@@ -11446,10 +11675,11 @@
             particles[i] = particles[particles.length - 1];
             particles.pop(); continue;
           }
-          p.vel.y -= 6.5 * dt;
+          if (p.smoke) p.vel.y += 0.6 * dt;   // fumaça sobe
+          else p.vel.y -= 6.5 * dt;
           p.sp.position.addScaledVector(p.vel, dt);
           var k = 1 - p.life / p.max;
-          p.sp.material.opacity = k;
+          p.sp.material.opacity = k * (p.fade || 1);
           if (p.grow) p.sp.scale.multiplyScalar(1 + dt * p.grow * 3);
           p.sp.material.rotation += dt * 4;
         }
@@ -11511,11 +11741,25 @@
          alcance e no arco da mira, com linha de visão; a zona
          vem do centro da mira pro alvo principal (cabeça fatal)
          e tronco pros outros do arco. Sem pente: segurar repete. */
+      /* V7.0 recuo conforme a potência: mira sobe (kick) com um
+         desviozinho de lado e volta na velocidade da arma
+         (recover). Agachado/mirando segura melhor; movimento
+         reduzido amortece. Katana: kick 0, sem recuo de tiro. */
+      function applyRecoil(w){
+        if (!w.kick) return;
+        var f = (player.crouch ? 0.6 : 1) *
+                (aimAmount > 0.5 ? 0.82 : 1) *
+                (reducedMotion ? 0.5 : 1);
+        recoilPitch = Math.min(0.14, recoilPitch + w.kick * f);
+        recoilYaw = clamp(recoilYaw +
+          rand(-1, 1) * (w.kickYaw || 0) * f, -0.05, 0.05);
+        recoilRecover = w.recover || 7;
+      }
       function tryKatanaSwing(w){
         katanaSwingAt = G.elapsed;
         katanaSwingDir = -katanaSwingDir;
         SFX.shoot(w.id);
-        recoil = w.recoil;
+        recoil = 0;   // katana não tem recuo de tiro, só o arco do corte
         shake = Math.min(1, shake + w.shake);
         var ch = $("crosshair");
         ch.classList.add("fired");
@@ -11601,15 +11845,11 @@
         recoil = w.recoil * (player.crouch ? 0.55 : 1) * (aimAmount > 0.5 ? 0.8 : 1);
         shake = Math.min(1, shake + w.shake * (player.crouch ? 0.4 : 1));
         SFX.shoot(w.id);
-        if (w.id === "mg"){
-          /* recuo contínuo: a mira sobe um pouquinho a cada tiro e
-             a dispersão abre quanto mais segurar o gatilho */
-          player.pitch = clamp(player.pitch +
-            0.0034 * (player.crouch ? 0.55 : 1) * (aimAmount > 0.5 ? 0.75 : 1),
-            -1.12, 1.12);
-          player.yaw += rand(-0.0011, 0.0011);
-          spawnCasingAndFlash();
-        }
+        /* mira sobe e volta: pistola leve, sniper/escopeta forte,
+           metralhadora um pouquinho a cada tiro (contínuo enquanto
+           segura, volta ao soltar) — sem arrastar a mira pra sempre */
+        applyRecoil(w);
+        spawnCasingAndFlash(w);   // clarão + cápsula + fumaça da arma
         var ch = $("crosshair");
         ch.classList.add("fired");
         setTimeout(function(){ ch.classList.remove("fired"); }, 90);
@@ -11703,8 +11943,10 @@
             rivalHits[rk].point = hit.point;
           } else {
             spawnTracer(hit.point, w.tracer, w.tracerW,
-                        bulletOpts(w, true, w.tracer,
-                          w.id === "mg" ? 3 : w.pellets > 1 ? 4 : 0));
+                        bulletOpts(w, true, 0xe8dcc0,
+                          w.id === "sniper" ? 6
+                          : w.pellets > 1 ? 4
+                          : w.id === "mg" ? 3 : 3));
           }
         }
         if (isTouch) (G.rivals || []).forEach(function(r){
@@ -11735,19 +11977,23 @@
         if (G.ammo === 0 && !G.over) scorePop("recarrega! (R)", true);
         return true;
       }
-      /* número de dano flutuante projetado no alvo: -50, -25, FATAL */
+      /* V7.0: sem números soltos flutuando na tela (o -50/-25
+         aparecendo do nada saiu). Acerto comum mostra só o
+         marcador na mira e a faísca no alvo; o que flutua é só
+         a palavra: FATAL ou PONTO FRACO. */
       function damagePop(point, dmg, zone, weapon, isBoss, willKill){
         var box = $("damagePops");
         if (!box || !camera || !point) return;
-        var v = point.clone().project(camera);
-        if (v.z > 1 || v.z < -1) return;
-        var el = document.createElement("div");
         /* FATAL só se derruba de verdade: bot das Ondas com mais
            de 100 de vida sobrevive ao tiro na cabeça */
         var fatal = zone === "head" && dmg >= MAX_HP && !isBoss &&
                     willKill !== false;
-        el.className = "damage-pop" + (fatal ? " head" : zone === "limb" ? " limb" : "");
-        el.textContent = fatal ? "FATAL" : (isBoss && zone === "head" ? "PONTO FRACO -" : "-") + Math.round(dmg);
+        if (!fatal && !(isBoss && zone === "head")) return;
+        var v = point.clone().project(camera);
+        if (v.z > 1 || v.z < -1) return;
+        var el = document.createElement("div");
+        el.className = "damage-pop head";
+        el.textContent = fatal ? "FATAL" : "PONTO FRACO!";
         el.style.left = ((v.x * 0.5 + 0.5) * 100) + "%";
         el.style.top = ((-v.y * 0.5 + 0.5) * 100) + "%";
         el.style.marginLeft = rand(-26, 26).toFixed(0) + "px";
@@ -12037,10 +12283,10 @@
       }
       function updateGrappleUi(force){
         if (!G) return;
-        /* V4.5: HUD mostra a recarga de 1s em qualquer estado —
-           texto no quadro de munição (contagem de 0,1 em 0,1s,
-           inclusive com o gancho na corda) e varredura no botão
-           GANCHO do celular, proporcional ao tempo que falta. */
+        /* HUD mostra a recarga de 1s em qualquer estado — texto
+           no quadro de munição (V7.0: palavra, sem contagem
+           decimal piscando) e varredura no botão GANCHO do
+           celular, proporcional ao tempo que falta. */
         var remain = Math.max(0, G.grappleReadyAt - G.elapsed);
         var key = (grapple.phase ? "usando" : "") +
                   (remain > 0 ? "cd" + Math.ceil(remain / 100) : "pronto");
@@ -12048,9 +12294,8 @@
         lastGrappleShown = key;
         var st = $("grappleStatus");
         var btn = $("grappleBtn");
-        var secs = (remain / 1000).toFixed(1).replace(".", ",") + "s";
         if (grapple.phase && remain > 0){
-          st.textContent = "gancho na corda • " + secs;
+          st.textContent = "gancho na corda…";
           st.classList.remove("ready");
           btn.style.setProperty("--cd", String(Math.round(remain / GRAPPLE_COOLDOWN * 100)));
           btn.classList.add("cooling");
@@ -12060,7 +12305,7 @@
           btn.style.setProperty("--cd", "0");
           btn.classList.remove("cooling");
         } else if (remain > 0){
-          st.textContent = "gancho em " + secs;
+          st.textContent = "gancho recarregando…";
           st.classList.remove("ready");
           btn.style.setProperty("--cd", String(Math.round(remain / GRAPPLE_COOLDOWN * 100)));
           btn.classList.add("cooling");
@@ -12656,6 +12901,7 @@
         player.onGround = true; player.bobAmt = 0;
         player.crouch = false; player.crouchKey = false; player.crouchAmt = 0; player.eyeCur = EYE;
         recoil = 0; shake = 0; sprayHeat = 0;
+        recoilPitch = 0; recoilYaw = 0; resetWallJump();
         suspendHeldControls();   // revive quando a folha sair (B5)
         lookPointer = null;
         resetGrapple();
@@ -16344,7 +16590,7 @@
           if (!vp || typeof vp.id !== "string" || !vp.id ||
               !finNum(vp.x, -45, 45) || !finNum(vp.z, -45, 45) ||
               !finNum(vp.hp, 0, 100) ||
-              (vp.y != null && !finNum(vp.y, -1, 15)) ||
+              (vp.y != null && !finNum(vp.y, -1, 20)) ||
               (vp.yaw != null && !finNum(vp.yaw, -1e6, 1e6)) ||
               (vp.pitch != null && !finNum(vp.pitch, -1.6, 1.6)))
             return;
@@ -16466,6 +16712,7 @@
             setCharacterWeapon(r.char, wId);
           }
           noteRivalReload(r, !!p.reload);   // V6.8
+          noteWallKick(r, p.wj);            // V7.0
           /* personagem do snapshot vale pra todos, bots do
              servidor incluídos */
           if (p.skin || p.personagem)
@@ -16656,13 +16903,16 @@
         }
         var pitch = r.bot ? 0 : (r.pitch || 0);
         if (w.melee) r.swingUntil = G.elapsed + 300;
-        else spawnTracerFrom(
+        else {
+          spawnMuzzleFlashAt(rivalMuzzleWorld(r, w.id), w.id);
+          spawnTracerFrom(
           rivalMuzzleWorld(r, w.id),
           new THREE.Vector3(
             r.x + dirX * Math.cos(pitch) * 30,
             r.feetY + 1.28 + Math.sin(pitch) * 30,
             r.z + dirZ * Math.cos(pitch) * 30),
           w.tracer, w.tracerW, bulletOpts(w, false));
+        }
         var now = performance.now();
         if (Math.hypot(r.x - player.x, r.z - player.z) < 26 &&
             now - (r.lastShotSfxAt || 0) > 90){
@@ -16724,7 +16974,7 @@
         if (!G || G.over) return;
         if ((msg.kind !== "grenade" && msg.kind !== "flash") ||
             !finNum(msg.x, -45, 45) || !finNum(msg.z, -45, 45) ||
-            (msg.y != null && !finNum(msg.y, -1, 15))) return;
+            (msg.y != null && !finNum(msg.y, -1, 20))) return;
         /* mesmo evento repetido (reconexão/reenvio) não duplica
            visual, som nem o desafio da flash */
         var flashKey = msg.kind + "|" + (msg.byId || "") + "|" +
@@ -19281,6 +19531,17 @@
       /* V6.8 recarga do outro visível: quando o estado diz
          "recarregando", a mão esquerda sai do apoio, trabalha
          no pente/bomba e volta (duração da arma dele) */
+      /* V7.0 impulso na parede do outro: o estado manda wj
+         (lado da perna que empurrou) só durante o empurrão;
+         a borda de subida dispara a animação da perna aqui */
+      function noteWallKick(r, wj){
+        var side = (wj === 1 || wj === -1) ? wj : 0;
+        if (side && !r.wjRemote){
+          r.wallKickSide = side;
+          r.wallKickUntil = (G ? G.elapsed : 0) + 340;
+        }
+        r.wjRemote = side;
+      }
       function noteRivalReload(r, on){
         if (on && !r.reloadRemote){
           var w = WEAPONS[normalizeWeaponId(r.weapon) || "pistol"];
@@ -19333,6 +19594,23 @@
                    armLz:-0.12, armRz:0.08,
                    bob:(0.5 - 0.5 * Math.cos(ph * 2)) * 0.05 * amp,
                    lean:0.1 * amp, roll:sn * 0.035 * amp };
+        }
+        /* V7.0 perna do impulso na parede: uma perna estica pra
+           trás empurrando a parede, a outra recolhe, corpo
+           inclina pra frente — vale pra amigo online/local
+           (wj no estado) e some em ~340ms */
+        if (airborne && r.wallKickUntil && G.elapsed < r.wallKickUntil){
+          var wkEnv = Math.sin((1 -
+            (r.wallKickUntil - G.elapsed) / 340) * Math.PI);
+          var kickR = (r.wallKickSide || 1) > 0;
+          var backHip = 0.98, backKnee = 0.1;
+          var tuckHip = -0.95, tuckKnee = 1.05;
+          pose.legLx += ((kickR ? tuckHip : backHip) - pose.legLx) * wkEnv;
+          pose.kneeL += ((kickR ? tuckKnee : backKnee) - pose.kneeL) * wkEnv;
+          pose.legRx += ((kickR ? backHip : tuckHip) - pose.legRx) * wkEnv;
+          pose.kneeR += ((kickR ? backKnee : tuckKnee) - pose.kneeR) * wkEnv;
+          pose.lean += (0.24 - pose.lean) * wkEnv;
+          pose.roll += ((r.wallKickSide || 1) * 0.09 - pose.roll) * wkEnv;
         }
         /* V3.9 agachar articulado (nada de encolher a escala):
            em ~250ms o quadril desce e recua, os joelhos dobram
@@ -21032,7 +21310,7 @@
       /* aviso de eliminação: faixa pequena no centro, um pouco
          acima da mira, últimas 3 — some rápido (~1,9s) pra não
          atrapalhar a visão. É o aviso único: quem você elimina
-         aparece aqui ("Você eliminou X +100"), sem outro texto
+         aparece aqui ("Você eliminou X"), sem outro texto
          competindo embaixo da mira. */
       function addKillFeed(opts){
         var feed = $("killFeed");
@@ -21097,18 +21375,18 @@
               : Math.round(100 * G.arena.points * G.diff.points);
             var bonus = (G.combo % 5 === 0) ? 25 : 0;
             G.score += pts + bonus;
-            killSuffix = "+" + pts + (bonus ? " bônus +" + bonus : "");
+            killSuffix = bonus ? "bônus de combo!" : "";
             /* Ondas são longas (20 por onda): a cada 5 eliminações
                volta um fôlego de vida pra não acabar no cansaço */
             if (G.mode === "ondas" && G.kills % 5 === 0 && G.hp > 0 &&
                 G.hp < MAX_HP){
               G.hp = Math.min(MAX_HP, G.hp + 15);
-              scorePop("+15 de vida — fôlego!", false);
+              scorePop("fôlego de vida!", false);
               updateHealthHud(true);
             }
           }
         }
-        /* aviso único acima da mira: "Você eliminou X +100" /
+        /* aviso único acima da mira: "Você eliminou X" /
            "Fulano eliminou você" / quem eliminou quem */
         addKillFeed({
           killerName: killer ? killer.name : "Alguém",
@@ -21210,8 +21488,8 @@
             G.score += bonusPts;
             G.waveClearAt = G.elapsed + 2600;
             showMatchBanner("Onda " + G.wave + " limpa!" +
-              "<small>" + escapeHtml(r.name) + " caiu • bônus +" +
-              bonusPts + " • próxima onda já vem…</small>", 1900);
+              "<small>" + escapeHtml(r.name) +
+              " caiu • bônus de onda • próxima onda já vem…</small>", 1900);
             SFX.wave();
             updateHud();
           }
@@ -21259,7 +21537,7 @@
           katanaSwingAt = G.elapsed;   // flick visual da defesa
           katanaSwingDir = -katanaSwingDir;
           shake = Math.min(1, shake + 0.18);
-          scorePop(hit ? "REBATEU! ⚔️ -" + dmg + " em quem atirou"
+          scorePop(hit ? "REBATEU! ⚔️ em quem atirou"
                        : "REBATEU! ⚔️ (desviou)", false);
         }
       }
@@ -21480,11 +21758,11 @@
         dmg = Math.max(1, Math.round(dmg));
         damagePop(point, dmg, zone, w, !!r.boss, dmg >= r.hp);
         if (r.boss && zone === "head")
-          scorePop("PONTO FRACO! -" + dmg + " no chefão", false);
+          scorePop("PONTO FRACO no chefão!", false);
         else if (zone === "head" && dmg >= MAX_HP && dmg >= r.hp)
           scorePop("NA CABEÇA! FATAL em " + r.name, false);
         else if (zone === "head")
-          scorePop("NA CABEÇA! -" + dmg + " em " + r.name, false);
+          scorePop("NA CABEÇA em " + r.name + "!", false);
         var attacker = { id:ROOM.myId, name:myName(), weapon:G.weapon, zone:zone };
         if (G.versus && ROOM.viaServer){
           /* aviso o acerto; o servidor confere cadência/distância
@@ -22125,6 +22403,62 @@
         moveActor(r, r.vx * dt, r.vz * dt, 0.5, r.feetY);
         botPhysics(r, dt);
       }
+      /* V7.0 âncora do gancho do bot: SÓ objeto sólido do mapa
+         (parede, muro, teto/estrutura) — nada de prender no ar
+         acima do pouso, como antes. Procura um ponto numa face/
+         topo de colisor alto na direção da fuga, com linha de
+         visão do peito do bot até ele; o muro do perímetro
+         também vale. Sem sólido alcançável, devolve null e o
+         bot simplesmente não usa o gancho dessa vez. */
+      function findBotGrappleAnchor(r, land){
+        var chestY = r.feetY + 1.3;
+        var toLandX = land[0] - r.x, toLandZ = land[1] - r.z;
+        var landLen = Math.max(0.001, Math.hypot(toLandX, toLandZ));
+        var best = null, bestScore = 1e9;
+        function consider(ax, ay, az){
+          var dx = ax - r.x, dz = az - r.z;
+          var distBot = Math.hypot(dx, dz);
+          if (distBot < 4 || distBot > 24) return;
+          var align = (dx * toLandX + dz * toLandZ) /
+                      (distBot * landLen);
+          if (align < 0.45) return;
+          var distLand = Math.hypot(ax - land[0], az - land[1]);
+          if (distLand > 7.5) return;
+          if (!lineOfSight(r.x, chestY, r.z, ax, ay, az)) return;
+          var score = distLand * 1.4 + distBot * 0.25 - ay * 0.3;
+          if (score < bestScore){
+            bestScore = score;
+            best = new THREE.Vector3(ax, ay, az);
+          }
+        }
+        for (var i = 0; i < colliders.length; i++){
+          var c = colliders[i];
+          if (c.top < 2.5) continue;              // estrutura alta de verdade
+          var qx = clamp(land[0], c.minX, c.maxX);
+          var qz = clamp(land[1], c.minZ, c.maxZ);
+          var inside = qx === land[0] && qz === land[1];
+          var ay;
+          if (inside){
+            if (c.top > 7) continue;              // topo alto demais pro voo
+            ay = c.top - 0.05;                    // ponto no topo sólido
+          } else {
+            ay = Math.min(c.top - 0.08, 6.5);     // ponto na face da parede
+            if (ay < (c.bottom || 0) + 0.2) continue;
+          }
+          if (ay < 2.45) continue;
+          consider(qx, ay, qz);
+        }
+        /* muro do perímetro na direção da fuga */
+        var tWall = 1e9;
+        if (toLandX > 0.01) tWall = Math.min(tWall, (MAP_HALF - r.x) / toLandX);
+        if (toLandX < -0.01) tWall = Math.min(tWall, (-MAP_HALF - r.x) / toLandX);
+        if (toLandZ > 0.01) tWall = Math.min(tWall, (MAP_HALF - r.z) / toLandZ);
+        if (toLandZ < -0.01) tWall = Math.min(tWall, (-MAP_HALF - r.z) / toLandZ);
+        if (tWall > 0.2 && tWall < 10)
+          consider(r.x + toLandX * tWall, perimeterWallH - 0.18,
+                   r.z + toLandZ * tWall);
+        return best;
+      }
       /* fuga de gancho do bot: escolhe pouso livre longe do alvo,
          confere se o arco não atravessa estante/parede alta e voa
          pendurado na corda (pernas esticadas, braço pra cima) */
@@ -22152,6 +22486,9 @@
             }
           }
           if (!clear) continue;
+          /* sem sólido pra prender, sem gancho (nada de ar) */
+          var anchor = findBotGrappleAnchor(r, land);
+          if (!anchor) continue;
           var T = 0.95;
           r.vx = (land[0] - r.x) / T;
           r.vz = (land[1] - r.z) / T;
@@ -22160,9 +22497,9 @@
           r.grappleUntil = G.elapsed + T * 1000 + 300;
           r.grappleReadyAt = G.elapsed + 8000;
           r.escapeCount = 0;
-          /* V6.1: gancho prende alto na frente — a corda sobe
-             da mao ate ele, igual ao seu gancho */
-          r.ropeAnchor.set(land[0], 4.6, land[1]);
+          /* V7.0: corda presa no sólido de verdade (parede/
+             muro/estrutura), igual ao gancho do jogador */
+          r.ropeAnchor.copy(anchor);
           r.rope.visible = true;
           spawnBurst(r.ropeAnchor.clone(), 0xffd93b);
           SFX.grapplePull();
@@ -22838,6 +23175,7 @@
           if (grapple.phase === "pulling") chance *= 0.5;
         }
         SFX.shoot(bw.id);
+        if (!bw.melee) spawnMuzzleFlashAt(from, bw.id);
         if (G.versus && ROOM.code)
           channelSend({ t:"shot", weapon:bw.id,
                         x:roundTo(from.x, 2),
@@ -23133,6 +23471,8 @@
                        esquerda trabalha); servidor antigo
                        simplesmente não repassa */
                     reload:!!G.reloading,
+                    wj:G.elapsed < player.wallKickUntil
+                      ? player.wallKickSide : 0,
                     weapon:SRV_WEAPON[G.weapon] || "caneta" };
           /* skin so trafega quando muda */
           if (G.lastSkinSent !== charState.equipped){
@@ -23153,6 +23493,9 @@
                       prot:G.elapsed < G.spawnProtectUntil, weapon:G.weapon,
                       guard:katanaGuardingMe(),
                       reload:!!G.reloading,   // V6.8 mão na recarga
+                      /* V7.0 perna do impulso na parede pros outros */
+                      wj:G.elapsed < player.wallKickUntil
+                        ? player.wallKickSide : 0,
                       grapple:grapple.phase && grapple.point
                         ? [roundTo(grapple.point.x, 2),
                            roundTo(grapple.point.y, 2),
@@ -23310,13 +23653,13 @@
              (state sem x/z envenenava a posicao pra sempre) */
           if (!finNum(data.x, -36, 36) || !finNum(data.z, -36, 36) ||
               !finNum(data.hp, 0, 100) ||
-              (data.feetY != null && !finNum(data.feetY, -1, 15)) ||
+              (data.feetY != null && !finNum(data.feetY, -1, 20)) ||
               (data.yaw != null && !finNum(data.yaw, -1e6, 1e6)) ||
               (data.pitch != null && !finNum(data.pitch, -1.6, 1.6)) ||
               (data.grapple != null &&
                !(Array.isArray(data.grapple) &&
                  finNum(data.grapple[0], -36, 36) &&
-                 finNum(data.grapple[1], -1, 15) &&
+                 finNum(data.grapple[1], -1, 20) &&
                  finNum(data.grapple[2], -36, 36)))) return;
           var r = rivalById(data.id);
           if (!r) return;
@@ -23344,6 +23687,7 @@
           r.protRemote = !!data.prot;
           r.guard = !!data.guard;   // V4.6 defesa da katana
           noteRivalReload(r, !!data.reload);   // V6.8
+          noteWallKick(r, data.wj);            // V7.0
           if (data.grapple){
             r.ropeAnchor.set(data.grapple[0], data.grapple[1], data.grapple[2]);
             r.grappleRemote = true;
@@ -23463,7 +23807,7 @@
           if (!ROOM.fillBots && isBotEntry({ id:data.from })) return;
           if (!finNum(data.x, -40, 40) || !finNum(data.z, -40, 40) ||
               !finNum(data.tx, -40, 40) || !finNum(data.tz, -40, 40) ||
-              !finNum(data.y, -2, 15) || !finNum(data.ty, -2, 15))
+              !finNum(data.y, -2, 20) || !finNum(data.ty, -2, 20))
             return;
           var w = WEAPONS[normalizeWeaponId(data.weapon)] || WEAPONS.pistol;
           if (w.melee){
@@ -23473,6 +23817,10 @@
             /* V6.1: origem recalculada na boca da arma do rival
                aqui na tela (cliente antigo mandava do peito) */
             var shooter = rivalById(data.from);
+            spawnMuzzleFlashAt(
+              shooter && !shooter.dead
+                ? rivalMuzzleWorld(shooter, w.id)
+                : new THREE.Vector3(data.x, data.y, data.z), w.id);
             spawnTracerFrom(
               shooter && !shooter.dead
                 ? rivalMuzzleWorld(shooter, w.id)
@@ -23488,7 +23836,7 @@
           if (!fromHost || G.over) return;
           if (!finNum(data.x, -40, 40) || !finNum(data.z, -40, 40) ||
               !finNum(data.tx, -40, 40) || !finNum(data.tz, -40, 40) ||
-              !finNum(data.y, -2, 15) || !finNum(data.ty, -2, 15))
+              !finNum(data.y, -2, 20) || !finNum(data.ty, -2, 20))
             return;
           reflectFx(data.defenderId, data.x, data.y, data.z,
                     data.tx, data.ty, data.tz, !!data.hit,
@@ -23504,7 +23852,7 @@
           if (!gr) return;
           if (data.on && !(Array.isArray(data.anchor) &&
               finNum(data.anchor[0], -30, 30) &&
-              finNum(data.anchor[1], -1, 15) &&
+              finNum(data.anchor[1], -1, 20) &&
               finNum(data.anchor[2], -30, 30))) return;
           if (data.on && data.anchor){
             gr.ropeAnchor.set(data.anchor[0], data.anchor[1], data.anchor[2]);
@@ -23532,7 +23880,7 @@
           if (data.targetId !== ROOM.myId || G.over || G.deadUntil) return;
           if (grapple.phase || !playing()) return;
           if (!finNum(data.x, -36, 36) || !finNum(data.z, -36, 36) ||
-              (data.y != null && !finNum(data.y, -1, 15))) return;
+              (data.y != null && !finNum(data.y, -1, 20))) return;
           /* so de perto do remetente vivo, e com cooldown */
           var hooker = rivalById(data.from);
           if (!hooker || hooker.dead) return;
@@ -23550,7 +23898,7 @@
             (data.y || 0) + 1.15, data.z);
           grapple.dest = new THREE.Vector3(
             data.x - grapple.dirX * 2.3,
-            clamp(data.y || player.feetY, 0.35, 9),
+            clamp(data.y || player.feetY, 0.35, 17.2),
             data.z - grapple.dirZ * 2.3);
           grapple.targetRival = null;
           grapple.phase = "pulling";
@@ -23570,7 +23918,7 @@
           if ((data.kind !== "grenade" && data.kind !== "flash") ||
               typeof data.id !== "string" || data.id.length > 96 ||
               !finNum(data.x, -36, 36) || !finNum(data.z, -36, 36) ||
-              !finNum(data.y, -1, 15) ||
+              !finNum(data.y, -1, 20) ||
               !finNum(data.vx, -40, 40) || !finNum(data.vy, -40, 40) ||
               !finNum(data.vz, -40, 40)) return;
           /* arremesso nasce perto de quem arremessou, com
@@ -23606,7 +23954,7 @@
           if ((data.kind !== "grenade" && data.kind !== "flash") ||
               typeof data.id !== "string" || data.id.length > 96 ||
               !finNum(data.x, -36, 36) || !finNum(data.z, -36, 36) ||
-              !finNum(data.y, -1, 15) ||
+              !finNum(data.y, -1, 20) ||
               !finNum(data.vx, -40, 40) || !finNum(data.vy, -40, 40) ||
               !finNum(data.vz, -40, 40)) return;
           data = Object.assign({}, data, {
@@ -23622,7 +23970,7 @@
           if (!fromHost || ROOM.isHost) return;
           if ((data.kind !== "grenade" && data.kind !== "flash") ||
               !finNum(data.x, -36, 36) || !finNum(data.z, -36, 36) ||
-              !finNum(data.y, -1, 15)) return;
+              !finNum(data.y, -1, 20)) return;
           var local = null;
           projectiles.forEach(function(pr){ if (pr.id === data.id) local = pr; });
           if (local){
