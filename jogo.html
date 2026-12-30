@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V6.8";
+      window.CADERNO_VERSION = "V6.9";
     </script>
     <style>
       :root{
@@ -4277,7 +4277,7 @@
       var MODES = {
         solo:  { name:"Solo",  desc:"Poucos bots, calma e mira — ideal pra treinar." },
         ondas: { name:"Ondas", desc:"Sem tempo: 20 inimigos por onda, chefão da papelaria por último, cada onda num mapa." },
-        amigos:{ name:"Multiplayer", desc:"Até 8 pessoas, primeiro a 20 eliminações. O host escolhe o mapa." }
+        amigos:{ name:"Multiplayer", desc:"Até 8 pessoas, primeiro a 20 eliminações. Terminou, gira pro próximo mapa." }
       };
       var DIFFS = {
         facil:   { name:"Fácil",   desc:"Bots lentos e de mira fraca. Sem pressa.",
@@ -4515,18 +4515,19 @@
          ganha quem tiver mais eliminações. */
       var VERSUS_KILL_TARGET = 20;
       var VERSUS_MS = 10 * 60 * 1000;
-      /* V4.7: quem escolhe o mapa do multiplayer é o HOST, nos
-         chips da caixa multiplayer (miniatura + nome); convidado
-         só vê o escolhido aceso. O mapa NÃO muda no meio da
-         partida nem na revanche: fica o escolhido até o host
-         trocar no lobby (acabou o rodízio automático).
-         versusMapId é a escolha vigente da sala (antes de criar,
-         é a pré-escolha de quem vai hospedar; convidado adota a
-         do host). versusNextIdx segue existindo como a arena da
-         próxima partida a começar — na prática, a escolhida;
+      /* V4.7: quem escolhe o mapa inicial do multiplayer é o
+         HOST, nos chips da caixa multiplayer (miniatura +
+         nome); convidado só vê o escolhido aceso.
+         V6.9: terminou a partida (P2P/local), a revanche gira
+         sozinha pro PRÓXIMO mapa da rotação dos 9 (depois do
+         Telhado volta pro Pátio) — o escolhido não trava mais.
+         versusMapId é o mapa vigente da sala: o inicial
+         escolhido, e depois do fim já o próximo da rotação
+         (host avisa a sala/servidor; convidado adota).
+         versusNextIdx é a arena da próxima partida a começar;
          durante a partida ele aponta pro mapa em jogo (se um
          servidor antigo abrir noutro mapa, a tela joga no dele
-         e a escolha do host volta a valer na revanche). */
+         e a rotação parte dele no fim). */
       var versusMapId = ARENAS[0].id;
       var versusNextIdx = 0;
       function versusArena(){ return arenaById(versusMapId); }
@@ -4587,6 +4588,39 @@
           return;
         }
         setVersusMap(ARENAS[idx].id, false);
+      }
+      /* V6.9 rotação do multiplayer: próximo dos 9 mapas, na
+         ordem das ARENAS, voltando ao começo depois do último */
+      function nextVersusArenaIdx(fromIdx){
+        var base = (typeof fromIdx === "number" && isFinite(fromIdx))
+          ? Math.floor(fromIdx) : versusMapIdx();
+        base = ((base % ARENAS.length) + ARENAS.length) %
+               ARENAS.length;
+        return (base + 1) % ARENAS.length;
+      }
+      /* fim de partida multiplayer (P2P/local): todos avançam
+         pro mesmo próximo mapa — a conta parte do mapa que
+         estava em jogo nesta tela (G.arenaIdx), então host e
+         convidados chegam no mesmo lugar; o host ainda avisa
+         a sala (roster no direto, setMap no servidor local)
+         pra revanche automática abrir nele. Uma vez só por
+         partida (rotationAdvanced). Versus bots sem sala
+         fica no mapa escolhido. */
+      function advanceVersusMapAfterMatch(){
+        if (!ROOM.code) return versusMapIdx();
+        if (G && G.versus && G.rotationAdvanced)
+          return G.nextArenaIdx;
+        var cur = (G && G.versus &&
+                   typeof G.arenaIdx === "number")
+          ? G.arenaIdx : versusMapIdx();
+        var next = nextVersusArenaIdx(cur);
+        if (G && G.versus){
+          G.nextArenaIdx = next;
+          G.rotationAdvanced = true;
+        }
+        versusNextIdx = next;
+        setVersusMap(ARENAS[next].id, true);
+        return next;
       }
 
       var elCache = {};
@@ -4655,7 +4689,7 @@
           SFX.tick(2);
           if (ROOM.code)
             roomNote("Mapa da partida: <b>" + escapeHtml(a.name) +
-              "</b> — fica esse até você trocar.");
+              "</b> — terminou, gira pro próximo.");
         });
         mpMapGrid.appendChild(b);
       });
@@ -12652,10 +12686,11 @@
         };
         clearProjectiles();
         if (versus){
-          /* V4.7: revanche fica no mapa escolhido pelo host até
-             ele trocar no lobby — nada de rodízio automático.
+          /* V6.9: a revanche gira pro próximo mapa da rotação
+             (sem sala, versus bots fica no escolhido).
              versusNextIdx segue neste mapa durante a partida. */
-          G.nextArenaIdx = versusMapIdx();
+          G.nextArenaIdx = ROOM.code
+            ? nextVersusArenaIdx(G.arenaIdx) : versusMapIdx();
           versusNextIdx = G.arenaIdx;
           sel.arena = matchArena;
           setupVersus();
@@ -12781,7 +12816,7 @@
       /* revanche automática do versus: na tela de resultado, o
          botão conta 5 segundos (número no rótulo + barrinha
          rabiscada esvaziando) e entra sozinho na próxima partida,
-         no mesmo mapa escolhido pelo host. Tocar entra na hora;
+         já no próximo mapa da rotação (V6.9). Tocar entra na hora;
          voltar ao lobby, sair da tela ou fechar cancela a
          contagem pra não iniciar partida fantasma. Vale pros dois
          finais: 20 eliminações ou fim dos 10 minutos. */
@@ -12801,9 +12836,10 @@
       function pressAgain(){
         cancelRematchCountdown();
         if (G && G.versus && ROOM.viaServer){
-          /* a revanche é do servidor (5s, mesmo mapa escolhido):
-             o host pode adiantar pedindo o start (reafirmando
-             bots e mapa); o convidado só espera a partida abrir
+          /* a revanche é do servidor (5s, próximo mapa da
+             rotação — versusMapId já avançou no fim): o host
+             pode adiantar pedindo o start (reafirmando bots e
+             mapa); o convidado só espera a partida abrir
              sozinha na tela dele */
           if (!G.over) return;
           if (ROOM.isHost){
@@ -12876,10 +12912,14 @@
         });
         $("bossBar").hidden = true;
         clearBossProjectiles();
+        /* V6.9: terminou o multiplayer, já avança pro próximo
+           mapa da rotação (host avisa sala/servidor local no
+           advance; convidado adota o mesmo aqui) */
+        if (G.versus) advanceVersusMapAfterMatch();
         if (G.versus && ROOM.code && ROOM.isHost && !ROOM.viaServer)
           channelSend({ t:"matchEnd", reason:reason || "tempo",
                         board:boardSnapshot(),
-                        /* V4.7: revanche no mapa escolhido */
+                        /* V6.9: revanche no próximo mapa */
                         nextArenaIdx:versusMapIdx(),
                         map:versusArena().name, mapId:versusMapId });
         G.deathReason = reason || "tempo";
@@ -12965,21 +13005,24 @@
               return (i + 1) + "º " + row.name + " (" + row.kills + " eliminações, " +
                 row.deaths + " quedas)";
             }).join(" • ") + ".";
-          /* V4.7: a partida terminou e a revanche fica no mapa
-             escolhido pelo host — só muda se ele trocar nos
-             chips do lobby. Revanche, voltar ao lobby e jogar de
-             novo entram todos nesse mapa. */
+          /* V6.9: a partida terminou e a revanche entra no
+             próximo mapa da rotação (advanceVersusMapAfterMatch
+             já moveu versusMapId pra ele, igual pra todos). */
           var nextIdx = versusMapIdx();
           G.nextArenaIdx = nextIdx;
           versusNextIdx = nextIdx;
           var nextMap = $("overNextMap");
-          nextMap.innerHTML = "Mapa da revanche: " + ARENAS[nextIdx].name +
+          nextMap.innerHTML = (ROOM.code
+              ? "Próximo mapa: " : "Mapa da revanche: ") +
+            ARENAS[nextIdx].name +
             " <small>— entra nele em 5 segundos</small>";
           nextMap.hidden = false;
           setAgainLabel(ROOM.viaServer && !ROOM.isHost
-            ? "Revanche automática do servidor — mapa: " + ARENAS[nextIdx].name
+            ? "Revanche automática — próximo mapa: " + ARENAS[nextIdx].name
             : ROOM.code && !ROOM.isHost
-            ? "Voltar e aguardar o host — mapa: " + ARENAS[nextIdx].name
+            ? "Voltar e aguardar o host — próximo mapa: " + ARENAS[nextIdx].name
+            : ROOM.code
+            ? "Revanche no próximo mapa: " + ARENAS[nextIdx].name
             : "Revanche no mapa: " + ARENAS[nextIdx].name);
         } else {
           var isRecord = G.score > best;
@@ -13043,7 +13086,7 @@
           if (card) card.scrollTop = 0;
           $("againBtn").focus({ preventScroll:true });
           /* versus: a revanche conta 5 segundos a partir da tela
-             de resultado aberta e entra sozinha no mesmo mapa */
+             de resultado aberta e entra sozinha no próximo mapa */
           if (G.versus) startRematchCountdown();
         }, 550);
       }
@@ -13100,9 +13143,9 @@
         if (G) G.blindUntil = 0;
         updateFlashOverlay();
         syncCrouchUi();
-        /* lobby reflete o mapa escolhido do versus nos chips da
-           sala (fica até o host trocar) e o mapa do Jogar
-           sozinho como estava — voltar não reseta nada */
+        /* lobby reflete o mapa vigente do versus nos chips da
+           sala (o próximo da rotação, se a partida acabou) e o
+           mapa do Jogar sozinho como estava */
         versusNextIdx = versusMapIdx();
         selectArena(sel.arena);
         renderVersusMapPicker();
@@ -15057,9 +15100,12 @@
         });
       }
 
-      /* ===== V4.7 PROTOCOLO DO MAPA (servidor online/local) =====
-         O host escolhe o mapa nos chips do lobby; a partida e a
-         revanche ficam nele até o host trocar (sem rodízio).
+      /* ===== PROTOCOLO DO MAPA (servidor online/local) =====
+         O host escolhe o mapa inicial nos chips do lobby.
+         V6.9: terminou a partida, a revanche gira pro próximo
+         dos 9 mapas — no matchEnd o host manda setMap do
+         próximo (phase ended) e o servidor abre a revanche
+         nele; convidado adota o mesmo próximo na tela dele.
          Cliente -> servidor:
            create { map:"Cantina", mapId:"cantina" }  (pré-escolha)
            setMap { map, mapId }  só host, no lobby/ended: troca a
@@ -15068,13 +15114,14 @@
          Servidor -> clientes:
            welcome/room { map, mapId }  escolha vigente da sala
            started { map, mapId }       mapa da partida que abriu
-           matchEnd { nextMap, nextMapId }  = escolha vigente
-                                  (revanche no mesmo mapa)
+           matchEnd { nextMap, nextMapId }  = mapa que terminou
+                                  (cliente gira pro próximo)
          Servidor valida mapId contra a lista de arenas, ignora
          setMap de convidado e no meio da partida, e usa a escolha
          no start e na revanche automática. Cliente antigo/servidor
          antigo: host reenvia setMap se o room anunciar outro mapa
-         (adoptVersusMap) e a tela sempre joga no mapa do started.
+         (adoptVersusMap) e a tela sempre joga no mapa do started
+         (o carregamento mostra o nome dele).
          Direto (sem servidor): roster { map, mapId } do host,
          start.match.arena e matchEnd { nextArenaIdx, map, mapId }.
          V4.9: mapa novo mapId "farmacia" (nome "Farmácia") — o
@@ -16736,14 +16783,19 @@
                            clamp(dur / 3000, 0.3, 0.98));
       }
       function srvMatchEnd(msg){
+        var prevPhase = ROOM.phase;
         ROOM.phase = "ended";
         srvMatchCounted = false;
-        /* V4.7: nextMap é a escolha vigente (revanche no mesmo
-           mapa). Convidado adota; host mantém a dele e reafirma
-           pro servidor não girar o rodízio na revanche. */
-        adoptVersusMap(msg.nextMapId, msg.nextMap);
-        versusNextIdx = versusMapIdx();
+        /* V6.9: nextMap do servidor é o mapa que terminou — NÃO
+           adota (senão a revanche repete ele). Quem gira pro
+           próximo é advanceVersusMapAfterMatch: no endGame pra
+           quem está na partida, e aqui pra quem está no lobby;
+           o host manda setMap do próximo pro servidor abrir a
+           revanche automática nele, todos juntos. */
         if (!G || !G.versus || !gameVisible() || G.over){
+          if (prevPhase !== "ended" &&
+              !(G && G.versus && G.rotationAdvanced))
+            advanceVersusMapAfterMatch();
           /* fim chegou comigo no lobby: a vitória conta igual
              (uma vez só, mesmo se o evento repetir) */
           if (!srvWinCounted && Array.isArray(msg.scores)){
@@ -20797,8 +20849,11 @@
       function showVersusBanner(){
         var b = $("waveBanner");
         b.innerHTML = "Valendo!<small>primeiro a " + VERSUS_KILL_TARGET +
-          " eliminações ou mais em 10:00 • revanche neste mapa: " +
-          versusArena().name + "</small>";
+          " eliminações ou mais em 10:00 • " + (ROOM.code
+            ? "próxima: " +
+              ARENAS[nextVersusArenaIdx(G ? G.arenaIdx : null)].name
+            : "revanche neste mapa: " + versusArena().name) +
+          "</small>";
         b.hidden = false;
         clearTimeout(waveTimeout);
         waveTimeout = setTimeout(function(){ if (!G || !G.deadUntil) b.hidden = true; }, 1700);
@@ -23596,7 +23651,8 @@
         } else if (data.t === "matchEnd"){
           if (!fromHost || ROOM.isHost) return;
           applyBoardSnapshot(data.board);
-          /* V4.7: revanche no mapa escolhido pelo host */
+          /* V6.9: revanche no próximo mapa que o host mandou
+             (o endGame confirma o mesmo pela rotação) */
           var endIdx = arenaIdxFromWire(data.mapId, data.map);
           if (endIdx < 0 &&
               finNum(data.nextArenaIdx, 0, ARENAS.length - 1))
