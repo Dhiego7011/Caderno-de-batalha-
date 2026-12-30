@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V7.3";
+      window.CADERNO_VERSION = "V7.4";
     </script>
     <style>
       :root{
@@ -1051,7 +1051,7 @@
         border-radius:50% 46% 52% 48%;font-family:var(--hand);font-weight:700;font-size:.82rem;
       }
       .throw-btn.empty{opacity:.45}
-      .throw-btn.held{outline:3px solid var(--red,#d63a2f);outline-offset:2px;transform:scale(1.08)}
+      .throw-btn.held{outline:3px solid #1463d8;outline-offset:2px;transform:scale(1.08)}
       .throw-btn.empty .count{background:#8a94ad}
       .throw-counts{font-size:.72rem;font-weight:800;color:var(--ink-soft);white-space:nowrap}
       .throw-counts b{color:var(--red);font-variant-numeric:tabular-nums}
@@ -3710,24 +3710,24 @@
               <h3>5 armas rabiscadas</h3>
               <div class="weapon-minis">
                 <div class="weapon-mini">
-                  <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5 h29 l4.5 2.2 -1.2 4.2 H18 l-1.5 3.2 H9.5 L8 11.8 H5 Z" fill="#fffdf1"/><path d="M10 6.2 l2.6 4.6 M16 6.2 l2.6 4.6 M22 6.2 l2.6 4.6" stroke-width="1.3" opacity=".45"/><path d="M34 5.5 l4.5 2.2 M9 5.5 V3.8 M31 5.5 V3.8" stroke="#d63a2f"/><path d="M13.5 15.1 L11 22 h7.2 l2.3-6.9 Z" fill="#f3e2c2"/><path d="M14.6 16.2 l-1.4 4.6" stroke-width="1.3" opacity=".45"/><path d="M20.5 15.1 q4.8.4 4.2 3.6" stroke="#f2b83b"/><circle cx="15" cy="8.6" r="1.15" fill="#ffd93b" stroke="none"/></g></svg>
-                  <h4><span class="w-num">1</span>Pistola</h4>
-                  <p><b>Leve e rápida</b>, dano menor e recuo leve, com uma mão só. Pente de 12.</p>
-                </div>
-                <div class="weapon-mini">
-                  <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14 L34 11 L42 12 L12 16 Z" fill="#fffdf1"/><path d="M12 13.6 l2.4 1.8 M19 12.9 l2.4 1.8 M26 12.2 l2.4 1.8" stroke-width="1.3" opacity=".45"/><path d="M16 8 h11 M18 8 v3 M25 8 v3" stroke="#d63a2f"/><circle cx="21.5" cy="6.5" r="2.6" fill="#cfe8ff"/><path d="M8 16 l-2 5 M14 15.5 l1 4"/></g></svg>
-                  <h4><span class="w-num">2</span>Sniper</h4>
-                  <p>Um tiro por toque, <b>luneta com zoom</b>. Pente de 10.</p>
-                </div>
-                <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9 L27 9 L27 13.5 L9 13.5 Z" fill="#fffdf1"/><path d="M11 9.6 l2.4 3.2 M16.5 9.6 l2.4 3.2 M22 9.6 l2.4 3.2" stroke-width="1.3" opacity=".45"/><path d="M27 10.2 L39 10.2 L39 12.6 L27 12.6 Z" fill="#fffdf1"/><path d="M39 9.4 L42.5 10 L42.5 13 L39 12.6" fill="#d63a2f"/><path d="M7 9 L2.5 11 L3.5 15.5 L9 13.5" fill="#f3e2c2"/><path d="M13 9 V5.5 h8 V9" stroke="#d63a2f"/><path d="M17 13.5 q1.5 5 -1.5 8 l4.5 1 q4 -4.5 3 -9 Z" fill="#e07b24"/><path d="M10 13.5 l-1 5 h4 l1.2-5" fill="#dfe9f5"/><path d="M33 12.6 l-3.5 7.4 M35.5 12.6 l3.5 7.4"/></g></svg>
-                  <h4><span class="w-num">3</span>Metralhadora</h4>
+                  <h4><span class="w-num">1</span>Metralhadora</h4>
                   <p><b>20 tiros por segundo</b>, pente de 60. Pouco dano por tiro: é no volume!</p>
                 </div>
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 L34 7 L42 9 L14 13 Z" fill="#fffdf1"/><path d="M12 9.9 l2.4 2 M19 9.2 l2.4 2 M26 8.5 l2.4 2" stroke-width="1.3" opacity=".45"/><path d="M4 15 L30 13 L38 15 L12 18 Z" fill="#eef3fb"/><path d="M13 15.2 l2.4 1.9 M20 14.6 l2.4 1.9" stroke-width="1.3" opacity=".45"/><path d="M34 7 l8 2 M30 13 l8 2" stroke="#d63a2f"/><path d="M10 18 l-3 4 h8"/></g></svg>
-                  <h4><span class="w-num">4</span>Escopeta</h4>
+                  <h4><span class="w-num">2</span>Escopeta</h4>
                   <p><b>6 projéteis que somam</b> — devastadora de perto, fraquinha de longe.</p>
+                </div>
+                <div class="weapon-mini">
+                  <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14 L34 11 L42 12 L12 16 Z" fill="#fffdf1"/><path d="M12 13.6 l2.4 1.8 M19 12.9 l2.4 1.8 M26 12.2 l2.4 1.8" stroke-width="1.3" opacity=".45"/><path d="M16 8 h11 M18 8 v3 M25 8 v3" stroke="#d63a2f"/><circle cx="21.5" cy="6.5" r="2.6" fill="#cfe8ff"/><path d="M8 16 l-2 5 M14 15.5 l1 4"/></g></svg>
+                  <h4><span class="w-num">3</span>Sniper</h4>
+                  <p>Um tiro por toque, <b>luneta com zoom</b>. Pente de 10.</p>
+                </div>
+                <div class="weapon-mini">
+                  <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5 h29 l4.5 2.2 -1.2 4.2 H18 l-1.5 3.2 H9.5 L8 11.8 H5 Z" fill="#fffdf1"/><path d="M10 6.2 l2.6 4.6 M16 6.2 l2.6 4.6 M22 6.2 l2.6 4.6" stroke-width="1.3" opacity=".45"/><path d="M34 5.5 l4.5 2.2 M9 5.5 V3.8 M31 5.5 V3.8" stroke="#d63a2f"/><path d="M13.5 15.1 L11 22 h7.2 l2.3-6.9 Z" fill="#f3e2c2"/><path d="M14.6 16.2 l-1.4 4.6" stroke-width="1.3" opacity=".45"/><path d="M20.5 15.1 q4.8.4 4.2 3.6" stroke="#f2b83b"/><circle cx="15" cy="8.6" r="1.15" fill="#ffd93b" stroke="none"/></g></svg>
+                  <h4><span class="w-num">4</span>Pistola</h4>
+                  <p><b>Leve e rápida</b>, dano menor e recuo leve, com uma mão só. Pente de 12.</p>
                 </div>
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 15 Q27 6 41 3 Q29 12 16 18 Z" fill="#ffffff"/><path d="M20 12.4 l2.2 2.6 M26 9.8 l2.2 2.6 M32 7.2 l2.2 2.6" stroke-width="1.3" opacity=".45"/><path d="M13 15 L16 18" stroke="#f2b83b" stroke-width="3.4"/><path d="M12 16 L4 21" stroke="#d63a2f" stroke-width="4"/><path d="M9 14.5 l2 3 M6.5 16.5 l2 3" stroke-width="1.8"/></g></svg>
@@ -3741,8 +3741,8 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="34" r="12" fill="#e4f4e8"/><path d="M8.5 27 q9.5 5 19 0 M6.5 34 h23 M8.5 41 q9.5-5 19 0" stroke="#2e8b57"/><path d="M12 28 l3 5 M19 27.5 l3 5" stroke-width="1.6" opacity=".45"/><path d="M18 22 v-5 M18 17 h8" stroke="#d63a2f"/><circle cx="29" cy="17" r="3.4" stroke="#d63a2f"/><path d="M40 26 l2.2 5.4 5.8.6 -4.4 3.9 1.3 5.7 -5-3 -5 3.1 1.2-5.7 -4.4-3.8 5.8-.7 Z" fill="#ffd93b"/></g></svg>
               <h3>Granada e flash</h3>
-              <p><b>6 granadas + 2 flash</b> por vida. <b>Segure</b> pra ver o arco na mira, <b>solte</b> pra jogar pra onde aponta.</p>
-              <span class="how-small">PC: segure G/F pra mirar o arco, solte pra jogar — vire de costas pra sua própria flash!</span>
+              <p><b>6 granadas + 2 flash</b> por vida. <b>Segure</b> pra ver a <b>linha azul pontilhada</b> até onde ela cai, <b>solte</b> pra jogar pra onde aponta.</p>
+              <span class="how-small">PC: segure G/F pra mirar a linha azul, solte pra jogar — vire de costas pra sua própria flash!</span>
             </article>
 
             <article class="how-card">
@@ -3798,18 +3798,6 @@
           <p class="config-sub">Ajusta a mira de cada arma, o som, a música suave do menu e a de guerra, a qualidade (FPS), a posição dos botões e o progresso na nuvem.</p>
         <div class="sens-sliders" role="group" aria-label="Velocidade da mira por arma no celular">
           <div class="sens-sliders-head">Velocidade da mira por arma (celular) + mouse (PC)</div>
-          <div class="sens-weapon" data-weapon="pistol">
-            <label for="cfgAimSpeed-pistol"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5 h29 l4.5 2.2 -1.2 4.2 H18 l-1.5 3.2 H9.5 L8 11.8 H5 Z" fill="#fffdf1"/><path d="M10 6.2 l2.6 4.6 M16 6.2 l2.6 4.6 M22 6.2 l2.6 4.6" stroke-width="1.3" opacity=".45"/><path d="M34 5.5 l4.5 2.2 M9 5.5 V3.8 M31 5.5 V3.8" stroke="#d63a2f"/><path d="M13.5 15.1 L11 22 h7.2 l2.3-6.9 Z" fill="#f3e2c2"/><path d="M14.6 16.2 l-1.4 4.6" stroke-width="1.3" opacity=".45"/><path d="M20.5 15.1 q4.8.4 4.2 3.6" stroke="#f2b83b"/><circle cx="15" cy="8.6" r="1.15" fill="#ffd93b" stroke="none"/></g></svg><span>Pistola<span class="in-hand">na mão</span></span></label>
-            <input type="range" id="cfgAimSpeed-pistol" min="0" max="100" step="1" value="55"
-                   aria-label="Velocidade da mira da pistola no celular, de 0 a 100" />
-            <output class="sens-slider-value" id="cfgAimSpeedValue-pistol" for="cfgAimSpeed-pistol">55</output>
-          </div>
-          <div class="sens-weapon" data-weapon="sniper">
-            <label for="cfgAimSpeed-sniper"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14 L34 11 L42 12 L12 16 Z" fill="#fffdf1"/><path d="M12 13.6 l2.4 1.8 M19 12.9 l2.4 1.8 M26 12.2 l2.4 1.8" stroke-width="1.3" opacity=".45"/><path d="M16 8 h11 M18 8 v3 M25 8 v3" stroke="#d63a2f"/><circle cx="21.5" cy="6.5" r="2.6" fill="#cfe8ff"/><path d="M8 16 l-2 5 M14 15.5 l1 4"/></g></svg><span>Sniper<span class="in-hand">na mão</span></span></label>
-            <input type="range" id="cfgAimSpeed-sniper" min="0" max="100" step="1" value="25"
-                   aria-label="Velocidade da mira da sniper no celular, de 0 a 100" />
-            <output class="sens-slider-value" id="cfgAimSpeedValue-sniper" for="cfgAimSpeed-sniper">25</output>
-          </div>
           <div class="sens-weapon" data-weapon="mg">
             <label for="cfgAimSpeed-mg"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9 L27 9 L27 13.5 L9 13.5 Z" fill="#fffdf1"/><path d="M11 9.6 l2.4 3.2 M16.5 9.6 l2.4 3.2 M22 9.6 l2.4 3.2" stroke-width="1.3" opacity=".45"/><path d="M27 10.2 L39 10.2 L39 12.6 L27 12.6 Z" fill="#fffdf1"/><path d="M39 9.4 L42.5 10 L42.5 13 L39 12.6" fill="#d63a2f"/><path d="M7 9 L2.5 11 L3.5 15.5 L9 13.5" fill="#f3e2c2"/><path d="M13 9 V5.5 h8 V9" stroke="#d63a2f"/><path d="M17 13.5 q1.5 5 -1.5 8 l4.5 1 q4 -4.5 3 -9 Z" fill="#e07b24"/><path d="M10 13.5 l-1 5 h4 l1.2-5" fill="#dfe9f5"/><path d="M33 12.6 l-3.5 7.4 M35.5 12.6 l3.5 7.4"/></g></svg><span>Metralhadora<span class="in-hand">na mão</span></span></label>
             <input type="range" id="cfgAimSpeed-mg" min="0" max="100" step="1" value="45"
@@ -3821,6 +3809,18 @@
             <input type="range" id="cfgAimSpeed-shotgun" min="0" max="100" step="1" value="65"
                    aria-label="Velocidade da mira da escopeta no celular, de 0 a 100" />
             <output class="sens-slider-value" id="cfgAimSpeedValue-shotgun" for="cfgAimSpeed-shotgun">65</output>
+          </div>
+          <div class="sens-weapon" data-weapon="sniper">
+            <label for="cfgAimSpeed-sniper"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14 L34 11 L42 12 L12 16 Z" fill="#fffdf1"/><path d="M12 13.6 l2.4 1.8 M19 12.9 l2.4 1.8 M26 12.2 l2.4 1.8" stroke-width="1.3" opacity=".45"/><path d="M16 8 h11 M18 8 v3 M25 8 v3" stroke="#d63a2f"/><circle cx="21.5" cy="6.5" r="2.6" fill="#cfe8ff"/><path d="M8 16 l-2 5 M14 15.5 l1 4"/></g></svg><span>Sniper<span class="in-hand">na mão</span></span></label>
+            <input type="range" id="cfgAimSpeed-sniper" min="0" max="100" step="1" value="25"
+                   aria-label="Velocidade da mira da sniper no celular, de 0 a 100" />
+            <output class="sens-slider-value" id="cfgAimSpeedValue-sniper" for="cfgAimSpeed-sniper">25</output>
+          </div>
+          <div class="sens-weapon" data-weapon="pistol">
+            <label for="cfgAimSpeed-pistol"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5 h29 l4.5 2.2 -1.2 4.2 H18 l-1.5 3.2 H9.5 L8 11.8 H5 Z" fill="#fffdf1"/><path d="M10 6.2 l2.6 4.6 M16 6.2 l2.6 4.6 M22 6.2 l2.6 4.6" stroke-width="1.3" opacity=".45"/><path d="M34 5.5 l4.5 2.2 M9 5.5 V3.8 M31 5.5 V3.8" stroke="#d63a2f"/><path d="M13.5 15.1 L11 22 h7.2 l2.3-6.9 Z" fill="#f3e2c2"/><path d="M14.6 16.2 l-1.4 4.6" stroke-width="1.3" opacity=".45"/><path d="M20.5 15.1 q4.8.4 4.2 3.6" stroke="#f2b83b"/><circle cx="15" cy="8.6" r="1.15" fill="#ffd93b" stroke="none"/></g></svg><span>Pistola<span class="in-hand">na mão</span></span></label>
+            <input type="range" id="cfgAimSpeed-pistol" min="0" max="100" step="1" value="55"
+                   aria-label="Velocidade da mira da pistola no celular, de 0 a 100" />
+            <output class="sens-slider-value" id="cfgAimSpeedValue-pistol" for="cfgAimSpeed-pistol">55</output>
           </div>
           <div class="sens-weapon" data-weapon="katana">
             <label for="cfgAimSpeed-katana"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 15 Q27 6 41 3 Q29 12 16 18 Z" fill="#ffffff"/><path d="M20 12.4 l2.2 2.6 M26 9.8 l2.2 2.6 M32 7.2 l2.2 2.6" stroke-width="1.3" opacity=".45"/><path d="M13 15 L16 18" stroke="#f2b83b" stroke-width="3.4"/><path d="M12 16 L4 21" stroke="#d63a2f" stroke-width="4"/><path d="M9 14.5 l2 3 M6.5 16.5 l2 3" stroke-width="1.8"/></g></svg><span>Katana<span class="in-hand">na mão</span></span></label>
@@ -4102,7 +4102,7 @@
         <p class="verdict" id="pauseInfo"></p>
         <div class="pause-controls" aria-label="Controles do jogo">
           <span><b>Atirar</b> — clique / segure ATIRAR e arraste o dedo pra mirar atirando</span>
-          <span><b>Trocar de arma</b> — Q volta pra última arma usada (ex.: escopeta → pistola, Q = escopeta), roda do mouse troca, 1 2 3 4 5 / barra de armas (5 = katana, corte de perto)</span>
+          <span><b>Trocar de arma</b> — 1 metralhadora, 2 escopeta, 3 sniper, 4 pistola, 5 katana (barra embaixo / roda do mouse); Q volta pra última arma usada</span>
           <span><b>Mirar (luneta)</b> — botão direito ou Shift / botão MIRA no celular</span>
           <span><b>Defesa da katana</b> — com a katana na mão, segure a MIRA: ela rebate bala que vem da frente de volta em quem atirou (precisão e dano reduzidos). De costas, não protege!</span>
           <span><b>Recarregar</b> — R / botão (cada arma tem seu pente)</span>
@@ -4117,18 +4117,6 @@
         </div>
         <div class="sens-sliders" role="group" aria-label="Velocidade da mira por arma no celular">
           <div class="sens-sliders-head">Velocidade da mira por arma (celular) + mouse (PC)</div>
-          <div class="sens-weapon" data-weapon="pistol">
-            <label for="aimSpeed-pistol"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5 h29 l4.5 2.2 -1.2 4.2 H18 l-1.5 3.2 H9.5 L8 11.8 H5 Z" fill="#fffdf1"/><path d="M10 6.2 l2.6 4.6 M16 6.2 l2.6 4.6 M22 6.2 l2.6 4.6" stroke-width="1.3" opacity=".45"/><path d="M34 5.5 l4.5 2.2 M9 5.5 V3.8 M31 5.5 V3.8" stroke="#d63a2f"/><path d="M13.5 15.1 L11 22 h7.2 l2.3-6.9 Z" fill="#f3e2c2"/><path d="M14.6 16.2 l-1.4 4.6" stroke-width="1.3" opacity=".45"/><path d="M20.5 15.1 q4.8.4 4.2 3.6" stroke="#f2b83b"/><circle cx="15" cy="8.6" r="1.15" fill="#ffd93b" stroke="none"/></g></svg><span>Pistola<span class="in-hand">na mão</span></span></label>
-            <input type="range" id="aimSpeed-pistol" min="0" max="100" step="1" value="55"
-                   aria-label="Velocidade da mira da pistola no celular, de 0 a 100" />
-            <output class="sens-slider-value" id="aimSpeedValue-pistol" for="aimSpeed-pistol">55</output>
-          </div>
-          <div class="sens-weapon" data-weapon="sniper">
-            <label for="aimSpeed-sniper"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14 L34 11 L42 12 L12 16 Z" fill="#fffdf1"/><path d="M12 13.6 l2.4 1.8 M19 12.9 l2.4 1.8 M26 12.2 l2.4 1.8" stroke-width="1.3" opacity=".45"/><path d="M16 8 h11 M18 8 v3 M25 8 v3" stroke="#d63a2f"/><circle cx="21.5" cy="6.5" r="2.6" fill="#cfe8ff"/><path d="M8 16 l-2 5 M14 15.5 l1 4"/></g></svg><span>Sniper<span class="in-hand">na mão</span></span></label>
-            <input type="range" id="aimSpeed-sniper" min="0" max="100" step="1" value="25"
-                   aria-label="Velocidade da mira da sniper no celular, de 0 a 100" />
-            <output class="sens-slider-value" id="aimSpeedValue-sniper" for="aimSpeed-sniper">25</output>
-          </div>
           <div class="sens-weapon" data-weapon="mg">
             <label for="aimSpeed-mg"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9 L27 9 L27 13.5 L9 13.5 Z" fill="#fffdf1"/><path d="M11 9.6 l2.4 3.2 M16.5 9.6 l2.4 3.2 M22 9.6 l2.4 3.2" stroke-width="1.3" opacity=".45"/><path d="M27 10.2 L39 10.2 L39 12.6 L27 12.6 Z" fill="#fffdf1"/><path d="M39 9.4 L42.5 10 L42.5 13 L39 12.6" fill="#d63a2f"/><path d="M7 9 L2.5 11 L3.5 15.5 L9 13.5" fill="#f3e2c2"/><path d="M13 9 V5.5 h8 V9" stroke="#d63a2f"/><path d="M17 13.5 q1.5 5 -1.5 8 l4.5 1 q4 -4.5 3 -9 Z" fill="#e07b24"/><path d="M10 13.5 l-1 5 h4 l1.2-5" fill="#dfe9f5"/><path d="M33 12.6 l-3.5 7.4 M35.5 12.6 l3.5 7.4"/></g></svg><span>Metralhadora<span class="in-hand">na mão</span></span></label>
             <input type="range" id="aimSpeed-mg" min="0" max="100" step="1" value="45"
@@ -4140,6 +4128,18 @@
             <input type="range" id="aimSpeed-shotgun" min="0" max="100" step="1" value="65"
                    aria-label="Velocidade da mira da escopeta no celular, de 0 a 100" />
             <output class="sens-slider-value" id="aimSpeedValue-shotgun" for="aimSpeed-shotgun">65</output>
+          </div>
+          <div class="sens-weapon" data-weapon="sniper">
+            <label for="aimSpeed-sniper"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14 L34 11 L42 12 L12 16 Z" fill="#fffdf1"/><path d="M12 13.6 l2.4 1.8 M19 12.9 l2.4 1.8 M26 12.2 l2.4 1.8" stroke-width="1.3" opacity=".45"/><path d="M16 8 h11 M18 8 v3 M25 8 v3" stroke="#d63a2f"/><circle cx="21.5" cy="6.5" r="2.6" fill="#cfe8ff"/><path d="M8 16 l-2 5 M14 15.5 l1 4"/></g></svg><span>Sniper<span class="in-hand">na mão</span></span></label>
+            <input type="range" id="aimSpeed-sniper" min="0" max="100" step="1" value="25"
+                   aria-label="Velocidade da mira da sniper no celular, de 0 a 100" />
+            <output class="sens-slider-value" id="aimSpeedValue-sniper" for="aimSpeed-sniper">25</output>
+          </div>
+          <div class="sens-weapon" data-weapon="pistol">
+            <label for="aimSpeed-pistol"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5 h29 l4.5 2.2 -1.2 4.2 H18 l-1.5 3.2 H9.5 L8 11.8 H5 Z" fill="#fffdf1"/><path d="M10 6.2 l2.6 4.6 M16 6.2 l2.6 4.6 M22 6.2 l2.6 4.6" stroke-width="1.3" opacity=".45"/><path d="M34 5.5 l4.5 2.2 M9 5.5 V3.8 M31 5.5 V3.8" stroke="#d63a2f"/><path d="M13.5 15.1 L11 22 h7.2 l2.3-6.9 Z" fill="#f3e2c2"/><path d="M14.6 16.2 l-1.4 4.6" stroke-width="1.3" opacity=".45"/><path d="M20.5 15.1 q4.8.4 4.2 3.6" stroke="#f2b83b"/><circle cx="15" cy="8.6" r="1.15" fill="#ffd93b" stroke="none"/></g></svg><span>Pistola<span class="in-hand">na mão</span></span></label>
+            <input type="range" id="aimSpeed-pistol" min="0" max="100" step="1" value="55"
+                   aria-label="Velocidade da mira da pistola no celular, de 0 a 100" />
+            <output class="sens-slider-value" id="aimSpeedValue-pistol" for="aimSpeed-pistol">55</output>
           </div>
           <div class="sens-weapon" data-weapon="katana">
             <label for="aimSpeed-katana"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 15 Q27 6 41 3 Q29 12 16 18 Z" fill="#ffffff"/><path d="M20 12.4 l2.2 2.6 M26 9.8 l2.2 2.6 M32 7.2 l2.2 2.6" stroke-width="1.3" opacity=".45"/><path d="M13 15 L16 18" stroke="#f2b83b" stroke-width="3.4"/><path d="M12 16 L4 21" stroke="#d63a2f" stroke-width="4"/><path d="M9 14.5 l2 3 M6.5 16.5 l2 3" stroke-width="1.8"/></g></svg><span>Katana<span class="in-hand">na mão</span></span></label>
@@ -5507,9 +5507,12 @@
          bot*: como os bots usam a arma (cadência, distância
          preferida e chance de mirar na cabeça) — o dano que eles
          causam segue a mesma tabela por zona. */
-      var WEAPON_ORDER = ["pistol", "sniper", "mg", "shotgun", "katana"];
+      /* V7.4 ordem pedida: 1 metralhadora, 2 escopeta,
+         3 sniper, 4 pistola, 5 katana — vale pra barra,
+         teclas 1-5 e roda do mouse (tudo lê esta lista) */
+      var WEAPON_ORDER = ["mg", "shotgun", "sniper", "pistol", "katana"];
       var WEAPONS = {
-        pistol:  { id:"pistol", name:"Pistola", full:"Pistola rabiscada", key:"1", auto:true,
+        pistol:  { id:"pistol", name:"Pistola", full:"Pistola rabiscada", key:"4", auto:true,
                    mag:12, reload:1200, interval:290, switchMs:300, pellets:1,
                    hip:0.0016, move:0.0038, air:0.01, crouch:0, aimSpread:0,
                    zoomFov:0, recoil:0.55, shake:0.22, tracer:0xd98e00, tracerW:0.015,
@@ -5517,7 +5520,7 @@
                    bulletSpeed:68, bulletLen:0.6,
                    fallStart:18, fallEnd:34, fallMin:0.55,
                    botInterval:1, botRange:[5.5, 10.5], headChance:0.12 },
-        sniper:  { id:"sniper", name:"Sniper", full:"Sniper de precisão", key:"2", auto:false,
+        sniper:  { id:"sniper", name:"Sniper", full:"Sniper de precisão", key:"3", auto:false,
                    mag:10, reload:1900, interval:1450, switchMs:520, pellets:1,
                    hip:0.055, move:0.07, air:0.08, crouch:0.03, aimSpread:0,
                    zoomFov:25, recoil:2.4, shake:0.85, kick:0.088, kickYaw:0.012, recover:3.4, tracer:0xd63a2f, tracerW:0.017,
@@ -5527,14 +5530,14 @@
         /* metralhadora: 20 tiros/s (interval 50ms) enquanto segura
            o ATIRAR; pente de 60, recarga lenta, andar mais devagar
            e dano baixo por tiro (MG_DAMAGE) pra equilibrar o volume */
-        mg:      { id:"mg", name:"Metralhadora", full:"Metralhadora rabiscada", key:"3", auto:true,
+        mg:      { id:"mg", name:"Metralhadora", full:"Metralhadora rabiscada", key:"1", auto:true,
                    mag:60, reload:2600, interval:50, switchMs:420, pellets:1,
                    hip:0.006, move:0.01, air:0.016, crouch:0.003, aimSpread:0.004,
                    zoomFov:0, recoil:0.34, shake:0.045, kick:0.0065, kickYaw:0.0022, recover:5.2, tracer:0xe06a00, tracerW:0.015,
                    bulletSpeed:74, bulletLen:0.55,
                    fallStart:14, fallEnd:28, fallMin:0.55, moveMul:0.88,
                    botInterval:0.09, botRange:[5.5, 10], headChance:0.08 },
-        shotgun: { id:"shotgun", name:"Escopeta", full:"Escopeta espalhada", key:"4", auto:false,
+        shotgun: { id:"shotgun", name:"Escopeta", full:"Escopeta espalhada", key:"2", auto:false,
                    mag:6, reload:2100, interval:950, switchMs:420, pellets:6,
                    hip:0.042, move:0.046, air:0.05, crouch:0.034, aimSpread:0.02,
                    zoomFov:0, recoil:2.8, shake:1, kick:0.105, kickYaw:0.02, recover:3.9, tracer:0xd97c06, tracerW:0.015,
@@ -6999,7 +7002,8 @@
       var weapon = null, muzzle = null, weaponBase = null, weaponMag = null;
       var weaponModels = {}, weaponMuzzles = {}, weaponMags = {};
       var weaponArmRigs = {}, weaponReloadParts = {};   // braços/mãos (V2.6)
-      var colliders = [], solids = [], clouds = [], skylineGroup = null;
+      var colliders = [], suspendedColliders = [], solids = [],
+          clouds = [], skylineGroup = null;
       var raycaster = null;
       var player = { x:0, z:17, feetY:0, vy:0, yaw:0, pitch:0, vx:0, vz:0, onGround:true,
                      bobPhase:0, bobAmt:0, crouch:false, crouchKey:false, crouchAmt:0, eyeCur:EYE,
@@ -7446,7 +7450,8 @@
            paredes médias se destacam dele */
         scene.background = new THREE.Color(indoor ? 0xc9d8e8 : 0xdbe6f1);
         scene.fog = new THREE.Fog(0xe6eef6, 68, 170);
-        colliders = []; solids = []; clouds = []; spawnMarkMats = [];
+        colliders = []; suspendedColliders = []; solids = [];
+        clouds = []; spawnMarkMats = [];
 
         camera = new THREE.PerspectiveCamera(72, 1, 0.05, 280);
         camera.rotation.order = "YXZ";
@@ -8744,6 +8749,11 @@
         colliders.forEach(function(c){
           c.minX *= MAP_SCALE; c.maxX *= MAP_SCALE;
           c.minZ *= MAP_SCALE; c.maxZ *= MAP_SCALE;
+        });
+        /* V7.4: lajes/tetos/vergas (bottom acima do chão) numa
+           lista própria — é neles que a cabeça bate subindo */
+        suspendedColliders = colliders.filter(function(c){
+          return (c.bottom || 0) > 0.01;
         });
         mapGroup.updateMatrixWorld(true);
 
@@ -10804,7 +10814,9 @@
         r.vy = 0; r.onGround = false;
         /* arrastado um pouquinho acima do chão, pendurado na corda */
         var wantY = Math.max(groundHeightFor(r.x, r.z, r.feetY), hp.ty || 0) + 0.45;
+        var prevHookY = r.feetY;
         r.feetY += (wantY - r.feetY) * Math.min(1, dt * 5);
+        clampCeiling(r, prevHookY, PLAYER_H * (r.baseScale || 1));
         r.yaw = Math.atan2(-dx, -dz);
         r.hasLos = true; r.targetDist = dist;
         r.tx = r.x; r.tz = r.z; r.tFeetY = r.feetY;
@@ -11031,6 +11043,49 @@
 
       /* ----- física do personagem ----- */
       var PLAYER_R = 0.45;
+      var PLAYER_H = 1.8;   // altura do personagem em pé
+      /* V7.4 teto sólido de baixo pra cima: subindo (pulo,
+         pulo duplo, impulso na parede, gancho), a cabeça bate
+         na parte de baixo da laje/teto/verga e para — ninguém
+         atravessa o teto das casas da Piscina (nem das outras)
+         por dentro. Por cima continua igual: escada, gancho na
+         beirada e impulso na parede de fora pousam no telhado.
+         Só vale pra quem vem de baixo (cabeça abaixo da laje);
+         quem já está em cima dela não é puxado pra baixo. */
+      function clampCeiling(actor, prevFeetY, height){
+        if (actor.feetY <= prevFeetY) return false;
+        var h = height || PLAYER_H;
+        var prevHead = prevFeetY + h, newHead = actor.feetY + h;
+        var hitBottom = null;
+        for (var i = 0; i < suspendedColliders.length; i++){
+          var c = suspendedColliders[i];
+          var bottom = c.bottom || 0;
+          if (prevHead > bottom + 0.02 || newHead <= bottom) continue;
+          if (actor.x < c.minX || actor.x > c.maxX ||
+              actor.z < c.minZ || actor.z > c.maxZ) continue;
+          if (hitBottom == null || bottom < hitBottom)
+            hitBottom = bottom;
+        }
+        if (hitBottom == null) return false;
+        actor.feetY = hitBottom - h;
+        if (actor.vy > 0) actor.vy = 0;
+        return true;
+      }
+      /* pé-direito pra ficar em pé sobre um topo: armário de
+         vestiário (2,2) embaixo do teto (3,4) não é chão —
+         senão o pulo "pousava" nele com a cabeça atravessando
+         a laje. Banco (0,55) embaixo do mesmo teto segue chão. */
+      function hasHeadroom(x, z, top){
+        for (var i = 0; i < suspendedColliders.length; i++){
+          var c = suspendedColliders[i];
+          var bottom = c.bottom || 0;
+          if (bottom <= top + 0.02) continue;
+          if (bottom - top >= PLAYER_H - 0.02) continue;
+          if (x >= c.minX && x <= c.maxX &&
+              z >= c.minZ && z <= c.maxZ) return false;
+        }
+        return true;
+      }
       function collidesAt(x, z){
         for (var i = 0; i < colliders.length; i++){
           var c = colliders[i];
@@ -11212,13 +11267,25 @@
         if (playerCan(player.x, nz)) player.z = nz; else if (!pulling) player.vz = 0;
 
         var ground = groundHeightAt(player.x, player.z);
+        var prevFeetY = player.feetY;
+        var bodyH = player.crouch ? 1.35 : PLAYER_H;
         if (pulling){
           player.feetY = clamp(player.feetY + player.vy * dt, 0, 17.5);
+          /* gancho não atravessa laje: bateu a cabeça no teto,
+             a corda solta e o personagem cai de volta */
+          if (clampCeiling(player, prevFeetY, bodyH)){
+            if (G && G.versus && ROOM.code)
+              channelSend({ t:"grapple", on:false });
+            resetGrapple(); updateGrappleUi(true);
+            player.vy = 0; player.onGround = false;
+          }
         } else if (!player.onGround || player.feetY > ground + 0.001){
           /* V7.3: caindo, a gravidade aperta — pouso chega logo */
           player.vy = Math.max(-FALL_MAX,
             player.vy - (player.vy > 0 ? GRAV_UP : GRAV_DOWN) * dt);
           player.feetY += player.vy * dt;
+          /* V7.4: cabeça no teto para a subida na hora */
+          clampCeiling(player, prevFeetY, bodyH);
           if (player.feetY <= ground){
             /* pouso pesado: câmera abaixa um tiquinho e levanta
                poeira de papel, conforme a velocidade da queda */
@@ -11395,7 +11462,8 @@
           var c = colliders[i];
           if (x >= c.minX - 0.12 && x <= c.maxX + 0.12 &&
               z >= c.minZ - 0.12 && z <= c.maxZ + 0.12 &&
-              c.top <= cap && c.top > g) g = c.top;
+              c.top <= cap && c.top > g && hasHeadroom(x, z, c.top))
+            g = c.top;
         }
         return g;
       }
@@ -22488,7 +22556,8 @@
         explodedIds = {};   // B4: id explodido não vaza pra outra partida
       }
       var throwHold = null;   // { kind, id } enquanto segura pra mirar
-      var throwPreviewLine = null, throwPreviewRing = null;
+      var throwPreviewLine = null, throwPreviewDots = null,
+          throwPreviewRing = null;
       var THROW_SPEED = 16;
       function throwVector(){
         /* direção exata da câmera (centro da mira) */
@@ -22517,23 +22586,37 @@
           vz:dir.z * THROW_SPEED
         };
       }
+      /* V7.4: nada de linha vermelha — segurando pra mirar,
+         uma linha CURVA azul pontilhada mostra o caminho da
+         granada até o ponto de queda/impacto (anel no fim).
+         Flash segue amarela pra diferenciar. */
       function ensureThrowPreview(){
         if (throwPreviewLine || !scene) return;
         var geo = new THREE.BufferGeometry();
         geo.setAttribute("position",
-          new THREE.Float32BufferAttribute(new Float32Array(30 * 3), 3));
+          new THREE.Float32BufferAttribute(new Float32Array(64 * 3), 3));
         throwPreviewLine = new THREE.Line(geo,
-          new THREE.LineDashedMaterial({ color:0xd63a2f,
-            dashSize:0.32, gapSize:0.22, transparent:true,
-            opacity:0.85, depthTest:false }));
+          new THREE.LineDashedMaterial({ color:0x1463d8,
+            dashSize:0.16, gapSize:0.13, transparent:true,
+            opacity:0.95, depthTest:false }));
         throwPreviewLine.frustumCulled = false;
         throwPreviewLine.renderOrder = 9;
         throwPreviewLine.visible = false;
         scene.add(throwPreviewLine);
+        /* pontinhos sobre a curva: no celular a linha fina
+           sozinha some contra o papel branco */
+        throwPreviewDots = new THREE.Points(geo,
+          new THREE.PointsMaterial({ color:0x1463d8, size:0.11,
+            sizeAttenuation:true, transparent:true, opacity:0.95,
+            depthTest:false, depthWrite:false }));
+        throwPreviewDots.frustumCulled = false;
+        throwPreviewDots.renderOrder = 9;
+        throwPreviewDots.visible = false;
+        scene.add(throwPreviewDots);
         throwPreviewRing = new THREE.Mesh(
-          new THREE.RingGeometry(0.34, 0.46, 24),
-          new THREE.MeshBasicMaterial({ color:0xd63a2f,
-            transparent:true, opacity:0.9, side:THREE.DoubleSide,
+          new THREE.RingGeometry(0.4, 0.56, 28),
+          new THREE.MeshBasicMaterial({ color:0x1463d8,
+            transparent:true, opacity:0.95, side:THREE.DoubleSide,
             depthWrite:false, depthTest:false }));
         throwPreviewRing.rotation.x = -Math.PI / 2;
         throwPreviewRing.frustumCulled = false;
@@ -22543,6 +22626,7 @@
       }
       function hideThrowPreview(){
         if (throwPreviewLine) throwPreviewLine.visible = false;
+        if (throwPreviewDots) throwPreviewDots.visible = false;
         if (throwPreviewRing) throwPreviewRing.visible = false;
       }
       function updateThrowPreview(){
@@ -22554,30 +22638,67 @@
         ensureThrowPreview();
         if (!throwPreviewLine) return;
         var tv = throwVector();
-        var color = throwHold.kind === "grenade" ? 0xd63a2f : 0xf2b83b;
+        var color = throwHold.kind === "grenade" ? 0x1463d8 : 0xf2b83b;
         throwPreviewLine.material.color.setHex(color);
+        throwPreviewDots.material.color.setHex(color);
         throwPreviewRing.material.color.setHex(color);
         var pos = throwPreviewLine.geometry.attributes.position;
         var px = tv.x, py = tv.y, pz = tv.z;
         var vx = tv.vx, vy = tv.vy, vz = tv.vz, n = 0;
-        var step = 0.075;
-        for (var i = 0; i < 30; i++){
+        var step = 0.045, radius = 0.17;
+        /* até o estouro do pavio (granada 2s, flash 1,5s) ou
+           o primeiro impacto — o anel marca onde ela cai/bate,
+           inclusive em parede, teto por baixo e telhado */
+        var maxSteps = throwHold.kind === "grenade" ? 44 : 33;
+        for (var i = 0; i < maxSteps && n < 63; i++){
           pos.setXYZ(n++, px, py, pz);
+          var prevX = px, prevY = py, prevZ = pz;
           vy -= THROW_GRAVITY * step;
           px += vx * step; py += vy * step; pz += vz * step;
-          px = clamp(px, -MAP_HALF + 0.25, MAP_HALF - 0.25);
-          pz = clamp(pz, -MAP_HALF + 0.25, MAP_HALF - 0.25);
-          var gy = topAt(px, pz, py);
-          if (py <= gy + 0.17 && vy < 0){
-            py = gy + 0.17;
+          var hitY = null;
+          if (px < -MAP_HALF + 0.25 || px > MAP_HALF - 0.25 ||
+              pz < -MAP_HALF + 0.25 || pz > MAP_HALF - 0.25){
+            px = clamp(px, -MAP_HALF + 0.25, MAP_HALF - 0.25);
+            pz = clamp(pz, -MAP_HALF + 0.25, MAP_HALF - 0.25);
+            hitY = py;
+          } else {
+            for (var ci = 0; ci < colliders.length; ci++){
+              var c = colliders[ci];
+              if (px < c.minX - radius || px > c.maxX + radius ||
+                  pz < c.minZ - radius || pz > c.maxZ + radius)
+                continue;
+              var bottom = c.bottom || 0;
+              if (vy < 0 && prevY - radius >= c.top - 0.02 &&
+                  py - radius < c.top)
+                hitY = c.top + radius;          // pousa em cima
+              else if (vy > 0 && bottom > 0.01 &&
+                       prevY + radius <= bottom + 0.02 &&
+                       py + radius > bottom)
+                hitY = bottom - radius;         // bate no teto
+              else if (py + radius > bottom && py - radius < c.top &&
+                       !(prevX >= c.minX - radius &&
+                         prevX <= c.maxX + radius &&
+                         prevZ >= c.minZ - radius &&
+                         prevZ <= c.maxZ + radius &&
+                         prevY + radius > bottom &&
+                         prevY - radius < c.top))
+                hitY = py;                      // bate de lado
+              if (hitY != null) break;
+            }
+          }
+          if (hitY == null && py <= radius) hitY = radius;
+          if (hitY != null){
+            py = hitY;
             pos.setXYZ(n++, px, py, pz);
             break;
           }
         }
+        if (n < 2) pos.setXYZ(n++, px, py, pz);
         throwPreviewLine.geometry.setDrawRange(0, n);
         pos.needsUpdate = true;
         throwPreviewLine.computeLineDistances();
         throwPreviewLine.visible = true;
+        throwPreviewDots.visible = true;
         throwPreviewRing.position.set(px, py + 0.04, pz);
         var pulse = 1 + Math.sin(performance.now() / 110) * 0.12;
         throwPreviewRing.scale.set(pulse, pulse, 1);
@@ -23088,10 +23209,12 @@
       }
       function botPhysics(r, dt){
         var ground = groundHeightFor(r.x, r.z, r.feetY, r.onGround);
+        var prevFeetY = r.feetY;
         if (!r.onGround || r.feetY > ground + 0.001){
           r.vy = Math.max(-FALL_MAX,
             r.vy - (r.vy > 0 ? GRAV_UP : GRAV_DOWN) * dt);   // V7.3 peso igual ao jogador
           r.feetY += r.vy * dt;
+          clampCeiling(r, prevFeetY, PLAYER_H * (r.baseScale || 1));
           if (r.feetY <= ground){
             r.feetY = ground; r.vy = 0; r.onGround = true; r.airJumps = 0;
             if (r.grappleUntil){ r.grappleUntil = 0; r.rope.visible = false; }
