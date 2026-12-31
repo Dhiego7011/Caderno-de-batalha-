@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V8.6";
+      window.CADERNO_VERSION = "V8.7";
     </script>
     <style>
       :root{
@@ -3699,9 +3699,15 @@
       /* V8.5 Joalysson pilota o aviaozinho e salta quando quer:
          botao grande no meio, contagem ate os 5s e pulso quando
          libera */
+      /* V8.7 SALTAR tocavel de verdade: o .fps-hud pai tem
+         pointer-events:none, entao o botao RELIGA o toque
+         (era isso que fazia o toque passar direto por ele) */
       .drop-jump-btn{position:absolute;left:50%;transform:translateX(-50%) rotate(-1.5deg);
         bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-        z-index:31;border:3px solid var(--ink);border-radius:999px;
+        z-index:45;pointer-events:auto!important;touch-action:none;
+        cursor:pointer;-webkit-user-select:none;user-select:none;
+        -webkit-tap-highlight-color:transparent;
+        border:3px solid var(--ink);border-radius:999px;
         background:var(--yellow);color:var(--ink);font-family:var(--hand);
         font-weight:700;font-size:1.25rem;padding:12px 30px;min-height:56px;
         box-shadow:4px 4px 0 var(--ink);white-space:nowrap}
@@ -3727,6 +3733,7 @@
         display:none!important}
       #game.plane-only .touch-ui > *:not(.joystick){
         display:none!important}
+      #game.plane-only .drop-jump-btn{pointer-events:auto!important}
       #game.plane-only .joystick{opacity:.5}
       #game.plane-only .joystick .joy-label{display:none}
       @media(orientation:landscape) and (max-height:640px){
@@ -4211,6 +4218,7 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">🪂</span><span><b>SALTAR arrumado + voos rasantes</b>O botão <b>SALTAR</b> agora responde ao toque sempre depois dos 5s. E o aviãozinho voa do seu jeito: <b>joystick pra cima sobe, pra baixo mergulha rasante</b> ganhando velocidade pertinho dos telhados, <b>pros lados ele banca</b> na curva — arrastar a mira também sobe e mergulha.</span></li>
             <li><span class="news-ico" aria-hidden="true">✈</span><span><b>Aviãozinho igual ao desenho</b>Papel branco, <b>contorno preto grosso</b>, dobras e as <b>3 linhas de velocidade</b> atrás. Pilotando é <b>só o avião na tela</b> (SALTAR + joystick): sem HUD e sem arma — o HUD volta ao saltar e o <b>mascote só aparece no solo</b>.</span></li>
             <li><span class="news-ico" aria-hidden="true">🪂</span><span><b>Paraquedas de verdade</b>O Joalysson <b>pilota o aviãozinho de papel</b>: <b>joystick/WASD e arrastar a mira</b> direcionam pra <b>qualquer lugar do mapa</b> e o botão <b>SALTAR</b> (ou Espaço) pula quando você quiser, depois dos 5s. Descendo, as <b>duas mãos seguram as cordas</b> — puxa o lado pra onde quer ir.</span></li>
             <li><span class="news-ico" aria-hidden="true">◠</span><span><b>Mira da granada limpa</b>Sem quadradinhos: só a <b>linha curva</b> e o <b>círculo com X no chão</b>. Segura e <b>arrasta pra cima/baixo</b> pra escolher a distância, solta pra jogar.</span></li>
@@ -11733,6 +11741,16 @@
       }
       document.addEventListener("mousemove", function(ev){
         if (!locked || !playing()) return;
+        /* V8.7 pilotando o aviaozinho no PC: mouse pros lados
+           curva, pra cima sobe, pra baixo mergulha rasante */
+        if (typeof dropActive === "function" && dropActive() &&
+            G.drop.phase === "plane"){
+          G.drop.pendTurn = (G.drop.pendTurn || 0) -
+            ev.movementX * 0.0024;
+          G.drop.pendClimb = clamp((G.drop.pendClimb || 0) -
+            ev.movementY * 0.0055, -1, 1);
+          return;
+        }
         var sens = 0.0021 * Math.pow(2, (mouseSens - 50) / 35) * lookScale() *
           (specBonus(currentWeapon().id) ? 1.05 : 1);   // V7.7 +5% mira (mouse)
         player.yaw -= ev.movementX * sens;
@@ -12194,9 +12212,24 @@
           ev.preventDefault();
         });
       });
-      $("dropJumpBtn").addEventListener("pointerdown", function(ev){
-        ev.preventDefault(); ev.stopPropagation(); ensureAudio();
+      /* V8.7 SALTAR: toque real sempre funciona apos os 5s.
+         pointerdown salta na hora; se apertou antes de liberar
+         e soltou depois, o pointerup salta; click/touchend sao
+         rede de seguranca (WebView antiga). A trava de 380ms
+         impede o mesmo toque de contar duas vezes. */
+      var lastDropTapAt = 0;
+      function dropJumpTap(ev){
+        ev.preventDefault(); ev.stopPropagation();
+        var now = performance.now();
+        if (now - lastDropTapAt < 380) return;
+        lastDropTapAt = now;
+        ensureAudio();
         tryDropJump();
+      }
+      ["pointerdown", "pointerup", "click", "touchend"]
+      .forEach(function(name){
+        $("dropJumpBtn").addEventListener(name, dropJumpTap,
+                                          { passive:false });
       });
       $("jumpBtn").addEventListener("pointerdown", function(ev){
         ev.preventDefault(); ev.stopPropagation(); ensureAudio();
@@ -13418,12 +13451,12 @@
         return g;
       }
       /* tremidinha das linhas de velocidade no voo */
-      function wiggleSpeedLines(plane){
+      function wiggleSpeedLines(plane, amp){
         if (!plane || reducedMotion) return;
         var lines = plane.userData.speedLines || [];
         for (var i = 0; i < lines.length; i++)
           lines[i].position.z = lines[i].userData.baseZ +
-            Math.sin(G.elapsed / 85 + i * 2.1) * 0.13;
+            Math.sin(G.elapsed / 85 + i * 2.1) * (amp || 0.13);
       }
       /* V8.5 corda com espessura de verdade (cilindro), nao
          linha fina: da copa ate a mao que segura */
@@ -13565,7 +13598,7 @@
         if (!on) return;
         var remain = Math.max(0, d.until - G.elapsed);
         if (remain > 0){
-          btn.textContent = "✈ direciona o avião… SALTAR em " +
+          btn.textContent = "✈ ↑ sobe ↓ rasante… SALTAR em " +
             Math.ceil(remain / 1000);
           btn.classList.add("waiting");
           btn.classList.remove("ready");
@@ -13606,13 +13639,15 @@
         scene.add(plane);
         G.drop = { phase:"plane", until:G.elapsed + DROP_WAIT_MS,
                    autoAt:G.elapsed + 16000,
-                   head:Math.atan2(dirX, dirZ), speed:7.2, bank:0,
+                   head:Math.atan2(dirX, dirZ), speed:8.7, bank:0,
+                   alt:DROP_HEIGHT, vy:0, climbIn:0, aimPitch:0,
+                   pendTurn:0, pendClimb:0, pitchVis:0,
                    plane:plane, chuteFp:null,
                    lastSec:-1, readyShown:false, chuteAt:0,
                    camPos:null };
         player.x = startX; player.z = startZ;
         player.feetY = DROP_HEIGHT; player.vy = 0;
-        player.vx = dirX * 7.2; player.vz = dirZ * 7.2;
+        player.vx = dirX * 8.7; player.vz = dirZ * 8.7;
         player.yaw = Math.atan2(-dirX, -dirZ);
         player.pitch = -0.42;
         player.onGround = false;
@@ -13620,7 +13655,7 @@
         G.spawnProtectUntil = G.invulnUntil;
         if (weapon) weapon.visible = false;
         showMatchBanner("✈ Você pilota o aviãozinho!<small>" +
-          "joystick/WASD ou arrastar a mira direciona — SALTAR libera em 5…</small>", 0);
+          "joystick ↑ sobe ↓ mergulha rasante, lados banca — SALTAR em 5…</small>", 0);
         syncDropBtn();
       }
       function tryDropJump(){
@@ -13637,8 +13672,13 @@
       function beginDropFall(){
         var d = G.drop;
         d.phase = "fall";
-        d.chuteAt = G.elapsed + 650;
-        player.vy = -1.5;
+        /* V8.7 saltou rasante: paraquedas abre mais cedo pra
+           nao bater no chao; o embalo do mergulho continua */
+        d.chuteAt = G.elapsed + (player.feetY < 8.5 ? 380 : 650);
+        player.vy = clamp((d.vy || 0) * 0.32, -3.2, 1.2);
+        if (camera && Math.abs(camera.fov - baseFov) > 0.01){
+          camera.fov = baseFov; camera.updateProjectionMatrix();
+        }
         player.pitch = -0.38;
         G.invulnUntil = G.elapsed + 9000;
         G.spawnProtectUntil = G.invulnUntil;
@@ -13658,83 +13698,156 @@
         if (weapon) weapon.visible = false;
         firing = false;
         if (d.phase === "plane"){
-          /* V8.5 pilotando: arrastar a mira vira o aviao,
-             joystick/WASD pro lado tambem vira e pra
-             frente/tras acelera/freia */
+          /* V8.7 VOOS RASANTES conforme o movimento do usuario:
+             joystick/WASD pra CIMA sobe, pra BAIXO mergulha
+             rasante ganhando velocidade pertinho dos telhados,
+             pros LADOS banca forte na curva; arrastar a mira
+             (ou o mouse no PC) pra cima/baixo tambem sobe e
+             mergulha. Sem comando, o aviaozinho de papel planeia
+             descendo devagar. Perto de telhado/torre ele puxa
+             pra cima sozinho e freia — rasante sem bater. */
           var turn = 0;
           if (dt > 0 && (aimDrag.pendX !== 0 || aimDrag.pendY !== 0)){
             var ak = 1 - Math.exp(-dt * 30);
             var takeX = aimDrag.pendX * ak;
+            var takeY = aimDrag.pendY * ak;
             aimDrag.pendX -= takeX;
-            aimDrag.pendY = 0;
+            aimDrag.pendY -= takeY;
             if (Math.abs(aimDrag.pendX) < 0.01) aimDrag.pendX = 0;
+            if (Math.abs(aimDrag.pendY) < 0.01) aimDrag.pendY = 0;
             turn -= takeX * 0.0034 * lookScale();
+            /* arrastou pra cima = sobe; pra baixo = mergulha */
+            d.aimPitch = clamp((d.aimPitch || 0) - takeY * 0.014,
+                               -1, 1);
           }
-          turn -= clamp(strafe, -1, 1) * 1.45 * dt;
-          /* borda do mapa: o aviao curva sozinho de volta
-             pro centro em vez de sair voando pra fora */
+          if (d.pendTurn){ turn += d.pendTurn; d.pendTurn = 0; }
+          d.aimPitch = (d.aimPitch || 0) * Math.exp(-dt * 2.4);
+          d.pendClimb = (d.pendClimb || 0) * Math.exp(-dt * 2.4);
+          var climbTarget = clamp(clamp(fwd, -1, 1) + d.aimPitch +
+                                  d.pendClimb, -1, 1);
+          d.climbIn += (climbTarget - d.climbIn) *
+                       (1 - Math.exp(-dt * 3.4));
+          /* lado banca e curva; mergulhando rapido, curva mais
+             aberta (aviao de papel nao vira em cima da hora) */
+          turn -= clamp(strafe, -1, 1) *
+                  (1.7 - clamp(d.speed - 8, 0, 7) * 0.05) * dt;
+          /* borda do mapa: curva sozinho de volta pro centro */
           if (Math.abs(player.x) > MAP_HALF - 2 ||
               Math.abs(player.z) > MAP_HALF - 2){
             var toCenter = Math.atan2(-player.x, -player.z);
             var diff = Math.atan2(Math.sin(toCenter - d.head),
                                   Math.cos(toCenter - d.head));
-            turn += clamp(diff, -1, 1) * 1.5 * dt;
+            turn += clamp(diff, -1, 1) * 1.6 * dt;
           }
           d.head += turn;
-          var bankTarget = clamp(-turn / Math.max(dt, 0.001) * 0.32,
-                                 -0.65, 0.65);
+          var bankTarget = clamp(-turn / Math.max(dt, 0.001) * 0.46,
+                                 -0.98, 0.98);
           d.bank += (bankTarget - d.bank) *
-                    (1 - Math.exp(-dt * 5));
-          var speedTarget = clamp(7.2 + clamp(fwd, -1, 1) * 3.4,
-                                  4.2, 11);
-          d.speed += (speedTarget - d.speed) *
-                     (1 - Math.exp(-dt * 2.2));
+                    (1 - Math.exp(-dt * 6));
           var dirX = Math.sin(d.head), dirZ = Math.cos(d.head);
+          /* piso rasante: telhado logo abaixo/a frente manda.
+             Sobre rua/piscina desce ate 4,6 (bem rasante);
+             sobre casa fica 1,55 acima do telhado; a torre
+             puxa o aviao pra cima antes de chegar nela. */
+          var floorAlt = 4.6, aheadTop = 0;
+          [0, 3.5, 7, 11].forEach(function(ahead){
+            var top = topAt(player.x + dirX * ahead,
+                            player.z + dirZ * ahead);
+            if (top > aheadTop) aheadTop = top;
+            if (ahead <= 7)
+              floorAlt = Math.max(floorAlt,
+                                  Math.min(18.6, top + 1.55));
+          });
+          var pullUp = aheadTop + 1.55 > d.alt + 0.4;
+          var vyTarget = d.climbIn > 0 ? d.climbIn * 5.4
+                                       : d.climbIn * 7.8;
+          /* planeio: sem comando desce devagarinho */
+          vyTarget -= 0.55 * (1 - Math.abs(d.climbIn));
+          if (pullUp)
+            vyTarget = Math.max(vyTarget,
+              clamp((aheadTop + 1.55 - d.alt) * 1.15, 3.2, 10.5));
+          if (d.alt >= 20.4) vyTarget = Math.min(vyTarget, 0);
+          d.vy += (vyTarget - d.vy) *
+                  (1 - Math.exp(-dt * (pullUp ? 4.2 : 2.6)));
+          d.alt += d.vy * dt;
+          if (d.alt < floorAlt){
+            d.alt = floorAlt;
+            if (d.vy < 0) d.vy = 0;
+          }
+          d.alt = clamp(d.alt, 4.6, 20.5);
+          /* mergulho = velocidade; subida = freia; rasante
+             baixo ganha um empurrao extra de vento */
+          var speedTarget = clamp(8.7 - d.climbIn * 3.9 +
+            Math.max(0, -d.vy) * 0.38 +
+            (d.alt < 8 && d.climbIn < 0.2 ? 1.4 : 0), 4.6, 15.6);
+          if (pullUp) speedTarget = Math.min(speedTarget, 7.2);
+          d.speed += (speedTarget - d.speed) *
+                     (1 - Math.exp(-dt * 1.9));
           player.x = clamp(player.x + dirX * d.speed * dt,
                            -MAP_HALF - 2, MAP_HALF + 2);
           player.z = clamp(player.z + dirZ * d.speed * dt,
                            -MAP_HALF - 2, MAP_HALF + 2);
-          player.feetY = DROP_HEIGHT +
-            Math.sin(G.elapsed / 420) * 0.35;
+          player.feetY = d.alt + (reducedMotion ? 0 :
+            Math.sin(G.elapsed / 420) * 0.1);
           player.vx = dirX * d.speed; player.vz = dirZ * d.speed;
+          player.vy = d.vy;
           player.yaw = d.head + Math.PI;
-          player.pitch = -0.42;
+          player.pitch = -0.40 + d.climbIn * 0.2;
+          /* bico: mergulha apontando pra baixo, sobe apontando
+             pra cima; na puxada de emergencia, bico pra cima */
+          var pitchTarget = pullUp ? -0.46 : -d.climbIn * 0.54;
+          d.pitchVis += (pitchTarget - d.pitchVis) *
+                        (1 - Math.exp(-dt * 4.2));
           if (d.plane){
             d.plane.position.set(player.x, player.feetY + 0.35,
                                  player.z);
             d.plane.rotation.y = d.head;
-            d.plane.rotation.z = d.bank +
-              Math.sin(G.elapsed / 520) * 0.04;
-            d.plane.rotation.x = clamp(-fwd, -1, 1) * 0.1;
-            wiggleSpeedLines(d.plane);
+            d.plane.rotation.z = d.bank + (reducedMotion ? 0 :
+              Math.sin(G.elapsed / 520) * 0.035);
+            d.plane.rotation.x = d.pitchVis;
+            wiggleSpeedLines(d.plane,
+              0.07 + clamp(d.speed - 6, 0, 10) * 0.022);
           }
           var remain = Math.max(0, d.until - G.elapsed);
           var sec = Math.ceil(remain / 1000);
           if (remain > 0 && sec !== d.lastSec){
             d.lastSec = sec;
             showMatchBanner("✈ Você pilota o aviãozinho!<small>" +
-              "joystick/mira direciona pra qualquer lugar — SALTAR em " +
+              "↑ sobe ↓ mergulha rasante, lados banca — SALTAR em " +
               sec + "…</small>", 0);
             try{ SFX.tick(1); }catch(e){}
           }
           if (remain <= 0 && !d.readyShown){
             d.readyShown = true;
             showMatchBanner("🪂 SALTAR liberado!<small>" +
-              "continua pilotando e salta onde quiser</small>", 2600);
+              "continua no voo rasante e salta onde quiser</small>", 2600);
             try{ SFX.tick(2); }catch(e){}
           }
           syncDropBtn();
-          /* camera atras/acima acompanhando a curva = visao
-             do alto do mapa inteiro, com o aviaozinho grande
-             no meio da tela (V8.6: so ele) */
+          /* camera atras/acima acompanhando: no mergulho ela
+             afasta e abaixa (sensacao rasante), na subida
+             levanta; rola um tiquinho junto com a bancada */
+          var camBack = 6.3 + d.speed * 0.17;
+          var camH = 2.5 + clamp((d.alt - 5) / 15, 0, 1) * 1.9 -
+                     clamp(-d.climbIn, 0, 1) * 0.5;
           var wantCam = new THREE.Vector3(
-            player.x - dirX * 7.2, player.feetY + 4.4,
-            player.z - dirZ * 7.2);
+            player.x - dirX * camBack, d.alt + camH,
+            player.z - dirZ * camBack);
           if (!d.camPos) d.camPos = wantCam.clone();
-          d.camPos.lerp(wantCam, Math.min(1, dt * 4.5));
+          d.camPos.lerp(wantCam, Math.min(1, dt * 5));
           camera.position.copy(d.camPos);
-          camera.lookAt(player.x + dirX * 15, 0,
-                        player.z + dirZ * 15);
+          camera.lookAt(player.x + dirX * 14,
+                        Math.max(0.4, d.alt - 4.8 + d.climbIn * 1.6),
+                        player.z + dirZ * 14);
+          if (!reducedMotion) camera.rotateZ(d.bank * 0.14);
+          /* FOV abre com a velocidade do mergulho */
+          var fovTarget = baseFov +
+            (reducedMotion ? 0 : clamp(d.speed - 8.7, 0, 7) * 1.15);
+          if (Math.abs(camera.fov - fovTarget) > 0.01){
+            camera.fov += (fovTarget - camera.fov) *
+                          Math.min(1, dt * 4);
+            camera.updateProjectionMatrix();
+          }
           if (G.elapsed >= d.autoAt) beginDropFall();
           return;
         }
@@ -13839,7 +13952,22 @@
           r.dropPlane.rotation.y = 0;
           r.dropPlane.rotation.z =
             Math.sin((G ? G.elapsed : 0) / 520) * 0.06;
-          if (phase === 1) wiggleSpeedLines(r.dropPlane);
+          /* V8.7 rasante dos outros: bico acompanha a subida/
+             mergulho (velocidade vertical da altitude dele) */
+          var nowMs = G ? G.elapsed : 0;
+          var rdt = r.dropLastAt
+            ? clamp((nowMs - r.dropLastAt) / 1000, 0.016, 0.25)
+            : 0.05;
+          var rvy = r.dropLastY != null
+            ? (r.feetY - r.dropLastY) / rdt : 0;
+          r.dropLastY = r.feetY; r.dropLastAt = nowMs;
+          var wantPitch = clamp(-rvy * 0.07, -0.55, 0.55);
+          r.dropPitchVis = (r.dropPitchVis || 0) +
+            (wantPitch - (r.dropPitchVis || 0)) * 0.18;
+          r.dropPlane.rotation.x = r.dropPitchVis;
+          if (phase === 1)
+            wiggleSpeedLines(r.dropPlane,
+              0.1 + clamp(Math.abs(rvy), 0, 8) * 0.02);
         }
         if (r.dropChute){
           r.dropChute.visible = phase === 2 && !r.dead;
