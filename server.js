@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.18.0'; // V7.8: paredes casas piscina + agua sem lentidao
+const SERVER_VERSION = '1.19.0'; // V7.9: mascotes gato/cachorro/papagaio (relay pet/mascote)
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -122,6 +122,23 @@ function sanitizeSkin(raw) {
   // a pilha (RangeError) — skin que não é texto é inválida = 'aluno'.
   const s = (typeof raw === 'string' ? raw : '').toLowerCase().trim();
   return SKINS.includes(s) ? s : 'aluno';
+}
+
+// Mascotes (V7.9): gato, cachorro e papagaio desbloqueáveis. O cliente
+// manda `pet` (alias `mascote`) em create/join/reconnect/state e lê
+// `pet`/`mascote` de cada jogador em room/started/snapshot pra desenhar
+// o mascote do outro. Só visual: sem caixa de acerto, sem vantagem.
+// Inválido/ausente/'' (nenhum) vira ''.
+const PETS = ['gato', 'cachorro', 'papagaio'];
+function sanitizePet(raw) {
+  const s = (typeof raw === 'string' ? raw : '').toLowerCase().trim();
+  return PETS.includes(s) ? s : '';
+}
+function petOf(msg) {
+  if (!msg || typeof msg !== 'object') return undefined;
+  if (typeof msg.pet === 'string') return msg.pet;
+  if (typeof msg.mascote === 'string') return msg.mascote;
+  return undefined;
 }
 
 // Pontos de surgimento: cantos/bordas clássicos + grade espalhada pelo
@@ -873,7 +890,7 @@ function makeCode() {
   return code;
 }
 
-function newPlayer(ws, name, skin) {
+function newPlayer(ws, name, skin, pet) {
   return {
     id: 'p' + (nextId++),
     ws: ws || null,
@@ -882,6 +899,7 @@ function newPlayer(ws, name, skin) {
     name: sanitizeName(name),
     bot: !ws,
     skin: sanitizeSkin(skin),
+    pet: sanitizePet(pet),
     x: 0, y: 0, z: 0, yaw: 0, pitch: 0,
     crouch: false, wj: 0, weapon: 'caneta',
     hp: 100, alive: true, kills: 0, deaths: 0,
@@ -928,6 +946,7 @@ function finiteRounded(value, digits) {
 function publicPlayer(p) {
   return {
     id: p.id, name: p.name, bot: p.bot, color: p.color, skin: p.skin || 'aluno',
+    pet: p.pet || '', mascote: p.pet || '',
     x: finiteRounded(p.x, 2), y: finiteRounded(p.y, 2), z: finiteRounded(p.z, 2),
     yaw: finiteRounded(p.yaw, 3), pitch: finiteRounded(p.pitch, 3),
     crouch: p.crouch, wj: p.wj || 0, weapon: p.weapon,
@@ -1031,6 +1050,7 @@ function welcomeMsg(room, player, reconnected) {
   return {
     type: 'welcome', id: player.id, code: room.code,
     hostId: room.hostId, phase: room.phase,
+    skin: player.skin || 'aluno', pet: player.pet || '', mascote: player.pet || '',
     fillBots: room.fillBots===true, completarBots: room.fillBots===true,
     ...mapFields(room),
     reconnectToken: player.reconnectToken,
@@ -1133,6 +1153,9 @@ function fillWithBots(room) {
       skinsLivres.length ? skinsLivres.pop()
         : BOT_SKINS[Math.floor(Math.random() * BOT_SKINS.length)]);
     bot.weapon = ['caneta', 'metralhadora', 'escopeta', 'sniper'][Math.floor(Math.random() * 4)];
+    // Alguns bots levam mascote (sala mais viva), ciclando os três.
+    const botsNaSala = [...room.players.values()].filter(p => p.bot).length;
+    bot.pet = botsNaSala % 2 === 1 ? PETS[Math.floor(botsNaSala / 2) % PETS.length] : '';
     room.players.set(bot.id, bot);
     i++;
   }
@@ -1487,7 +1510,7 @@ wss.on('connection', (ws, req) => {
         if (rooms.size >= MAX_ROOMS) {
           return fail('Servidor lotado de salas agora. Tente de novo já já.');
         }
-        me = newPlayer(ws, msg.name, msg.skin || msg.personagem);
+        me = newPlayer(ws, msg.name, msg.skin || msg.personagem, petOf(msg));
         const chosenIdx = parseMapIdx(msg);
         room = {
           code: makeCode(), hostId: me.id, phase: 'lobby', createdAt: now, fillBots: parseFillBots(msg,false),
@@ -1552,6 +1575,8 @@ wss.on('connection', (ws, req) => {
           const rawSkin = msg.skin || msg.personagem;
           if (typeof rawSkin === 'string' && rawSkin.trim() !== '')
             me.skin = sanitizeSkin(rawSkin);
+          const rawPet = petOf(msg);
+          if (rawPet !== undefined) me.pet = sanitizePet(rawPet);
           if (oldWs && oldWs !== ws) { try { oldWs.close(1001, 'Reconectado em outra conexão.'); } catch {} }
           migrateHost(room); // host caiu e ninguém assumiu: quem voltou assume
           if (room.phase === 'playing') {
@@ -1582,7 +1607,7 @@ wss.on('connection', (ws, req) => {
         // Monta o jogador ANTES de marcar a sala como minha: se algo
         // aqui lançasse erro, a conexão ficava presa em "já está numa
         // sala" sem estar em sala nenhuma.
-        const player = newPlayer(ws, msg.name, msg.skin || msg.personagem);
+        const player = newPlayer(ws, msg.name, msg.skin || msg.personagem, petOf(msg));
         room = target;
         me = player;
         const s = pickSpawn(room, me);
@@ -1650,6 +1675,9 @@ wss.on('connection', (ws, req) => {
         const rawSkinEarly = msg.skin || msg.personagem;
         if (typeof rawSkinEarly === 'string' && rawSkinEarly.trim() !== '')
           me.skin = sanitizeSkin(rawSkinEarly);
+        // Mascote idem: '' tira o mascote, inválido vira ''.
+        const rawPetEarly = petOf(msg);
+        if (rawPetEarly !== undefined) me.pet = sanitizePet(rawPetEarly);
         if (!me.alive) return;
         // Validação leve: dentro do mapa e sem teleporte/voo, com
         // BALDE DE CRÉDITO (ciclo 2): crédito enche a MAX_SPEED/s até

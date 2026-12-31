@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V7.8";
+      window.CADERNO_VERSION = "V7.9";
     </script>
     <style>
       :root{
@@ -2173,6 +2173,11 @@
         border:1.5px solid var(--ink);border-radius:999px;padding:0 6px;
         margin-left:5px;white-space:nowrap;vertical-align:1px;
       }
+      .vb-pet{
+        font-size:.72em;font-weight:900;color:#7a3b12;background:#ffe9c9;
+        border:1.5px solid var(--ink);border-radius:999px;padding:0 6px;
+        margin-left:5px;white-space:nowrap;vertical-align:1px;
+      }
       .lobby-overlay .config-card{width:min(560px,100%)}
       /* ---------- personagens desbloqueáveis (V2.1) ----------
          botão compacto ao lado do Jogar (mesma altura, lobby
@@ -2242,6 +2247,15 @@
       .char-card.equipped .char-status{color:var(--green)}
       .char-card.locked .char-status{color:var(--ink-soft)}
       .char-card.shake{animation:charShake .32s ease-in-out}
+      /* V7.9 mascotes: secao propria dentro do painel */
+      .pet-head{margin:20px 0 10px}
+      .pet-head h3{font-family:var(--hand);font-weight:700;
+        font-size:1.35rem;text-transform:uppercase;margin:0 0 2px}
+      .pet-head p{margin:0;font-weight:700;color:var(--ink-soft);
+        font-size:.88rem;line-height:1.4}
+      .pet-head p b{color:var(--red)}
+      .pet-grid .char-art{width:88px;height:78px}
+      @media(max-width:480px){.pet-grid .char-art{width:74px;height:66px}}
       @keyframes charShake{
         0%,100%{transform:translateX(0)}
         25%{transform:translateX(-4px) rotate(-1deg)}
@@ -4082,13 +4096,13 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
-            <li><span class="news-ico" aria-hidden="true">▦</span><span><b>Casas da Piscina fechadas</b>Os vestiários ganharam paredes internas: três ambientes em cada casa, com portas e janelas. Nada de salão aberto!</span></li>
-            <li><span class="news-ico" aria-hidden="true">≈</span><span><b>Água sem freio</b>Andar na piscina não reduz mais a velocidade de ninguém — só o respingo continua.</span></li>
-            <li><span class="news-ico" aria-hidden="true">★</span><span><b>4 especialistas</b>Miguel (pistola), Yan (sniper), Diego (escopeta) e Rodrigo (AK-47). Desbloqueia eliminando com a arma de cada um.</span></li>
-            <li><span class="news-ico" aria-hidden="true">%</span><span><b>Habilidade de especialista</b>Com a arma dele na mão: +5% de corrida, +5% de mira e recarga 5% mais rápida. Vale no multiplayer — aparece ★ no placar.</span></li>
-            <li><span class="news-ico" aria-hidden="true">6</span><span><b>Nova arma: AK-47</b>Tecla 6 (as outras não mudaram). Rajada forte de pente 50. Segurar espalha as balas: rajada curta acerta mais!</span></li>
+            <li><span class="news-ico" aria-hidden="true">✦</span><span><b>Mascotes desbloqueáveis!</b>Gato, cachorro e papagaio te acompanham na partida — o papagaio voa e pousa no seu ombro. Escolhe em <b>Personagem → Mascotes</b> (ou nenhum). Só visual: não bloqueia tiro nem dá vantagem.</span></li>
+            <li><span class="news-ico" aria-hidden="true">★</span><span><b>Conquista de cada mascote</b>Gato: 25 eliminações de metralhadora. Cachorro: vencer a onda 5. Papagaio: usar o gancho 60 vezes.</span></li>
+            <li><span class="news-ico" aria-hidden="true">≈</span><span><b>Mascote vivo</b>Corre do seu lado com patas, cauda e orelhas mexendo, para e senta quando você para, pula junto — e no multiplayer todo mundo vê o mascote do outro.</span></li>
+            <li><span class="news-ico" aria-hidden="true">%</span><span><b>4 especialistas</b>Miguel (pistola), Yan (sniper), Diego (escopeta) e Rodrigo (AK-47): com a arma dele na mão, +5% corrida, +5% mira e recarga 5% mais rápida.</span></li>
+            <li><span class="news-ico" aria-hidden="true">6</span><span><b>AK-47</b>Tecla 6, pente de 50. Segurar o tiro espalha as balas: rajada curta acerta mais!</span></li>
           </ul>
-          <p class="news-old">Antes: começa de metralhadora, X no ponto de queda da granada, bolinha da torre no topo, Alienígena desbloqueável, só Praça e Piscina.</p>
+          <p class="news-old">Antes: casas da Piscina fechadas com paredes, água sem freio, começa de metralhadora, X no ponto de queda da granada, bolinha da torre no topo, Alienígena desbloqueável, só Praça e Piscina.</p>
         </div>
       </div>
 
@@ -4113,6 +4127,11 @@
             <p>Completa o desafio pra desbloquear. <b>Especialista ★</b>: com a arma dele na mão, +5% corrida, +5% mira e recarga 5% mais rápida. <b id="charCount"></b></p>
           </div>
           <div class="char-grid" id="charGrid" role="group" aria-label="Personagens desbloqueáveis"></div>
+          <div class="pet-head">
+            <h3>Mascotes</h3>
+            <p>Te acompanham na partida — o papagaio voa no ombro. Só visual: não bloqueia tiro. <b id="petCount"></b></p>
+          </div>
+          <div class="char-grid pet-grid" id="petGrid" role="group" aria-label="Mascotes desbloqueáveis"></div>
         </div>
       </div>
 
@@ -5503,7 +5522,39 @@
       ];
       var CHAR_LOCAL_KEY = "cadernoDeBatalhaPersonagensV1";
       var charState = { equipped:"aluno", unlocked:{ aluno:true },
-                        progress:{}, ts:0 };
+                        progress:{}, ts:0,
+                        pet:"", petUnlocked:{} };
+      /* V7.9 mascotes desbloqueaveis: gato, cachorro e papagaio.
+         Mesmos contadores reais dos personagens; acompanham o
+         jogador (papagaio voa no ombro), so visual — sem caixa
+         de acerto, nao bloqueiam tiro nem dao vantagem. */
+      var MASCOTS = [
+        { id:"gato", pet:true, name:"Gato Rabisco", short:"Gato",
+          challenge:"Eliminar 25 com a metralhadora",
+          counter:"metraKills", goal:25,
+          desc:"Corre do seu lado, rabo pra cima" },
+        { id:"cachorro", pet:true, name:"Cachorro Fiel", short:"Cachorro",
+          challenge:"Vencer a onda 5",
+          counter:"ondasVencidas", goal:5,
+          desc:"Trota colado em você, língua de fora" },
+        { id:"papagaio", pet:true, name:"Papagaio Pirata", short:"Papagaio",
+          challenge:"Usar o gancho 60 vezes",
+          counter:"ganchos", goal:60,
+          desc:"Voa e pousa no seu ombro" }
+      ];
+      function mascotDef(id){
+        for (var i = 0; i < MASCOTS.length; i++)
+          if (MASCOTS[i].id === id) return MASCOTS[i];
+        return null;
+      }
+      function mascotUnlocked(def){
+        return !!def && (!!charState.petUnlocked[def.id] ||
+               charProgressOf(def) >= def.goal);
+      }
+      function equippedPetId(){
+        var def = mascotDef(charState.pet);
+        return def && mascotUnlocked(def) ? def.id : "";
+      }
       var weaponSkinMats = null;   // manga/punho/mão em 1ª pessoa
       function charDef(id){
         for (var i = 0; i < CHARACTERS.length; i++)
@@ -5517,7 +5568,7 @@
       }
       function charCounterGoal(counter){
         var goal = 0;
-        CHARACTERS.forEach(function(d){
+        CHARACTERS.concat(MASCOTS).forEach(function(d){
           if (d.counter === counter) goal = Math.max(goal, d.goal);
         });
         return goal;
@@ -5533,6 +5584,9 @@
       function charSnapshot(){
         return {
           equipado:charState.equipped,
+          mascote:equippedPetId(),
+          mascotes:MASCOTS.filter(mascotUnlocked)
+            .map(function(d){ return d.id; }),
           desbloqueados:CHARACTERS.filter(function(d){
             return charUnlocked(d);
           }).map(function(d){ return d.id; }),
@@ -5558,9 +5612,12 @@
           var d = charToastQueue.shift();
           if (!d){ charToastTimer = null; return; }
           var el = $("charToast");
-          el.innerHTML = "Novo personagem: " + escapeHtml(d.name) + "!" +
-            "<small>" + (d.ability ? escapeHtml(d.ability) + " — " : "") +
-            "Equipa ele no botão Personagem do lobby</small>" +
+          el.innerHTML = (d.pet ? "Novo mascote: " : "Novo personagem: ") +
+            escapeHtml(d.name) + "!" +
+            "<small>" + (d.pet
+              ? escapeHtml(d.desc) + " — escolhe em Personagem → Mascotes"
+              : (d.ability ? escapeHtml(d.ability) + " — " : "") +
+                "Equipa ele no botão Personagem do lobby") + "</small>" +
             '<span class="char-toast-star" style="left:6px;top:2px">★</span>' +
             '<span class="char-toast-star" style="right:8px;top:0">★</span>' +
             '<span class="char-toast-star" style="right:26px;bottom:0">★</span>';
@@ -5584,9 +5641,17 @@
             newly.push(d);
           }
         });
+        MASCOTS.forEach(function(d){
+          if (!charState.petUnlocked[d.id] &&
+              charProgressOf(d) >= d.goal){
+            charState.petUnlocked[d.id] = true;
+            newly.push(d);
+          }
+        });
         if (announce) newly.forEach(showCharToast);
         if (!charUnlocked(charDef(charState.equipped)))
           charState.equipped = "aluno";
+        if (charState.pet && !equippedPetId()) charState.pet = "";
         return newly;
       }
       function charSetProgress(counter, value, announce){
@@ -5635,7 +5700,7 @@
         if (!data || typeof data !== "object") return;
         var prog = data.progresso || data.progress || {};
         if (prog && typeof prog === "object"){
-          CHARACTERS.forEach(function(d){
+          CHARACTERS.concat(MASCOTS).forEach(function(d){
             if (!d.counter) return;
             var v = Math.floor(Number(prog[d.counter])) || 0;
             v = Math.max(0, Math.min(charCounterGoal(d.counter), v));
@@ -5647,6 +5712,10 @@
         if (Array.isArray(list)) list.forEach(function(id){
           if (charDef(id).id === id) charState.unlocked[id] = true;
         });
+        var petList = data.mascotes || data.pets || [];
+        if (Array.isArray(petList)) petList.forEach(function(id){
+          if (mascotDef(id)) charState.petUnlocked[id] = true;
+        });
         charCheckUnlocks(false);
         var ts = safeTs(data.atualizadoEm);
         var equipped = data.equipado || data.equipped;
@@ -5655,6 +5724,14 @@
             charUnlocked(charDef(equipped)) &&
             (forceEquipped || ts >= charState.ts)){
           charState.equipped = equipped;
+        }
+        var petEq = data.mascote != null ? data.mascote : data.pet;
+        if (applyEquipped && typeof petEq === "string" &&
+            (petEq === "" || mascotDef(petEq)) &&
+            (forceEquipped || ts >= charState.ts)){
+          charState.pet = petEq;
+          if (petEq && !mascotUnlocked(mascotDef(petEq)))
+            charState.pet = "";
         }
         if (ts > charState.ts) charState.ts = ts;
         charCheckUnlocks(false);
@@ -5959,6 +6036,132 @@
         $("charBtn").setAttribute("aria-label",
           "Personagem: " + def.name + " — tocar pra trocar");
       }
+
+      /* V7.9 previa rabiscada de cada mascote pro painel */
+      function mascotPreviewSvg(id){
+        var ink = "#173a7d";
+        var open = '<svg viewBox="0 0 80 72" aria-hidden="true">' +
+          '<g fill="none" stroke="' + ink + '" stroke-width="2.6" ' +
+          'stroke-linecap="round" stroke-linejoin="round">';
+        if (id === "gato") return open +
+          '<path d="M58 58 q16-2 13-20 q-2-11-10-13" stroke="#e07b24" stroke-width="6"/>' +
+          '<ellipse cx="40" cy="52" rx="19" ry="15" fill="#f29b38"/>' +
+          '<path d="M30 42 q2 6 0 12 M40 40 q2 7 0 14 M50 42 q2 6 0 12" stroke="#b85c14" stroke-width="2.2"/>' +
+          '<ellipse cx="40" cy="58" rx="10" ry="8" fill="#fff3df"/>' +
+          '<path d="M25 22 l-3-13 12 7 M55 22 l3-13-12 7" fill="#f29b38"/>' +
+          '<path d="M25 18 l-1-6 6 4 M55 18 l1-6-6 4" fill="#f6a8c1" stroke-width="1.8"/>' +
+          '<circle cx="40" cy="30" r="16" fill="#f29b38"/>' +
+          '<path d="M33 17 v5 M40 15 v6 M47 17 v5" stroke="#b85c14" stroke-width="2.2"/>' +
+          '<ellipse cx="34" cy="30" rx="2.2" ry="3.2" fill="' + ink + '" stroke="none"/>' +
+          '<ellipse cx="46" cy="30" rx="2.2" ry="3.2" fill="' + ink + '" stroke="none"/>' +
+          '<path d="M38 36 h4 l-2 2.6 z" fill="#d63a2f"/>' +
+          '<path d="M40 39 q-3 3-6 1 M40 39 q3 3 6 1" stroke-width="2"/>' +
+          '<path d="M18 34 l9 1 M19 40 l8-1 M62 34 l-9 1 M61 40 l-8-1" stroke-width="1.6"/>' +
+          '<path d="M28 44 q12 6 24 0" stroke="#d63a2f" stroke-width="4"/>' +
+          '<circle cx="40" cy="49" r="3.4" fill="#ffd93b"/>' +
+          '<path d="M28 66 h9 M44 66 h9" stroke-width="3.4"/></g></svg>';
+        if (id === "cachorro") return open +
+          '<path d="M60 54 q13-8 10-20" stroke="#8a5a33" stroke-width="6"/>' +
+          '<ellipse cx="40" cy="53" rx="20" ry="15" fill="#b07a45"/>' +
+          '<ellipse cx="40" cy="59" rx="11" ry="8" fill="#f3e2c2"/>' +
+          '<path d="M24 20 q-9 4-7 20 q1 9 8 8 q6-1 6-12 l-1-12 z" fill="#6e4525"/>' +
+          '<path d="M56 20 q9 4 7 20 q-1 9-8 8 q-6-1-6-12 l1-12 z" fill="#6e4525"/>' +
+          '<circle cx="40" cy="30" r="16" fill="#b07a45"/>' +
+          '<ellipse cx="49" cy="27" rx="7" ry="8" fill="#8a5a33" stroke="none" opacity=".65"/>' +
+          '<ellipse cx="33" cy="29" rx="2.2" ry="3.2" fill="' + ink + '" stroke="none"/>' +
+          '<ellipse cx="47" cy="29" rx="2.2" ry="3.2" fill="' + ink + '" stroke="none"/>' +
+          '<ellipse cx="40" cy="39" rx="9" ry="7" fill="#f3e2c2"/>' +
+          '<ellipse cx="40" cy="35.5" rx="4" ry="3" fill="' + ink + '" stroke="none"/>' +
+          '<path d="M40 38 v3 M33 42 q7 4 14 0" stroke-width="2"/>' +
+          '<path d="M36 44 h8 v7 q-4 3-8 0 z" fill="#f2789f"/>' +
+          '<path d="M28 46 q12 6 24 0" stroke="#2c4f9e" stroke-width="4"/>' +
+          '<path d="M27 67 h10 M44 67 h10" stroke-width="3.6"/></g></svg>';
+        if (id === "papagaio") return open +
+          '<path d="M46 52 l10 17 M40 54 l4 16" stroke="#2c4f9e" stroke-width="6"/>' +
+          '<path d="M52 50 l13 13" stroke="#d63a2f" stroke-width="5"/>' +
+          '<ellipse cx="38" cy="42" rx="15" ry="19" fill="#2eaa5e"/>' +
+          '<ellipse cx="34" cy="47" rx="8" ry="12" fill="#b6e36e"/>' +
+          '<path d="M48 30 q14 8 9 26 q-10-2-13-14 z" fill="#d63a2f"/>' +
+          '<path d="M49 40 q9 6 7 15 q-8-2-10-10 z" fill="#ffd93b" stroke-width="2"/>' +
+          '<path d="M34 12 q-2-8 4-10 M40 11 q1-8 7-9" stroke="#d63a2f" stroke-width="3.4"/>' +
+          '<circle cx="38" cy="20" r="12" fill="#35c46a"/>' +
+          '<circle cx="43" cy="18" r="5" fill="#fffdf1"/>' +
+          '<circle cx="43.5" cy="18" r="2.2" fill="' + ink + '" stroke="none"/>' +
+          '<path d="M28 16 q-11 2-9 11 q1 6 8 5 q-4-3-3-8 q1-6 6-7 z" fill="#f2b83b"/>' +
+          '<path d="M27 33 q-5 3-3 7 q5 1 8-3 z" fill="#e07b24"/>' +
+          '<path d="M30 61 v5 M42 61 v5 M25 67 h10 M37 67 h10" stroke="#e07b24" stroke-width="2.6"/></g></svg>';
+        return open +
+          '<circle cx="40" cy="36" r="27" stroke-dasharray="5 6" opacity=".55"/>' +
+          '<g fill="' + ink + '" stroke="none" opacity=".35">' +
+          '<ellipse cx="40" cy="46" rx="10" ry="8"/>' +
+          '<ellipse cx="26" cy="34" rx="4.6" ry="6.4" transform="rotate(-18 26 34)"/>' +
+          '<ellipse cx="35" cy="28" rx="4.8" ry="6.8" transform="rotate(-6 35 28)"/>' +
+          '<ellipse cx="46" cy="28" rx="4.8" ry="6.8" transform="rotate(6 46 28)"/>' +
+          '<ellipse cx="55" cy="34" rx="4.6" ry="6.4" transform="rotate(18 55 34)"/></g>' +
+          '<path d="M22 18 L58 55" stroke="#d63a2f" stroke-width="4"/></g></svg>';
+      }
+      function mascotEquip(id){
+        if (id && !mascotUnlocked(mascotDef(id))) return false;
+        charState.pet = id || "";
+        charState.ts = Date.now();
+        charSave();
+        renderCharPanel();
+        try{ if (typeof SFX !== "undefined" && SFX.tick) SFX.tick(2); }
+        catch(e){}
+        return true;
+      }
+      function renderPetPanel(){
+        var grid = $("petGrid");
+        if (!grid) return;
+        var liberados = MASCOTS.filter(mascotUnlocked).length;
+        $("petCount").textContent =
+          liberados + " de " + MASCOTS.length + " liberados.";
+        grid.innerHTML = "";
+        var cards = [{ id:"", name:"Nenhum", challenge:"Sem mascote",
+                       desc:"Só você e sua arma", goal:0, counter:null }]
+          .concat(MASCOTS);
+        cards.forEach(function(def){
+          var unlocked = !def.id || mascotUnlocked(def);
+          var equipped = equippedPetId() === def.id;
+          var prog = def.goal ? charProgressOf(def) : 0;
+          var pct = def.goal ? Math.round(prog / def.goal * 100) : 100;
+          var card = document.createElement("button");
+          card.type = "button";
+          card.className = "char-card" + (unlocked ? "" : " locked") +
+                           (equipped ? " equipped" : "");
+          card.dataset.petId = def.id;
+          card.setAttribute("aria-pressed", equipped ? "true" : "false");
+          card.setAttribute("aria-label", def.name + " — " +
+            def.challenge + (def.goal
+              ? " — progresso " + prog + " de " + def.goal : "") +
+            (equipped ? " — escolhido"
+              : unlocked ? " — tocar pra escolher" : " — bloqueado"));
+          card.innerHTML =
+            '<span class="char-art">' + mascotPreviewSvg(def.id) + "</span>" +
+            '<span class="char-name">' + escapeHtml(def.name) + "</span>" +
+            '<span class="char-challenge">' +
+              escapeHtml(def.challenge) + "</span>" +
+            '<span class="char-ability">✦ ' +
+              escapeHtml(def.desc) + "</span>" +
+            (def.goal
+              ? '<span class="char-bar" aria-hidden="true"><i style="width:' +
+                pct + '%"></i></span>' : "") +
+            '<span class="char-status">' +
+              (equipped ? "Com você ✓"
+                : unlocked ? "Escolher"
+                : CHAR_LOCK_SVG + prog + "/" + def.goal) +
+            "</span>";
+          card.addEventListener("click", function(){
+            if (unlocked){ mascotEquip(def.id); return; }
+            card.classList.remove("shake");
+            void card.offsetWidth;
+            card.classList.add("shake");
+            try{ if (typeof SFX !== "undefined" && SFX.dry) SFX.dry(); }
+            catch(e){}
+          });
+          grid.appendChild(card);
+        });
+      }
       function renderCharPanel(){
         var grid = $("charGrid");
         if (!grid || $("charOverlay").hidden) return;
@@ -6012,6 +6215,7 @@
           });
           grid.appendChild(card);
         });
+        renderPetPanel();
       }
       /* flash minha explodiu: conta quem estava olhando pro
          clarão (mesma regra da cegueira dos bots) — vale no
@@ -15579,8 +15783,8 @@
          sem fim, skin alternando não reconstrói o personagem
          por mensagem, ping não vira amplificador de pong. */
       var RATE_LIMITS = { shot:[120, 1000], state:[40, 1000],
-                          skin:[4, 10000], ping:[12, 10000],
-                          hello:[10, 10000] };
+                          skin:[4, 10000], pet:[6, 10000],
+                          ping:[12, 10000], hello:[10, 10000] };
       function rateOk(key, type){
         var lim = RATE_LIMITS[type];
         if (!lim) return true;
@@ -15661,7 +15865,7 @@
           channelSend({ t:"heartbeat",
                         aguardando:lobbyWaiting() });
           if (ROOM.waiting && tick % 2 === 0)
-            channelSend({ t:"hello", name:myName(),
+            channelSend({ t:"hello", name:myName(), pet:equippedPetId(),
                             token:ROOM.directToken });
           /* ping direto: 1s no lobby, 2s em partida no celular;
              heartbeat de 1s acima continua igual */
@@ -15734,7 +15938,7 @@
         else {
           channelSend({ t:"heartbeat", aguardando:true });
           if (ROOM.waiting)
-            channelSend({ t:"hello", name:myName(),
+            channelSend({ t:"hello", name:myName(), pet:equippedPetId(),
                             token:ROOM.directToken });
         }
         if ($("lobby").hidden === false){
@@ -15953,7 +16157,7 @@
           showRetry(false);
           inspectP2pRoute(conn);
           setTimeout(function(){ inspectP2pRoute(conn); }, 2500);
-          if (isHostConn) channelSend({ t:"hello", name:myName(),
+          if (isHostConn) channelSend({ t:"hello", name:myName(), pet:equippedPetId(),
                             token:ROOM.directToken });
           renderRoom();
         });
@@ -17759,7 +17963,8 @@
                prazo (até 8); o servidor não expira a sala */
             ws.send(JSON.stringify(action === "create"
               ? { type:"create", name:myName(),
-                  skin:charState.equipped, aguardarSemLimite:true,
+                  skin:charState.equipped, pet:equippedPetId(),
+                  mascote:equippedPetId(), aguardarSemLimite:true,
                   fillBots:ROOM.fillBots,
                   minutes:versusMinutes(),
                   killTarget:VERSUS_KILL_TARGET,
@@ -17767,11 +17972,13 @@
               : attempt.reconnect && !attempt.plain &&
                 ROOM.reconnectToken
               ? { type:"reconnect", code:code, name:myName(),
-                  skin:charState.equipped,
+                  skin:charState.equipped, pet:equippedPetId(),
+                  mascote:equippedPetId(),
                   reconnectToken:ROOM.reconnectToken,
                   aguardarSemLimite:true }
               : { type:"join", code:code, name:myName(),
-                  skin:charState.equipped,
+                  skin:charState.equipped, pet:equippedPetId(),
+                  mascote:equippedPetId(),
                   aguardarSemLimite:true }));
           }catch(e){}
         };
@@ -18323,6 +18530,8 @@
                      kills:clampInt(p.kills, 0, 999, 0),
                      deaths:clampInt(p.deaths, 0, 999, 0),
                      weapon:CLI_WEAPON[p.weapon] || "pistol",
+                     pet:mascotDef(p.pet || p.mascote)
+                       ? (p.pet || p.mascote) : "",
                      skin:typeof (p.skin || p.personagem) === "string"
                        ? (p.skin || p.personagem) : null };
           });
@@ -18364,6 +18573,7 @@
                   pitch:roundTo(player.pitch, 3),
                   crouch:false,
                   weapon:SRV_WEAPON[G.weapon] || "caneta",
+                  pet:equippedPetId(), mascote:equippedPetId(),
                   skin:charState.equipped });
               }
             }
@@ -18489,6 +18699,7 @@
           if (!r){
             /* entrou no meio (ou assumiu o lugar de um bot) */
             r = createRival({ id:p.id, name:p.name, bot:!!p.bot,
+                              pet:p.pet || p.mascote || null,
                               skin:p.skin || p.personagem || null },
                             idx, [cx, cz]);
             r.protectedUntil = 0;
@@ -18534,6 +18745,8 @@
              servidor incluídos */
           if (p.skin || p.personagem)
             applySkinToRival(r, p.skin || p.personagem);
+          if (typeof (p.pet || p.mascote) === "string")
+            applyPetToRival(r, p.pet || p.mascote);
           if (p.alive){
             if (r.dead){
               /* o evento respawn se perdeu: volto pelo snapshot */
@@ -19093,7 +19306,7 @@
         openChannel(code);
         startRoomTimers();
         saveDirectSession();
-        channelSend({ t:"hello", name:myName(),
+        channelSend({ t:"hello", name:myName(), pet:equippedPetId(),
                             token:ROOM.directToken });
         renderRoom();
         updateSummary();
@@ -19424,7 +19637,7 @@
           claimDirectHost();
         } else {
           destroyPeer();
-          channelSend({ t:"hello", name:myName(),
+          channelSend({ t:"hello", name:myName(), pet:equippedPetId(),
                         token:ROOM.directToken });
           startGuestPeer(ROOM.code);
         }
@@ -19543,6 +19756,8 @@
             return;
           if (data.skin && !rateOk(data.from + "|skin", "skin"))
             data.skin = null;
+          if (data.pet && !rateOk(data.from + "|" + data.id + "|pet", "pet"))
+            data.pet = null;
         }
         /* anti-teleporte no host, antes do repasse pra sala
            inteira ver a posição já limitada */
@@ -19595,6 +19810,9 @@
             ROOM.guestTokens[data.from] = data.token;
           if (existing){
             existing.name = remoteName(data.name, existing.name).slice(0, 12);
+            if (typeof data.pet === "string" &&
+                (!data.pet || mascotDef(data.pet)))
+              existing.pet = data.pet;
             if (existing.away){
               playerBack(data.from);
               return;
@@ -19606,7 +19824,8 @@
           } else {
             ROOM.players.push({ id:data.from,
               name:remoteName(data.name).slice(0, 12),
-              host:false, bot:false });
+              host:false, bot:false,
+              pet:mascotDef(data.pet) ? data.pet : "" });
             roomNote("<b>" + escapeHtml(remoteName(data.name, "Um amigo")) +
               "</b> entrou na sala! (" + ROOM.players.length +
               " de " + MAX_PLAYERS + ") • <b>Aguardando jogadores… " +
@@ -19630,6 +19849,7 @@
             .map(function(p){
               return { id:p.id, name:remoteName(p.name).slice(0, 12),
                        host:p.id === data.from, bot:isBotEntry(p),
+                       pet:mascotDef(p.pet) ? p.pet : "",
                        away:!!p.away };
             }));
           if (data.ping && typeof data.ping === "object"){
@@ -20171,7 +20391,7 @@
         cloudSaveSoon();   // nuvem (V1.8): nome salva junto
         ROOM.players.forEach(function(p){ if (p.id === ROOM.myId) p.name = myName(); });
         if (ROOM.isHost) broadcastRoster();
-        else if (ROOM.code && !ROOM.waiting) channelSend({ t:"hello", name:myName(),
+        else if (ROOM.code && !ROOM.waiting) channelSend({ t:"hello", name:myName(), pet:equippedPetId(),
                             token:ROOM.directToken });
         renderRoom();
       });
@@ -21855,6 +22075,643 @@
         r.nameSp.position.y = anchorY + (barH + gap) * local +
                               (r.plateH || 0.47) * local / 2;
       }
+
+      /* ===== V7.9 mascotes 3D: gato, cachorro e papagaio =====
+         Rabisco de papel igual aos personagens, coleira/lenco na
+         cor da vaga do dono. SEM caixa de acerto: nunca entram
+         nos alvos do raycast, nao bloqueiam tiro nem movimento.
+         Movimento com fisica propria: aceleracao/freio, curva
+         com inercia, marcha diagonal (trote) virando galope na
+         corrida, patas/cauda/orelhas/cabeca com atraso elastico,
+         para e senta quando o dono para, pula junto (gravidade,
+         patas recolhidas, agachada no pouso) e o papagaio voa
+         batendo asa / plana e pousa no ombro. */
+      function buildPet(id, colorIdx){
+        var collarHex = parseInt(
+          PLAYER_COLORS[((colorIdx % 8) + 8) % 8].slice(1), 16);
+        function M(hex){ return lambert({ color:hex }); }
+        var inkM = M(0x173a7d), whiteM = M(0xfff6e8),
+            pinkM = M(0xf2789f), goldM = M(0xf2b83b),
+            collarM = M(collarHex);
+        var root = new THREE.Group();
+        var bodyG = new THREE.Group();
+        root.add(bodyG);
+        var parts = { kind:id, root:root, bodyG:bodyG, legs:[],
+                      ears:[], wings:[], eyes:[], tailSegs:[] };
+        function part(geo, mat, x, y, z, parent, edges){
+          var m = new THREE.Mesh(geo, mat);
+          m.position.set(x, y, z);
+          if (edges) addEdges(m, 0.75);
+          (parent || bodyG).add(m);
+          return m;
+        }
+        function ball(r, mat, x, y, z, parent, sx, sy, sz, edges){
+          var m = part(new THREE.SphereGeometry(r, 14, 11), mat,
+                       x, y, z, parent, edges);
+          m.scale.set(sx || 1, sy || 1, sz || 1);
+          return m;
+        }
+        function box(w, h, d, mat, x, y, z, parent, edges){
+          return part(new THREE.BoxGeometry(w, h, d), mat,
+                      x, y, z, parent, edges);
+        }
+        function leg(x, z, len, thick, mat, pawMat){
+          var hip = new THREE.Group();
+          hip.position.set(x, len, z);
+          root.add(hip);
+          var upper = box(thick, len * 0.72, thick * 1.15, mat,
+                          0, -len * 0.34, 0, hip);
+          upper.rotation.x = 0.06;
+          box(thick * 0.82, len * 0.5, thick * 0.95, mat,
+              0, -len * 0.78, 0.012, hip);
+          box(thick * 1.05, 0.055, thick * 1.9, pawMat,
+              0, -len + 0.028, thick * 0.42, hip);
+          parts.legs.push(hip);
+          return hip;
+        }
+        function eye(x, y, z, parent, r){
+          var e = ball(r || 0.032, inkM, x, y, z, parent, 0.8, 1.25, 0.55);
+          parts.eyes.push(e);
+          return e;
+        }
+        function earPivot(x, y, z, parent){
+          var g = new THREE.Group();
+          g.position.set(x, y, z);
+          parent.add(g);
+          parts.ears.push(g);
+          return g;
+        }
+        if (id === "gato" || id === "cachorro"){
+          var cat = id === "gato";
+          var furM = M(cat ? 0xf29b38 : 0xb07a45);
+          var darkM = M(cat ? 0xb85c14 : 0x6e4525);
+          var creamM = M(cat ? 0xfff3df : 0xf3e2c2);
+          var legLen = cat ? 0.30 : 0.34;
+          var bodyY = legLen + (cat ? 0.13 : 0.16);
+          parts.legLen = legLen;
+          bodyG.position.y = bodyY;
+          /* tronco: peito + quadril (flexiona no galope) */
+          ball(cat ? 0.20 : 0.23, furM, 0, 0.02, 0.13, bodyG,
+               0.92, 0.95, 1.25, true);
+          ball(cat ? 0.19 : 0.22, furM, 0, 0.03, -0.17, bodyG,
+               0.95, 0.98, 1.1, true);
+          ball(cat ? 0.15 : 0.17, creamM, 0, -0.07, 0.16, bodyG,
+               0.85, 0.8, 1.15);
+          if (cat){
+            for (var si = 0; si < 3; si++)
+              box(0.30, 0.035, 0.07, darkM, 0, 0.20 - si * 0.012,
+                  0.10 - si * 0.16, bodyG);
+          } else {
+            ball(0.13, darkM, 0.13, 0.10, -0.20, bodyG, 0.7, 0.8, 1);
+          }
+          /* patas: FL FR BL BR (marcha diagonal) */
+          var lx = cat ? 0.115 : 0.14, lzf = cat ? 0.20 : 0.23,
+              lzb = cat ? -0.22 : -0.25, th = cat ? 0.085 : 0.105;
+          leg(-lx, lzf, legLen, th, furM, creamM);
+          leg(lx, lzf, legLen, th, furM, creamM);
+          leg(-lx, lzb, legLen, th * 1.12, furM, creamM);
+          leg(lx, lzb, legLen, th * 1.12, furM, creamM);
+          /* cabeca articulada no pescoco */
+          var headG = new THREE.Group();
+          headG.position.set(0, cat ? 0.17 : 0.20, cat ? 0.34 : 0.38);
+          bodyG.add(headG);
+          parts.headG = headG;
+          var hr = cat ? 0.185 : 0.21;
+          ball(hr, furM, 0, 0.05, 0.02, headG, 1, 0.95, 0.95, true);
+          if (cat){
+            ball(0.10, creamM, 0, -0.03, 0.15, headG, 1.15, 0.75, 0.8);
+            var nose = part(new THREE.ConeGeometry(0.032, 0.045, 8),
+                            M(0xd63a2f), 0, 0.015, 0.235, headG);
+            nose.rotation.x = Math.PI / 2;
+            for (var wi = -1; wi <= 1; wi += 2){
+              var whisk = box(0.20, 0.008, 0.008, whiteM,
+                              wi * 0.17, -0.01, 0.19, headG);
+              whisk.rotation.y = wi * -0.35;
+              var whisk2 = box(0.18, 0.008, 0.008, whiteM,
+                               wi * 0.16, -0.045, 0.18, headG);
+              whisk2.rotation.y = wi * -0.2;
+              whisk2.rotation.z = wi * 0.12;
+            }
+            box(0.035, 0.07, 0.02, darkM, 0, 0.20, 0.10, headG);
+            box(0.035, 0.06, 0.02, darkM, -0.07, 0.19, 0.09, headG);
+            box(0.035, 0.06, 0.02, darkM, 0.07, 0.19, 0.09, headG);
+          } else {
+            ball(0.115, darkM, 0.10, 0.10, 0.13, headG, 0.85, 0.95, 0.6);
+            box(0.19, 0.13, 0.20, creamM, 0, -0.035, 0.20, headG, true);
+            ball(0.045, inkM, 0, 0.015, 0.305, headG, 1.15, 0.85, 0.8);
+            parts.tongue = box(0.085, 0.025, 0.13, pinkM,
+                               0, -0.115, 0.22, headG);
+            parts.tongue.rotation.x = 0.35;
+          }
+          eye(-hr * 0.42, 0.085, hr * 0.88, headG);
+          eye(hr * 0.42, 0.085, hr * 0.88, headG);
+          /* orelhas com pivo (inercia no movimento) */
+          [-1, 1].forEach(function(sd){
+            var eg = earPivot(sd * hr * 0.62, hr * 0.82, -0.01, headG);
+            if (cat){
+              var ear = part(new THREE.ConeGeometry(0.075, 0.17, 9),
+                             furM, 0, 0.075, 0, eg, true);
+              ear.rotation.z = sd * -0.18;
+              var inner = part(new THREE.ConeGeometry(0.042, 0.10, 8),
+                               pinkM, 0, 0.06, 0.028, eg);
+              inner.rotation.z = sd * -0.18;
+            } else {
+              var flop = box(0.075, 0.24, 0.13, darkM,
+                             sd * 0.035, -0.10, 0, eg, true);
+              flop.rotation.z = sd * 0.16;
+            }
+          });
+          /* coleira na cor do dono + sininho/medalinha */
+          var collar = part(new THREE.TorusGeometry(
+            cat ? 0.145 : 0.165, 0.032, 8, 18), collarM,
+            0, cat ? 0.10 : 0.12, cat ? 0.30 : 0.34, bodyG);
+          collar.rotation.x = 1.25;
+          ball(0.038, goldM, 0, cat ? -0.035 : -0.03,
+               cat ? 0.42 : 0.48, bodyG);
+          /* cauda articulada em segmentos */
+          var tailBase = new THREE.Group();
+          tailBase.position.set(0, 0.10, cat ? -0.36 : -0.40);
+          bodyG.add(tailBase);
+          parts.tailG = tailBase;
+          var parent = tailBase, segLen = cat ? 0.17 : 0.15;
+          for (var ti = 0; ti < 3; ti++){
+            var seg = new THREE.Group();
+            if (ti > 0) seg.position.z = -segLen;
+            parent.add(seg);
+            var tm = box(cat ? 0.065 : 0.08, cat ? 0.065 : 0.08,
+                         segLen + 0.03,
+                         ti === 2 && cat ? creamM : furM,
+                         0, 0, -segLen / 2, seg);
+            tm.rotation.x = 0.04;
+            if (cat && ti < 2)
+              box(0.075, 0.075, 0.045, darkM, 0, 0, -segLen * 0.8, seg);
+            parts.tailSegs.push(seg);
+            parent = seg;
+          }
+        } else {   /* papagaio */
+          parts.legLen = 0.10;
+          bodyG.position.y = 0.16;
+          var greenM = M(0x2eaa5e), liteM = M(0xb6e36e),
+              redM = M(0xd63a2f), blueM = M(0x2c4f9e),
+              beakM = M(0xf2b83b);
+          ball(0.17, greenM, 0, 0.14, 0, bodyG, 0.92, 1.25, 1.05, true);
+          ball(0.125, liteM, 0, 0.08, 0.085, bodyG, 0.85, 1.15, 0.8);
+          /* lenco na cor do dono */
+          var scarf = part(new THREE.TorusGeometry(0.115, 0.03, 8, 16),
+                           collarM, 0, 0.30, 0.03, bodyG);
+          scarf.rotation.x = 1.35;
+          var pHead = new THREE.Group();
+          pHead.position.set(0, 0.34, 0.05);
+          bodyG.add(pHead);
+          parts.headG = pHead;
+          ball(0.135, M(0x35c46a), 0, 0.05, 0.01, pHead, 1, 0.98, 0.98, true);
+          ball(0.062, whiteM, -0.085, 0.075, 0.085, pHead, 0.75, 1, 0.75);
+          ball(0.062, whiteM, 0.085, 0.075, 0.085, pHead, 0.75, 1, 0.75);
+          eye(-0.10, 0.08, 0.115, pHead, 0.026);
+          eye(0.10, 0.08, 0.115, pHead, 0.026);
+          /* bico curvo de pirata */
+          var beak = part(new THREE.ConeGeometry(0.062, 0.17, 10),
+                          beakM, 0, 0.045, 0.17, pHead, true);
+          beak.rotation.x = 1.95;
+          var beakLow = part(new THREE.ConeGeometry(0.045, 0.10, 9),
+                             M(0xe07b24), 0, -0.035, 0.13, pHead);
+          beakLow.rotation.x = 1.75;
+          /* crista */
+          parts.crest = [];
+          [-0.5, 0, 0.5].forEach(function(a, i){
+            var cg = new THREE.Group();
+            cg.position.set(a * 0.07, 0.16, -0.02);
+            pHead.add(cg);
+            var cm = part(new THREE.ConeGeometry(0.032, 0.17, 8),
+                          i === 1 ? goldM : redM, 0, 0.07, -0.02, cg);
+            cm.rotation.x = -0.45;
+            cg.rotation.z = a * -0.5;
+            parts.crest.push(cg);
+          });
+          /* asas articuladas no ombro: vermelho/amarelo/azul */
+          [-1, 1].forEach(function(sd){
+            var wg = new THREE.Group();
+            wg.position.set(sd * 0.13, 0.26, 0.02);
+            bodyG.add(wg);
+            var w1 = ball(0.16, redM, sd * 0.17, -0.02, -0.03, wg,
+                          1.35, 0.32, 0.95, true);
+            w1.rotation.z = sd * -0.10;
+            ball(0.13, goldM, sd * 0.24, -0.045, -0.06, wg,
+                 1.3, 0.26, 0.85);
+            ball(0.11, blueM, sd * 0.32, -0.06, -0.09, wg,
+                 1.25, 0.22, 0.75);
+            wg.userData.side = sd;
+            parts.wings.push(wg);
+          });
+          /* rabo longo azul/vermelho */
+          var pTail = new THREE.Group();
+          pTail.position.set(0, 0.02, -0.14);
+          bodyG.add(pTail);
+          parts.tailG = pTail;
+          var pt1 = box(0.09, 0.03, 0.42, blueM, 0, -0.06, -0.20, pTail, true);
+          pt1.rotation.x = 0.38;
+          var pt2 = box(0.06, 0.025, 0.36, redM, 0.045, -0.05, -0.18, pTail);
+          pt2.rotation.x = 0.42; pt2.rotation.y = -0.10;
+          parts.tailSegs.push(pTail);
+          /* pezinhos que seguram o ombro */
+          [-1, 1].forEach(function(sd){
+            var fg = new THREE.Group();
+            fg.position.set(sd * 0.07, 0.02, 0.05);
+            bodyG.add(fg);
+            box(0.035, 0.09, 0.035, M(0xe07b24), 0, -0.045, 0, fg);
+            box(0.07, 0.025, 0.11, M(0xe07b24), 0, -0.095, 0.025, fg);
+            parts.legs.push(fg);
+          });
+        }
+        root.traverse(function(o){
+          o.frustumCulled = false;
+          o.castShadow = false;
+        });
+        root.userData.parts = parts;
+        return root;
+      }
+      function makePetState(id, colorIdx){
+        var group = buildPet(id, colorIdx);
+        group.visible = false;
+        if (scene) scene.add(group);
+        return { id:id, group:group, parts:group.userData.parts,
+                 x:0, z:0, y:0, vx:0, vz:0, vy:0, face:0, speed:0,
+                 phase:rand(0, 6.28), idleT:0, sit:0, air:false,
+                 init:false, earLag:0, earVel:0, twitch:0,
+                 twitchAt:rand(2, 6), blinkAt:rand(1.5, 4),
+                 blinkT:0, lookAt:0, headYaw:0, headPitch:0,
+                 headYawT:0, headPitchT:0, squash:0, flap:rand(0, 6),
+                 flapAmp:0, hopCd:0, t:rand(0, 20) };
+      }
+      function disposePetState(st){
+        if (!st) return;
+        if (scene && st.group) scene.remove(st.group);
+        if (st.group) st.group.traverse(function(o){
+          if (o.geometry) o.geometry.dispose();
+          if (o.material) o.material.dispose();
+        });
+      }
+      function petAngleLerp(a, b, k){
+        var d = Math.atan2(Math.sin(b - a), Math.cos(b - a));
+        return a + d * k;
+      }
+      /* dono: {x,z,feetY,faceYaw,speed,airborne} — faceYaw e a
+         direcao do corpo (frente = sin/cos), igual ao rig. */
+      function updatePetState(st, owner, dt){
+        if (!st || !owner || dt <= 0) return;
+        var P = st.parts, cat = st.id === "gato",
+            dog = st.id === "cachorro", bird = st.id === "papagaio";
+        st.t += dt;
+        var fx = Math.sin(owner.faceYaw), fz = Math.cos(owner.faceYaw);
+        var rx = -fz, rz = fx;   /* direita do dono */
+        /* vaga ao lado (esquerda-atras; papagaio no ombro) —
+           se cair dentro de parede, tenta o outro lado/atras */
+        var slots = bird
+          ? [[-0.58, 0.02], [0.58, 0.02], [-0.7, -0.5]]
+          : [[-0.98, -0.08], [0.98, -0.08], [0, -1.25], [-1.15, 0.35]];
+        var tx = owner.x, tz = owner.z;
+        for (var si2 = 0; si2 < slots.length; si2++){
+          var cx2 = owner.x + rx * slots[si2][0] + fx * slots[si2][1];
+          var cz2 = owner.z + rz * slots[si2][0] + fz * slots[si2][1];
+          tx = cx2; tz = cz2;
+          if (bird || penetrationAt(cx2, cz2, 0.30, owner.feetY) <= 0.001)
+            break;
+        }
+        var ty = bird ? owner.feetY + 1.50 : owner.feetY;
+        if (!st.init){
+          st.x = tx; st.z = tz; st.y = ty;
+          st.face = owner.faceYaw; st.init = true;
+        }
+        var dx = tx - st.x, dz = tz - st.z;
+        var dist = Math.hypot(dx, dz);
+        var dist3 = Math.hypot(dist, ty - st.y);
+        /* ficou pra tras de verdade (gancho pra torre, respawn):
+           reaparece do lado com poeirinha de giz */
+        if (dist3 > 9.5){
+          st.x = tx; st.z = tz; st.y = ty;
+          st.vx = 0; st.vz = 0; st.vy = 0; st.air = false;
+          dx = 0; dz = 0; dist = 0;
+          if (typeof spawnBurst === "function")
+            spawnBurst(new THREE.Vector3(tx, ty + 0.4, tz), 0xffd93b, 8);
+        }
+        /* --- fisica horizontal: acelera, freia, curva --- */
+        var maxSpeed = bird ? 11.5 : cat ? 8.6 : 8.0;
+        var accel = bird ? 30 : cat ? 20 : 16;
+        var want = clamp((dist - (bird ? 0.05 : 0.22)) * 2.4, 0, maxSpeed);
+        if (owner.speed > 0.5 && dist > 0.4)
+          want = Math.max(want, Math.min(maxSpeed, owner.speed * 1.06));
+        var dvx = (dist > 0.001 ? dx / dist * want : 0) - st.vx;
+        var dvz = (dist > 0.001 ? dz / dist * want : 0) - st.vz;
+        var dvLen = Math.hypot(dvx, dvz), dvMax = accel * dt;
+        if (dvLen > dvMax){ dvx *= dvMax / dvLen; dvz *= dvMax / dvLen; }
+        st.vx += dvx; st.vz += dvz;
+        var stepX = st.vx * dt, stepZ = st.vz * dt;
+        if (bird){
+          st.x = clamp(st.x + stepX, -MAP_HALF, MAP_HALF);
+          st.z = clamp(st.z + stepZ, -MAP_HALF, MAP_HALF);
+        } else {
+          var ox = st.x, oz = st.z;
+          moveActor(st, stepX, stepZ, 0.27, st.y);
+          /* bateu em obstaculo baixo perseguindo: pula por cima */
+          st.hopCd -= dt;
+          if (!st.air && st.hopCd <= 0 && dist > 1.1 &&
+              Math.hypot(st.x - ox, st.z - oz) <
+                Math.hypot(stepX, stepZ) * 0.35 &&
+              Math.hypot(stepX, stepZ) > 0.01){
+            st.vy = 4.6; st.air = true; st.hopCd = 0.9;
+          }
+        }
+        st.speed = Math.hypot(st.vx, st.vz);
+        var speedF = clamp(st.speed / 4.2, 0, 1);
+        var runF = clamp((st.speed - 4.6) / 3.2, 0, 1);
+        /* --- vertical: gravidade, degrau, pulo junto --- */
+        if (bird){
+          var vyWant = clamp((ty - st.y) * 5.5, -6.5, 7.5);
+          st.vy += (vyWant - st.vy) * (1 - Math.exp(-dt * 7));
+          st.y += st.vy * dt;
+          st.air = Math.abs(ty - st.y) > 0.06 || st.speed > 1.2;
+        } else {
+          var groundY = groundHeightFor(st.x, st.z, st.y, true);
+          if (!st.air && owner.airborne &&
+              owner.feetY - st.y > 1.05 && dist < 2.8){
+            /* dono pulou: pula junto, altura conforme o dono */
+            st.vy = Math.min(9.2,
+              Math.sqrt(2 * 22 * (owner.feetY - st.y + 0.35)));
+            st.air = true;
+          }
+          if (st.air || st.y > groundY + 0.03){
+            st.air = true;
+            st.vy -= 22 * dt;
+            st.y += st.vy * dt;
+            if (st.y <= groundY && st.vy <= 0){
+              st.y = groundY; st.vy = 0; st.air = false;
+              st.squash = 1;   /* agachada do pouso */
+            }
+          } else if (groundY > st.y){
+            /* degrau/escada: sobe suave; parede alta nao */
+            st.y = Math.min(groundY,
+                            st.y + dt * (2.2 + st.speed * 0.9));
+            if (groundY - st.y > 1.4 && dist < 2.2 &&
+                !owner.airborne){
+              st.x = tx; st.z = tz; st.y = owner.feetY;
+            }
+          } else st.y = groundY;
+        }
+        st.squash = Math.max(0, st.squash - dt * 5.5);
+        /* --- direcao do corpo --- */
+        var faceWant = st.speed > 0.55
+          ? Math.atan2(st.vx, st.vz) : owner.faceYaw;
+        st.face = petAngleLerp(st.face, faceWant,
+                    1 - Math.exp(-dt * (st.speed > 0.55 ? 9 : 3.2)));
+        /* --- sentar ao parar --- */
+        if (!bird && !st.air && st.speed < 0.18 && owner.speed < 0.35)
+          st.idleT += dt;
+        else st.idleT = 0;
+        var sitWant = st.idleT > 2.1 ? 1 : 0;
+        st.sit += (sitWant - st.sit) * (1 - Math.exp(-dt * 3.4));
+        if (st.sit < 0.01) st.sit = sitWant ? st.sit : 0;
+        /* --- marcha: fase pela distancia percorrida --- */
+        var stride = cat ? 2.9 : 2.55;
+        st.phase += dt * st.speed * stride * (1 + runF * 0.35);
+        var ph = st.phase;
+        var bob = bird ? 0
+          : Math.abs(Math.sin(ph)) * 0.035 * speedF * (1 - runF) +
+            Math.sin(ph) * 0.045 * runF;
+        var bodyBaseY = P.bodyG.position.y;
+        if (P.baseY == null) P.baseY = bodyBaseY;
+        P.bodyG.position.y = P.baseY + bob -
+          (bird ? 0 : 0.10 * st.sit) - 0.05 * st.squash +
+          (bird ? Math.sin(st.t * 7) * 0.012 *
+                  clamp(owner.speed / 4, 0, 1) * (1 - st.flapAmp) : 0);
+        /* tronco: inclina na aceleracao, flexiona no galope,
+           respira parado, senta com o peito levantado */
+        var accelPitch = clamp((want - st.speed) * 0.03, -0.10, 0.14);
+        P.bodyG.rotation.x = (bird
+          ? clamp(st.speed * 0.045, 0, 0.42) +
+            clamp(-st.vy * 0.03, -0.2, 0.25)
+          : -0.55 * st.sit + accelPitch +
+            Math.sin(ph + 0.6) * 0.10 * runF -
+            (st.air ? clamp(st.vy * 0.028, -0.3, 0.34) : 0));
+        P.bodyG.rotation.z = Math.sin(ph) * 0.045 * speedF *
+                             (1 - runF) * (bird ? 0 : 1);
+        var breathe = 1 + Math.sin(st.t * (dog ? 3.4 : 2.3)) *
+                      0.018 * (1 - speedF);
+        P.bodyG.scale.set(1 + 0.08 * st.squash,
+                          breathe * (1 - 0.16 * st.squash),
+                          1 + 0.10 * runF + 0.05 * st.squash);
+        /* --- patas --- */
+        if (!bird){
+          /* trote diagonal FL+BR / FR+BL; galope: frente junta,
+             tras junta, meio ciclo depois */
+          var offs = [0, Math.PI, Math.PI, 0];
+          var gallopOffs = [0, 0.35, Math.PI, Math.PI + 0.35];
+          for (var li = 0; li < 4; li++){
+            var off = offs[li] * (1 - runF) + gallopOffs[li] * runF;
+            var swing = Math.sin(ph + off) *
+                        (0.62 + 0.38 * runF) * speedF;
+            var legRot = swing;
+            if (st.air){
+              /* recolhe subindo, estica pra pousar */
+              var front = li < 2;
+              legRot = st.vy > 0.5 ? (front ? -0.75 : 0.85)
+                       : (front ? 0.55 : -0.45);
+            }
+            if (st.sit > 0.01)
+              legRot = legRot * (1 - st.sit) +
+                       (li < 2 ? -0.06 : 1.18) * st.sit;
+            P.legs[li].rotation.x = legRot;
+          }
+        } else {
+          /* pezinhos: seguram o ombro / recolhem voando */
+          var tuck = clamp(st.flapAmp, 0, 1);
+          P.legs.forEach(function(fg){
+            fg.rotation.x = -0.85 * tuck + 0.08 * Math.sin(st.t * 7) *
+                            clamp(owner.speed / 4, 0, 1) * (1 - tuck);
+          });
+        }
+        /* --- cabeca: olha em volta parado, firme correndo --- */
+        st.lookAt -= dt;
+        if (st.lookAt <= 0){
+          st.lookAt = rand(1.4, 3.2);
+          var idleLook = st.speed < 0.4 && !st.air;
+          st.headYawT = idleLook ? rand(-0.75, 0.75) : rand(-0.12, 0.12);
+          st.headPitchT = idleLook ? rand(-0.18, 0.28)
+                                   : rand(-0.05, 0.10);
+          if (bird && Math.random() < 0.3) st.headPitchT = 0.55;
+        }
+        var headK = 1 - Math.exp(-dt * (bird ? 14 : 6));
+        st.headYaw += (st.headYawT - st.headYaw) * headK;
+        st.headPitch += (st.headPitchT - st.headPitch) * headK;
+        if (P.headG){
+          P.headG.rotation.y = st.headYaw * (1 - speedF * 0.75);
+          P.headG.rotation.x = st.headPitch +
+            (bird ? -clamp(st.speed * 0.03, 0, 0.3)
+                  : Math.sin(ph + 1.2) * 0.07 * speedF +
+                    0.30 * st.sit - runF * 0.12);
+          P.headG.rotation.z = (bird && st.speed < 0.4
+            ? Math.sin(st.t * 1.7) * 0.16 : 0) +
+            (cat && st.sit > 0.6 ? Math.sin(st.t * 0.9) * 0.08 : 0);
+        }
+        /* --- orelhas: mola com atraso + tremidinha --- */
+        st.twitchAt -= dt;
+        if (st.twitchAt <= 0){
+          st.twitchAt = rand(2.5, 7);
+          st.twitch = 1;
+          st.earVel += rand(3, 5.5);
+        }
+        st.twitch = Math.max(0, st.twitch - dt * 6);
+        var earWant = -speedF * 0.55 - runF * 0.25 +
+                      (st.air ? -0.3 : 0);
+        st.earVel += ((earWant - st.earLag) * 95 -
+                      st.earVel * 11) * dt;
+        st.earLag += st.earVel * dt;
+        P.ears.forEach(function(eg, i){
+          if (dog){
+            /* orelha caida balanca com a passada, atrasada */
+            eg.rotation.x = st.earLag * 0.8 +
+              Math.sin(ph - 0.9 + i * 0.25) * 0.30 * speedF +
+              Math.sin(st.t * 2.1 + i) * 0.04 * (1 - speedF);
+            eg.rotation.z = (i === 0 ? -1 : 1) *
+              (0.10 + speedF * 0.22 + Math.sin(ph - 1.3) * 0.10 * speedF);
+          } else {
+            eg.rotation.x = st.earLag +
+              (i === 0 ? st.twitch * 0.35 : 0);
+            eg.rotation.z = (i === 0 ? 1 : -1) *
+              (0.06 + st.sit * 0.10);
+          }
+        });
+        /* --- cauda --- */
+        if (dog){
+          var wagFreq = st.sit > 0.5 ? 11 : 5 + speedF * 4;
+          var wagAmp = st.sit > 0.5 ? 0.30 : 0.55 - speedF * 0.32;
+          P.tailG.rotation.y = Math.sin(st.t * wagFreq) * wagAmp;
+          P.tailG.rotation.x = -0.85 + speedF * 0.35 - st.sit * 0.5;
+          P.tailSegs.forEach(function(seg, i){
+            if (i) seg.rotation.y =
+              Math.sin(st.t * wagFreq - i * 0.85) * wagAmp * 0.8;
+            seg.rotation.x = -0.28 + speedF * 0.12;
+          });
+          if (P.tongue){
+            var pant = st.sit > 0.4 || (st.idleT > 0.4 && runF < 0.2);
+            P.tongue.visible = pant || st.speed > 1;
+            P.tongue.scale.z = 1 + Math.sin(st.t * 9) *
+                               (pant ? 0.22 : 0.08);
+            P.tongue.rotation.x = 0.35 +
+              Math.sin(st.t * 9 + 0.7) * (pant ? 0.16 : 0.05);
+          }
+        } else if (cat){
+          /* rabo pra cima balancando; correndo, estica pra tras;
+             sentado, enrola do lado */
+          P.tailG.rotation.x = (-1.85 + speedF * 1.05 + runF * 0.45) *
+                               (1 - st.sit) + (-0.25) * st.sit;
+          P.tailG.rotation.y = Math.sin(st.t * 1.6) * 0.22 *
+                               (1 - speedF * 0.6) + st.sit * 1.85;
+          P.tailSegs.forEach(function(seg, i){
+            if (i) seg.rotation.y =
+              Math.sin(st.t * 1.6 - i * 0.9) * 0.30 * (1 - runF * 0.7) +
+              st.sit * 0.55;
+            seg.rotation.x = (-0.42 + speedF * 0.30) * (1 - st.sit);
+          });
+        } else if (bird){
+          P.tailG.rotation.x = Math.sin(st.t * 3.1) * 0.07 *
+            (1 - st.flapAmp) - clamp(st.vy * 0.05, -0.25, 0.3);
+          P.tailG.rotation.y = Math.sin(st.t * 2.3) * 0.06;
+          if (P.crest) P.crest.forEach(function(cg, i){
+            cg.rotation.x = -0.15 - st.flapAmp * 0.5 +
+              Math.sin(st.t * 5 + i) * 0.08;
+          });
+        }
+        /* --- asas do papagaio: bate, plana, dobra no ombro --- */
+        if (bird){
+          var flying = st.air || dist > 0.35 ||
+                       Math.abs(ty - st.y) > 0.12;
+          var glide = flying && st.vy < -1.6 && st.speed > 3.2;
+          var ampWant = !flying ? 0
+            : glide ? 0.14
+            : clamp(0.45 + Math.abs(st.vy) * 0.10 +
+                    st.speed * 0.045, 0.45, 1);
+          st.flapAmp += (ampWant - st.flapAmp) *
+                        (1 - Math.exp(-dt * 6));
+          st.flap += dt * (7 + st.flapAmp * 17);
+          var fold = 1 - clamp(st.flapAmp * 1.6, 0, 1);
+          P.wings.forEach(function(wg){
+            var sd = wg.userData.side;
+            wg.rotation.z = sd * (fold * 1.02 +
+              Math.sin(st.flap) * 0.95 * st.flapAmp +
+              (glide ? -0.12 : 0.08));
+            wg.rotation.y = sd * fold * -0.55;
+            wg.rotation.x = Math.cos(st.flap) * 0.22 * st.flapAmp;
+          });
+        }
+        /* --- piscar --- */
+        st.blinkAt -= dt;
+        if (st.blinkAt <= 0){ st.blinkAt = rand(1.8, 4.6); st.blinkT = 0.13; }
+        st.blinkT = Math.max(0, st.blinkT - dt);
+        var eyeSY = st.blinkT > 0 ? 0.15 : 1.25;
+        P.eyes.forEach(function(e){ e.scale.y = eyeSY; });
+        /* --- aplica no mundo --- */
+        st.group.position.set(st.x, st.y, st.z);
+        st.group.rotation.y = st.face;
+        st.group.visible = true;
+      }
+      /* mascote do rival: cria/troca conforme r.pet */
+      function syncRivalPet(r, dt){
+        var wantId = r.boss ? "" :
+          (mascotDef(r.pet) ? r.pet : "");
+        if (!wantId || r.dead){
+          if (r.petState) r.petState.group.visible = false;
+          if (!wantId && r.petState){
+            disposePetState(r.petState); r.petState = null;
+          }
+          return;
+        }
+        if (!r.petState || r.petState.id !== wantId){
+          disposePetState(r.petState);
+          r.petState = makePetState(wantId, r.colorIdx);
+        }
+        updatePetState(r.petState, {
+          x:r.x, z:r.z, feetY:r.feetY, faceYaw:r.faceYaw,
+          speed:r.speedCur || 0,
+          airborne:r.feetY > groundHeightFor(r.x, r.z, r.feetY) + 0.35
+        }, dt);
+      }
+      function applyPetToRival(r, petId){
+        if (!r || r.boss || typeof petId !== "string") return;
+        if (petId && !mascotDef(petId)) return;
+        r.pet = petId;
+      }
+      /* meu mascote (1a pessoa: do lado, sem tampar a mira) */
+      var myPetState = null;
+      function syncMyPet(dt){
+        var wantId = equippedPetId();
+        if (!wantId || !G || G.deadUntil || G.over){
+          if (myPetState) myPetState.group.visible = false;
+          if (!wantId && myPetState){
+            disposePetState(myPetState); myPetState = null;
+          }
+          return;
+        }
+        var myIdx = 0;
+        if (G.board && G.board[ROOM.myId])
+          myIdx = G.board[ROOM.myId].colorIdx || 0;
+        if (!myPetState || myPetState.id !== wantId ||
+            myPetState.colorIdx !== myIdx){
+          disposePetState(myPetState);
+          myPetState = makePetState(wantId, myIdx);
+          myPetState.colorIdx = myIdx;
+        }
+        updatePetState(myPetState, {
+          x:player.x, z:player.z, feetY:player.feetY,
+          faceYaw:player.yaw + Math.PI,
+          speed:Math.hypot(player.vx || 0, player.vz || 0),
+          airborne:!player.onGround
+        }, dt);
+      }
+      function botPetFor(idx){
+        return idx === 2 ? "gato" : idx === 4 ? "cachorro" :
+               idx === 6 ? "papagaio" : "";
+      }
+
       function createRival(entry, idx, pos){
         var sp = pos || pickSpawnPoint(idx);
         var group = new THREE.Group();
@@ -21989,6 +22846,10 @@
         var r = {
           id:entry.id, name:entry.name, bot:!!entry.bot, colorIdx:idx,
           skin:entry.bossInfo ? null : (entry.skin || "aluno"),
+          pet:entry.bossInfo ? ""
+            : (mascotDef(entry.pet) ? entry.pet
+               : entry.bot ? botPetFor(idx) : ""),
+          petState:null,
           group:group, char:char, hitboxes:hitboxes, shadow:shadow,
           protRing:protRing,
           weapon:botWeapon, botAmmo:WEAPONS[botWeapon].mag, botReloadUntil:0,
@@ -22073,7 +22934,7 @@
          na partida (entrou no meio, roster chegou depois do
          start, estado chegou antes do cadastro) ganha o corpo
          na hora — ninguém joga invisível. */
-      function ensureRivalBody(id, name, bot, x, z, skin){
+      function ensureRivalBody(id, name, bot, x, z, skin, pet){
         if (!G || !G.versus || !id || id === ROOM.myId) return null;
         var r = rivalById(id);
         if (r) return r;
@@ -22085,7 +22946,7 @@
              clamp(z, -MAP_HALF + 1, MAP_HALF - 1)]
           : null;
         r = createRival({ id:id, name:name || "Amigo", bot:!!bot,
-                          skin:skin || null }, idx, pos);
+                          skin:skin || null, pet:pet || null }, idx, pos);
         r.protectedUntil = 0;
         r.protRemote = false;
         G.rivals.push(r);
@@ -22104,10 +22965,11 @@
         if (!G || !G.versus || G.over || !gameVisible()) return;
         (ROOM.players || []).forEach(function(pl){
           if (pl.id !== ROOM.myId && !rivalById(pl.id))
-            ensureRivalBody(pl.id, pl.name, pl.bot, null, null, pl.skin);
+            ensureRivalBody(pl.id, pl.name, pl.bot, null, null, pl.skin, pl.pet);
         });
       }
       function removeRival(r){
+        if (r && r.petState){ disposePetState(r.petState); r.petState = null; }
         if (!scene || !r.group) return;
         if (r.rope){
           scene.remove(r.rope);
@@ -22251,6 +23113,7 @@
                     yaw:roundTo(player.yaw, 3),
                     pitch:roundTo(player.pitch, 3),
                     crouch:false, weapon:SRV_WEAPON[G.weapon] || "metralhadora", /* rede do servidor */
+                    pet:equippedPetId(), mascote:equippedPetId(),
                     skin:charState.equipped });
           G.lastSkinSent = charState.equipped;
           G.lastStateSent = G.elapsed;
@@ -23218,7 +24081,9 @@
           sig += "|" + row.id + ":" + row.name + ":" + row.kills +
                  ":" + row.colorIdx + ":" +
                  (row.id === ROOM.myId ? charState.equipped
-                   : ((rivalById(row.id) || {}).skin || ""));
+                   : ((rivalById(row.id) || {}).skin || "")) + ":" +
+                 (row.id === ROOM.myId ? equippedPetId()
+                   : ((rivalById(row.id) || {}).pet || ""));
         });
         var rowData = null;
         if (expanded){
@@ -23256,8 +24121,13 @@
           var skinId = row.id === ROOM.myId ? charState.equipped
             : (rivalById(row.id) || {}).skin;
           var d = skinId ? charDef(skinId) : null;
-          return d && d.specWeapon
-            ? '<span class="vb-spec">★ ' + escapeHtml(d.short) + "</span>" : "";
+          var petId = row.id === ROOM.myId ? equippedPetId()
+            : (rivalById(row.id) || {}).pet;
+          var pd = mascotDef(petId);
+          return (d && d.specWeapon
+            ? '<span class="vb-spec">★ ' + escapeHtml(d.short) + "</span>" : "") +
+            (pd ? '<span class="vb-pet">✦ ' + escapeHtml(pd.short) +
+                  "</span>" : "");
         };
         var miniRow = function(row, pos){
           var me = row.id === ROOM.myId;
@@ -23384,6 +24254,8 @@
             charAddProgress("sniperKills", 1);     // Yan
           if (weaponId === "ak47")
             charAddProgress("akKills", 1);         // Rodrigo
+          if (weaponId === "mg")
+            charAddProgress("metraKills", 1);      // Gato Rabisco
           G.hits++;
           G.combo++;
           if (G.combo > G.maxCombo) G.maxCombo = G.combo;
@@ -25710,7 +26582,8 @@
           Math.round(player.pitch * 100) + "|" +
           (player.crouch ? 1 : 0) + (katanaGuardingMe() ? 2 : 0) +
           (G.reloading ? 4 : 0) +
-          "|" + G.weapon + "|" + (G.deadUntil ? 1 : 0) + "|" +
+          "|" + G.weapon + "|" + equippedPetId() + "|" +
+          (G.deadUntil ? 1 : 0) + "|" +
           (grapple.phase && grapple.point
             ? Math.round(grapple.point.x * 10) + "," +
               Math.round(grapple.point.z * 10) : "");
@@ -25746,6 +26619,7 @@
                     reload:!!G.reloading,
                     wj:G.elapsed < player.wallKickUntil
                       ? player.wallKickSide : 0,
+                    pet:equippedPetId(), mascote:equippedPetId(),
                     weapon:SRV_WEAPON[G.weapon] || "caneta" };
           /* skin so trafega quando muda */
           if (G.lastSkinSent !== charState.equipped){
@@ -25769,6 +26643,7 @@
                       /* V7.0 perna do impulso na parede pros outros */
                       wj:G.elapsed < player.wallKickUntil
                         ? player.wallKickSide : 0,
+                      pet:equippedPetId(),
                       grapple:grapple.phase && grapple.point
                         ? [roundTo(grapple.point.x, 2),
                            roundTo(grapple.point.y, 2),
@@ -25797,7 +26672,7 @@
                           crouch:!!r.crouch,
                           hp:clampInt(r.hp, 0, 100, 0), dead:r.dead,
                           prot:G.elapsed < r.protectedUntil, weapon:r.weapon,
-                          guard:!!r.guard,
+                          guard:!!r.guard, pet:r.pet || "",
                           reload:!!(r.botReloadUntil &&
                                     G.elapsed < r.botReloadUntil),
                           grapple:r.rope && r.rope.visible
@@ -25947,7 +26822,8 @@
             if (isBotState && !fromHost && !ROOM.isHost) return;
             r = ensureRivalBody(data.id,
               knownPl ? knownPl.name : "Amigo", isBotState,
-              data.x, data.z, data.skin || null);
+              data.x, data.z, data.skin || null,
+              data.pet || (knownPl && knownPl.pet) || null);
             if (!r) return;
           }
           /* estado de bot só vale vindo do host */
@@ -25998,6 +26874,7 @@
             setCharacterWeapon(r.char, r.weapon);
           }
           if (data.skin && !r.bot) applySkinToRival(r, data.skin);
+          if (typeof data.pet === "string") applyPetToRival(r, data.pet);
         } else if (data.t === "hit"){
           /* só o host processa acerto de convidado */
           if (!ROOM.isHost || G.over) return;
@@ -26362,6 +27239,7 @@
           if (r.dead){
             r.crouchAmt = 0;
             r.group.visible = false;
+            if (r.petState) r.petState.group.visible = false;
             if (r.rope) r.rope.visible = false;
             if (r.bot && rivalAuthority() && G.elapsed >= r.respawnAt &&
                 !(G.mode === "ondas" && !G.versus)){
@@ -26546,7 +27424,9 @@
             r.flashHexShown = flashHex;
             r.char.flashMats.forEach(function(m){ m.emissive.setHex(flashHex); });
           }
+          syncRivalPet(r, dt);   /* V7.9 mascote do adversario */
         });
+        syncMyPet(dt);           /* V7.9 meu mascote */
         sendVersusState(false);
         if (G.elapsed - G.lastBoardAt > 250){
           G.lastBoardAt = G.elapsed;
