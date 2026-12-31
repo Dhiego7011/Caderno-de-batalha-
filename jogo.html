@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V8.4";
+      window.CADERNO_VERSION = "V8.5";
     </script>
     <style>
       :root{
@@ -3696,6 +3696,24 @@
         color:var(--ink);font-weight:900;font-size:.8rem;padding:6px 13px;box-shadow:3px 3px 0 var(--ink);
         white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
       .spec-bar .room-btn{min-height:38px;font-size:.84rem;padding:5px 13px}
+      /* V8.5 Joalysson pilota o aviaozinho e salta quando quer:
+         botao grande no meio, contagem ate os 5s e pulso quando
+         libera */
+      .drop-jump-btn{position:absolute;left:50%;transform:translateX(-50%) rotate(-1.5deg);
+        bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+        z-index:31;border:3px solid var(--ink);border-radius:999px;
+        background:var(--yellow);color:var(--ink);font-family:var(--hand);
+        font-weight:700;font-size:1.25rem;padding:12px 30px;min-height:56px;
+        box-shadow:4px 4px 0 var(--ink);white-space:nowrap}
+      .drop-jump-btn[hidden]{display:none}
+      .drop-jump-btn.waiting{opacity:.72;font-size:1rem}
+      .drop-jump-btn.ready{animation:dropPulse .55s ease-in-out infinite alternate}
+      .drop-jump-btn:active{transform:translateX(-50%) scale(.94)}
+      @keyframes dropPulse{from{transform:translateX(-50%) rotate(-1.5deg) scale(1)}
+        to{transform:translateX(-50%) rotate(1.5deg) scale(1.09)}}
+      @media (prefers-reduced-motion:reduce){
+        .drop-jump-btn.ready{animation:none}
+      }
       #game.spectator .weapon-bar,#game.spectator .crosshair,
       #game.spectator #fireBtn,#game.spectator .aim-btn,
       #game.spectator .throw-btn,#game.spectator #reloadBtn,
@@ -4137,7 +4155,7 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="34" r="12" fill="#e4f4e8"/><path d="M8.5 27 q9.5 5 19 0 M6.5 34 h23 M8.5 41 q9.5-5 19 0" stroke="#2e8b57"/><path d="M12 28 l3 5 M19 27.5 l3 5" stroke-width="1.6" opacity=".45"/><path d="M18 22 v-5 M18 17 h8" stroke="#d63a2f"/><circle cx="29" cy="17" r="3.4" stroke="#d63a2f"/><path d="M40 26 l2.2 5.4 5.8.6 -4.4 3.9 1.3 5.7 -5-3 -5 3.1 1.2-5.7 -4.4-3.8 5.8-.7 Z" fill="#ffd93b"/></g></svg>
               <h3>Granada e flash</h3>
-              <p><b>6 granadas + 2 flash</b> por vida. <b>Segure e arraste</b> no botão: <b>pra cima joga mais longe, pra baixo mais perto</b> — a <b>linha azul curva</b> e o <b>círculo com X no chão</b> mostram onde ela cai. <b>Solte</b> pra jogar.</p>
+              <p><b>6 granadas + 2 flash</b> por vida. <b>Segure e arraste</b> no botão: <b>pra cima joga mais longe, pra baixo mais perto</b> — só a <b>linha azul curva</b> e o <b>círculo com X no chão</b> mostram onde ela cai — sem quadradinhos. <b>Solte</b> pra jogar.</p>
               <span class="how-small">PC: segure G/F, mire com o mouse e gire a roda pra ajustar a distância, solte pra jogar — vire de costas pra sua própria flash!</span>
             </article>
 
@@ -4183,7 +4201,9 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
-            <li><span class="news-ico" aria-hidden="true">🪂</span><span><b>Joalysson, o furtivo</b>Novo personagem desbloqueável (<b>eliminar 8 agachado</b>): entra <b>5s depois</b> do início, saltando de <b>paraquedas do aviãozinho de papel</b> com visão do alto do mapa. Passos silenciosos, nome some de longe — atirar quebra o furtivo.</span></li>
+            <li><span class="news-ico" aria-hidden="true">🪂</span><span><b>Paraquedas de verdade</b>O Joalysson agora <b>pilota o aviãozinho de papel</b>: <b>joystick/WASD e arrastar a mira</b> direcionam o avião pra <b>qualquer lugar do mapa</b> e o botão <b>SALTAR</b> (ou Espaço) pula quando você quiser, depois dos 5s. Descendo, as <b>duas mãos seguram as cordas</b> — puxa o lado pra onde quer ir.</span></li>
+            <li><span class="news-ico" aria-hidden="true">◠</span><span><b>Mira da granada limpa</b>Sem quadradinhos: só a <b>linha curva</b> e o <b>círculo com X no chão</b>. Segura e <b>arrasta pra cima/baixo</b> pra escolher a distância, solta pra jogar.</span></li>
+            <li><span class="news-ico" aria-hidden="true">★</span><span><b>Joalysson, o furtivo</b>Personagem desbloqueável (<b>eliminar 8 agachado</b>): entra <b>5s depois</b> do início, de <b>paraquedas do aviãozinho de papel</b> com visão do alto do mapa. Passos silenciosos, nome some de longe — atirar quebra o furtivo.</span></li>
             <li><span class="news-ico" aria-hidden="true">★</span><span><b>FN P90 exclusiva</b>Pente de <b>50 em cima, horizontal</b>, cartuchos <b>5,7×28mm</b> aparecendo (tecla <b>7</b>). Só o Joalysson tem: outro personagem desbloqueia <b>eliminando 40 com metralhadora ou AK-47</b>.</span></li>
             <li><span class="news-ico" aria-hidden="true">%</span><span><b>FPS visível</b>O contador agora fica <b>do lado do nome do mapa</b>, no topo da tela.</span></li>
             <li><span class="news-ico" aria-hidden="true">✎</span><span><b>Gráficos novos</b><b>Oclusão ambiental</b> nos cantos, <b>céu HDRI</b> de caderno, <b>sombras suaves</b>, <b>desfoque de movimento</b> leve e <b>correção de cor</b>. Liga/desliga cada um em <b>Configurações → Gráficos</b>. No <b>Leve</b>, o pesado desliga pra não esquentar o celular.</span></li>
@@ -4473,6 +4493,8 @@
           <svg class="crosshair" id="crosshair" viewBox="0 0 44 44" aria-hidden="true"><g fill="none" stroke="#d63a2f" stroke-linecap="round"><circle cx="22" cy="22" r="8.6" stroke-width="1.6" stroke-dasharray="11 7" transform="rotate(-24 22 22)"/><path stroke-width="2.3" d="M22 2.6Q22.8 7.4 22 11.6M22 41.4Q21.2 36.6 22 32.4M2.6 22Q7.4 21.2 11.6 22M41.4 22Q36.6 22.8 32.4 22"/></g><circle class="ch-dot" cx="22" cy="22" r="1.8" fill="#d63a2f"/></svg>
           <div class="throw-chip" id="throwChip" hidden><span id="throwChipText">granada • cai a 0 m</span><span class="throw-bar"><i id="throwChipBar"></i></span></div>
           <div class="crouch-chip" id="crouchChip" hidden>agachado — mira firme</div>
+          <button class="drop-jump-btn" id="dropJumpBtn" type="button" hidden
+            aria-label="Saltar de paraquedas do aviãozinho de papel">🪂 SALTAR</button>
           <div class="spec-bar" id="specBar" hidden>
             <span class="spec-chip" id="specChip">👁 OBSERVADOR</span>
             <button class="room-btn" id="specFollowBtn" type="button">Seguir ▶</button>
@@ -5613,7 +5635,7 @@
         { id:"joalysson", name:"Joalysson", short:"Joalysson",
           challenge:"Eliminar 8 agachado (furtivo)",
           counter:"furtivoKills", goal:8, specWeapon:"p90",
-          ability:"Furtivo: entra de paraquedas 5s depois, passos silenciosos, nome some de longe • FN P90 exclusiva (+5%)",
+          ability:"Furtivo: pilota o aviãozinho e salta de paraquedas (5s depois), passos silenciosos, nome some de longe • FN P90 exclusiva (+5%)",
           shirt:"#1d3a3a", pants:"#142626", shoe:"#0e1a1a",
           skin:"#c98a5a", accent:"#35c4b5", hat:"#142626",
           outfit:"furtivo", hair:"curto", hairColor:"#141e30" },
@@ -11926,7 +11948,7 @@
            distancia do arremesso em vez de trocar de arma */
         if (throwHold){
           throwHold.power = clamp((throwHold.power || 1) -
-            clamp(ev.deltaY, -120, 120) * 0.0012, 0.4, 1.6);
+            clamp(ev.deltaY, -120, 120) * 0.0016, 0.35, 1.7);
           updateThrowPreview();
           return;
         }
@@ -12140,8 +12162,10 @@
           if (!throwHold || throwHold.kind !== kind ||
               throwHold.id !== ev.pointerId) return;
           ev.preventDefault(); ev.stopPropagation();
+          /* V8.5 distancia na preferencia do dedo: arraste
+             curto ja muda bem o alcance da linha curva */
           throwHold.power = clamp(
-            1 + (throwHold.startY - ev.clientY) / 150, 0.4, 1.6);
+            1 + (throwHold.startY - ev.clientY) / 105, 0.35, 1.7);
           player.yaw -= (ev.clientX - throwHold.lastX) *
                         0.0046 * lookScale();
           throwHold.lastX = ev.clientX;
@@ -12158,6 +12182,10 @@
         btn.addEventListener("contextmenu", function(ev){
           ev.preventDefault();
         });
+      });
+      $("dropJumpBtn").addEventListener("pointerdown", function(ev){
+        ev.preventDefault(); ev.stopPropagation(); ensureAudio();
+        tryDropJump();
       });
       $("jumpBtn").addEventListener("pointerdown", function(ev){
         ev.preventDefault(); ev.stopPropagation(); ensureAudio();
@@ -12505,6 +12533,7 @@
       function doJump(){
         if (!playing() || pauseMenuOpen() || G.deadUntil) return;
         if (G.spectator){ G.specUpUntil = G.elapsed + 450; return; }
+        if (dropActive()){ tryDropJump(); return; }  // V8.5 Espaco/botao pular = SALTAR
         if (slidingNow()) player.slideUntil = 0;   // pula pra sair do deslize
         if (grapple.phase === "pulling"){
           releaseGrapple(6.2);
@@ -13341,33 +13370,155 @@
         g.traverse(function(o){ o.frustumCulled = false; });
         return g;
       }
+      /* V8.5 corda com espessura de verdade (cilindro), nao
+         linha fina: da copa ate a mao que segura */
+      function cordBetween(ax, ay, az, bx, by, bz, r, mat, parent){
+        var a = new THREE.Vector3(ax, ay, az);
+        var b = new THREE.Vector3(bx, by, bz);
+        var len = a.distanceTo(b);
+        var m = new THREE.Mesh(
+          new THREE.CylinderGeometry(r, r, len, 6), mat);
+        m.position.copy(a).add(b).multiplyScalar(0.5);
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0),
+          b.sub(a).normalize());
+        parent.add(m);
+        return m;
+      }
       function buildChute(scale){
+        /* V8.5 3a pessoa: as cordas descem pros dois lados e
+           terminam nas MAOS levantadas segurando (pose em
+           animateCharacter, dropPhase 2), com tirante grosso
+           da mao pro ombro/colete */
         var g = new THREE.Group();
         var canopy = new THREE.Mesh(
-          new THREE.SphereGeometry(1.25, 18, 10, 0, Math.PI * 2,
+          new THREE.SphereGeometry(1.3, 18, 10, 0, Math.PI * 2,
                                    0, Math.PI * 0.52),
           lambert({ color:0x35c4b5, side:THREE.DoubleSide }));
         canopy.scale.set(1, 0.55, 1);
         g.add(canopy);
         var stripe = new THREE.Mesh(
-          new THREE.SphereGeometry(1.27, 18, 6, 0, Math.PI * 2,
+          new THREE.SphereGeometry(1.32, 18, 6, 0, Math.PI * 2,
                                    Math.PI * 0.34, Math.PI * 0.18),
           lambert({ color:0xfffdf1, side:THREE.DoubleSide }));
         stripe.scale.set(1, 0.55, 1);
         g.add(stripe);
-        var cordMat = new THREE.LineBasicMaterial({ color:0x173a7d });
-        [[-1.1, -0.5], [1.1, -0.5], [-1.1, 0.5], [1.1, 0.5],
-         [0, -1.15], [0, 1.15]].forEach(function(pt){
-          var geo = new THREE.BufferGeometry().setFromPoints([
-            new THREE.Vector3(pt[0], -0.08, pt[1]),
-            new THREE.Vector3(pt[0] * 0.22, -1.55, pt[1] * 0.22)]);
-          g.add(new THREE.Line(geo, cordMat));
+        var cordMat = lambert({ color:0x173a7d });
+        var riserMat = lambert({ color:0x1d3a3a });
+        [-1, 1].forEach(function(sd){
+          var hx = sd * 0.62, hy = -1.5;   // onde a mao segura
+          [[sd * 1.18, -0.5], [sd * 1.18, 0.5], [sd * 0.55, -1.12],
+           [sd * 0.55, 1.12]].forEach(function(pt){
+            cordBetween(pt[0], -0.1, pt[1], hx, hy, 0,
+                        0.016, cordMat, g);
+          });
+          /* tirante: da mao desce pro ombro */
+          cordBetween(hx, hy, 0, sd * 0.38, -2.18, 0,
+                      0.045, riserMat, g);
         });
         g.scale.setScalar(scale || 1);
         g.traverse(function(o){ o.frustumCulled = false; });
         return g;
       }
+      /* V8.5 paraquedas em 1a pessoa: copa no topo da tela,
+         cordas grossas descendo pros dois lados e as DUAS
+         MAOS segurando as cordas, com antebraco de manga
+         furtiva vindo dos cantos de baixo. Puxar pro lado
+         (joystick) abaixa a mao daquele lado. */
+      function buildChuteFp(){
+        var g = new THREE.Group();
+        var skin = lambert({ color:0xc98a5a, depthTest:false });
+        var sleeve = lambert({ color:0x1d3a3a, depthTest:false });
+        var cuff = lambert({ color:0x35c4b5, depthTest:false });
+        var cordMat = lambert({ color:0x173a7d, depthTest:false });
+        var riserMat = lambert({ color:0x1d3a3a, depthTest:false });
+        var canopy = new THREE.Mesh(
+          new THREE.SphereGeometry(0.98, 20, 10, 0, Math.PI * 2,
+                                   0, Math.PI * 0.52),
+          lambert({ color:0x35c4b5, side:THREE.DoubleSide,
+                    depthTest:false }));
+        canopy.scale.set(1, 0.5, 1);
+        canopy.position.set(0, 0.7, -0.78);
+        g.add(canopy);
+        var stripe = new THREE.Mesh(
+          new THREE.SphereGeometry(1.0, 20, 6, 0, Math.PI * 2,
+                                   Math.PI * 0.34, Math.PI * 0.18),
+          lambert({ color:0xfffdf1, side:THREE.DoubleSide,
+                    depthTest:false }));
+        stripe.scale.set(1, 0.5, 1);
+        stripe.position.copy(canopy.position);
+        g.add(stripe);
+        g.userData.hands = {};
+        [-1, 1].forEach(function(sd){
+          var hx = sd * 0.47, hy = -0.17, hz = -0.72;
+          /* feixe de cordas da copa ate a mao */
+          [[sd * 0.92, 0.56, -0.78], [sd * 0.52, 0.66, -1.22],
+           [sd * 0.52, 0.66, -0.34], [sd * 0.78, 0.6, -1.05],
+           [sd * 0.78, 0.6, -0.5]].forEach(function(pt){
+            cordBetween(pt[0], pt[1], pt[2], hx, hy + 0.07, hz,
+                        0.0075, cordMat, g);
+          });
+          /* tirante grosso da mao descendo pro peito */
+          cordBetween(hx, hy - 0.05, hz, sd * 0.3, -0.62, -0.52,
+                      0.02, riserMat, g);
+          /* mao + antebraco (grupo que puxa pra baixo) */
+          var hand = new THREE.Group();
+          hand.position.set(hx, hy, hz);
+          /* antebraco de manga vindo do canto de baixo */
+          cordBetween(0, -0.03, 0.02, sd * 0.24, -0.52, 0.3,
+                      0.062, sleeve, hand);
+          cordBetween(sd * 0.035, -0.11, 0.06, sd * 0.07, -0.2, 0.11,
+                      0.068, cuff, hand);
+          /* mao blocada fechada na corda */
+          var palm = new THREE.Mesh(
+            new THREE.BoxGeometry(0.115, 0.16, 0.115), skin);
+          palm.rotation.z = sd * 0.15;
+          hand.add(palm);
+          /* dedos enrolados na corda */
+          for (var fi = 0; fi < 4; fi++){
+            var finger = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.021, 0.021, 0.1, 7), skin);
+            finger.rotation.z = Math.PI / 2;
+            finger.rotation.y = sd * 0.2;
+            finger.position.set(-sd * 0.045, 0.055 - fi * 0.037, -0.045);
+            hand.add(finger);
+          }
+          var thumb = new THREE.Mesh(
+            new THREE.SphereGeometry(0.035, 8, 7), skin);
+          thumb.position.set(sd * 0.055, 0.01, -0.04);
+          thumb.scale.set(0.8, 1.3, 0.8);
+          hand.add(thumb);
+          g.add(hand);
+          g.userData.hands[sd < 0 ? "L" : "R"] = hand;
+        });
+        g.traverse(function(o){
+          o.frustumCulled = false;
+          o.renderOrder = 10;
+        });
+        return g;
+      }
+      function syncDropBtn(){
+        var btn = $("dropJumpBtn");
+        if (!btn) return;
+        var d = G && G.drop;
+        var on = !!(d && d.phase === "plane" && gameVisible() &&
+                    !G.over && !G.deadUntil);
+        btn.hidden = !on;
+        if (!on) return;
+        var remain = Math.max(0, d.until - G.elapsed);
+        if (remain > 0){
+          btn.textContent = "✈ direciona o avião… SALTAR em " +
+            Math.ceil(remain / 1000);
+          btn.classList.add("waiting");
+          btn.classList.remove("ready");
+        } else {
+          btn.textContent = "🪂 SALTAR!";
+          btn.classList.remove("waiting");
+          btn.classList.add("ready");
+        }
+      }
       function cleanupDropVisuals(){
+        var btn = $("dropJumpBtn");
+        if (btn) btn.hidden = true;
         if (!G || !G.drop) return;
         var d = G.drop;
         [d.plane, d.chuteFp].forEach(function(o){
@@ -13380,103 +13531,194 @@
         if (!G || G.spectator || !isJoalysson() || !scene) return;
         /* entrou no meio da partida: entra normal, sem voo */
         if (G.elapsed > 6000) return;
-        /* rota diagonal por cima do mapa, rumo ao centro */
+        /* V8.5 ele PILOTA o aviaozinho: comeca na borda rumo
+           ao centro, mas o joystick/WASD e o arrastar da mira
+           direcionam o aviao pra qualquer lugar do mapa.
+           So pode saltar depois de 5s (botao SALTAR/Espaco);
+           se nao saltar, salta sozinho aos 16s pra partida
+           nao travar. */
         var ang = rand(0, Math.PI * 2);
         var dirX = Math.cos(ang), dirZ = Math.sin(ang);
-        var startX = -dirX * 29, startZ = -dirZ * 29;
-        var plane = buildPaperPlane(1);
-        plane.position.set(startX, DROP_HEIGHT + 0.4, startZ);
-        plane.rotation.y = Math.atan2(dirX, dirZ);
+        var startX = -dirX * 25, startZ = -dirZ * 25;
+        var plane = buildPaperPlane(1.15);
+        plane.rotation.order = "YXZ";
+        plane.position.set(startX, DROP_HEIGHT + 0.35, startZ);
         scene.add(plane);
-        G.drop = { phase:"wait", until:G.elapsed + DROP_WAIT_MS,
-                   dirX:dirX, dirZ:dirZ, plane:plane, chuteFp:null,
-                   lastSec:-1, chuteAt:0 };
+        G.drop = { phase:"plane", until:G.elapsed + DROP_WAIT_MS,
+                   autoAt:G.elapsed + 16000,
+                   head:Math.atan2(dirX, dirZ), speed:7.2, bank:0,
+                   plane:plane, chuteFp:null,
+                   lastSec:-1, readyShown:false, chuteAt:0,
+                   camPos:null };
         player.x = startX; player.z = startZ;
         player.feetY = DROP_HEIGHT; player.vy = 0;
-        player.vx = dirX * 7; player.vz = dirZ * 7;
+        player.vx = dirX * 7.2; player.vz = dirZ * 7.2;
         player.yaw = Math.atan2(-dirX, -dirZ);
         player.pitch = -0.42;
         player.onGround = false;
-        G.invulnUntil = G.elapsed + DROP_WAIT_MS + 6000;
+        G.invulnUntil = G.elapsed + 24000;
         G.spawnProtectUntil = G.invulnUntil;
         if (weapon) weapon.visible = false;
-        showMatchBanner("✈ Joalysson a caminho!<small>" +
-          "saltando de paraquedas em 5… olha o mapa lá de cima</small>", 0);
+        showMatchBanner("✈ Você pilota o aviãozinho!<small>" +
+          "joystick/WASD ou arrastar a mira direciona — SALTAR libera em 5…</small>", 0);
+        syncDropBtn();
+      }
+      function tryDropJump(){
+        if (!dropActive() || G.drop.phase !== "plane") return;
+        var d = G.drop;
+        if (G.elapsed < d.until){
+          showMatchBanner("✈ Ainda não!<small>direciona o avião — SALTAR libera em " +
+            Math.ceil((d.until - G.elapsed) / 1000) + "…</small>", 1200);
+          try{ SFX.tick(1); }catch(e){}
+          return;
+        }
+        beginDropFall();
+      }
+      function beginDropFall(){
+        var d = G.drop;
+        d.phase = "fall";
+        d.chuteAt = G.elapsed + 650;
+        player.vy = -1.5;
+        player.pitch = -0.38;
+        G.invulnUntil = G.elapsed + 9000;
+        G.spawnProtectUntil = G.invulnUntil;
+        /* paraquedas em 1a pessoa: maos segurando as cordas */
+        if (!d.chuteFp && camera){
+          d.chuteFp = buildChuteFp();
+          camera.add(d.chuteFp);
+        }
+        syncDropBtn();
+        showMatchBanner("🪂 Saltou!<small>" +
+          "mãos nas cordas — anda/joystick puxa pro lado e guia a queda</small>", 2400);
+        try{ SFX.grappleLaunch(); }catch(e){}
+        sendVersusState(true);
       }
       function updateDrop(dt, fwd, strafe){
         var d = G.drop;
         if (weapon) weapon.visible = false;
         firing = false;
-        /* olhar arrastando (celular) igual ao jogador */
-        if (dt > 0 && (aimDrag.pendX !== 0 || aimDrag.pendY !== 0)){
-          var ak = 1 - Math.exp(-dt * 30);
-          var takeX = aimDrag.pendX * ak, takeY = aimDrag.pendY * ak;
-          aimDrag.pendX -= takeX; aimDrag.pendY -= takeY;
-          var asens = 0.0044 * aimSpeedFactor() * lookScale();
-          player.yaw -= takeX * asens;
-          player.pitch = clamp(player.pitch - takeY * asens, -1.12, 1.12);
-        }
-        if (d.phase === "wait"){
-          /* aviao cruza o ceu; camera atras/acima = visao do alto */
-          var speed = 7.2;
-          player.x += d.dirX * speed * dt;
-          player.z += d.dirZ * speed * dt;
+        if (d.phase === "plane"){
+          /* V8.5 pilotando: arrastar a mira vira o aviao,
+             joystick/WASD pro lado tambem vira e pra
+             frente/tras acelera/freia */
+          var turn = 0;
+          if (dt > 0 && (aimDrag.pendX !== 0 || aimDrag.pendY !== 0)){
+            var ak = 1 - Math.exp(-dt * 30);
+            var takeX = aimDrag.pendX * ak;
+            aimDrag.pendX -= takeX;
+            aimDrag.pendY = 0;
+            if (Math.abs(aimDrag.pendX) < 0.01) aimDrag.pendX = 0;
+            turn -= takeX * 0.0034 * lookScale();
+          }
+          turn -= clamp(strafe, -1, 1) * 1.45 * dt;
+          /* borda do mapa: o aviao curva sozinho de volta
+             pro centro em vez de sair voando pra fora */
+          if (Math.abs(player.x) > MAP_HALF - 2 ||
+              Math.abs(player.z) > MAP_HALF - 2){
+            var toCenter = Math.atan2(-player.x, -player.z);
+            var diff = Math.atan2(Math.sin(toCenter - d.head),
+                                  Math.cos(toCenter - d.head));
+            turn += clamp(diff, -1, 1) * 1.5 * dt;
+          }
+          d.head += turn;
+          var bankTarget = clamp(-turn / Math.max(dt, 0.001) * 0.32,
+                                 -0.65, 0.65);
+          d.bank += (bankTarget - d.bank) *
+                    (1 - Math.exp(-dt * 5));
+          var speedTarget = clamp(7.2 + clamp(fwd, -1, 1) * 3.4,
+                                  4.2, 11);
+          d.speed += (speedTarget - d.speed) *
+                     (1 - Math.exp(-dt * 2.2));
+          var dirX = Math.sin(d.head), dirZ = Math.cos(d.head);
+          player.x = clamp(player.x + dirX * d.speed * dt,
+                           -MAP_HALF - 2, MAP_HALF + 2);
+          player.z = clamp(player.z + dirZ * d.speed * dt,
+                           -MAP_HALF - 2, MAP_HALF + 2);
           player.feetY = DROP_HEIGHT +
             Math.sin(G.elapsed / 420) * 0.35;
-          player.vx = d.dirX * speed; player.vz = d.dirZ * speed;
+          player.vx = dirX * d.speed; player.vz = dirZ * d.speed;
+          player.yaw = d.head + Math.PI;
+          player.pitch = -0.42;
           if (d.plane){
-            d.plane.position.set(player.x, player.feetY + 0.35, player.z);
-            d.plane.rotation.z = Math.sin(G.elapsed / 520) * 0.08;
+            d.plane.position.set(player.x, player.feetY + 0.35,
+                                 player.z);
+            d.plane.rotation.y = d.head;
+            d.plane.rotation.z = d.bank +
+              Math.sin(G.elapsed / 520) * 0.04;
+            d.plane.rotation.x = clamp(-fwd, -1, 1) * 0.1;
           }
           var remain = Math.max(0, d.until - G.elapsed);
           var sec = Math.ceil(remain / 1000);
-          if (sec !== d.lastSec){
+          if (remain > 0 && sec !== d.lastSec){
             d.lastSec = sec;
-            showMatchBanner("✈ Joalysson salta em " + sec + "…" +
-              "<small>visão do alto do mapa — escolhe onde pousar</small>", 0);
+            showMatchBanner("✈ Você pilota o aviãozinho!<small>" +
+              "joystick/mira direciona pra qualquer lugar — SALTAR em " +
+              sec + "…</small>", 0);
             try{ SFX.tick(1); }catch(e){}
           }
-          camera.position.set(player.x - d.dirX * 8.5,
-                              player.feetY + 5.2,
-                              player.z - d.dirZ * 8.5);
-          camera.lookAt(player.x + d.dirX * 16, 0,
-                        player.z + d.dirZ * 16);
-          if (remain <= 0){
-            d.phase = "fall";
-            d.chuteAt = G.elapsed + 650;
-            player.vy = -1.5;
-            player.pitch = -0.38;
-            /* paraquedas em 1a pessoa: copa + cordas no topo */
-            if (!d.chuteFp && camera){
-              d.chuteFp = buildChute(0.62);
-              d.chuteFp.position.set(0, 0.62, -0.55);
-              camera.add(d.chuteFp);
-            }
-            showMatchBanner("🪂 Saltou!<small>" +
-              "anda/joystick guia a queda — pousa onde quiser</small>", 2200);
-            try{ SFX.grappleLaunch(); }catch(e){}
-            sendVersusState(true);
+          if (remain <= 0 && !d.readyShown){
+            d.readyShown = true;
+            showMatchBanner("🪂 SALTAR liberado!<small>" +
+              "continua pilotando e salta onde quiser</small>", 2600);
+            try{ SFX.tick(2); }catch(e){}
           }
+          syncDropBtn();
+          /* camera atras/acima acompanhando a curva = visao
+             do alto do mapa inteiro */
+          var wantCam = new THREE.Vector3(
+            player.x - dirX * 8.5, player.feetY + 5.2,
+            player.z - dirZ * 8.5);
+          if (!d.camPos) d.camPos = wantCam.clone();
+          d.camPos.lerp(wantCam, Math.min(1, dt * 4.5));
+          camera.position.copy(d.camPos);
+          camera.lookAt(player.x + dirX * 17, 0,
+                        player.z + dirZ * 17);
+          if (G.elapsed >= d.autoAt) beginDropFall();
           return;
         }
         /* ----- descida de paraquedas ----- */
+        /* olhar arrastando (celular) igual ao jogador */
+        if (dt > 0 && (aimDrag.pendX !== 0 || aimDrag.pendY !== 0)){
+          var ak2 = 1 - Math.exp(-dt * 30);
+          var takeX2 = aimDrag.pendX * ak2, takeY2 = aimDrag.pendY * ak2;
+          aimDrag.pendX -= takeX2; aimDrag.pendY -= takeY2;
+          if (Math.abs(aimDrag.pendX) < 0.01) aimDrag.pendX = 0;
+          if (Math.abs(aimDrag.pendY) < 0.01) aimDrag.pendY = 0;
+          var asens = 0.0044 * aimSpeedFactor() * lookScale();
+          player.yaw -= takeX2 * asens;
+          player.pitch = clamp(player.pitch - takeY2 * asens, -1.12, 1.12);
+        }
         if (d.plane){
-          d.plane.position.x += d.dirX * 11 * dt;
-          d.plane.position.z += d.dirZ * 11 * dt;
+          var pDirX = Math.sin(d.head), pDirZ = Math.cos(d.head);
+          d.plane.position.x += pDirX * 11 * dt;
+          d.plane.position.z += pDirZ * 11 * dt;
           d.plane.position.y += dt * 0.8;
           if (Math.hypot(d.plane.position.x, d.plane.position.z) > 52){
             scene.remove(d.plane); d.plane = null;
           }
         }
         var chuteOpen = G.elapsed >= d.chuteAt;
-        if (d.chuteFp) d.chuteFp.visible = chuteOpen;
+        if (d.chuteFp){
+          d.chuteFp.visible = chuteOpen;
+          /* balanco da descida + mao do lado puxando a corda */
+          var sway = reducedMotion ? 0 :
+            Math.sin(G.elapsed / 480) * 0.035;
+          d.chuteFp.rotation.z = clamp(-strafe * 0.1, -0.14, 0.14) + sway;
+          d.chuteFp.position.y = reducedMotion ? 0 :
+            Math.sin(G.elapsed / 560) * 0.012;
+          var hands = d.chuteFp.userData.hands || {};
+          if (hands.L) hands.L.position.y = -0.17 -
+            clamp(-strafe, 0, 1) * 0.075;
+          if (hands.R) hands.R.position.y = -0.17 -
+            clamp(strafe, 0, 1) * 0.075;
+        }
         var mag = Math.hypot(fwd, strafe);
         var wishX = 0, wishZ = 0;
         if (mag > 0.01){
           var nf = fwd / Math.max(1, mag), ns = strafe / Math.max(1, mag);
           var sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
-          wishX = (-sin * nf + cos * ns) * 7.5;
-          wishZ = (-cos * nf - sin * ns) * 7.5;
+          wishX = (-sin * nf + cos * ns) * 7.8;
+          wishZ = (-cos * nf - sin * ns) * 7.8;
         }
         var steerK = 1 - Math.exp(-dt * (chuteOpen ? 1.6 : 0.5));
         player.vx += (wishX - player.vx) * steerK;
@@ -13519,9 +13761,10 @@
         if (!r || r.bot || !r.group) return;
         var phase = r.dropPhase || 0;
         if (!phase && r.skin === "joalysson" && !r.dead &&
-            r.feetY > 6 && G && G.elapsed < 16000) phase = 2;
+            r.feetY > 6 && G && G.elapsed < 20000) phase = 2;
         if (phase === 1 && !r.dropPlane){
-          r.dropPlane = buildPaperPlane(0.9);
+          r.dropPlane = buildPaperPlane(1.05);
+          r.dropPlane.rotation.order = "YXZ";
           r.group.add(r.dropPlane);
         }
         if (phase === 2 && !r.dropChute){
@@ -13531,12 +13774,26 @@
         if (r.dropPlane){
           r.dropPlane.visible = phase === 1 && !r.dead;
           r.dropPlane.position.set(0, 0.3, 0);
-          r.dropPlane.rotation.y = r.faceYaw || 0;
+          r.dropPlane.rotation.y = 0;
+          r.dropPlane.rotation.z =
+            Math.sin((G ? G.elapsed : 0) / 520) * 0.06;
         }
         if (r.dropChute){
           r.dropChute.visible = phase === 2 && !r.dead;
-          r.dropChute.position.set(0, 3.1, 0);
+          /* copa alta o bastante pras cordas terminarem nas
+             maos levantadas segurando (y ~2,05) */
+          r.dropChute.position.set(0, 3.55, 0);
           r.dropChute.rotation.z = Math.sin((G ? G.elapsed : 0) / 480) * 0.07;
+        }
+        /* no voo a arma some da mao (maos nas cordas/aviao) */
+        if (phase && !r.dropGunHidden && r.char && r.char.guns){
+          Object.keys(r.char.guns).forEach(function(id){
+            r.char.guns[id].visible = false;
+          });
+          r.dropGunHidden = true;
+        } else if (!phase && r.dropGunHidden){
+          r.dropGunHidden = false;
+          setCharacterWeapon(r.char, r.weapon);
         }
       }
 
@@ -24070,6 +24327,22 @@
                    bob:(0.5 - 0.5 * Math.cos(ph * 2)) * 0.05 * amp,
                    lean:0.1 * amp, roll:sn * 0.035 * amp };
         }
+        /* V8.5 Joalysson dos outros: no aviao vai sentado
+           segurando as laterais; descendo, os DOIS bracos
+           levantados com as maos nas cordas do paraquedas
+           e pernas penduradas */
+        if (r.dropPhase === 2){
+          pose = { legLx:-0.35, legRx:0.22, kneeL:0.55, kneeR:0.4,
+                   armLx:-2.78, armRx:-2.78, armLz:-0.52, armRz:0.52,
+                   elbowL:-0.32, elbowR:-0.32,
+                   bob:Math.sin(G.elapsed / 480) * 0.03,
+                   lean:0.06, roll:Math.sin(G.elapsed / 480) * 0.05 };
+        } else if (r.dropPhase === 1){
+          pose = { legLx:-1.25, legRx:-1.25, kneeL:0.5, kneeR:0.5,
+                   armLx:-0.25, armRx:-0.25, armLz:-0.85, armRz:0.85,
+                   elbowL:-0.25, elbowR:-0.25,
+                   bob:-0.38, lean:0.18, roll:0 };
+        }
         /* V7.0 perna do impulso na parede: uma perna estica pra
            trás empurrando a parede, a outra recolhe, corpo
            inclina pra frente — vale pra amigo online/local
@@ -27184,7 +27457,7 @@
         explodedIds = {};   // B4: id explodido não vaza pra outra partida
       }
       var throwHold = null;   // { kind, id, power, startY, lastX } segurando pra mirar a distancia
-      var throwPreviewLine = null, throwPreviewDots = null,
+      var throwPreviewSegs = null, throwPreviewSegMat = null,
           throwPreviewRing = null, throwPreviewMarkMat = null;
       var THROW_SPEED = 16;
       function throwVector(power){
@@ -27217,35 +27490,34 @@
           vz:dir.z * speed
         };
       }
-      /* V7.4: nada de linha vermelha — segurando pra mirar,
-         uma linha CURVA azul pontilhada mostra o caminho da
-         granada até o ponto de queda/impacto (anel no fim).
-         Flash segue amarela pra diferenciar. */
+      /* V8.5 mira da granada LIMPA, do jeito que o Diego
+         pediu: nada de quadradinhos/pontinhos — SO uma
+         LINHA CURVA continua (tubinho seguindo o arco) e o
+         circulo com X onde ela cai. Arrastar o dedo pra
+         cima/baixo muda a distancia e a curva acompanha. */
       function ensureThrowPreview(){
-        if (throwPreviewLine || !scene) return;
-        var geo = new THREE.BufferGeometry();
-        geo.setAttribute("position",
-          new THREE.Float32BufferAttribute(new Float32Array(64 * 3), 3));
-        throwPreviewLine = new THREE.Line(geo,
-          new THREE.LineDashedMaterial({ color:0x1463d8,
-            dashSize:0.16, gapSize:0.13, transparent:true,
-            opacity:0.95, depthTest:false }));
-        throwPreviewLine.frustumCulled = false;
-        throwPreviewLine.renderOrder = 9;
-        throwPreviewLine.visible = false;
-        scene.add(throwPreviewLine);
-        /* pontinhos sobre a curva: no celular a linha fina
-           sozinha some contra o papel branco */
-        throwPreviewDots = new THREE.Points(geo,
-          new THREE.PointsMaterial({ color:0x1463d8, size:0.11,
-            sizeAttenuation:true, transparent:true, opacity:0.95,
-            depthTest:false, depthWrite:false }));
-        throwPreviewDots.frustumCulled = false;
-        throwPreviewDots.renderOrder = 9;
-        throwPreviewDots.visible = false;
-        scene.add(throwPreviewDots);
-        /* V7.7 ponto de queda: círculo com X deitado no chão,
-           bem visível contra o papel branco */
+        /* cena refeita a cada partida: curva antiga ficou
+           na cena velha, recria na nova */
+        if (throwPreviewSegs && throwPreviewSegs[0] &&
+            throwPreviewSegs[0].parent !== scene){
+          throwPreviewSegs = null; throwPreviewRing = null;
+        }
+        if (throwPreviewSegs || !scene) return;
+        throwPreviewSegMat = new THREE.MeshBasicMaterial({
+          color:0x1463d8, transparent:true, opacity:0.95,
+          depthTest:false, depthWrite:false });
+        throwPreviewSegs = [];
+        var segGeo = new THREE.CylinderGeometry(0.035, 0.035, 1, 7);
+        for (var i = 0; i < 48; i++){
+          var seg = new THREE.Mesh(segGeo, throwPreviewSegMat);
+          seg.frustumCulled = false;
+          seg.renderOrder = 9;
+          seg.visible = false;
+          scene.add(seg);
+          throwPreviewSegs.push(seg);
+        }
+        /* ponto de queda: circulo com X deitado no chao,
+           bem visivel contra o papel branco */
         throwPreviewMarkMat = new THREE.MeshBasicMaterial({
           color:0x1463d8, transparent:true, opacity:0.95,
           side:THREE.DoubleSide, depthWrite:false, depthTest:false });
@@ -27275,12 +27547,13 @@
         scene.add(throwPreviewRing);
       }
       function hideThrowPreview(){
-        if (throwPreviewLine) throwPreviewLine.visible = false;
-        if (throwPreviewDots) throwPreviewDots.visible = false;
+        if (throwPreviewSegs)
+          throwPreviewSegs.forEach(function(seg){ seg.visible = false; });
         if (throwPreviewRing) throwPreviewRing.visible = false;
         var chip = $("throwChip");
         if (chip) chip.hidden = true;
       }
+      var throwPreviewPts = [];
       function updateThrowPreview(){
         if (!throwHold){ hideThrowPreview(); return; }
         if (!playing() || pauseMenuOpen() || !G || G.deadUntil ||
@@ -27288,22 +27561,21 @@
           throwHold = null; hideThrowPreview(); return;
         }
         ensureThrowPreview();
-        if (!throwPreviewLine) return;
+        if (!throwPreviewSegs) return;
         var tv = throwVector(throwHold.power);
         var color = throwHold.kind === "grenade" ? 0x1463d8 : 0xf2b83b;
-        throwPreviewLine.material.color.setHex(color);
-        throwPreviewDots.material.color.setHex(color);
+        throwPreviewSegMat.color.setHex(color);
         throwPreviewMarkMat.color.setHex(color);
-        var pos = throwPreviewLine.geometry.attributes.position;
         var px = tv.x, py = tv.y, pz = tv.z;
-        var vx = tv.vx, vy = tv.vy, vz = tv.vz, n = 0;
+        var vx = tv.vx, vy = tv.vy, vz = tv.vz;
         var step = 0.045, radius = 0.17;
-        /* até o estouro do pavio (granada 2s, flash 1,5s) ou
-           o primeiro impacto — o anel marca onde ela cai/bate,
+        throwPreviewPts.length = 0;
+        /* ate o estouro do pavio (granada 2s, flash 1,5s) ou
+           o primeiro impacto — o X marca onde ela cai/bate,
            inclusive em parede, teto por baixo e telhado */
         var maxSteps = throwHold.kind === "grenade" ? 44 : 33;
-        for (var i = 0; i < maxSteps && n < 63; i++){
-          pos.setXYZ(n++, px, py, pz);
+        for (var i = 0; i < maxSteps; i++){
+          throwPreviewPts.push(px, py, pz);
           var prevX = px, prevY = py, prevZ = pz;
           vy -= THROW_GRAVITY * step;
           px += vx * step; py += vy * step; pz += vz * step;
@@ -27341,37 +27613,40 @@
           if (hitY == null && py <= radius) hitY = radius;
           if (hitY != null){
             py = hitY;
-            pos.setXYZ(n++, px, py, pz);
+            throwPreviewPts.push(px, py, pz);
             break;
           }
         }
-        if (n < 2) pos.setXYZ(n++, px, py, pz);
-        throwPreviewLine.geometry.setDrawRange(0, n);
-        pos.needsUpdate = true;
-        throwPreviewLine.computeLineDistances();
-        throwPreviewLine.visible = true;
-        throwPreviewDots.visible = true;
+        if (throwPreviewPts.length < 6)
+          throwPreviewPts.push(px, py, pz);
+        /* a linha curva: segmentos lisos ligando os pontos
+           do arco, sem nenhum quadradinho */
+        var nPts = throwPreviewPts.length / 3;
+        var up = new THREE.Vector3(0, 1, 0);
+        var a = new THREE.Vector3(), b = new THREE.Vector3();
+        for (var si = 0; si < throwPreviewSegs.length; si++){
+          var seg = throwPreviewSegs[si];
+          if (si >= nPts - 1){ seg.visible = false; continue; }
+          a.set(throwPreviewPts[si * 3], throwPreviewPts[si * 3 + 1],
+                throwPreviewPts[si * 3 + 2]);
+          b.set(throwPreviewPts[si * 3 + 3],
+                throwPreviewPts[si * 3 + 4],
+                throwPreviewPts[si * 3 + 5]);
+          var len = a.distanceTo(b);
+          if (len < 0.001){ seg.visible = false; continue; }
+          seg.position.copy(a).add(b).multiplyScalar(0.5);
+          seg.quaternion.setFromUnitVectors(up,
+            b.sub(a).normalize());
+          seg.scale.set(1, len * 1.04, 1);
+          seg.visible = true;
+        }
         throwPreviewRing.position.set(px, py + 0.04, pz);
         var pulse = 1 + Math.sin(performance.now() / 110) * 0.12;
         throwPreviewRing.scale.set(pulse, 1, pulse);
         throwPreviewRing.visible = true;
-        /* V7.6 chip com a distancia ate onde ela cai + forca */
+        /* sem chip/barrinha na mira: so a curva + X */
         var chip = $("throwChip");
-        if (chip){
-          var distM = Math.round(Math.hypot(px - player.x,
-                                            pz - player.z));
-          var txt = (throwHold.kind === "grenade" ? "granada"
-                     : "flash") + " • cai a " + distM + " m";
-          if (chip.dataset.txt !== txt){
-            chip.dataset.txt = txt;
-            $("throwChipText").textContent = txt;
-          }
-          chip.classList.toggle("flash",
-                                throwHold.kind !== "grenade");
-          $("throwChipBar").style.width = Math.round(
-            ((throwHold.power || 1) - 0.4) / 1.2 * 100) + "%";
-          chip.hidden = false;
-        }
+        if (chip) chip.hidden = true;
       }
       function beginThrowHold(kind, id, x, y){
         if (G && G.spectator) return;
@@ -29044,7 +29319,7 @@
                       ? player.wallKickSide : 0,
                     pet:equippedPetId(), mascote:equippedPetId(),
                     drop:dropActive()
-                      ? (G.drop.phase === "wait" ? 1 : 2) : 0,
+                      ? (G.drop.phase === "plane" ? 1 : 2) : 0,
                     weapon:SRV_WEAPON[G.weapon] || "caneta" };
           /* skin so trafega quando muda */
           if (G.lastSkinSent !== charState.equipped){
@@ -29065,7 +29340,7 @@
                       prot:G.elapsed < G.spawnProtectUntil, weapon:G.weapon,
                       guard:katanaGuardingMe(),
                       drop:dropActive()
-                        ? (G.drop.phase === "wait" ? 1 : 2) : 0,
+                        ? (G.drop.phase === "plane" ? 1 : 2) : 0,
                       reload:!!G.reloading,   // V6.8 mão na recarga
                       /* V7.0 perna do impulso na parede pros outros */
                       wj:G.elapsed < player.wallKickUntil
