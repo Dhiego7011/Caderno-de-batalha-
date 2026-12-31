@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V8.5";
+      window.CADERNO_VERSION = "V8.6";
     </script>
     <style>
       :root{
@@ -3719,6 +3719,16 @@
       #game.spectator .throw-btn,#game.spectator #reloadBtn,
       #game.spectator .grapple-btn,#game.spectator #hudHealthBox,
       #game.spectator .hud-ammo{display:none!important}
+      /* V8.6 pilotando o aviaozinho: SO o aviao na tela — sem
+         HUD do personagem, sem arma, sem botoes. Fica so o
+         SALTAR e o joystick minimo pra direcionar. Ao saltar,
+         a classe sai e o HUD inteiro volta. */
+      #game.plane-only .fps-hud > *:not(.drop-jump-btn):not(.touch-ui){
+        display:none!important}
+      #game.plane-only .touch-ui > *:not(.joystick){
+        display:none!important}
+      #game.plane-only .joystick{opacity:.5}
+      #game.plane-only .joystick .joy-label{display:none}
       @media(orientation:landscape) and (max-height:640px){
         .room-opts .mini-seg button{min-height:26px;font-size:.7rem;padding:3px 8px}
         .room-opts #publicRoomsBtn{min-height:28px;font-size:.76rem}
@@ -4201,7 +4211,8 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
-            <li><span class="news-ico" aria-hidden="true">🪂</span><span><b>Paraquedas de verdade</b>O Joalysson agora <b>pilota o aviãozinho de papel</b>: <b>joystick/WASD e arrastar a mira</b> direcionam o avião pra <b>qualquer lugar do mapa</b> e o botão <b>SALTAR</b> (ou Espaço) pula quando você quiser, depois dos 5s. Descendo, as <b>duas mãos seguram as cordas</b> — puxa o lado pra onde quer ir.</span></li>
+            <li><span class="news-ico" aria-hidden="true">✈</span><span><b>Aviãozinho igual ao desenho</b>Papel branco, <b>contorno preto grosso</b>, dobras e as <b>3 linhas de velocidade</b> atrás. Pilotando é <b>só o avião na tela</b> (SALTAR + joystick): sem HUD e sem arma — o HUD volta ao saltar e o <b>mascote só aparece no solo</b>.</span></li>
+            <li><span class="news-ico" aria-hidden="true">🪂</span><span><b>Paraquedas de verdade</b>O Joalysson <b>pilota o aviãozinho de papel</b>: <b>joystick/WASD e arrastar a mira</b> direcionam pra <b>qualquer lugar do mapa</b> e o botão <b>SALTAR</b> (ou Espaço) pula quando você quiser, depois dos 5s. Descendo, as <b>duas mãos seguram as cordas</b> — puxa o lado pra onde quer ir.</span></li>
             <li><span class="news-ico" aria-hidden="true">◠</span><span><b>Mira da granada limpa</b>Sem quadradinhos: só a <b>linha curva</b> e o <b>círculo com X no chão</b>. Segura e <b>arrasta pra cima/baixo</b> pra escolher a distância, solta pra jogar.</span></li>
             <li><span class="news-ico" aria-hidden="true">★</span><span><b>Joalysson, o furtivo</b>Personagem desbloqueável (<b>eliminar 8 agachado</b>): entra <b>5s depois</b> do início, de <b>paraquedas do aviãozinho de papel</b> com visão do alto do mapa. Passos silenciosos, nome some de longe — atirar quebra o furtivo.</span></li>
             <li><span class="news-ico" aria-hidden="true">★</span><span><b>FN P90 exclusiva</b>Pente de <b>50 em cima, horizontal</b>, cartuchos <b>5,7×28mm</b> aparecendo (tecla <b>7</b>). Só o Joalysson tem: outro personagem desbloqueia <b>eliminando 40 com metralhadora ou AK-47</b>.</span></li>
@@ -13336,39 +13347,83 @@
                   G.drop.phase !== "done");
       }
       function buildPaperPlane(scale){
+        /* V8.6 fiel ao desenho que o Diego mandou: aviaozinho
+           de papel BRANCO, contorno PRETO grosso em todas as
+           bordas, as dobras convergindo pro bico (3 linhas
+           saindo da ponta), asa de baixo grande e pontuda e
+           as 3 linhas de velocidade atras. Sem cor nenhuma:
+           so papel e tinta preta. Frente = +Z. */
         var g = new THREE.Group();
-        var paper = lambert({ color:0xfffdf1, side:THREE.DoubleSide });
-        var shade = lambert({ color:0xc9d9ef, side:THREE.DoubleSide });
-        var teal = lambert({ color:0x35c4b5, side:THREE.DoubleSide });
-        /* fuselagem dobrada: cone achatado apontando pra frente */
-        var bodyP = new THREE.Mesh(
-          new THREE.ConeGeometry(0.55, 3.4, 4), paper);
-        bodyP.rotation.x = Math.PI / 2;
-        bodyP.rotation.y = Math.PI / 4;
-        bodyP.scale.set(1, 1, 0.42);
-        g.add(bodyP);
-        /* asas de papel dobradas pra cima */
-        [-1, 1].forEach(function(sd){
-          var wing = new THREE.Mesh(
-            new THREE.BoxGeometry(2.1, 0.045, 1.7), sd < 0 ? paper : shade);
-          wing.position.set(sd * 1.05, 0.22, -0.55);
-          wing.rotation.z = sd * 0.38;
-          wing.rotation.y = -sd * 0.32;
-          g.add(wing);
-          var tip = new THREE.Mesh(
-            new THREE.BoxGeometry(0.5, 0.05, 0.7), teal);
-          tip.position.set(sd * 2.0, 0.58, -1.05);
-          tip.rotation.z = sd * 0.38;
-          tip.rotation.y = -sd * 0.32;
-          g.add(tip);
+        /* papel branco chapado igual ao desenho: sem sombra
+           escurecendo as dobras, so um tomzinho entre elas */
+        var paper = new THREE.MeshBasicMaterial(
+          { color:0xffffff, side:THREE.DoubleSide });
+        var paper2 = new THREE.MeshBasicMaterial(
+          { color:0xe9eff8, side:THREE.DoubleSide });
+        var paper3 = new THREE.MeshBasicMaterial(
+          { color:0xd3dfef, side:THREE.DoubleSide });
+        var ink = new THREE.MeshBasicMaterial({ color:0x0a1a2e });
+        var N  = [0, 0.16, 2.15];        // bico
+        var LT = [-1.95, 0.62, -1.5];    // ponta da asa esquerda
+        var RT = [1.95, 0.62, -1.5];     // ponta da asa direita
+        var RC = [0, 0.34, -1.38];       // dobra central atras
+        var LI = [-0.44, -0.08, -1.5];   // dobra interna esquerda
+        var RI = [0.44, -0.08, -1.5];    // dobra interna direita
+        var KB = [0, -0.92, -0.62];      // ponta da asa de baixo
+        function facet(a, b, c, mat){
+          var geo = new THREE.BufferGeometry();
+          geo.setAttribute("position",
+            new THREE.Float32BufferAttribute(
+              a.concat(b, c), 3));
+          geo.computeVertexNormals();
+          var m = new THREE.Mesh(geo, mat);
+          g.add(m);
+          return m;
+        }
+        /* asas de cima (as duas grandes do desenho) */
+        facet(N, LT, RC, paper);
+        facet(N, RC, RT, paper2);
+        /* dobras laterais descendo pras internas */
+        facet(N, LI, LT, paper3);
+        facet(N, RT, RI, paper3);
+        /* asa de baixo: triangulo grande e pontudo */
+        facet(LI, KB, RI, paper2);
+        facet(N, KB, LI, paper3);
+        facet(N, RI, KB, paper);
+        /* contorno preto grosso + linhas das dobras, todas
+           convergindo pro bico igual ao desenho */
+        function edge(a, b, r){
+          cordBetween(a[0], a[1], a[2], b[0], b[1], b[2],
+                      r || 0.037, ink, g);
+        }
+        edge(N, LT); edge(N, RT);            // bordas de cima
+        edge(LT, LI); edge(RT, RI);          // rabo das asas
+        edge(LI, KB); edge(RI, KB);          // asa de baixo
+        edge(N, RC, 0.032);                  // dobra do meio
+        edge(N, LI, 0.032); edge(N, RI, 0.032); // dobras laterais
+        edge(N, KB, 0.032);                  // dobra de baixo
+        /* as 3 linhas de velocidade atras (curta, longa,
+           curta — igual ao desenho), tremendo no voo */
+        g.userData.speedLines = [];
+        [[-0.85, 0.28, -2.35, 0.85], [0, -0.12, -2.6, 1.25],
+         [0.85, 0.28, -2.35, 0.85]].forEach(function(s){
+          var line = cordBetween(s[0], s[1], s[2] - s[3] / 2,
+                                 s[0], s[1], s[2] + s[3] / 2,
+                                 0.045, ink, g);
+          line.userData.baseZ = line.position.z;
+          g.userData.speedLines.push(line);
         });
-        var keel = new THREE.Mesh(
-          new THREE.BoxGeometry(0.05, 0.55, 1.5), shade);
-        keel.position.set(0, -0.3, -0.7);
-        g.add(keel);
         g.scale.setScalar(scale || 1);
         g.traverse(function(o){ o.frustumCulled = false; });
         return g;
+      }
+      /* tremidinha das linhas de velocidade no voo */
+      function wiggleSpeedLines(plane){
+        if (!plane || reducedMotion) return;
+        var lines = plane.userData.speedLines || [];
+        for (var i = 0; i < lines.length; i++)
+          lines[i].position.z = lines[i].userData.baseZ +
+            Math.sin(G.elapsed / 85 + i * 2.1) * 0.13;
       }
       /* V8.5 corda com espessura de verdade (cilindro), nao
          linha fina: da copa ate a mao que segura */
@@ -13502,6 +13557,10 @@
         var d = G && G.drop;
         var on = !!(d && d.phase === "plane" && gameVisible() &&
                     !G.over && !G.deadUntil);
+        /* V8.6 pilotando = so o aviao na tela (SALTAR +
+           joystick); saltou, o HUD do personagem volta */
+        $("game").classList.toggle("plane-only",
+          !!(d && d.phase === "plane" && !G.over && !G.deadUntil));
         btn.hidden = !on;
         if (!on) return;
         var remain = Math.max(0, d.until - G.elapsed);
@@ -13519,6 +13578,7 @@
       function cleanupDropVisuals(){
         var btn = $("dropJumpBtn");
         if (btn) btn.hidden = true;
+        $("game").classList.remove("plane-only");
         if (!G || !G.drop) return;
         var d = G.drop;
         [d.plane, d.chuteFp].forEach(function(o){
@@ -13540,7 +13600,7 @@
         var ang = rand(0, Math.PI * 2);
         var dirX = Math.cos(ang), dirZ = Math.sin(ang);
         var startX = -dirX * 25, startZ = -dirZ * 25;
-        var plane = buildPaperPlane(1.15);
+        var plane = buildPaperPlane(1.3);
         plane.rotation.order = "YXZ";
         plane.position.set(startX, DROP_HEIGHT + 0.35, startZ);
         scene.add(plane);
@@ -13646,6 +13706,7 @@
             d.plane.rotation.z = d.bank +
               Math.sin(G.elapsed / 520) * 0.04;
             d.plane.rotation.x = clamp(-fwd, -1, 1) * 0.1;
+            wiggleSpeedLines(d.plane);
           }
           var remain = Math.max(0, d.until - G.elapsed);
           var sec = Math.ceil(remain / 1000);
@@ -13664,15 +13725,16 @@
           }
           syncDropBtn();
           /* camera atras/acima acompanhando a curva = visao
-             do alto do mapa inteiro */
+             do alto do mapa inteiro, com o aviaozinho grande
+             no meio da tela (V8.6: so ele) */
           var wantCam = new THREE.Vector3(
-            player.x - dirX * 8.5, player.feetY + 5.2,
-            player.z - dirZ * 8.5);
+            player.x - dirX * 7.2, player.feetY + 4.4,
+            player.z - dirZ * 7.2);
           if (!d.camPos) d.camPos = wantCam.clone();
           d.camPos.lerp(wantCam, Math.min(1, dt * 4.5));
           camera.position.copy(d.camPos);
-          camera.lookAt(player.x + dirX * 17, 0,
-                        player.z + dirZ * 17);
+          camera.lookAt(player.x + dirX * 15, 0,
+                        player.z + dirZ * 15);
           if (G.elapsed >= d.autoAt) beginDropFall();
           return;
         }
@@ -13777,6 +13839,7 @@
           r.dropPlane.rotation.y = 0;
           r.dropPlane.rotation.z =
             Math.sin((G ? G.elapsed : 0) / 520) * 0.06;
+          if (phase === 1) wiggleSpeedLines(r.dropPlane);
         }
         if (r.dropChute){
           r.dropChute.visible = phase === 2 && !r.dead;
@@ -25317,6 +25380,19 @@
       function syncRivalPet(r, dt){
         var wantId = r.boss ? "" :
           (mascotDef(r.pet) ? r.pet : "");
+        /* V8.6 mascote do Joalysson nao voa junto: some no
+           aviaozinho e na descida, so aparece quando ele
+           chega no solo (init=false = nasce do lado dele) */
+        var dropping = !!(r.dropPhase ||
+          (r.skin === "joalysson" && !r.dead && r.feetY > 6 &&
+           G && G.elapsed < 20000));
+        if (dropping && wantId){
+          if (r.petState){
+            r.petState.group.visible = false;
+            r.petState.init = false;
+          }
+          return;
+        }
         if (!wantId || r.dead){
           if (r.petState) r.petState.group.visible = false;
           if (!wantId && r.petState){
@@ -25343,6 +25419,16 @@
       var myPetState = null;
       function syncMyPet(dt){
         var wantId = equippedPetId();
+        /* V8.6 meu mascote nao aparece no voo do aviaozinho
+           nem descendo de paraquedas: so quando eu chegar
+           no solo (init=false = nasce do meu lado) */
+        if (wantId && dropActive()){
+          if (myPetState){
+            myPetState.group.visible = false;
+            myPetState.init = false;
+          }
+          return;
+        }
         if (!wantId || !G || G.deadUntil || G.over){
           if (myPetState) myPetState.group.visible = false;
           if (!wantId && myPetState){
@@ -28061,7 +28147,9 @@
                         G.elapsed < G.spawnProtectUntil);
         $("protectChip").hidden = !active;
         if (weapon){
-          if (G && G.deadUntil) weapon.visible = false;
+          /* V8.6 no aviao/paraquedas a arma nao aparece */
+          if (G && (G.deadUntil || dropActive() || G.spectator))
+            weapon.visible = false;
           else if (active) weapon.visible = Math.floor(G.elapsed / 130) % 2 === 0;
           else weapon.visible = true;
         }
