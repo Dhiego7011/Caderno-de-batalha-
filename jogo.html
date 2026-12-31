@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V7.6";
+      window.CADERNO_VERSION = "V7.7";
     </script>
     <style>
       :root{
@@ -1099,7 +1099,7 @@
           bottom:calc(134px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
         }
       }
-      /* barra de armas: 5 rabiscos, atual em amarelo */
+      /* barra de armas: 6 rabiscos (V7.7 AK-47 no 6), atual em amarelo */
       .weapon-bar{
         position:absolute;z-index:7;pointer-events:auto;
         left:50%;transform:translateX(-50%);
@@ -1120,6 +1120,14 @@
         font-family:var(--body);font-weight:800;
       }
       .weapon-btn .wammo{font-size:.62rem;color:var(--ink-soft);font-family:var(--body);font-weight:800}
+      .weapon-btn .wname-short{display:none}
+      /* V7.7 especialista: estrela na arma do personagem equipado */
+      .weapon-btn.spec::after{
+        content:"★+5%";position:absolute;top:-9px;right:-4px;
+        background:var(--green);color:#fff;border:2px solid var(--ink);
+        border-radius:999px;padding:0 5px;font-family:var(--body);
+        font-weight:900;font-size:.58rem;line-height:1.35;transform:rotate(4deg);
+      }
       .weapon-btn.active{
         background:repeating-linear-gradient(45deg, rgba(255,217,59,.95) 0 10px, rgba(255,217,59,.55) 10px 20px),#fff;
         transform:translateY(-4px) rotate(-1.2deg);box-shadow:var(--shadow);
@@ -1128,11 +1136,13 @@
       #game.dead .weapon-bar{opacity:.35}
       @media(orientation:landscape) and (max-height:560px){
         #game.touch .weapon-bar{left:calc(50% - 205px)}
-        .weapon-btn{width:58px;min-height:48px}
+        .weapon-btn{width:48px;min-height:48px}
       }
       @media(max-width:760px){
-        #game.touch .weapon-bar{left:calc(50% - 128px);gap:5px}
-        .weapon-btn{width:49px;min-height:46px;font-size:.58rem}
+        #game.touch .weapon-bar{left:calc(50% - 128px);gap:4px}
+        .weapon-btn{width:40px;min-height:46px;font-size:.55rem}
+        .weapon-btn .wname-full{display:none}
+        .weapon-btn .wname-short{display:block;white-space:nowrap}
         .weapon-btn svg{width:28px;height:17px}
         .weapon-btn .wkey{display:none}
       }
@@ -1140,7 +1150,7 @@
          anda pra esquerda pra não encostar na coluna granada/flash */
       @media(orientation:landscape) and (max-height:560px) and (max-width:640px){
         #game.touch .weapon-bar{left:calc(50% - 152px);gap:4px}
-        .weapon-btn{width:45px;min-height:44px}
+        .weapon-btn{width:37px;min-height:44px}
       }
       /* luneta da sniper: círculo rabiscado com retículo */
       .scope-overlay{
@@ -2150,7 +2160,18 @@
         font-size:.88rem;line-height:1.4;
       }
       .char-card .char-ability{
-        font-weight:800;font-size:.74rem;line-height:1.3;color:var(--green);
+        font-weight:800;font-size:.82rem;line-height:1.35;color:var(--green);
+      }
+      /* V7.7 selo do especialista: arma + bônus, grande e legível */
+      .char-card .char-spec{
+        font-family:var(--hand);font-weight:700;font-size:1rem;line-height:1.15;
+        background:#dff3e4;border:2px solid var(--ink);color:#14532d;
+        border-radius:999px;padding:2px 12px;transform:rotate(-1deg);
+      }
+      .vb-spec{
+        font-size:.72em;font-weight:900;color:#14532d;background:#dff3e4;
+        border:1.5px solid var(--ink);border-radius:999px;padding:0 6px;
+        margin-left:5px;white-space:nowrap;vertical-align:1px;
       }
       .lobby-overlay .config-card{width:min(560px,100%)}
       /* ---------- personagens desbloqueáveis (V2.1) ----------
@@ -2199,7 +2220,7 @@
         line-height:1.1;overflow-wrap:anywhere;
       }
       .char-card .char-challenge{
-        font-weight:700;font-size:.76rem;line-height:1.3;color:var(--ink-soft);
+        font-weight:700;font-size:.84rem;line-height:1.35;color:var(--ink-soft);
       }
       .char-card .char-bar{
         width:100%;height:11px;margin-top:4px;background:var(--paper-2);
@@ -3661,7 +3682,9 @@
           "Pulo duplo: toque pular de novo no ar e voe mais alto!",
           "Encostou na parede ou no muro no ar? Pula: impulso pra cima e pra fora!",
           "No versus, quem bater a meta de abates que o host escolheu vence na hora.",
-          "Completa desafios pra desbloquear personagens novos no lobby!"
+          "Completa desafios pra desbloquear personagens novos no lobby!",
+          "Especialistas ★: Miguel, Yan, Diego e Rodrigo ganham +5% com a arma deles!",
+          "AK-47 nova na tecla 6: rajada forte de pente 50."
         ];
         var tipIdx = 0;
         var tipTimer = setInterval(function(){
@@ -3974,12 +3997,12 @@
             </article>
 
             <article class="how-card wide">
-              <h3>5 armas rabiscadas</h3>
+              <h3>6 armas rabiscadas</h3>
               <div class="weapon-minis">
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9 L27 9 L27 13.5 L9 13.5 Z" fill="#fffdf1"/><path d="M11 9.6 l2.4 3.2 M16.5 9.6 l2.4 3.2 M22 9.6 l2.4 3.2" stroke-width="1.3" opacity=".45"/><path d="M27 10.2 L39 10.2 L39 12.6 L27 12.6 Z" fill="#fffdf1"/><path d="M39 9.4 L42.5 10 L42.5 13 L39 12.6" fill="#d63a2f"/><path d="M7 9 L2.5 11 L3.5 15.5 L9 13.5" fill="#f3e2c2"/><path d="M13 9 V5.5 h8 V9" stroke="#d63a2f"/><path d="M17 13.5 q1.5 5 -1.5 8 l4.5 1 q4 -4.5 3 -9 Z" fill="#e07b24"/><path d="M10 13.5 l-1 5 h4 l1.2-5" fill="#dfe9f5"/><path d="M33 12.6 l-3.5 7.4 M35.5 12.6 l3.5 7.4"/></g></svg>
                   <h4><span class="w-num">1</span>Metralhadora</h4>
-                  <p><b>20 tiros por segundo</b>, pente de 60. Pouco dano por tiro: é no volume!</p>
+                  <p><b>20 tiros por segundo</b>, pente de 60. Pouco dano por tiro: é no volume! <b>Arma inicial</b> em todos os modos e ao renascer. Segurar espalha: rajada curta!</p>
                 </div>
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 L34 7 L42 9 L14 13 Z" fill="#fffdf1"/><path d="M12 9.9 l2.4 2 M19 9.2 l2.4 2 M26 8.5 l2.4 2" stroke-width="1.3" opacity=".45"/><path d="M4 15 L30 13 L38 15 L12 18 Z" fill="#eef3fb"/><path d="M13 15.2 l2.4 1.9 M20 14.6 l2.4 1.9" stroke-width="1.3" opacity=".45"/><path d="M34 7 l8 2 M30 13 l8 2" stroke="#d63a2f"/><path d="M10 18 l-3 4 h8"/></g></svg>
@@ -4001,14 +4024,19 @@
                   <h4><span class="w-num">5</span>Katana</h4>
                   <p><b>Corte em arco</b> corpo a corpo, sem pente. <b>Segure a MIRA pra defender:</b> rebate bala da frente de volta em quem atirou, com precisão e dano menores!</p>
                 </div>
+                <div class="weapon-mini">
+                  <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8 L10 9.5 L10 13 L3.5 15.5 Q2 12 2 8 Z" fill="#e6c491"/><path d="M10 9 L24 8.6 L24 12.4 L10 13 Z" fill="#fffdf1"/><path d="M24 9.2 L33 9 L33 12 L24 12.2 Z" fill="#e07b24"/><path d="M33 10 L42 9.8 M33 11.6 L41 11.5" stroke-width="2"/><path d="M38.5 9.8 V5.5 M36.8 5.5 h3.4" stroke="#d63a2f"/><path d="M25 8.8 V6.4 h4" stroke="#d63a2f"/><path d="M17 12.6 q.6 5.4 3.4 8.6 l3.4-1.2 q-2.2-3.4-2.6-7.6 Z" fill="#d63a2f"/><path d="M12.5 13 l-1.6 5.4 h3.8 l1.4-5.2 Z" fill="#dfe9f5"/><path d="M13 10.4 l2.2 1.6 M18 10.2 l2.2 1.6" stroke-width="1.3" opacity=".45"/></g></svg>
+                  <h4><span class="w-num">6</span>AK-47</h4>
+                  <p><b>Rajada forte</b>, pente de 50 e coice maior. <b>Segurar espalha as balas</b> e a mira abre — rajada curta, solta e recupera.</p>
+                </div>
               </div>
-              <span class="how-small">Troca na barra embaixo (PC: Q volta pra última arma usada, roda do mouse troca, 1–5 direto) • R recarrega (katana não precisa)</span>
+              <span class="how-small">Troca na barra embaixo (PC: Q volta pra última arma usada, roda do mouse troca, 1–6 direto) • ★ na barra = arma do seu especialista (+5%) • R recarrega (katana não precisa)</span>
             </article>
 
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="34" r="12" fill="#e4f4e8"/><path d="M8.5 27 q9.5 5 19 0 M6.5 34 h23 M8.5 41 q9.5-5 19 0" stroke="#2e8b57"/><path d="M12 28 l3 5 M19 27.5 l3 5" stroke-width="1.6" opacity=".45"/><path d="M18 22 v-5 M18 17 h8" stroke="#d63a2f"/><circle cx="29" cy="17" r="3.4" stroke="#d63a2f"/><path d="M40 26 l2.2 5.4 5.8.6 -4.4 3.9 1.3 5.7 -5-3 -5 3.1 1.2-5.7 -4.4-3.8 5.8-.7 Z" fill="#ffd93b"/></g></svg>
               <h3>Granada e flash</h3>
-              <p><b>6 granadas + 2 flash</b> por vida. <b>Segure e arraste</b> no botão: <b>pra cima joga mais longe, pra baixo mais perto</b> — a <b>linha azul curva</b> e o anel mostram onde ela cai. <b>Solte</b> pra jogar.</p>
+              <p><b>6 granadas + 2 flash</b> por vida. <b>Segure e arraste</b> no botão: <b>pra cima joga mais longe, pra baixo mais perto</b> — a <b>linha azul curva</b> e o <b>círculo com X no chão</b> mostram onde ela cai. <b>Solte</b> pra jogar.</p>
               <span class="how-small">PC: segure G/F, mire com o mouse e gire a roda pra ajustar a distância, solte pra jogar — vire de costas pra sua própria flash!</span>
             </article>
 
@@ -4045,7 +4073,7 @@
         </div>
       </div>
 
-      <!-- Novidades: o que mudou, curto e legível (V7.6) -->
+      <!-- Novidades: o que mudou, curto e legível (V7.7) -->
       <div class="overlay lobby-overlay" id="newsOverlay" hidden>
         <div class="overlay-card news-card" role="dialog" aria-modal="true" aria-labelledby="newsTitle">
           <button type="button" class="overlay-close" id="newsCloseBtn">✕ Fechar</button>
@@ -4054,12 +4082,12 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
-            <li><span class="news-ico" aria-hidden="true">◎</span><span><b>Granada na medida</b>Segure e arraste no botão: pra cima joga longe, pra baixo joga perto. Solte pra jogar.</span></li>
-            <li><span class="news-ico" aria-hidden="true">●</span><span><b>Bolinha da torre</b>Subiu pro centro do topo da Praça, bem visível do chão. Mire nela com o gancho e pouse lá em cima.</span></li>
-            <li><span class="news-ico" aria-hidden="true">★</span><span><b>Novo personagem</b>Alienígena do Caderno: elimine 15 com a escopeta. Antenas brilhantes, habilidade só visual.</span></li>
-            <li><span class="news-ico" aria-hidden="true">▦</span><span><b>Lobby multiplayer novo</b>No celular deitado, as 8 vagas ficam legíveis numa grade, sem nada cortado nem sobreposto.</span></li>
+            <li><span class="news-ico" aria-hidden="true">★</span><span><b>4 especialistas</b>Miguel (pistola), Yan (sniper), Diego (escopeta) e Rodrigo (AK-47). Desbloqueia eliminando com a arma de cada um.</span></li>
+            <li><span class="news-ico" aria-hidden="true">%</span><span><b>Habilidade de especialista</b>Com a arma dele na mão: +5% de corrida, +5% de mira e recarga 5% mais rápida. Vale no multiplayer — aparece ★ no placar.</span></li>
+            <li><span class="news-ico" aria-hidden="true">6</span><span><b>Nova arma: AK-47</b>Tecla 6 (as outras não mudaram). Rajada forte de pente 50. Segurar espalha as balas: rajada curta acerta mais!</span></li>
+            <li><span class="news-ico" aria-hidden="true">◎</span><span><b>Começa de metralhadora</b>Em todos os modos e ao renascer. E a granada agora marca o ponto de queda com um círculo com X no chão.</span></li>
           </ul>
-          <p class="news-old">Antes: só Praça e Piscina, tempo e meta no multiplayer, câmera de quem te abateu e cor viva pra cada jogador.</p>
+          <p class="news-old">Antes: bolinha da torre no topo, Alienígena desbloqueável, lobby multiplayer legível, só Praça e Piscina.</p>
         </div>
       </div>
 
@@ -4081,7 +4109,7 @@
           <button type="button" class="overlay-close" id="charCloseBtn">✕ Fechar</button>
           <div class="char-head">
             <h2 id="charTitle">Personagens</h2>
-            <p>Completa o desafio pra desbloquear. É só visual — ninguém fica mais forte. <b id="charCount"></b></p>
+            <p>Completa o desafio pra desbloquear. <b>Especialista ★</b>: com a arma dele na mão, +5% corrida, +5% mira e recarga 5% mais rápida. <b id="charCount"></b></p>
           </div>
           <div class="char-grid" id="charGrid" role="group" aria-label="Personagens desbloqueáveis"></div>
         </div>
@@ -4124,6 +4152,12 @@
             <input type="range" id="cfgAimSpeed-katana" min="0" max="100" step="1" value="70"
                    aria-label="Velocidade da mira da katana no celular, de 0 a 100" />
             <output class="sens-slider-value" id="cfgAimSpeedValue-katana" for="cfgAimSpeed-katana">70</output>
+          </div>
+          <div class="sens-weapon" data-weapon="ak47">
+            <label for="cfgAimSpeed-ak47"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8 L10 9.5 L10 13 L3.5 15.5 Q2 12 2 8 Z" fill="#e6c491"/><path d="M10 9 L24 8.6 L24 12.4 L10 13 Z" fill="#fffdf1"/><path d="M24 9.2 L33 9 L33 12 L24 12.2 Z" fill="#e07b24"/><path d="M33 10 L42 9.8 M33 11.6 L41 11.5" stroke-width="2"/><path d="M38.5 9.8 V5.5 M36.8 5.5 h3.4" stroke="#d63a2f"/><path d="M25 8.8 V6.4 h4" stroke="#d63a2f"/><path d="M17 12.6 q.6 5.4 3.4 8.6 l3.4-1.2 q-2.2-3.4-2.6-7.6 Z" fill="#d63a2f"/><path d="M12.5 13 l-1.6 5.4 h3.8 l1.4-5.2 Z" fill="#dfe9f5"/><path d="M13 10.4 l2.2 1.6 M18 10.2 l2.2 1.6" stroke-width="1.3" opacity=".45"/></g></svg><span>AK-47<span class="in-hand">na mão</span></span></label>
+            <input type="range" id="cfgAimSpeed-ak47" min="0" max="100" step="1" value="50"
+                   aria-label="Velocidade da mira da AK-47 no celular, de 0 a 100" />
+            <output class="sens-slider-value" id="cfgAimSpeedValue-ak47" for="cfgAimSpeed-ak47">50</output>
           </div>
           <div class="sens-weapon sens-mouse">
             <label for="cfgMouseSens"><span>Sensibilidade do mouse (PC)</span></label>
@@ -4295,7 +4329,7 @@
           <div class="score-pops" id="scorePops" aria-live="polite"></div>
           <div class="wave-banner" id="waveBanner" hidden></div>
           <div class="lock-prompt" id="lockPrompt" hidden>Clique no mapa pra mirar com o mouse</div>
-          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta pra última arma, roda/1–5: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G/F: segure granada/flash, roda = distância, solte joga &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho, recarga 1s (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço: pulo duplo / impulso na parede &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
+          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta pra última arma, roda/1–6: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G/F: segure granada/flash, roda = distância, solte joga &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho, recarga 1s (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço: pulo duplo / impulso na parede &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
           <div class="fps-error" id="fpsError" hidden></div>
 
           <div class="touch-ui">
@@ -4400,7 +4434,7 @@
         <p class="verdict" id="pauseInfo"></p>
         <div class="pause-controls" aria-label="Controles do jogo">
           <span><b>Atirar</b> — clique / segure ATIRAR e arraste o dedo pra mirar atirando</span>
-          <span><b>Trocar de arma</b> — 1 metralhadora, 2 escopeta, 3 sniper, 4 pistola, 5 katana (barra embaixo / roda do mouse); Q volta pra última arma usada</span>
+          <span><b>Trocar de arma</b> — 1 metralhadora, 2 escopeta, 3 sniper, 4 pistola, 5 katana, 6 AK-47 (barra embaixo / roda do mouse); Q volta pra última arma usada. ★ = arma do especialista equipado (+5% corrida/mira/recarga)</span>
           <span><b>Mirar (luneta)</b> — botão direito ou Shift / botão MIRA no celular</span>
           <span><b>Defesa da katana</b> — com a katana na mão, segure a MIRA: ela rebate bala que vem da frente de volta em quem atirou (precisão e dano reduzidos). De costas, não protege!</span>
           <span><b>Recarregar</b> — R / botão (cada arma tem seu pente)</span>
@@ -4444,6 +4478,12 @@
             <input type="range" id="aimSpeed-katana" min="0" max="100" step="1" value="70"
                    aria-label="Velocidade da mira da katana no celular, de 0 a 100" />
             <output class="sens-slider-value" id="aimSpeedValue-katana" for="aimSpeed-katana">70</output>
+          </div>
+          <div class="sens-weapon" data-weapon="ak47">
+            <label for="aimSpeed-ak47"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8 L10 9.5 L10 13 L3.5 15.5 Q2 12 2 8 Z" fill="#e6c491"/><path d="M10 9 L24 8.6 L24 12.4 L10 13 Z" fill="#fffdf1"/><path d="M24 9.2 L33 9 L33 12 L24 12.2 Z" fill="#e07b24"/><path d="M33 10 L42 9.8 M33 11.6 L41 11.5" stroke-width="2"/><path d="M38.5 9.8 V5.5 M36.8 5.5 h3.4" stroke="#d63a2f"/><path d="M25 8.8 V6.4 h4" stroke="#d63a2f"/><path d="M17 12.6 q.6 5.4 3.4 8.6 l3.4-1.2 q-2.2-3.4-2.6-7.6 Z" fill="#d63a2f"/><path d="M12.5 13 l-1.6 5.4 h3.8 l1.4-5.2 Z" fill="#dfe9f5"/><path d="M13 10.4 l2.2 1.6 M18 10.2 l2.2 1.6" stroke-width="1.3" opacity=".45"/></g></svg><span>AK-47<span class="in-hand">na mão</span></span></label>
+            <input type="range" id="aimSpeed-ak47" min="0" max="100" step="1" value="50"
+                   aria-label="Velocidade da mira da AK-47 no celular, de 0 a 100" />
+            <output class="sens-slider-value" id="aimSpeedValue-ak47" for="aimSpeed-ak47">50</output>
           </div>
           <div class="sens-weapon sens-mouse">
             <label for="mouseSens"><span>Sensibilidade do mouse (PC)</span></label>
@@ -5354,14 +5394,45 @@
          flash, gancho, pulo duplo, Versus, online no servidor),
          persistentes no aparelho e na nuvem (código/Google:
          mescla é união dos desbloqueios + maior progresso).
-         Cosmético equilibrado: muda modelo/cores/acessório e a
-         manga em 1ª pessoa, nunca dano/vida/velocidade. */
+         V7.7 especialistas (Miguel/Yan/Diego/Rodrigo): com a
+         arma deles na mão, +5% corrida, +5% mira e recarga 5%
+         mais rápida — só isso, igual pros quatro, visível no
+         placar (★) e na barra de armas. Os outros seguem
+         cosméticos: modelo/cores/acessório e manga em 1ª pessoa. */
       var CHARACTERS = [
         { id:"aluno", name:"Aluno", short:"Aluno",
           challenge:"Sempre liberado", counter:null, goal:0,
           shirt:"#2c4f9e", pants:"#24427c", shoe:"#d63a2f",
           skin:"#f2c49b", accent:"#ffd93b", hat:"#2c4f9e",
           outfit:"moletom", hair:"curto", hairColor:"#3a2a1c" },
+        { id:"miguel", name:"Miguel", short:"Miguel",
+          challenge:"Eliminar 15 com a pistola",
+          counter:"pistolaKills", goal:15, specWeapon:"pistol",
+          ability:"Com a pistola: +5% corrida • +5% mira • recarga 5% mais rápida",
+          shirt:"#e07b24", pants:"#22304d", shoe:"#ffffff",
+          skin:"#c98a5a", accent:"#ffd93b", hat:"#d63a2f",
+          outfit:"jaqueta", hair:"cacheado", hairColor:"#141e30" },
+        { id:"yan", name:"Yan", short:"Yan",
+          challenge:"Eliminar 12 com a sniper",
+          counter:"sniperKills", goal:12, specWeapon:"sniper",
+          ability:"Com a sniper: +5% corrida • +5% mira • recarga 5% mais rápida",
+          shirt:"#2e8b57", pants:"#1c2738", shoe:"#141e30",
+          skin:"#f2c49b", accent:"#9fd0ff", hat:"#2e8b57",
+          outfit:"social", hair:"curto", hairColor:"#241a12" },
+        { id:"diego", name:"Diego", short:"Diego",
+          challenge:"Eliminar 30 com a escopeta",
+          counter:"escopetaKills", goal:30, specWeapon:"shotgun",
+          ability:"Com a escopeta: +5% corrida • +5% mira • recarga 5% mais rápida",
+          shirt:"#2c4f9e", pants:"#24427c", shoe:"#d63a2f",
+          skin:"#e8b088", accent:"#ffd93b", hat:"#2c4f9e",
+          outfit:"moletom", hair:"curto", hairColor:"#3a2a1c" },
+        { id:"rodrigo", name:"Rodrigo", short:"Rodrigo",
+          challenge:"Eliminar 20 com a AK-47",
+          counter:"akKills", goal:20, specWeapon:"ak47",
+          ability:"Com a AK-47: +5% corrida • +5% mira • recarga 5% mais rápida",
+          shirt:"#7a4a21", pants:"#22304d", shoe:"#141e30",
+          skin:"#d99a68", accent:"#e07b24", hat:"#4a5d23",
+          outfit:"uniforme", hair:"penteado", hairColor:"#241a12" },
         { id:"borracha", name:"Borracha Chefona", short:"Borracha",
           challenge:"Vencer a onda 3", counter:"ondasVencidas", goal:3,
           shirt:"#f6a8c1", pants:"#2c4f9e", shoe:"#173a7d",
@@ -5438,6 +5509,18 @@
           if (CHARACTERS[i].id === id) return CHARACTERS[i];
         return CHARACTERS[0];
       }
+      /* V7.7: bônus do especialista só com a arma dele na mão */
+      function specBonus(weaponId){
+        var def = charDef(charState.equipped);
+        return !!(def.specWeapon && def.specWeapon === weaponId);
+      }
+      function charCounterGoal(counter){
+        var goal = 0;
+        CHARACTERS.forEach(function(d){
+          if (d.counter === counter) goal = Math.max(goal, d.goal);
+        });
+        return goal;
+      }
       function charProgressOf(def){
         if (!def.counter) return def.goal;
         return Math.min(def.goal, charState.progress[def.counter] || 0);
@@ -5475,7 +5558,8 @@
           if (!d){ charToastTimer = null; return; }
           var el = $("charToast");
           el.innerHTML = "Novo personagem: " + escapeHtml(d.name) + "!" +
-            "<small>Equipa ele no botão Personagem do lobby</small>" +
+            "<small>" + (d.ability ? escapeHtml(d.ability) + " — " : "") +
+            "Equipa ele no botão Personagem do lobby</small>" +
             '<span class="char-toast-star" style="left:6px;top:2px">★</span>' +
             '<span class="char-toast-star" style="right:8px;top:0">★</span>' +
             '<span class="char-toast-star" style="right:26px;bottom:0">★</span>';
@@ -5505,12 +5589,9 @@
         return newly;
       }
       function charSetProgress(counter, value, announce){
-        var def = null;
-        CHARACTERS.forEach(function(d){
-          if (d.counter === counter) def = d;
-        });
-        if (!def) return false;
-        var v = Math.max(0, Math.min(def.goal, Math.floor(value) || 0));
+        var goal = charCounterGoal(counter);
+        if (!goal) return false;
+        var v = Math.max(0, Math.min(goal, Math.floor(value) || 0));
         if (v <= (charState.progress[counter] || 0)) return false;
         charState.progress[counter] = v;
         charCheckUnlocks(announce !== false);
@@ -5556,7 +5637,7 @@
           CHARACTERS.forEach(function(d){
             if (!d.counter) return;
             var v = Math.floor(Number(prog[d.counter])) || 0;
-            v = Math.max(0, Math.min(d.goal, v));
+            v = Math.max(0, Math.min(charCounterGoal(d.counter), v));
             if (v > (charState.progress[d.counter] || 0))
               charState.progress[d.counter] = v;
           });
@@ -5627,7 +5708,7 @@
         var outfit = def.outfit || "moletom";
         var hairC = def.hairColor || "#3a2a1c";
         var longSleeve = ["moletom","terno","casaco","manto","espacial",
-                          "ninja","tech","uniforme","social","alien"]
+                          "ninja","tech","uniforme","social","alien","jaqueta"]
                           .indexOf(outfit) >= 0;
         var bareLegs = ["vestido","manto","esporte"].indexOf(outfit) >= 0;
         var behind = "", extra = "", hair = "", torsoDetail = "", facial = "";
@@ -5711,6 +5792,13 @@
             '<circle cx="40" cy="61" r="1.8" fill="#ffd93b" stroke="none"/>' +
             '<circle cx="46" cy="60" r="1.8" fill="' + def.accent + '" stroke="none"/>' +
             '<rect x="25" y="66" width="30" height="5" fill="' + def.accent + '"/>';
+        } else if (outfit === "jaqueta"){
+          torsoDetail = '<path d="M40 46 v24" stroke="#fffdf1" stroke-width="3"/>' +
+            '<path d="M33 46 l7 7 7-7" fill="none"/>' +
+            '<rect x="27.5" y="60" width="8" height="7" fill="' + def.shirt + '"/>' +
+            '<rect x="44.5" y="60" width="8" height="7" fill="' + def.shirt + '"/>' +
+            '<path d="M40 51 l1.8 3.8 4.2.6 -3 2.9.7 4.1 -3.7-2 -3.7 2 .7-4.1 -3-2.9 4.2-.6 Z" fill="' +
+            def.accent + '"/>';
         } else if (outfit === "social"){
           torsoDetail = '<path d="M40 46 v24" stroke="#fffdf1" stroke-width="3"/>' +
             '<circle cx="40" cy="52" r="1.8" fill="#fffdf1" stroke="none"/>' +
@@ -5722,8 +5810,11 @@
           facial = '<path d="M29 36 h22 l-3 22 q-8 5-16 0 Z" fill="' +
             (def.id === "mago" ? "#fffdf1" : hairC) + '"/>' +
             '<path d="M33 40 v14 M40 41 v16 M47 40 v14" stroke-width="1.8" opacity=".55"/>';
-        } else if (def.id === "lapis"){
+        } else if (def.id === "lapis" || def.id === "rodrigo"){
           facial = '<path d="M40 35 q-6-3-10 1 q5 3 10 1 q5 2 10-1 q-4-4-10-1 Z" fill="' + hairC + '"/>';
+        } else if (def.id === "diego"){
+          facial = '<path d="M28 33 h24 l-2.5 11 q-9.5 4-19 0 Z" fill="' + hairC + '"/>' +
+            '<path d="M35.5 36.5 q4.5 3.4 9 0" stroke="#fffdf1" stroke-width="2.2"/>';
         }
         /* acessório de cada personagem sobre o cabeção */
         if (def.id === "aluno" || def.id === "gigante"){
@@ -5766,6 +5857,39 @@
             '<ellipse cx="40" cy="17" rx="20" ry="4.5" fill="' + def.hat + '"/>';
         } else if (def.id === "atleta"){
           extra = '<rect x="22" y="15" width="36" height="7" rx="3" fill="' + def.hat + '"/>';
+        } else if (def.id === "miguel"){
+          /* boné pra trás + óculos escuros */
+          extra = '<path d="M23 20 q0-12 17-12 q17 0 17 12 Z" fill="' + def.hat + '"/>' +
+            '<rect x="22" y="18.5" width="36" height="4" rx="2" fill="' + def.hat + '"/>' +
+            '<path d="M23 19 h-11 q-3 1 0 3.4 h11 Z" fill="' + def.hat + '"/>' +
+            '<rect x="26" y="25" width="12" height="7" rx="3" fill="#141e30"/>' +
+            '<rect x="42" y="25" width="12" height="7" rx="3" fill="#141e30"/>' +
+            '<path d="M38 27.5 h4" stroke="#141e30" stroke-width="2.6"/>';
+          hair = "";
+        } else if (def.id === "yan"){
+          /* gorro + óculos de mira */
+          extra = '<path d="M22 21 q1-13 18-13 q17 0 18 13 Z" fill="' + def.hat + '"/>' +
+            '<rect x="21" y="18" width="38" height="6" rx="3" fill="' + def.accent + '"/>' +
+            '<circle cx="40" cy="7" r="3.6" fill="#fffdf1"/>' +
+            '<circle cx="33.5" cy="29" r="5.4" fill="rgba(159,208,255,.45)"/>' +
+            '<circle cx="46.5" cy="29" r="5.4" fill="rgba(159,208,255,.45)"/>' +
+            '<path d="M39 29 h2" stroke-width="2.4"/>';
+          hair = "";
+        } else if (def.id === "diego"){
+          /* boné de lado, igual ao do Aluno, com barba curta */
+          extra = '<path d="M23 20 q0-12 17-12 q17 0 17 12 Z" fill="' + def.hat + '"/>' +
+            '<path d="M40 8 v12 M29 10 q-3 5-3 10 M51 10 q3 5 3 10" stroke-width="2"/>' +
+            '<rect x="22" y="18.5" width="36" height="4" rx="2" fill="' + def.hat + '"/>' +
+            '<path d="M57 19 h13 q3 1 0 3.4 h-13 Z" fill="' + def.hat + '"/>' +
+            '<circle cx="40" cy="8" r="2.4" fill="' + def.accent + '"/>';
+          hair = "";
+        } else if (def.id === "rodrigo"){
+          /* boné pra frente + bigode */
+          extra = '<path d="M23 20 q0-12 17-12 q17 0 17 12 Z" fill="' + def.hat + '"/>' +
+            '<rect x="22" y="18.5" width="36" height="4" rx="2" fill="' + def.hat + '"/>' +
+            '<path d="M29 21 h22 q4 1.6 1 4 H28 q-3-2.4 1-4 Z" fill="' + def.hat + '"/>' +
+            '<circle cx="40" cy="14" r="2.6" fill="' + def.accent + '"/>';
+          hair = "";
         } else if (def.id === "alien"){
           /* antenas com bolinha brilhante + olhos grandes */
           extra = '<path d="M31 14 q-3-8-8-11 M49 14 q3-8 8-11" stroke="' +
@@ -5860,6 +5984,11 @@
           card.innerHTML =
             '<span class="char-art">' + charPreviewSvg(def) + "</span>" +
             '<span class="char-name">' + escapeHtml(def.name) + "</span>" +
+            (def.specWeapon
+              ? '<span class="char-spec">★ ' +
+                escapeHtml({ pistol:"Pistola", sniper:"Sniper",
+                             shotgun:"Escopeta", ak47:"AK-47" }[def.specWeapon]) +
+                " +5%</span>" : "") +
             '<span class="char-challenge">' +
               escapeHtml(def.challenge) + "</span>" +
             (def.ability
@@ -5962,9 +6091,10 @@
          preferida e chance de mirar na cabeça) — o dano que eles
          causam segue a mesma tabela por zona. */
       /* V7.4 ordem pedida: 1 metralhadora, 2 escopeta,
-         3 sniper, 4 pistola, 5 katana — vale pra barra,
-         teclas 1-5 e roda do mouse (tudo lê esta lista) */
-      var WEAPON_ORDER = ["mg", "shotgun", "sniper", "pistol", "katana"];
+         3 sniper, 4 pistola, 5 katana. V7.7: a AK-47 entra
+         no 6, sem mudar a tecla de ninguém — vale pra barra,
+         teclas 1-6 e roda do mouse (tudo lê esta lista) */
+      var WEAPON_ORDER = ["mg", "shotgun", "sniper", "pistol", "katana", "ak47"];
       var WEAPONS = {
         pistol:  { id:"pistol", name:"Pistola", full:"Pistola rabiscada", key:"4", auto:true,
                    mag:12, reload:1200, interval:290, switchMs:300, pellets:1,
@@ -6002,6 +6132,17 @@
            recarga, golpe em arco rápido de perto com dano alto
            (KATANA_DAMAGE). Segurar o ATIRAR repete o corte.
            Andar um tiquinho mais rápido com ela na mão. */
+        /* V7.7 AK-47: rajada forte — 10 tiros/s, pente 50, coice
+           e dispersão maiores que a metralhadora; dano por tiro
+           bem maior (AK_DAMAGE) compensa a cadência menor */
+        ak47:    { id:"ak47", name:"AK-47", full:"AK-47 rabiscada", key:"6", auto:true,
+                   mag:50, reload:2400, interval:100, switchMs:380, pellets:1,
+                   hip:0.009, move:0.014, air:0.02, crouch:0.005, aimSpread:0.006,
+                   zoomFov:0, recoil:0.85, shake:0.14, kick:0.02, kickYaw:0.006, recover:6,
+                   tracer:0xc94f04, tracerW:0.016,
+                   bulletSpeed:82, bulletLen:0.62,
+                   fallStart:16, fallEnd:32, fallMin:0.6, moveMul:0.94,
+                   botInterval:0.38, botRange:[6, 12], headChance:0.1 },
         katana:  { id:"katana", name:"Katana", full:"Katana rabiscada", key:"5", auto:true,
                    melee:true, range:2.7,
                    mag:0, reload:0, interval:430, switchMs:260, pellets:1,
@@ -6024,6 +6165,9 @@
       var PELLET_DAMAGE = { head:34, torso:20, limb:10 };
       /* metralhadora: dano por tiro (20 tiros/s compensam) */
       var MG_DAMAGE = { head:20, torso:10, limb:5 };
+      /* V7.7 AK-47: cabeça 54 (2 tiros), tronco 18 (6 tiros),
+         braço/perna 9 — forte, mas a cadência segura o DPS */
+      var AK_DAMAGE = { head:54, torso:18, limb:9 };
       /* katana: dano alto de perto (cabeça continua fatal) */
       var KATANA_DAMAGE = { head:100, torso:60, limb:35 };
       /* V4.6 defesa da katana: segurando a MIRA com ela na mão
@@ -6049,6 +6193,8 @@
             : PISTOL_DAMAGE[zone] * weaponFalloff(weapon, dist || 0);
         if (weapon && weapon.id === "mg")
           return MG_DAMAGE[zone] * weaponFalloff(weapon, dist || 0);
+        if (weapon && weapon.id === "ak47")
+          return AK_DAMAGE[zone] * weaponFalloff(weapon, dist || 0);
         if (weapon && weapon.pellets > 1)
           return PELLET_DAMAGE[zone] * weaponFalloff(weapon, dist || 0);
         return ZONE_DAMAGE[zone];
@@ -6074,6 +6220,7 @@
         mg: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9 L27 9 L27 13.5 L9 13.5 Z" fill="#fffdf1"/><path d="M11 9.6 l2.4 3.2 M16.5 9.6 l2.4 3.2 M22 9.6 l2.4 3.2" stroke-width="1.3" opacity=".45"/><path d="M27 10.2 L39 10.2 L39 12.6 L27 12.6 Z" fill="#fffdf1"/><path d="M39 9.4 L42.5 10 L42.5 13 L39 12.6" fill="#d63a2f"/><path d="M7 9 L2.5 11 L3.5 15.5 L9 13.5" fill="#f3e2c2"/><path d="M13 9 V5.5 h8 V9" stroke="#d63a2f"/><path d="M17 13.5 q1.5 5 -1.5 8 l4.5 1 q4 -4.5 3 -9 Z" fill="#e07b24"/><path d="M10 13.5 l-1 5 h4 l1.2-5" fill="#dfe9f5"/><path d="M33 12.6 l-3.5 7.4 M35.5 12.6 l3.5 7.4"/></g></svg>',
         katana: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 15 Q27 6 41 3 Q29 12 16 18 Z" fill="#ffffff"/><path d="M20 12.4 l2.2 2.6 M26 9.8 l2.2 2.6 M32 7.2 l2.2 2.6" stroke-width="1.3" opacity=".45"/><path d="M13 15 L16 18" stroke="#f2b83b" stroke-width="3.4"/><path d="M12 16 L4 21" stroke="#d63a2f" stroke-width="4"/><path d="M9 14.5 l2 3 M6.5 16.5 l2 3" stroke-width="1.8"/></g></svg>',
         shotgun: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 L34 7 L42 9 L14 13 Z" fill="#fffdf1"/><path d="M12 9.9 l2.4 2 M19 9.2 l2.4 2 M26 8.5 l2.4 2" stroke-width="1.3" opacity=".45"/><path d="M4 15 L30 13 L38 15 L12 18 Z" fill="#eef3fb"/><path d="M13 15.2 l2.4 1.9 M20 14.6 l2.4 1.9" stroke-width="1.3" opacity=".45"/><path d="M34 7 l8 2 M30 13 l8 2" stroke="#d63a2f"/><path d="M10 18 l-3 4 h8"/></g></svg>',
+        ak47: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8 L10 9.5 L10 13 L3.5 15.5 Q2 12 2 8 Z" fill="#e6c491"/><path d="M10 9 L24 8.6 L24 12.4 L10 13 Z" fill="#fffdf1"/><path d="M24 9.2 L33 9 L33 12 L24 12.2 Z" fill="#e07b24"/><path d="M33 10 L42 9.8 M33 11.6 L41 11.5" stroke-width="2"/><path d="M38.5 9.8 V5.5 M36.8 5.5 h3.4" stroke="#d63a2f"/><path d="M25 8.8 V6.4 h4" stroke="#d63a2f"/><path d="M17 12.6 q.6 5.4 3.4 8.6 l3.4-1.2 q-2.2-3.4-2.6-7.6 Z" fill="#d63a2f"/><path d="M12.5 13 l-1.6 5.4 h3.8 l1.4-5.2 Z" fill="#dfe9f5"/><path d="M13 10.4 l2.2 1.6 M18 10.2 l2.2 1.6" stroke-width="1.3" opacity=".45"/></g></svg>',
         grenade: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="14" r="8" fill="#e4f4e8"/><path d="M15 9 q5 3 10 0 M14.5 14 h11 M15 19 q5-3 10 0" stroke="#2e8b57"/><path d="M16.5 10.5 l2 3 M21 10.8 l2 3" stroke-width="1.3" opacity=".45"/><path d="M20 6 V3 M20 3 h6" stroke="#d63a2f"/><circle cx="29" cy="4" r="2.6" stroke="#d63a2f"/></g></svg>',
         flash: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5 h9 l2 14 h-13 Z" fill="#fffdf1"/><path d="M19.5 12 l2.2 5 M24 12 l2.2 5" stroke-width="1.3" opacity=".45"/><path d="M17.5 10 h11" stroke="#f2b83b" stroke-width="3.4"/><path d="M22 2 V0 M31 4 l2-2 M14 4 l-2-2" stroke="#f2b83b"/></g></svg>'
       };
@@ -6084,6 +6231,7 @@
         if (id === "pen" || id === "caneta" || id === "pistola")
           return "pistol";
         if (id === "catana") return "katana";
+        if (id === "ak-47" || id === "ak") return "ak47";
         return id;
       }
       function currentWeapon(){
@@ -6248,6 +6396,11 @@
             /* estalo curto e seco, 20x/s sem virar sirene */
             tone(680 + Math.random() * 170, 0.045, "square", 0.03, 240);
             tone(1650, 0.025, "triangle", 0.018, 820);
+          } else if (weaponId === "ak47"){
+            /* estalo grave e seco, 10x/s sem virar sirene */
+            tone(330 + Math.random() * 90, 0.09, "sawtooth", 0.07, 120);
+            tone(1250, 0.04, "square", 0.04, 520);
+            tone(95, 0.12, "sine", 0.07, 48, 0.01);
           } else if (weaponId === "shotgun"){
             tone(140, 0.24, "sawtooth", 0.14, 50);
             tone(520, 0.14, "square", 0.07, 120);
@@ -6281,7 +6434,8 @@
         reload:function(weaponId, durationMs){
           var base = weaponId === "shotgun" ? 0.72 :
                      weaponId === "sniper" ? 0.85 :
-                     weaponId === "mg" ? 0.62 : 1;
+                     weaponId === "mg" ? 0.62 :
+                     weaponId === "ak47" ? 0.8 : 1;
           /* os cliques acompanham a duração real da recarga da
              arma (referência: pistola, 1200ms) */
           var k = Math.max(0.5, Math.min(3,
@@ -7552,7 +7706,7 @@
          arrastar o pitch do jogador). recover vem da arma. */
       var recoilPitch = 0, recoilYaw = 0, recoilRecover = 7;
       var perimeterWallH = 3.4;   // altura do muro do mapa atual
-      var sprayHeat = 0;   // metralhadora: dispersão abre segurando o gatilho
+      var sprayHeat = 0;   // V7.7 metralhadora/AK: segurar o gatilho abre a dispersão aos poucos; soltar recupera
       /* gancho com corda: phase null | "flying" (gancho voando) |
          "pulling" (corda puxa o jogador até o ponto mirado, em
          qualquer direção) | "pullBot" (acertou um bot/amigo: a
@@ -9487,6 +9641,16 @@
           [0.92, 0.04, 0.07, 0.24, -0.3, 0, -0.25],
           [1, -0.055, -0.14, -0.38, 0, 0, 0]
         ],
+        ak47: [
+          [0, -0.055, -0.14, -0.36, 0, 0, 0],
+          [0.16, -0.07, -0.3, -0.02, 0.3, 0, 0.12],
+          [0.34, -0.09, -0.48, 0.05, 0.5, 0, 0.2],
+          [0.5, -0.19, -0.55, 0.09, 0.65, 0, 0.35],
+          [0.68, -0.07, -0.45, 0, 0.45, 0, 0.15],
+          [0.84, -0.06, -0.32, -0.02, 0.3, 0, 0.1],
+          [0.92, 0.04, 0.07, 0.24, -0.3, 0, -0.25],
+          [1, -0.055, -0.14, -0.36, 0, 0, 0]
+        ],
         shotgun: [
           [0, -0.04, -0.14, -0.34, 0, 0, 0],
           [0.14, -0.15, -0.38, 0.04, 0.7, 0, 0.4],
@@ -9917,6 +10081,58 @@
         weaponReloadParts.shotgun = { pump:pump, pumpBaseZ:-0.34, shell:shell };
         addMuzzle("shotgun", 0, 0.03, -0.8);
 
+        /* --- 6: AK-47 rabiscada (V7.7): coronha e guarda-mão
+           de madeira, pente curvo pra frente, mira alta na
+           ponta e tubo de gás — duas mãos, igual arma longa --- */
+        makeModel("ak47");
+        box(0.11, 0.15, 0.46, bodyMat, 0, 0.01, 0.1);             // caixa do mecanismo
+        box(0.115, 0.05, 0.4, darkW, 0, 0.11, 0.08);              // tampa de cima
+        var akStock = box(0.09, 0.17, 0.36, woodW, 0, -0.05, 0.46);
+        akStock.rotation.x = 0.14;                                 // coronha de madeira
+        box(0.1, 0.2, 0.05, darkW, 0, -0.09, 0.63);                // soleira
+        box(0.12, 0.13, 0.34, woodW, 0, -0.01, -0.28);             // guarda-mão de madeira
+        [-0.4, -0.3, -0.2].forEach(function(z){
+          box(0.13, 0.05, 0.03, orangeW, 0, -0.01, z);             // frisos do guarda-mão
+        });
+        cyl(0.032, 0.036, 0.42, darkW, 0, 0.02, -0.62);            // cano
+        cyl(0.026, 0.026, 0.3, darkW, 0, 0.1, -0.5);               // tubo de gás
+        box(0.05, 0.09, 0.06, darkW, 0, 0.07, -0.42);              // bloco de gás
+        cyl(0.045, 0.045, 0.09, redW, 0, 0.02, -0.85);             // porca da boca
+        /* mira alta na ponta: poste com orelhas */
+        box(0.03, 0.13, 0.035, darkW, 0, 0.11, -0.78);
+        [-1, 1].forEach(function(sd){
+          box(0.02, 0.1, 0.03, darkW, sd * 0.045, 0.1, -0.78);
+        });
+        ball(0.026, redW, 0, 0.19, -0.78);
+        box(0.04, 0.07, 0.1, darkW, 0, 0.15, -0.08);               // alça de mira
+        var akGrip = box(0.085, 0.26, 0.12, woodW, 0, -0.19, 0.26);
+        akGrip.rotation.x = 0.3;                                   // empunhadura de madeira
+        var akGuard = part(new THREE.Mesh(
+          new THREE.TorusGeometry(0.065, 0.014, 8, 18), darkW), 0, -0.13, 0.12);
+        akGuard.rotation.y = Math.PI / 2;                          // guarda-mato
+        /* pente curvo grandão, inclinado pra frente (cai na recarga) */
+        var akMag = new THREE.Group();
+        [[0, 0, 0, 0.1], [0, -0.13, -0.05, 0.32], [0, -0.25, -0.14, 0.55]]
+          .forEach(function(seg, i){
+            var mb = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.17, 0.12),
+              i === 2 ? orangeW : darkW);
+            mb.position.set(seg[0], seg[1], seg[2]);
+            mb.rotation.x = seg[3];
+            mb.renderOrder = 20;
+            akMag.add(mb);
+          });
+        akMag.position.set(0, -0.15, 0.0);
+        akMag.rotation.x = 0.18;
+        akMag.userData.baseX = 0; akMag.userData.baseY = -0.15;
+        akMag.userData.baseZ = 0.0; akMag.userData.baseRotX = 0.18;
+        model.add(akMag);
+        weaponMags.ak47 = akMag;
+        /* alavanca seletora lateral: a mão esquerda dá o tapa */
+        var akCharge = ball(0.034, redW, 0.09, 0.1, 0.22);
+        weaponReloadParts.ak47 = { charge:akCharge, chargeBaseY:0.1 };
+        addArms("ak47", [0.015, -0.22, 0.28], [-0.055, -0.12, -0.3]);
+        addMuzzle("ak47", 0, 0.02, -0.92);
+
         /* --- 5: katana (V4.6 lâmina lisa em alta resolução,
            ver buildKatanaMesh) — as duas mãos seguram o cabo.
            O corte anima no loop (katanaSwingAt); segurar a MIRA
@@ -9984,18 +10200,20 @@
          pistola e escopeta mais altas. Ao trocar de arma vale automaticamente
          o valor dela. So pro arrasto de mira no celular; o mouse
          do computador nao muda. */
-      var aimSpeedByWeapon = { pistol:55, sniper:25, mg:45, shotgun:65, katana:70 };
+      var aimSpeedByWeapon = { pistol:55, sniper:25, mg:45, shotgun:65, katana:70, ak47:50 };
       var mouseSens = 50;   // barra própria do mouse (PC), 0-100
       var lastWAt = 0, sprintHeld = false;   // toque duplo no W corre
       function aimSpeedFactor(){
         var v = aimSpeedByWeapon[currentWeapon().id];
         if (typeof v !== "number") v = 50;
+        /* V7.7 especialista: +5% de velocidade de mira (toque) */
+        var specK = specBonus(currentWeapon().id) ? 1.05 : 1;
         /* curva exponencial em duas metades, pra cada ponto da barra
            mudar a velocidade na mesma proporcao: 0 -> 0,28x do normal
            (mais lento que o antigo ajuste fino), 50 -> 1x, 100 -> 2,4x */
-        return v <= 50
+        return specK * (v <= 50
           ? Math.exp(Math.log(0.28) * (50 - v) / 50)
-          : Math.exp(Math.log(2.4) * (v - 50) / 50);
+          : Math.exp(Math.log(2.4) * (v - 50) / 50));
       }
       var aimAssist = null;            // alvo da assistencia de mira (toque)
       var trackSuppressUntil = 0;      // arrastou pra longe: tracking solta um instante
@@ -10401,7 +10619,8 @@
       }
       document.addEventListener("mousemove", function(ev){
         if (!locked || !playing()) return;
-        var sens = 0.0021 * Math.pow(2, (mouseSens - 50) / 35) * lookScale();
+        var sens = 0.0021 * Math.pow(2, (mouseSens - 50) / 35) * lookScale() *
+          (specBonus(currentWeapon().id) ? 1.05 : 1);   // V7.7 +5% mira (mouse)
         player.yaw -= ev.movementX * sens;
         player.pitch = clamp(player.pitch - ev.movementY * sens, -1.35, 1.35);
       });
@@ -11011,7 +11230,7 @@
         if (ev.code === "KeyR" && !ev.repeat) startReload();
         if (ev.code === "KeyQ" && !ev.repeat) swapToPreviousWeapon();
         if (ev.code === "KeyE" && !ev.repeat) tryGrapple();
-        if (!ev.repeat && ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5"].indexOf(ev.code) >= 0)
+        if (!ev.repeat && ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6"].indexOf(ev.code) >= 0)
           switchWeapon(WEAPON_ORDER[Number(ev.code.slice(5)) - 1]);
         if ((ev.code === "ShiftLeft" || ev.code === "ShiftRight") && playing()){
           if (!aiming && currentWeapon().zoomFov) SFX.scope();
@@ -11274,7 +11493,11 @@
           b.dataset.weapon = id;
           b.setAttribute("aria-label", "Trocar para " + w.full + " (tecla " + w.key + ")");
           b.innerHTML = '<span class="wkey">' + w.key + "</span>" + WEAPON_ICONS[id] +
-            "<span>" + w.name + '</span><span class="wammo"></span>';
+            '<span class="wname-full">' + w.name + '</span>' +
+            '<span class="wname-short">' +
+            ({ mg:"Metralh.", shotgun:"Escopeta", sniper:"Sniper",
+               pistol:"Pistola", katana:"Katana", ak47:"AK-47" }[id] || w.name) +
+            '</span><span class="wammo"></span>';
           b.addEventListener("pointerdown", function(ev){
             ev.preventDefault(); ensureAudio();
             switchWeapon(id);
@@ -11290,7 +11513,8 @@
             ? (G.weapon === id ? G.ammo : G.weapons[id].ammo)
             : WEAPONS[id].mag;
         });
-        var barKey = (G ? G.weapon : "") + "|" + ammos.join(",");
+        var barKey = (G ? G.weapon : "") + "|" + ammos.join(",") +
+                     "|" + charState.equipped;
         if (barKey === lastWeaponBarKey && bar.children.length)
           return;
         lastWeaponBarKey = barKey;
@@ -11300,6 +11524,7 @@
           var b = bar.children[i];
           if (!b) return;
           b.classList.toggle("active", !!G && G.weapon === id);
+          b.classList.toggle("spec", specBonus(id));
           b.setAttribute("aria-pressed", G && G.weapon === id ? "true" : "false");
           b.querySelector(".wammo").textContent = WEAPONS[id].melee
             ? "∞" : ammos[i] + "/" + WEAPONS[id].mag;
@@ -11317,6 +11542,7 @@
         G.ammo = G.weapons[id] ? G.weapons[id].ammo : WEAPONS[id].mag;
         G.reloading = false;
         G.switchUntil = G.elapsed + WEAPONS[id].switchMs;
+        sprayHeat = 0;
         /* trocou de arma com gatilho apertado (ATIRAR/mouse
            segurado): invalida, a arma nova não dispara sozinha —
            só com toque novo */
@@ -11360,8 +11586,10 @@
         invalidateTriggers();
         G.reloading = true;
         G.reloadStart = G.elapsed;
-        G.reloadEnd = G.elapsed + w.reload;
-        SFX.reload(w.id, w.reload);
+        /* V7.7 especialista: recarga 5% mais rápida com a arma dele */
+        G.reloadDur = Math.round(w.reload * (specBonus(w.id) ? 0.95 : 1));
+        G.reloadEnd = G.elapsed + G.reloadDur;
+        SFX.reload(w.id, G.reloadDur);
         scorePop("recarregando a " + w.name.toLowerCase() + "…", false);
         updateAmmoHud(true);
       }
@@ -11907,9 +12135,10 @@
         var chScale = clamp(
           1.08 + chSpeed / 9 * 0.42 + (player.onGround ? 0 : 0.28) +
           (cw.id === "sniper" && aimAmount < 0.5 ? 0.55 : 0) +
-          (cw.id === "mg" ? sprayHeat * 0.55 : 0) -
+          ((cw.id === "mg" || cw.id === "ak47")
+            ? sprayHeat * (cw.id === "ak47" ? 0.85 : 0.7) : 0) -
           aimAmount * 0.52 - (player.crouch ? 0.14 : 0),
-          0.52, 1.75);
+          0.52, 2.05);
         var chVal = chScale.toFixed(2);
         if (hudShown.chScale !== chVal){
           hudShown.chScale = chVal;
@@ -11922,6 +12151,7 @@
                       (sprintHeld && (keys.KeyW || keys.ArrowUp)));
         var speed = player.crouch ? 3.4 : sprint ? 9.9 : 6.9;   // V7.3 ritmo mais vivo
         speed *= cw.moveMul || 1;   // metralhadora pesa: anda mais devagar
+        if (specBonus(cw.id)) speed *= 1.05;   // V7.7 especialista: +5% corrida
         if (G && G.elapsed < (G.glueUntil || 0)) speed *= 0.45;   // cola do chefão
         /* V7.1 agua da piscina freia quem anda nela */
         if (player.onGround && inPoolWater(player.x, player.z, player.feetY))
@@ -12154,13 +12384,13 @@
         /* arma: balanço, recuo, agachado e animação de recarga */
         recoil = Math.max(0, recoil - dt * (player.crouch ? 11 : 7));
         /* spray da metralhadora esfria rápido ao soltar o gatilho */
-        sprayHeat = Math.max(0, sprayHeat - dt * (firing ? 0.55 : 2.4));
+        sprayHeat = Math.max(0, sprayHeat - dt * (firing ? 0.35 : 1.6));   // soltar recupera a precisão
         if (weapon){
           var swayX = Math.sin(player.bobPhase) * 0.016 * player.bobAmt;
           var swayY = Math.abs(Math.cos(player.bobPhase)) * 0.014 * player.bobAmt;
           var reloadK = 0, reloadP = null;
           if (G && G.reloading && !G.deadUntil){
-            reloadP = clamp((G.elapsed - G.reloadStart) / cw.reload, 0, 1);
+            reloadP = clamp((G.elapsed - G.reloadStart) / (G.reloadDur || cw.reload), 0, 1);
             reloadK = Math.sin(reloadP * Math.PI);
           }
           /* troca de arma: abaixa e levanta a nova */
@@ -12939,7 +13169,8 @@
         pistol:  { flash:0.3,  casing:0.8,  shell:0xf2b83b, smoke:0.5 },
         sniper:  { flash:0.58, casing:1.15, shell:0xf2b83b, smoke:1 },
         mg:      { flash:0.36, casing:0.85, shell:0xf2b83b, smoke:0.45 },
-        shotgun: { flash:0.68, casing:1.5,  shell:0xd63a2f, smoke:1 }
+        shotgun: { flash:0.68, casing:1.5,  shell:0xd63a2f, smoke:1 },
+        ak47:    { flash:0.46, casing:1.0,  shell:0xf2b83b, smoke:0.6 }
       };
       function spawnMuzzleFlashAt(pos, weaponId){
         if (!scene || qualityTier === 0 ||
@@ -12996,7 +13227,7 @@
          nem da mao livre. Sem rig (troca de skin), peito +
          um passo pra frente na direcao que ele encara. */
       var MUZZLE_Z = { pistol:0.5, sniper:0.98, mg:0.78,
-                       shotgun:0.7, katana:0.55 };
+                       shotgun:0.7, katana:0.55, ak47:0.92 };
       function rivalMuzzleWorld(r, weaponId){
         var gun = r && r.char && r.char.guns
           ? r.char.guns[weaponId] : null;
@@ -13375,9 +13606,16 @@
         var aimK = clamp((aimAmount - 0.6) / 0.4, 0, 1);
         var aimSpread = w.aimSpread;   // 0 em pistola/sniper; escopeta e metralhadora espalham um pouco
         var spread = hipSpread + (aimSpread - hipSpread) * aimK;
-        if (w.id === "mg"){
-          spread += sprayHeat * (aimK > 0.5 ? 0.016 : 0.03);
-          sprayHeat = Math.min(1, sprayHeat + 0.09);
+        /* V7.7 armas contínuas: segurar espalha as balas e perde
+           precisão aos poucos (AK abre mais); rajada curta e
+           soltar o gatilho mantêm a mira fechada */
+        if (w.id === "mg" || w.id === "ak47"){
+          var sprayMax = w.id === "ak47"
+            ? (aimK > 0.5 ? 0.034 : 0.06)
+            : (aimK > 0.5 ? 0.024 : 0.045);
+          spread += sprayHeat * sprayHeat * sprayMax;
+          sprayHeat = Math.min(1, sprayHeat +
+            (w.id === "ak47" ? 0.13 : 0.07));
         }
         var shootables = [];
         (G.rivals || []).forEach(function(r){
@@ -13649,7 +13887,7 @@
         if (!force && G.reloading && lastReloadPainted &&
             G.ammo === lastAmmoShown &&
             lastWeaponShown === G.weapon){
-          var rk = clamp((G.elapsed - G.reloadStart) / w.reload, 0, 1);
+          var rk = clamp((G.elapsed - G.reloadStart) / (G.reloadDur || w.reload), 0, 1);
           var fillVal = (Math.round(rk * 200) / 2) + "%";
           if (fillVal !== lastReloadFill){
             lastReloadFill = fillVal;
@@ -13667,7 +13905,8 @@
         lastAmmoShown = G.ammo;
         lastWeaponShown = G.weapon;
         $("hudWeaponLabel").textContent =
-          w.melee ? w.name + " • corpo a corpo" : w.name + " • pente";
+          (w.melee ? w.name + " • corpo a corpo" : w.name + " • pente") +
+          (specBonus(w.id) ? " ★+5%" : "");
         $("hudAmmo").textContent = w.melee ? "∞" : G.ammo;
         var pips = $("ammoPips").children;
         var litPips = w.melee ? 0 : G.ammo > 0
@@ -13685,7 +13924,7 @@
         rb.classList.toggle("attention",
           !w.melee && G.ammo <= Math.max(1, Math.floor(w.mag / 4)) && !G.reloading && !G.over);
         if (G.reloading){
-          var k = clamp((G.elapsed - G.reloadStart) / w.reload, 0, 1);
+          var k = clamp((G.elapsed - G.reloadStart) / (G.reloadDur || w.reload), 0, 1);
           $("reloadFill").style.width = (k * 100) + "%";
           rb.style.setProperty("--cd", String(Math.round((1 - k) * 100)));
           rb.classList.add("cooling");
@@ -14385,8 +14624,8 @@
                 bossSpawned:false, bossEnterAt:0, waveClearAt:0, glueUntil:0,
                 duration:sel.mode === "amigos" ? VERSUS_MS : GAME_MS, deadUntil:0,
                 hp:100, lastDamageAt:-1e9, regenerating:false,
-                ammo:MAG_SIZE, reloading:false, grappleReadyAt:0, invulnUntil:0,
-                spawnProtectUntil:0, weapon:"pistol", weapons:freshWeaponState(), switchUntil:0,
+                ammo:WEAPONS.mg.mag, reloading:false, grappleReadyAt:0, invulnUntil:0,
+                spawnProtectUntil:0, weapon:"mg", weapons:freshWeaponState(), switchUntil:0,
                 paused:false, over:true,
                 arena:sel.arena, mode:sel.mode, diff:DIFFS[sel.diff] };
           return;
@@ -14433,10 +14672,11 @@
           board:{}, deaths:0, deadUntil:0, lastStateSent:0, lastBoardAt:0,
           arenaIdx:Math.max(0, ARENAS.indexOf(matchArena)), ending:false,
           hp:100, lastDamageAt:-1e9, regenerating:false,
-          ammo:MAG_SIZE, reloading:false, reloadStart:0, reloadEnd:0,
+          ammo:WEAPONS.mg.mag, reloading:false, reloadStart:0, reloadEnd:0,
           grappleReadyAt:0, invulnUntil:0, spawnProtectUntil:0,
           grenades:6, flashes:2, throwReadyAt:0, blindUntil:0, blindPeak:0,
-          weapon:"pistol", weapons:freshWeaponState(), switchUntil:0,
+          /* V7.7: começa de metralhadora em todos os modos */
+          weapon:"mg", weapons:freshWeaponState(), switchUntil:0,
           paused:false, over:false,
           arena:matchArena, mode:sel.mode, diff:DIFFS[sel.diff]
         };
@@ -16836,13 +17076,17 @@
          corpo a corpo 100/60/35 e alcance curto ~2,7) pra o
          corte valer online; até lá o cliente manda e o visual
          local funciona, mas quem decide o dano é o servidor. */
+      /* V7.7: a AK-47 vai como "ak47" — o servidor dedicado
+         precisa aceitar a arma nova (dano 54/18/9, pente 50)
+         pra ela valer online; no P2P direto já vale. */
       var SRV_WEAPON = { pistol:"caneta", sniper:"sniper",
                          mg:"metralhadora", shotgun:"escopeta",
-                         katana:"katana" };
+                         katana:"katana", ak47:"ak47" };
       var CLI_WEAPON = { caneta:"pistol", pistola:"pistol", pen:"pistol",
                          sniper:"sniper",
                          metralhadora:"mg", escopeta:"shotgun",
                          katana:"katana", catana:"katana",
+                         ak47:"ak47", "ak-47":"ak47",
                          granada:"grenade", flash:"flash" };
       var srvAttempt = null;
       var srvLastExplosion = null;
@@ -18333,7 +18577,7 @@
              Até o servidor aceitar, vale o dano que ele mandou. */
           var atkDist = Math.hypot(fromX - player.x, fromZ - player.z);
           if (katanaGuardingMe() && atkDist > 0.4 &&
-              ["pistol", "sniper", "mg", "shotgun"].indexOf(weaponId) >= 0 &&
+              ["pistol", "sniper", "mg", "shotgun", "ak47"].indexOf(weaponId) >= 0 &&
               ((fromX - player.x) * -Math.sin(player.yaw) +
                (fromZ - player.z) * -Math.cos(player.yaw)) / atkDist >
                 KATANA_REFLECT.frontDot &&
@@ -20849,6 +21093,22 @@
           buildHair(false);
           markHead(rbox(0.6, 0.12, 0.54, 0.05, accentMat,
                         0, 1.9, 0, body, 1.03, false));
+        } else if (def.id === "miguel"){
+          buildHair(true);
+          buildCap("tras", hatMat);
+          buildGlasses();
+        } else if (def.id === "yan"){
+          buildHair(true);
+          buildBeanie(hatMat);
+          buildGlasses();
+        } else if (def.id === "diego"){
+          buildHair(true);
+          buildCap("ladoD", hatMat);
+          buildBeard("curta");
+        } else if (def.id === "rodrigo"){
+          buildHair(true);
+          buildCap("frente", hatMat);
+          buildMustache();
         } else if (def.id === "alien"){
           /* sem cabelo: antenas com bolinha brilhante e olhos
              grandes de alienigena sobre o rosto rabiscado */
@@ -20874,7 +21134,7 @@
         }
         /* ----- braços blocados com ombro, cotovelo e mão ----- */
         var longSleeve = ["moletom","terno","casaco","manto","espacial",
-                          "ninja","tech","uniforme","social","alien"]
+                          "ninja","tech","uniforme","social","alien","jaqueta"]
                           .indexOf(outfit) >= 0;
         var sleeveless = outfit === "esporte" || outfit === "vestido";
         function makeArm(side){
@@ -20982,6 +21242,18 @@
           katanaTp.rotation.y = Math.PI;
           katanaTp.position.set(0, 0.01, 0.03);
           g.add(katanaTp);
+        });
+        makeGun("ak47", function(g){
+          gunPart(new THREE.BoxGeometry(0.1, 0.14, 0.42), gunPaperMat, 0, 0.01, 0.06, g, 1.07);
+          gunPart(new THREE.BoxGeometry(0.11, 0.12, 0.3), woodMat2, 0, -0.01, 0.36, g, 1.07);
+          var b = gunPart(new THREE.CylinderGeometry(0.03, 0.034, 0.4, 12), gunShadeMat, 0, 0.02, 0.66, g, 1.1);
+          b.rotation.x = Math.PI / 2;
+          var mz = gunPart(new THREE.CylinderGeometry(0.045, 0.045, 0.09, 12), redMat2, 0, 0.02, 0.88, g);
+          mz.rotation.x = Math.PI / 2;
+          gunPart(new THREE.BoxGeometry(0.03, 0.13, 0.035), gunShadeMat, 0, 0.11, 0.8, g);
+          var akMag2 = gunPart(new THREE.BoxGeometry(0.07, 0.3, 0.12), orangeMat2, 0, -0.2, 0.18, g);
+          akMag2.rotation.x = 0.4;
+          gunPart(new THREE.BoxGeometry(0.09, 0.15, 0.32), woodMat2, 0, -0.05, -0.3, g, 1.08);
         });
         makeGun("shotgun", function(g){
           [-0.05, 0.05].forEach(function(x){
@@ -21123,6 +21395,9 @@
         shotgun: { stance:0.54,
                    armRx:-0.46, armRy:-0.40, armRz:-0.45, elbowR:-1.0,
                    armLx:-1.05, armLy:0.35, armLz:0.35, elbowL:-0.08 },
+        ak47:    { stance:0.54,
+                   armRx:-0.46, armRy:-0.40, armRz:-0.45, elbowR:-1.0,
+                   armLx:-0.98, armLy:0.28, armLz:0.38, elbowL:-0.09 },
         katana:  { stance:0.42,
                    armRx:-0.55, armRy:-0.24, armRz:-0.42, elbowR:-0.85,
                    armLx:-0.88, armLy:0.45, armLz:0.82, elbowL:-0.55 }
@@ -21669,7 +21944,8 @@
         var botWeapon = entry.bossInfo ? "pistol"
           : entry.bot
           ? (Math.random() < 0.12 ? "katana"
-             : WEAPON_ORDER[Math.floor(Math.random() * 4)])
+             : ["mg", "shotgun", "sniper", "pistol", "ak47"]
+                 [Math.floor(Math.random() * 5)])
           : "pistol";
         var r = {
           id:entry.id, name:entry.name, bot:!!entry.bot, colorIdx:idx,
@@ -21935,7 +22211,7 @@
                     z:roundTo(ROOM.srvSpawn.z, 2),
                     yaw:roundTo(player.yaw, 3),
                     pitch:roundTo(player.pitch, 3),
-                    crouch:false, weapon:"pistola", /* rede do servidor */
+                    crouch:false, weapon:SRV_WEAPON[G.weapon] || "metralhadora", /* rede do servidor */
                     skin:charState.equipped });
           G.lastSkinSent = charState.equipped;
           G.lastStateSent = G.elapsed;
@@ -22901,7 +23177,9 @@
                     myRow.colorIdx : "-");
         rows.slice(0, 3).forEach(function(row){
           sig += "|" + row.id + ":" + row.name + ":" + row.kills +
-                 ":" + row.colorIdx;
+                 ":" + row.colorIdx + ":" +
+                 (row.id === ROOM.myId ? charState.equipped
+                   : ((rivalById(row.id) || {}).skin || ""));
         });
         var rowData = null;
         if (expanded){
@@ -22935,6 +23213,13 @@
            entra embaixo do separador, destacada */
         var miniHtml = '<div class="vb-mini"><div class="vb-mini-head">' +
           "<span>Placar • meta " + VERSUS_KILL_TARGET + "</span><span>▾</span></div>";
+        var specTag = function(row){
+          var skinId = row.id === ROOM.myId ? charState.equipped
+            : (rivalById(row.id) || {}).skin;
+          var d = skinId ? charDef(skinId) : null;
+          return d && d.specWeapon
+            ? '<span class="vb-spec">★ ' + escapeHtml(d.short) + "</span>" : "";
+        };
         var miniRow = function(row, pos){
           var me = row.id === ROOM.myId;
           return '<div class="vb-row' + (pos === 1 ? " first" : "") +
@@ -22945,7 +23230,7 @@
             '<span class="vb-name">' +
               (pos === 1 && row.kills > 0
                 ? '<span class="crown">★</span>' : "") +
-              escapeHtml(row.name) + (me ? " (você)" : "") + "</span>" +
+              escapeHtml(row.name) + (me ? " (você)" : "") + specTag(row) + "</span>" +
             '<span class="vb-kills">' + row.kills + "/" +
               VERSUS_KILL_TARGET + "</span></div>";
         };
@@ -22975,6 +23260,7 @@
             '<td><span class="dot" style="background:' + PLAYER_COLORS[row.colorIdx] + '"></span>' +
             (leader && row.id === leader.id && row.kills > 0 ? '<span class="crown">★</span>' : "") +
             escapeHtml(row.name) + (row.id === ROOM.myId ? " (você)" : "") +
+            specTag(row) +
             (d.ping > 0
               ? ' <span class="ping' + (d.ping > 220 ? " bad" : "") + '">' +
                 d.ping + "ms</span>" : "") + "</td>" +
@@ -23052,7 +23338,13 @@
           if (zone === "head") charAddProgress("headshots", 1);
           if (weaponId === "grenade") charAddProgress("granadaKills", 1);
           if (weaponId === "shotgun")
-            charAddProgress("escopetaKills", 1);   // Alienígena
+            charAddProgress("escopetaKills", 1);   // Alienígena + Diego
+          if (weaponId === "pistol")
+            charAddProgress("pistolaKills", 1);    // Miguel
+          if (weaponId === "sniper")
+            charAddProgress("sniperKills", 1);     // Yan
+          if (weaponId === "ak47")
+            charAddProgress("akKills", 1);         // Rodrigo
           G.hits++;
           G.combo++;
           if (G.combo > G.maxCombo) G.maxCombo = G.combo;
@@ -23237,7 +23529,7 @@
         if (!G || G.over || !attacker || !attacker.id ||
             attacker.id === targetId) return false;
         var atkWeapon = normalizeWeaponId(attacker.weapon);
-        if (["pistol", "sniper", "mg", "shotgun"].indexOf(atkWeapon) < 0)
+        if (["pistol", "sniper", "mg", "shotgun", "ak47"].indexOf(atkWeapon) < 0)
           return false;   // katana/granada/flash não se rebatem
         var def = null;
         if (targetId === ROOM.myId){
@@ -23580,7 +23872,7 @@
       }
       var throwHold = null;   // { kind, id, power, startY, lastX } segurando pra mirar a distancia
       var throwPreviewLine = null, throwPreviewDots = null,
-          throwPreviewRing = null;
+          throwPreviewRing = null, throwPreviewMarkMat = null;
       var THROW_SPEED = 16;
       function throwVector(power){
         /* direção exata da câmera (centro da mira) */
@@ -23639,14 +23931,33 @@
         throwPreviewDots.renderOrder = 9;
         throwPreviewDots.visible = false;
         scene.add(throwPreviewDots);
-        throwPreviewRing = new THREE.Mesh(
-          new THREE.RingGeometry(0.4, 0.56, 28),
-          new THREE.MeshBasicMaterial({ color:0x1463d8,
-            transparent:true, opacity:0.95, side:THREE.DoubleSide,
-            depthWrite:false, depthTest:false }));
-        throwPreviewRing.rotation.x = -Math.PI / 2;
-        throwPreviewRing.frustumCulled = false;
-        throwPreviewRing.renderOrder = 9;
+        /* V7.7 ponto de queda: círculo com X deitado no chão,
+           bem visível contra o papel branco */
+        throwPreviewMarkMat = new THREE.MeshBasicMaterial({
+          color:0x1463d8, transparent:true, opacity:0.95,
+          side:THREE.DoubleSide, depthWrite:false, depthTest:false });
+        throwPreviewRing = new THREE.Group();
+        var markRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.52, 0.7, 32), throwPreviewMarkMat);
+        markRing.rotation.x = -Math.PI / 2;
+        throwPreviewRing.add(markRing);
+        [Math.PI / 4, -Math.PI / 4].forEach(function(ry){
+          var bar = new THREE.Mesh(
+            new THREE.BoxGeometry(1.05, 0.02, 0.13),
+            throwPreviewMarkMat);
+          bar.rotation.y = ry;
+          bar.position.y = 0.012;
+          throwPreviewRing.add(bar);
+        });
+        var markDot = new THREE.Mesh(
+          new THREE.CircleGeometry(0.09, 16), throwPreviewMarkMat);
+        markDot.rotation.x = -Math.PI / 2;
+        markDot.position.y = 0.02;
+        throwPreviewRing.add(markDot);
+        throwPreviewRing.traverse(function(o){
+          o.frustumCulled = false;
+          o.renderOrder = 9;
+        });
         throwPreviewRing.visible = false;
         scene.add(throwPreviewRing);
       }
@@ -23669,7 +23980,7 @@
         var color = throwHold.kind === "grenade" ? 0x1463d8 : 0xf2b83b;
         throwPreviewLine.material.color.setHex(color);
         throwPreviewDots.material.color.setHex(color);
-        throwPreviewRing.material.color.setHex(color);
+        throwPreviewMarkMat.color.setHex(color);
         var pos = throwPreviewLine.geometry.attributes.position;
         var px = tv.x, py = tv.y, pz = tv.z;
         var vx = tv.vx, vy = tv.vy, vz = tv.vz, n = 0;
@@ -23729,7 +24040,7 @@
         throwPreviewDots.visible = true;
         throwPreviewRing.position.set(px, py + 0.04, pz);
         var pulse = 1 + Math.sin(performance.now() / 110) * 0.12;
-        throwPreviewRing.scale.set(pulse, pulse, 1);
+        throwPreviewRing.scale.set(pulse, 1, pulse);
         throwPreviewRing.visible = true;
         /* V7.6 chip com a distancia ate onde ela cai + forca */
         var chip = $("throwChip");
@@ -24221,7 +24532,12 @@
         /* no servidor quem renasce não ganha proteção */
         G.spawnProtectUntil = ROOM.viaServer ? 0 : G.elapsed + SPAWN_PROTECT_MS;
         G.invulnUntil = G.spawnProtectUntil;
+        /* V7.7: renasce de metralhadora, pentes cheios */
+        G.weapon = "mg";
+        G.prevWeapon = null;
         refillAllWeapons();
+        setWeaponModel("mg");
+        updateWeaponBar();
         G.grenades = 6; G.flashes = 2;
         G.blindUntil = 0;
         updateThrowUi();
@@ -25085,6 +25401,7 @@
         if (bw.id === "sniper") chance *= dist > 9 ? 0.92 : 0.55;
         if (bw.id === "shotgun") chance *= dist < 8 ? 1.25 : 0.55;
         if (bw.id === "mg") chance *= dist < 11 ? 0.42 : 0.26;   // rajada de 20/s: cada tiro acerta menos
+        if (bw.id === "ak47") chance *= dist < 12 ? 0.72 : 0.5;  // rajada forte, mas espaçada
         if (target.kind === "me"){
           if (player.crouch) chance *= 0.68;
           if (Math.hypot(player.vx, player.vz) > 7) chance *= 0.75;
@@ -25128,6 +25445,7 @@
             var zoneDmg = damageForZone(bw, zone, dist);
             if (humanTarget && zone === "head")
               zoneDmg = bw.id === "mg" ? 12 :
+                        bw.id === "ak47" ? 32 :
                         bw.pellets > 1 ? 20 * weaponFalloff(bw, dist) : 60;
             totalDmg += zoneDmg;
             if (zone === "head") hitZone = "head";
@@ -26934,7 +27252,7 @@
                  pen:aimSpeedByWeapon.pistol, /* reserva p/ versão antiga */
                  sniper:aimSpeedByWeapon.sniper,
                  mg:aimSpeedByWeapon.mg, shotgun:aimSpeedByWeapon.shotgun,
-                 katana:aimSpeedByWeapon.katana,
+                 katana:aimSpeedByWeapon.katana, ak47:aimSpeedByWeapon.ak47,
                  mouse:mouseSens },
           som:soundOn,
           musica:{ ligada:musicOn, volume:musicVolume },
@@ -26984,7 +27302,7 @@
               applyHudLayout(hudLayout);
             }
             if (d.sens && typeof d.sens === "object"){
-              ["pistol", "sniper", "mg", "shotgun", "katana"].forEach(function(wid){
+              ["pistol", "sniper", "mg", "shotgun", "katana", "ak47"].forEach(function(wid){
                 /* sensibilidade da antiga caneta migra pra pistola */
                 var saved = wid === "pistol" &&
                             typeof d.sens.pistol !== "number"
@@ -27989,7 +28307,7 @@
         hudPreviewFromLobby = true;
         hudPreviewPrevG = G;
         G = { over:false, versus:false, paused:true, mode:sel.mode,
-              weapon:"pistol", weapons:freshWeaponState(), ammo:MAG_SIZE,
+              weapon:"mg", weapons:freshWeaponState(), ammo:WEAPONS.mg.mag,
               hp:100, elapsed:0, deadUntil:0 };
         $("lobby").hidden = true;
         $("game").hidden = false;
