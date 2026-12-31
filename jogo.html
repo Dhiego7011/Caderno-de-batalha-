@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V7.4";
+      window.CADERNO_VERSION = "V7.5";
     </script>
     <style>
       :root{
@@ -647,8 +647,8 @@
       /* espera pra ressurgir: contagem rabiscada no meio da tela,
          sem tapar o mapa nem o placar */
       .respawn-overlay{
-        position:absolute;left:50%;top:50%;z-index:8;pointer-events:none;
-        transform:translate(-50%,-50%) rotate(-1.2deg);text-align:center;
+        position:absolute;left:50%;bottom:11%;z-index:8;pointer-events:none;
+        transform:translateX(-50%) rotate(-1.2deg);text-align:center;
         background:rgba(255,253,241,.94);border:3px solid var(--ink);
         border-radius:18px 7px 20px 8px;box-shadow:var(--shadow);
         padding:14px 30px 16px;min-width:min(350px,88vw);
@@ -1871,7 +1871,7 @@
         font-family:var(--hand);font-weight:700;font-size:1rem;line-height:1.1;
       }
       .block-label small{font-family:var(--body);font-weight:800;font-size:.7rem;color:var(--ink-soft)}
-      #lobby .arena-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+      #lobby .arena-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
       #lobby .arena-card{
         min-height:clamp(38px,6.4dvh,58px);min-width:0;padding:5px 7px;
         display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
@@ -2830,7 +2830,7 @@
         overflow:hidden;text-overflow:ellipsis;
       }
       .mp-map-grid{
-        display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;
+        display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;
       }
       .mp-map-chip{
         position:relative;min-width:0;padding:3px 2px 2px;cursor:pointer;
@@ -2838,9 +2838,9 @@
         border-radius:10px 4px 11px 5px;box-shadow:2px 2px 0 var(--ink);
         font-family:var(--hand);font-weight:700;line-height:1.05;
       }
-      .mp-map-chip svg{width:100%;height:24px;display:block}
+      .mp-map-chip svg{width:100%;height:34px;display:block}
       .mp-map-chip .mp-map-name{
-        display:block;font-size:.68rem;white-space:nowrap;
+        display:block;font-size:.85rem;white-space:nowrap;
         overflow:hidden;text-overflow:ellipsis;
       }
       .mp-map-chip .mp-map-check{
@@ -2856,7 +2856,28 @@
       .mp-map-chip[aria-pressed="true"] .mp-map-check{display:grid}
       .mp-map-chip:disabled{cursor:default;opacity:.72}
       .mp-map-chip[aria-pressed="true"]:disabled{opacity:1}
+      /* V7.5 tempo/meta do host: chips grandes e legiveis,
+         escolhido amarelo; convidado ve aceso mas nao toca */
+      .mp-rules-block{flex:none;min-width:0}
+      .mp-rules-grid{display:grid;gap:5px;margin:0 0 6px}
+      .mp-rules-grid.time{grid-template-columns:repeat(4,minmax(0,1fr))}
+      .mp-rules-grid.kill{grid-template-columns:repeat(5,minmax(0,1fr))}
+      .mp-rule-chip{
+        min-width:0;padding:7px 2px;cursor:pointer;background:#fff;
+        color:var(--ink);border:2.5px solid var(--ink);
+        border-radius:10px 4px 11px 5px;box-shadow:2px 2px 0 var(--ink);
+        font-family:var(--hand);font-weight:700;font-size:1.02rem;
+        line-height:1.05;white-space:nowrap;
+      }
+      .mp-rule-chip[aria-pressed="true"]{
+        background:var(--yellow);transform:translateY(-1px);
+        box-shadow:3px 3px 0 var(--ink);
+      }
+      .mp-rule-chip:disabled{cursor:default;opacity:.6}
+      .mp-rule-chip[aria-pressed="true"]:disabled{opacity:1}
       @media(orientation:landscape) and (max-height:560px){
+        .mp-rule-chip{padding:4px 1px;font-size:.9rem;border-width:2px}
+        .mp-rules-grid{margin-bottom:4px}
         .mp-map-head{font-size:.82rem;margin-bottom:3px}
         .mp-map-chip{padding:2px 1px 1px;border-width:2px}
         .mp-map-chip svg{height:15px}
@@ -2988,16 +3009,19 @@
         flex:1;min-height:0;grid-template-columns:1fr 1fr;
         grid-auto-rows:minmax(0,1fr);gap:8px;
       }
+      /* V7.5 so dois mapas: cards grandes, desenho e nome
+         preenchendo o espaco que os outros mapas ocupavam */
       #lobby[data-screen="home"] .arena-card{
-        min-height:0;padding:6px 9px;flex-direction:row;
-        align-items:center;justify-content:flex-start;gap:9px;
-        text-align:left;
+        min-height:0;padding:10px 9px;flex-direction:column;
+        align-items:center;justify-content:center;gap:8px;
+        text-align:center;
       }
       #lobby[data-screen="home"] .arena-card svg{
-        display:block;width:64px;height:42px;flex:none;
+        display:block;width:min(150px,86%);height:auto;
+        max-height:62%;flex:none;
       }
       #lobby[data-screen="home"] .arena-card .name{
-        font-size:1.02rem;white-space:normal;line-height:1.12;
+        font-size:1.35rem;white-space:normal;line-height:1.12;
       }
       #lobby .arena-card[aria-pressed="true"]{
         background:
@@ -3196,7 +3220,7 @@
           grid-template-rows:repeat(2,minmax(0,1fr));
         }
         #lobby[data-screen="versus"] .arena-grid{
-          grid-template-columns:repeat(4,minmax(0,1fr));
+          grid-template-columns:repeat(2,minmax(0,1fr));
         }
         #lobby[data-screen="versus"] .arena-card{min-height:40px}
         #lobby[data-screen="versus"] .arena-card svg{width:42px;height:28px}
@@ -3208,10 +3232,10 @@
         #lobby[data-screen="multiplayer"] .lobby-credit small{display:none}
         #lobby[data-screen="multiplayer"] .panel-head h2{font-size:1.22rem}
         #lobby[data-screen="multiplayer"] .mp-map-grid{
-          grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+          grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
         }
-        #lobby[data-screen="multiplayer"] .mp-map-chip svg{height:30px}
-        #lobby[data-screen="multiplayer"] .mp-map-chip .mp-map-name{font-size:.66rem}
+        #lobby[data-screen="multiplayer"] .mp-map-chip svg{height:34px}
+        #lobby[data-screen="multiplayer"] .mp-map-chip .mp-map-name{font-size:.85rem}
       }
       #lobby[data-screen="multiplayer"] .roster li{
         border-radius:16px 7px 18px 8px;align-items:center;
@@ -3350,6 +3374,18 @@
           display:inline;margin-left:8px;font-size:.82rem;
         }
       }
+      /* V7.5 dois mapas: card grande em qualquer tela */
+      #lobby[data-screen="home"] .arena-card{
+        flex-direction:column;align-items:center;
+        justify-content:center;text-align:center;gap:8px;
+      }
+      #lobby[data-screen="home"] .arena-card svg{
+        display:block;width:min(160px,88%);height:auto;max-height:64%;
+      }
+      #lobby[data-screen="home"] .arena-card .name{font-size:1.3rem}
+      #lobby[data-screen="versus"] .arena-card svg{
+        width:min(120px,80%);height:auto;max-height:60%;
+      }
     </style>
   </head>
   <body class="booting">
@@ -3409,7 +3445,7 @@
           "Metralhadora: 20 tiros por segundo — rajada curta acerta mais.",
           "Pulo duplo: toque pular de novo no ar e voe mais alto!",
           "Encostou na parede ou no muro no ar? Pula: impulso pra cima e pra fora!",
-          "No versus, o primeiro a 20 eliminações vence a partida.",
+          "No versus, quem bater a meta de abates que o host escolheu vence na hora.",
           "Completa desafios pra desbloquear personagens novos no lobby!"
         ];
         var tipIdx = 0;
@@ -3655,6 +3691,23 @@
                 <p class="mp-map-head">Mapa <span class="mp-map-chosen" id="mpMapChosen"></span><small id="mpMapHint">você escolhe</small></p>
                 <div class="mp-map-grid" id="mpMapGrid" role="group" aria-label="Mapa do multiplayer"></div>
               </div>
+              <div class="mp-rules-block">
+                <p class="mp-map-head">Tempo <span class="mp-map-chosen" id="mpTimeChosen"></span><small id="mpRulesHint">você escolhe</small></p>
+                <div class="mp-rules-grid time" id="mpTimeGrid" role="group" aria-label="Tempo da partida">
+                  <button type="button" class="mp-rule-chip" data-minutes="3" aria-pressed="false" aria-label="Partida de 3 minutos">3 min</button>
+                  <button type="button" class="mp-rule-chip" data-minutes="5" aria-pressed="false" aria-label="Partida de 5 minutos">5 min</button>
+                  <button type="button" class="mp-rule-chip" data-minutes="10" aria-pressed="true" aria-label="Partida de 10 minutos">10 min</button>
+                  <button type="button" class="mp-rule-chip" data-minutes="12" aria-pressed="false" aria-label="Partida de 12 minutos">12 min</button>
+                </div>
+                <p class="mp-map-head">Meta de abates <span class="mp-map-chosen" id="mpKillChosen"></span></p>
+                <div class="mp-rules-grid kill" id="mpKillGrid" role="group" aria-label="Meta de abates">
+                  <button type="button" class="mp-rule-chip" data-kills="5" aria-pressed="false" aria-label="Meta de 5 abates">5</button>
+                  <button type="button" class="mp-rule-chip" data-kills="10" aria-pressed="false" aria-label="Meta de 10 abates">10</button>
+                  <button type="button" class="mp-rule-chip" data-kills="15" aria-pressed="false" aria-label="Meta de 15 abates">15</button>
+                  <button type="button" class="mp-rule-chip" data-kills="20" aria-pressed="true" aria-label="Meta de 20 abates">20</button>
+                  <button type="button" class="mp-rule-chip" data-kills="30" aria-pressed="false" aria-label="Meta de 30 abates">30</button>
+                </div>
+              </div>
               <div class="roster-block">
                 <p class="roster-title">Jogadores <span>até 8, sem limite de espera</span></p>
                 <ul class="roster" id="roster" aria-label="Jogadores na sala"></ul>
@@ -3755,7 +3808,7 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46 q16-3 22-17" stroke-dasharray="1 4.5"/><path d="M30 29 L42 10" stroke-width="3.2"/><path d="M42 10 q6.5 2 4.8 8.2 q-1.5 5.4-7.6 4.4" stroke="#d63a2f" stroke-width="3.2"/><circle cx="8" cy="46" r="3" fill="#173a7d" stroke="none"/><path d="M12 14 l1.6 3.6 3.9.5 -2.9 2.7 .8 3.8 -3.4-1.9 -3.4 2 .7-3.9 -2.9-2.6 3.9-.5 Z" fill="#ffd93b"/></g></svg>
               <h3>Gancho pra todo lado!</h3>
-              <p>Mire numa <b>parede, muro, teto ou estrutura</b> e voe até lá — no céu/ar ele não prende. Acertou um <b>bot</b>? Ele é <b>puxado pra perto de você</b>, atordoado. Vem cá!</p>
+              <p>Mire numa <b>parede, muro, teto ou estrutura</b> e voe até lá — no céu/ar ele não prende. Na <b>Praça</b>, mire na <b>argola dourada</b> do topo da torre pra pousar lá em cima. Acertou um <b>bot</b>? Ele é <b>puxado pra perto de você</b>, atordoado. Vem cá!</p>
               <span class="how-small">PC: E lança o gancho (botão do meio do mouse também), recarga de 1s • C, V ou Ctrl agacha (mira firme) — cuidado: Ctrl+W fecha a aba, prefere o V</span>
             </article>
 
@@ -3768,9 +3821,9 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="18" r="7" fill="#f2c49b"/><path d="M11 15 q6-6 12 0" stroke="#d63a2f" stroke-width="3.2"/><path d="M17 25 v12 M17 30 l-8 5 M17 37 l-6 10 M17 37 l7 9" stroke-width="3.2"/><circle cx="38" cy="18" r="7" fill="#f2c49b"/><path d="M32 15 q6-6 12 0" stroke="#2e8b57" stroke-width="3.2"/><path d="M38 25 v12 M38 30 l8-4 M38 37 l-6 10 M38 37 l7 9" stroke-width="3.2"/></g></svg>
               <h3>Multiplayer online</h3>
-              <p>Crie a sala e mande o <b>link ou código</b> — entra sozinho, <b>direto entre os aparelhos (P2P)</b>, ping baixo. Até <b>8 pessoas</b>, por padrão <b>só amigos, sem bots</b>; o host pode ligar bots e <b>escolhe o mapa</b>. Lobby <b>sem limite de espera</b>.</p>
-              <span class="how-big">Primeiro a 20 eliminações vence!</span>
-              <span class="how-small">Até 10 min • caiu? ressurge rapidinho</span>
+              <p>Crie a sala e mande o <b>link ou código</b> — entra sozinho, <b>direto entre os aparelhos (P2P)</b>, ping baixo. Até <b>8 pessoas</b>, por padrão <b>só amigos, sem bots</b>; o host pode ligar bots e <b>escolhe mapa (Praça ou Piscina), tempo e meta</b>. Lobby <b>sem limite de espera</b>.</p>
+              <span class="how-big">Bateu a meta de abates, venceu!</span>
+              <span class="how-small">O host escolhe tempo (3–12 min) e meta (5–30) • caiu? ressurge rapidinho</span>
             </article>
           </div>
           <div class="legend" id="legend" aria-label="O bot rabiscado e os pontos"></div>
@@ -3973,9 +4026,9 @@
           <div class="respawn-overlay" id="respawnOverlay" hidden role="status" aria-live="polite">
             <div class="fallen">Você caiu!</div>
             <div class="by" id="respawnBy"></div>
-            <div class="respawn-count">Ressurgindo em <b id="respawnNum">2</b>...</div>
+            <div class="respawn-count"><span id="respawnCountLabel">Ressurgindo em</span> <b id="respawnNum">2</b>...</div>
             <div class="respawn-track"><div class="respawn-fill" id="respawnFill"></div></div>
-            <div class="watch">assistindo o mapa — o placar segue no canto</div>
+            <div class="watch">câmera em quem te abateu — o placar segue no canto</div>
           </div>
           <div class="protect-chip" id="protectChip" hidden>protegido — anel amarelo</div>
           <div class="kill-feed" id="killFeed" aria-live="polite" aria-label="Eliminações recentes"></div>
@@ -4077,7 +4130,7 @@
     <div id="matchLoad" hidden role="status" aria-live="polite" aria-label="Carregando a próxima partida">
       <div class="match-load-inner">
         <span class="match-load-stamp" id="matchLoadMode">Próxima fase</span><span class="version-chip" data-game-version></span>
-        <div class="match-load-map" id="matchLoadMap">Pátio da Escola</div>
+        <div class="match-load-map" id="matchLoadMap">Praça do Relógio</div>
         <p class="match-load-tag" id="matchLoadTag"></p>
         <div class="match-load-scene" id="matchLoadScene" aria-hidden="true"></div>
         <div class="match-load-bar-row">
@@ -4371,35 +4424,12 @@
           "Desenho do telhado à noite, com chaminé, antena e um gato")
       };
 
+      /* V7.5: so dois mapas no jogo — Praca do Relogio e
+         Piscina. Os outros sairam do menu, da rotacao, das
+         Ondas e do multiplayer (servidor/local/APK precisam
+         validar so "relogio" e "piscina" tambem; mapa antigo
+         vindo da rede e ignorado e cai num dos dois). */
       var ARENAS = [
-        { id:"patio", name:"Pátio da Escola", short:"Pátio", tag:"pra aquecer a mira",
-          desc:"Árvores e fonte no meio.",
-          meta:["Cobertura","Tranquilo","Pontos 1×"],
-          size:1.14, life:1.12, points:1 },
-        { id:"sala", name:"Sala de Aula", short:"Sala", tag:"carteiras e quadro-negro",
-          desc:"Carteiras e quadro-negro.",
-          meta:["Carteiras","Quadro-negro","Pontos +5%"],
-          size:1, life:1, points:1.05 },
-        { id:"cantina", name:"Cantina", short:"Cantina", tag:"hora do lanche… e da mira",
-          desc:"Mesas, balcão e bandejas.",
-          meta:["Mesas","Balcão","Pontos +15%"],
-          size:1, life:1, points:1.15 },
-        { id:"biblioteca", name:"Biblioteca", short:"Biblioteca", tag:"silêncio e precisão",
-          desc:"Estantes e mira fina.",
-          meta:["Estantes","Mira fina","Pontos +25%"],
-          size:0.88, life:1, points:1.25 },
-        { id:"quadra", name:"Quadra Coberta", short:"Quadra", tag:"ritmo de jogo",
-          desc:"Pilares e arquibancada.",
-          meta:["Pilares","Ritmo de jogo","Pontos +10%"],
-          size:1, life:1, points:1.1 },
-        { id:"corredor", name:"Corredor da Escola", short:"Corredor", tag:"armários e portas",
-          desc:"Armários e esquinas.",
-          meta:["Armários","Esquinas","Pontos +20%"],
-          size:0.95, life:1, points:1.2 },
-        { id:"farmacia", name:"Farmácia", short:"Farmácia", tag:"remédio pra mira",
-          desc:"Geladeiras, mesas e pilares.",
-          meta:["Pilares","Geladeiras","Pontos +18%"],
-          size:0.97, life:1, points:1.18 },
         { id:"relogio", name:"Praça do Relógio", short:"Relógio", tag:"casas, terraço e torre",
           desc:"Praça aberta e casas que dá pra entrar.",
           meta:["Casas abertas","Terraço","Pontos +30%"],
@@ -4407,16 +4437,10 @@
         { id:"piscina", name:"Piscina", short:"Piscina", tag:"mergulha ou mira",
           desc:"Piscina no meio, vestiários dos lados e trampolim.",
           meta:["Água freia","Trampolim","Pontos +35%"],
-          size:1, life:1, points:1.35 },
-        { id:"telhado", name:"Telhado", short:"Telhado", tag:"só pros corajosos",
-          desc:"Noite, chaminés e gato vigia.",
-          meta:["Somem rápido","Gato vigia","Pontos +40%"],
-          size:0.95, life:0.82, points:1.4 }
+          size:1, life:1, points:1.35 }
       ];
-      /* rotação das Ondas: cada onda num mapa, na ordem,
-         voltando ao começo depois do Telhado */
-      var WAVE_ARENA_IDS = ["patio", "sala", "cantina", "biblioteca",
-                            "quadra", "corredor", "farmacia", "relogio", "piscina", "telhado"];
+      /* rotacao das Ondas: alterna Praca e Piscina a cada onda */
+      var WAVE_ARENA_IDS = ["relogio", "piscina"];
       function arenaById(id){
         for (var i = 0; i < ARENAS.length; i++)
           if (ARENAS[i].id === id) return ARENAS[i];
@@ -4425,8 +4449,8 @@
 
       var MODES = {
         solo:  { name:"Solo",  desc:"Poucos bots, calma e mira — ideal pra treinar." },
-        ondas: { name:"Ondas", desc:"Sem tempo: 20 inimigos por onda, chefão da papelaria por último, cada onda num mapa." },
-        amigos:{ name:"Multiplayer", desc:"Até 8 pessoas, primeiro a 20 eliminações. Terminou, gira pro próximo mapa." }
+        ondas: { name:"Ondas", desc:"Sem tempo: 20 inimigos por onda, chefão da papelaria por último, alternando Praça e Piscina." },
+        amigos:{ name:"Multiplayer", desc:"Até 8 pessoas. O host escolhe tempo e meta de abates. Terminou, gira pro próximo mapa." }
       };
       var DIFFS = {
         facil:   { name:"Fácil",   desc:"Bots lentos e de mira fraca. Sem pressa.",
@@ -4597,8 +4621,12 @@
         directToken:null, guestTokens:{}, awayTimers:{},
         claimedHost:false
       };
-      var PLAYER_COLORS = ["#2c4f9e", "#d63a2f", "#2e8b57", "#e07b24",
-                           "#7b3fa0", "#0e7c86", "#d6336c", "#8a6d1f"];
+      /* V7.5: cor VIVA e unica por vaga, pra destacar no mapa
+         de papel branco — jogador 1 amarelo, 2 azul, 3 vermelho,
+         4 verde, 5 roxo, 6 laranja, 7 rosa, 8 ciano. Vale pro
+         corpo inteiro, nome, placar e manga em 1a pessoa. */
+      var PLAYER_COLORS = ["#ffd400", "#1e6bff", "#ff2e2e", "#00c853",
+                           "#8b2eff", "#ff7a00", "#ff3ea5", "#00b8c9"];
       var BOT_NAMES = ["Bia (bot)", "Léo (bot)", "Malu (bot)", "Rafa (bot)",
                        "Nina (bot)", "Theo (bot)", "Luna (bot)"];
       /* V3.9 trava anti-bot no cliente: bot no multiplayer só
@@ -4671,17 +4699,66 @@
       var activeSpawnPoints = SPAWN_POINTS;
       var RESPAWN_MS = 2000;       // V7.3: volta pra ação rapidinho
       var SPAWN_PROTECT_MS = 1000; // proteção ao ressurgir: ~1 segundo
-      /* regras do versus: primeiro a 20 eliminações ganha na hora;
-         a partida dura no máximo 10 minutos e, se o tempo acabar,
-         ganha quem tiver mais eliminações. */
+      /* V7.5 regras do versus que o HOST escolhe no lobby:
+         tempo 3/5/10/12 min e meta de abates 5/10/15/20/30
+         (padrao 10 min / 20). Quem bater a meta ganha na hora;
+         se o tempo acabar, ganha quem tiver mais abates. Vale
+         P2P, servidor local e servidor online: as regras viajam
+         em roster/start (direto) e create/setRules/start (servi-
+         dor), e voltam em welcome/room/started — convidado so
+         ve os chips acesos. Servidor precisa guardar e ecoar
+         minutes/killTarget e usar os dois no relogio/meta dele. */
       var VERSUS_KILL_TARGET = 20;
       var VERSUS_MS = 10 * 60 * 1000;
+      var VERSUS_MINUTES_OPTS = [3, 5, 10, 12];
+      var VERSUS_KILL_OPTS = [5, 10, 15, 20, 30];
+      function versusMinutes(){ return Math.round(VERSUS_MS / 60000); }
+      function validVersusRules(minutes, killTarget){
+        return VERSUS_MINUTES_OPTS.indexOf(minutes) >= 0 &&
+               VERSUS_KILL_OPTS.indexOf(killTarget) >= 0;
+      }
+      function setVersusRules(minutes, killTarget, announce){
+        if (!validVersusRules(minutes, killTarget)) return false;
+        VERSUS_MS = minutes * 60 * 1000;
+        VERSUS_KILL_TARGET = killTarget;
+        renderVersusRulesPicker();
+        if (announce && ROOM.isHost){
+          if (ROOM.viaServer){
+            ROOM.lastRulesSentAt = Date.now();
+            srvSend({ type:"setRules", minutes:minutes,
+                      killTarget:killTarget });
+          } else if (ROOM.code) broadcastRoster();
+          if (typeof saveDirectSession === "function")
+            saveDirectSession();
+        }
+        return true;
+      }
+      function resendVersusRules(){
+        if (!ROOM.viaServer || !ROOM.isHost) return;
+        var now = Date.now();
+        if (now - (ROOM.lastRulesSentAt || 0) < 1500) return;
+        ROOM.lastRulesSentAt = now;
+        srvSend({ type:"setRules", minutes:versusMinutes(),
+                  killTarget:VERSUS_KILL_TARGET });
+      }
+      /* regra vinda da rede: convidado adota; host nunca adota
+         outra (servidor antigo anuncia o padrao) — reenvia a dele */
+      function adoptVersusRules(minutes, killTarget){
+        if (!validVersusRules(minutes, killTarget)) return;
+        if (ROOM.isHost){
+          if ((minutes !== versusMinutes() ||
+               killTarget !== VERSUS_KILL_TARGET) &&
+              ROOM.phase !== "playing") resendVersusRules();
+          return;
+        }
+        setVersusRules(minutes, killTarget, false);
+      }
       /* V4.7: quem escolhe o mapa inicial do multiplayer é o
          HOST, nos chips da caixa multiplayer (miniatura +
          nome); convidado só vê o escolhido aceso.
-         V6.9: terminou a partida (P2P/local), a revanche gira
-         sozinha pro PRÓXIMO mapa da rotação dos 10 (depois do
-         Telhado volta pro Pátio) — o escolhido não trava mais.
+         V6.9/V7.5: terminou a partida (P2P/local), a revanche
+         gira sozinha pro outro mapa (Praca <-> Piscina) — o
+         escolhido nao trava mais.
          versusMapId é o mapa vigente da sala: o inicial
          escolhido, e depois do fim já o próximo da rotação
          (host avisa a sala/servidor; convidado adota).
@@ -4750,8 +4827,7 @@
         }
         setVersusMap(ARENAS[idx].id, false);
       }
-      /* V6.9 rotação do multiplayer: próximo dos 10 mapas, na
-         ordem das ARENAS, voltando ao começo depois do último */
+      /* rotacao do multiplayer: alterna os dois mapas */
       function nextVersusArenaIdx(fromIdx){
         var base = (typeof fromIdx === "number" && isFinite(fromIdx))
           ? Math.floor(fromIdx) : versusMapIdx();
@@ -4805,7 +4881,7 @@
         b.setAttribute("aria-pressed", a.id === sel.arena.id ? "true" : "false");
         b.setAttribute("aria-label", "Mapa " + a.name + " — " + a.tag);
         b.innerHTML = '<span class="check" aria-hidden="true">✓</span>' + SCENES[a.id] +
-          '<span class="name">' + (a.short || a.name) + '</span><span class="tag">' + a.tag + "</span>";
+          '<span class="name">' + a.name + '</span><span class="tag">' + a.tag + "</span>";
         b.addEventListener("click", function(){
           /* mapa do Jogar sozinho não mexe no do multiplayer:
              esse tem chips próprios na caixa da sala (V4.7).
@@ -4829,13 +4905,7 @@
         b.setAttribute("aria-label", "Mapa do multiplayer: " + a.name);
         b.innerHTML = '<span class="mp-map-check" aria-hidden="true">✓</span>' +
           SCENES[a.id] +
-          '<span class="mp-map-name">' +
-          (a.id === "biblioteca" ? "Biblio"
-           : a.id === "corredor" ? "Corred."
-           : a.id === "farmacia" ? "Farmác."
-           : a.id === "cantina" ? "Cant."
-           : a.id === "telhado" ? "Telh."
-           : (a.short || a.name)) + "</span>";
+          '<span class="mp-map-name">' + a.name + "</span>";
         b.addEventListener("click", function(){
           ensureAudio();
           if (!canChooseVersusMap()){
@@ -4869,6 +4939,75 @@
           : "você escolhe";
       }
       renderVersusMapPicker();
+
+      /* V7.5 chips de tempo/meta: host toca e troca (avisa a
+         sala), convidado so ve o escolhido aceso */
+      function renderVersusRulesPicker(){
+        var can = canChooseVersusMap();
+        var mins = versusMinutes();
+        document.querySelectorAll("#mpTimeGrid .mp-rule-chip")
+          .forEach(function(c){
+            c.setAttribute("aria-pressed",
+              Number(c.dataset.minutes) === mins ? "true" : "false");
+            c.disabled = !can;
+          });
+        document.querySelectorAll("#mpKillGrid .mp-rule-chip")
+          .forEach(function(c){
+            c.setAttribute("aria-pressed",
+              Number(c.dataset.kills) === VERSUS_KILL_TARGET
+                ? "true" : "false");
+            c.disabled = !can;
+          });
+        $("mpTimeChosen").textContent = mins + " min";
+        $("mpKillChosen").textContent =
+          VERSUS_KILL_TARGET + " abates";
+        $("mpRulesHint").textContent =
+          ROOM.code && !ROOM.isHost ? "host escolhe"
+          : ROOM.viaServer && ROOM.phase === "playing"
+            ? "troca no lobby" : "você escolhe";
+        /* botoes do versus bots acompanham a meta escolhida */
+        ["versusModeBtn", "homeVersusBtn"].forEach(function(id){
+          var sm = document.querySelector("#" + id + " small");
+          if (sm) sm.textContent =
+            VERSUS_KILL_TARGET + " eliminações • " + mins + " min";
+        });
+      }
+      function wireVersusRulesChips(){
+        function pick(minutes, killTarget){
+          ensureAudio();
+          if (!canChooseVersusMap()){
+            roomNote(ROOM.code && !ROOM.isHost
+              ? "Quem escolhe tempo e meta é o <b>host</b>: <b>" +
+                versusMinutes() + " min</b>, meta de <b>" +
+                VERSUS_KILL_TARGET + " abates</b>."
+              : "A partida já começou — troca tempo/meta no <b>lobby</b>, antes da próxima.");
+            return;
+          }
+          if (minutes === versusMinutes() &&
+              killTarget === VERSUS_KILL_TARGET) return;
+          setVersusRules(minutes, killTarget, true);
+          SFX.tick(2);
+          updateSummary();
+          if (ROOM.code)
+            roomNote("Partida de <b>" + versusMinutes() +
+              " min</b>, meta de <b>" + VERSUS_KILL_TARGET +
+              " abates</b>.");
+        }
+        document.querySelectorAll("#mpTimeGrid .mp-rule-chip")
+          .forEach(function(c){
+            c.addEventListener("click", function(){
+              pick(Number(c.dataset.minutes), VERSUS_KILL_TARGET);
+            });
+          });
+        document.querySelectorAll("#mpKillGrid .mp-rule-chip")
+          .forEach(function(c){
+            c.addEventListener("click", function(){
+              pick(versusMinutes(), Number(c.dataset.kills));
+            });
+          });
+      }
+      wireVersusRulesChips();
+      renderVersusRulesPicker();
 
       function selectArena(a){
         sel.arena = a;
@@ -4904,7 +5043,9 @@
       function updateSummary(){
         $("summary").innerHTML = menuMode === "versus"
           ? "Partida: <b>" + sel.arena.name + "</b> • Versus bots • " +
-            DIFFS[sel.diff].name + " • primeiro a 20 eliminações"
+            DIFFS[sel.diff].name + " • primeiro a " +
+            VERSUS_KILL_TARGET + " eliminações em " +
+            versusMinutes() + " min"
           : "Partida: <b>" + sel.arena.name + "</b> • " +
             MODES[soloMode].name + " • " + DIFFS[sel.diff].name +
             (soloMode === "ondas" ? " • sem tempo, 20 por onda" : " • 45 segundos");
@@ -5173,7 +5314,14 @@
       function applyEquippedToWeapon(){
         if (!weaponSkinMats) return;
         var def = charDef(charState.equipped);
-        [["sleeve", def.shirt], ["cuff", def.accent],
+        /* V7.5: manga na cor viva da minha vaga (solo = jogador 1,
+           amarelo; online segue a posicao na sala) */
+        var myIdx = 0;
+        if (typeof G !== "undefined" && G && G.board &&
+            G.board[ROOM.myId])
+          myIdx = G.board[ROOM.myId].colorIdx || 0;
+        [["sleeve", PLAYER_COLORS[myIdx % PLAYER_COLORS.length]],
+         ["cuff", "#fffdf1"],
          ["skin", def.skin]].forEach(function(pair){
           var m = weaponSkinMats[pair[0]];
           if (!m) return;
@@ -6913,6 +7061,88 @@
           ctx.strokeRect(6, 6, w - 12, h - 12);
         });
       }
+      /* V7.5 terreno fora do mapa em planta: quarteiroes de
+         papel com ruas e faixas, calcada + rua em volta do muro.
+         Uma textura so (cache por dia/noite), plano unico. */
+      var cityGroundCache = {};
+      function cityGroundTexture(night){
+        var key = night ? "noite" : "dia";
+        if (cityGroundCache[key]) return cityGroundCache[key];
+        var tex = makeTexture(1024, 1024, function(ctx, w, h){
+          var S = w / 176;             // px por unidade da planta
+          function X(u){ return w / 2 + u * S; }
+          function rect(u0, v0, u1, v1, fill){
+            ctx.fillStyle = fill;
+            ctx.fillRect(X(u0), X(v0), (u1 - u0) * S, (v1 - v0) * S);
+          }
+          var blockA = night ? "#5d708c" : "#e3ebf3";
+          var blockB = night ? "#667b99" : "#dbe5ef";
+          var asphalt = night ? "#46586e" : "#aebfd2";
+          var sidewalk = night ? "#7d92ad" : "#eef2f7";
+          var ink = "rgba(23,58,125,.35)";
+          rect(-88, -88, 88, 88, blockA);
+          /* quarteiroes alternados com hachura leve */
+          for (var gx = -4; gx < 4; gx++)
+            for (var gz = -4; gz < 4; gz++)
+              if ((gx + gz) % 2 === 0)
+                rect(gx * 22, gz * 22, gx * 22 + 22, gz * 22 + 22, blockB);
+          ctx.strokeStyle = night ? "rgba(220,232,248,.14)"
+                                  : "rgba(23,58,125,.10)";
+          ctx.lineWidth = 2;
+          for (var hx = -88; hx < 88; hx += 4){
+            ctx.beginPath();
+            ctx.moveTo(X(hx), X(-88)); ctx.lineTo(X(hx + 30), X(88));
+            ctx.stroke();
+          }
+          /* ruas da grade (centro a cada 22, largura 6) com
+             calcada nas bordas e faixa central tracejada */
+          function streetH(c){
+            rect(-88, c - 4, 88, c + 4, sidewalk);
+            rect(-88, c - 3, 88, c + 3, asphalt);
+            ctx.fillStyle = night ? "#cfe0f2" : "#fffdf1";
+            for (var d = -86; d < 86; d += 5)
+              ctx.fillRect(X(d), X(c) - 2, 2.4 * S, 4);
+          }
+          function streetV(c){
+            rect(c - 4, -88, c + 4, 88, sidewalk);
+            rect(c - 3, -88, c + 3, 88, asphalt);
+            ctx.fillStyle = night ? "#cfe0f2" : "#fffdf1";
+            for (var d = -86; d < 86; d += 5)
+              ctx.fillRect(X(c) - 2, X(d), 4, 2.4 * S);
+          }
+          [-77, -55, -33, 33, 55, 77].forEach(function(c){
+            streetH(c); streetV(c);
+          });
+          /* volta do mapa: rua em anel + calcada encostada no
+             muro (o chao do mapa cobre o centro ate +-24) */
+          rect(-31.5, -31.5, 31.5, 31.5, asphalt);
+          rect(-26.5, -26.5, 26.5, 26.5, sidewalk);
+          ctx.strokeStyle = ink; ctx.lineWidth = 3;
+          ctx.strokeRect(X(-26.5), X(-26.5), 53 * S, 53 * S);
+          ctx.strokeRect(X(-31.5), X(-31.5), 63 * S, 63 * S);
+          ctx.fillStyle = night ? "#cfe0f2" : "#fffdf1";
+          for (var d2 = -28; d2 < 28; d2 += 5){
+            ctx.fillRect(X(d2), X(-29) - 2, 2.4 * S, 4);
+            ctx.fillRect(X(d2), X(29) - 2, 2.4 * S, 4);
+            ctx.fillRect(X(-29) - 2, X(d2), 4, 2.4 * S);
+            ctx.fillRect(X(29) - 2, X(d2), 4, 2.4 * S);
+          }
+          /* arvorezinhas de calcada nos quarteiroes */
+          ctx.fillStyle = night ? "#4d7a5c" : "#9fc7a8";
+          ctx.strokeStyle = ink; ctx.lineWidth = 2;
+          for (var tx = -80; tx <= 80; tx += 11)
+            for (var tz = -80; tz <= 80; tz += 11){
+              if (Math.abs(tx) < 36 && Math.abs(tz) < 36) continue;
+              if (((tx * 7 + tz * 13) % 3 + 3) % 3 !== 0) continue;
+              ctx.beginPath();
+              ctx.arc(X(tx), X(tz), 1.5 * S, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+            }
+        });
+        tex.userData.shared = true;
+        cityGroundCache[key] = tex;
+        return tex;
+      }
       function skylineTexture(theme, night){
         return makeTexture(256, 256, function(ctx, w, h){
           ctx.fillStyle = theme.skyline; ctx.fillRect(0, 0, w, h);
@@ -7022,7 +7252,37 @@
          qualquer direção) | "pullBot" (acertou um bot/amigo: a
          corda puxa ELE pra perto do jogador) */
       var grapple = { phase:null, point:null, dest:null, t:0, rope:null, hook:null,
-                      dirX:0, dirZ:0, targetRival:null };
+                      dirX:0, dirZ:0, targetRival:null, anchorArc:null };
+      /* V7.5: pontos de gancho especiais do mapa (argola no topo
+         da torre do Relogio): mirar perto prende e o arco pousa
+         o jogador na plataforma. Preenchido no buildMap. */
+      var grappleAnchors = [];
+      /* V7.5 camera de morte: ao ser abatido, a camera vai pra
+         tras de quem abateu (3a pessoa, nome/arma no aviso) e
+         fica nele ate o respawn — solo, versus e multiplayer.
+         No solo/ondas (sem respawn) segura a cena um instante
+         antes da tela de resultado. */
+      var deathCam = { rivalId:null, name:"", weapon:"", zone:null,
+                       pos:null, target:null };
+      function weaponLabel(id){
+        if (!id) return "";
+        if (WEAPONS[id]) return WEAPONS[id].name.toLowerCase();
+        return { grenade:"granada", flash:"flash",
+                 plane:"avião de papel", glue:"cola" }[id] || "";
+      }
+      function startDeathCam(attacker){
+        deathCam.rivalId = attacker && attacker.id &&
+          attacker.id !== ROOM.myId ? attacker.id : null;
+        deathCam.name = attacker && attacker.name ? attacker.name : "";
+        deathCam.weapon = weaponLabel(attacker && attacker.weapon);
+        deathCam.zone = attacker ? attacker.zone : null;
+        deathCam.pos = null; deathCam.target = null;
+      }
+      function clearDeathCam(){
+        deathCam.rivalId = null; deathCam.name = "";
+        deathCam.weapon = ""; deathCam.zone = null;
+        deathCam.pos = null; deathCam.target = null;
+      }
       var burstTex = null, dotTex = null;
 
       function lambert(opts){ return new THREE.MeshLambertMaterial(opts); }
@@ -7450,7 +7710,8 @@
            paredes médias se destacam dele */
         scene.background = new THREE.Color(indoor ? 0xc9d8e8 : 0xdbe6f1);
         scene.fog = new THREE.Fog(0xe6eef6, 68, 170);
-        colliders = []; suspendedColliders = []; solids = [];
+        colliders = []; suspendedColliders = []; solids = []; grappleAnchors = [];
+        clearSplats();
         clouds = []; spawnMarkMats = [];
 
         camera = new THREE.PerspectiveCamera(72, 1, 0.05, 280);
@@ -7503,6 +7764,18 @@
         floorLines.renderOrder = 2;
         scene.add(floorLines);
 
+        /* V7.5 terreno fora do mapa (todos os mapas): calcada e
+           rua em volta do muro + quarteiroes rabiscados ate o
+           horizonte, pra predio de fundo nao flutuar no vazio.
+           Plano unico em planta, sem colisor e fora dos solidos:
+           gancho/tiro nao prendem nele. */
+        var apron = new THREE.Mesh(
+          new THREE.PlaneGeometry(176, 176),
+          lambert({ map: cityGroundTexture(night) }));
+        apron.rotation.x = -Math.PI / 2;
+        apron.position.y = -0.06;
+        scene.add(apron);
+
         /* paredes do perímetro: cor de papel, desenho por face */
         var wallMat = lambert({ color: theme.wall });
         /* V5.7: muro da praca mais alto (2,35: acima da
@@ -7536,6 +7809,15 @@
           b.rotation.y = -a + Math.PI / 4;
           addEdges(b, 0.55);
           skylineGroup.add(b);
+          /* V7.5 base de calcada sob o predio: assentado no
+             terreno, nunca flutuando */
+          var plinth = new THREE.Mesh(
+            new THREE.BoxGeometry(bw + 3, 0.4, bw + 3),
+            lambert({ color: night ? 0x8fa3bd : 0xeef2f7 }));
+          plinth.position.set(bx, 0.14, bz);
+          plinth.rotation.y = b.rotation.y;
+          addEdges(plinth, 0.5);
+          skylineGroup.add(plinth);
         }
         scene.add(skylineGroup);
 
@@ -8220,14 +8502,24 @@
                  { baseY:11.45, collide:false, cast:false });
           addBox(0, towerZ, 4.5, 4.5, 4.1, whiteMat, { baseY:11.85 });
           addBox(0, towerZ, 5.1, 5.1, 0.45, roofMat, { baseY:15.95 });
-          /* V7.0 plataforma do topo segura: parapeito de 1,05
-             (acima do degrau que sobe andando) nos 4 lados —
-             dá pra ficar lá em cima sem cair andando; entrar/
-             sair é pulando, de gancho ou impulso na parede */
-          parapetRun("x", towerZ + 2.4, 0, 5.1, 16.4, 1.05, 0, 0, whiteMat);
-          parapetRun("x", towerZ - 2.4, 0, 5.1, 16.4, 1.05, 0, 0, whiteMat);
-          parapetRun("z", 2.4, towerZ, 5.1, 16.4, 1.05, 0, 0, whiteMat);
-          parapetRun("z", -2.4, towerZ, 5.1, 16.4, 1.05, 0, 0, whiteMat);
+          /* V7.5 mirante do topo: parapeito de 0,9 (acima do
+             degrau que sobe andando, entao nao cai andando) com
+             ABERTURA larga no meio de cada lado — da abertura
+             da pra ver quem esta embaixo (visao parcial, a torre
+             tampa o resto) e atirar pra baixo sem o parapeito
+             bloquear o tiro. Postes vermelhos marcam a abertura. */
+          parapetRun("x", towerZ + 2.4, 0, 5.1, 16.4, 0.9, 0, 1.7, whiteMat);
+          parapetRun("x", towerZ - 2.4, 0, 5.1, 16.4, 0.9, 0, 1.7, whiteMat);
+          parapetRun("z", 2.4, towerZ, 5.1, 16.4, 0.9, 0, 1.7, whiteMat);
+          parapetRun("z", -2.4, towerZ, 5.1, 16.4, 0.9, 0, 1.7, whiteMat);
+          [[-0.92, towerZ + 2.4], [0.92, towerZ + 2.4],
+           [-0.92, towerZ - 2.4], [0.92, towerZ - 2.4]].forEach(function(pp){
+            visualBox(pp[0], pp[1], 0.18, 0.4, 1.12, redMat, 16.4);
+          });
+          [[2.4, towerZ - 0.92], [2.4, towerZ + 0.92],
+           [-2.4, towerZ - 0.92], [-2.4, towerZ + 0.92]].forEach(function(pp){
+            visualBox(pp[0], pp[1], 0.4, 0.18, 1.12, redMat, 16.4);
+          });
           /* base da agulha é sólida: ninguém atravessa o cone
              andando na plataforma (colisor na planta, escala junto) */
           colliders.push({ minX:-0.95, maxX:0.95, minZ:towerZ - 0.95,
@@ -8239,7 +8531,43 @@
           addEdges(spire, 0.55);
           scene.add(spire);
           solids.push(spire);
+          /* V7.5 ARGOLAS do gancho no topo da torre: uma em cada
+             lateral da plataforma, do lado de fora do parapeito
+             (no centro, atras da agulha, quem esta embaixo nao
+             enxergava). Dourada com miolo vermelho, bracinho
+             ligando no parapeito. Mirar o gancho nela (raio
+             generoso de mira) puxa em arco e pousa no topo.
+             Contra-escala x/z igual ao mostrador, pra argola nao
+             virar elipse com o esticamento do mapa; a posicao do
+             ponto de gancho ja vai em coordenadas do mundo. */
           addSphere(0, 19.05, towerZ, 0.4, yellowMat, {});
+          var ringGold = lambert({ color:0xffc400 });
+          var ringRed = lambert({ color:0xff2e2e });
+          [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function(dir){
+            var rx = dir[0] * 2.78, rz = towerZ + dir[1] * 2.78;
+            /* bracinho do parapeito ate a argola */
+            visualBox(dir[0] * 2.58, towerZ + dir[1] * 2.58,
+                      dir[0] ? 0.5 : 0.16, dir[1] ? 0.5 : 0.16,
+                      0.16, inkMat, 17.62);
+            var ringGroup = new THREE.Group();
+            ringGroup.position.set(rx, 17.7, rz);
+            ringGroup.scale.set(1 / MAP_SCALE, 1, 1 / MAP_SCALE);
+            ringGroup.rotation.y = Math.atan2(dir[0], dir[1]);
+            scene.add(ringGroup);
+            var ring = new THREE.Mesh(
+              new THREE.TorusGeometry(0.58, 0.13, 10, 28), ringGold);
+            ring.castShadow = true;
+            ringGroup.add(ring);
+            solids.push(ring);
+            var ringIn = new THREE.Mesh(
+              new THREE.TorusGeometry(0.33, 0.08, 8, 22), ringRed);
+            ringGroup.add(ringIn);
+            solids.push(ringIn);
+            grappleAnchors.push({
+              x:rx * MAP_SCALE, y:17.7, z:rz * MAP_SCALE,
+              cx:0, cz:towerZ * MAP_SCALE,
+              landY:16.4, landR:2.35, label:"topo da torre" });
+          });
           /* janelinhas do nivel do meio */
           visualBox(0, towerZ + 2.48, 0.8, 0.12, 1.3, inkMat, 8.6);
           visualBox(0, towerZ - 2.48, 0.8, 0.12, 1.3, inkMat, 8.6);
@@ -10755,7 +11083,7 @@
       function resetGrapple(){
         clearGrappleMeshes();
         grapple.phase = null; grapple.point = null; grapple.dest = null; grapple.t = 0;
-        grapple.targetRival = null;
+        grapple.targetRival = null; grapple.anchorArc = null;
       }
       function rivalChest(r){
         return new THREE.Vector3(r.x,
@@ -10907,6 +11235,26 @@
         raycaster.far = GRAPPLE_RANGE;
         var hits = raycaster.intersectObjects(targets, false);
         var hit = hits.length ? hits[0] : null;
+        /* V7.5 argola do topo da torre: mirar PERTO dela ja
+           prende (raio generoso de 1,9 em volta do centro, facil
+           no celular) — so perde pra solido bem mais perto da
+           mira, pra nao roubar o gancho de quem mira na parede
+           de baixo. Prendeu na argola, o destino e pousar na
+           plataforma do topo (arco por cima do parapeito). */
+        var anchorHit = null, anchorMiss = 1e9;
+        (grappleAnchors || []).forEach(function(an){
+          var center = new THREE.Vector3(an.x, an.y, an.z);
+          var along = center.clone().sub(raycaster.ray.origin)
+            .dot(raycaster.ray.direction);
+          if (along < 3 || along > GRAPPLE_RANGE) return;
+          var miss = raycaster.ray.distanceToPoint(center);
+          if (miss > 1.9 || miss >= anchorMiss) return;
+          if (hit && hit.distance < along - 3) return;
+          anchorMiss = miss;
+          anchorHit = { anchor:an, point:center, distance:along,
+                        object:{ userData:{ anchor:true } } };
+        });
+        if (anchorHit) hit = anchorHit;
         var eyeY = player.feetY + player.eyeCur;
         if (!hit || hit.distance < 2.2){
           /* feedback de falha: corda curta no vazio + aviso */
@@ -10937,6 +11285,32 @@
         grapple.dest.y = clamp(grapple.dest.y, 0.35, 17.2);   // topo da torre incluso
         grapple.dest.x = clamp(grapple.dest.x, -MAP_HALF + 0.5, MAP_HALF - 0.5);
         grapple.dest.z = clamp(grapple.dest.z, -MAP_HALF + 0.5, MAP_HALF - 0.5);
+        grapple.anchorArc = null;
+        if (hit.anchor){
+          /* pouso na plataforma, do lado de onde o jogador veio,
+             em arco alto por cima do parapeito/abertura */
+          var an2 = hit.anchor;
+          var sdx = player.x - (an2.cx || 0),
+              sdz = player.z - (an2.cz || 0);
+          var sdh = Math.hypot(sdx, sdz);
+          if (sdh < 0.5){ sdx = -Math.sin(player.yaw); sdz = -Math.cos(player.yaw); sdh = 1; }
+          sdx /= sdh; sdz /= sdh;
+          var land = new THREE.Vector3((an2.cx || 0) + sdx * an2.landR,
+                                       an2.landY,
+                                       (an2.cz || 0) + sdz * an2.landR);
+          grapple.dest = land.clone();
+          grapple.anchorArc = {
+            from:new THREE.Vector3(player.x, player.feetY, player.z),
+            c1:new THREE.Vector3(player.x * 0.85, an2.y + 2.6,
+                                 player.z * 0.85),
+            c2:new THREE.Vector3((an2.cx || 0) + sdx * 4.8,
+                                 an2.y + 2.2,
+                                 (an2.cz || 0) + sdz * 4.8),
+            to:land, t:0,
+            dur:clamp(hit.distance / 24, 0.7, 1.2),
+            label:an2.label };
+          grapple.dirX = -sdx; grapple.dirZ = -sdz;
+        }
         grapple.phase = "flying";
         charAddProgress("ganchos", 1);   // desafio do Astronauta
         grapple.t = 0;
@@ -10951,7 +11325,9 @@
                     roundTo(grapple.point.y, 2),
                     roundTo(grapple.point.z, 2)] });
         SFX.grappleLaunch();
-        scorePop(rival ? "gancho no " + rival.name + "!" : "gancho lançado!", false);
+        scorePop(rival ? "gancho no " + rival.name + "!"
+          : grapple.anchorArc ? "argola da torre! subindo…"
+          : "gancho lançado!", false);
         updateGrappleUi(true);
       }
       function releaseGrapple(boost){
@@ -11029,8 +11405,11 @@
           }
           return;
         }
-        /* pulling: a corda fica esticada até o ponto mirado */
+        /* pulling: a corda fica esticada até o ponto mirado.
+           Arco da argola quem move e o updatePlayer (pouso
+           firme no topo, sem impulso de saida). */
         updateRopeVisual(grapple.point);
+        if (grapple.anchorArc) return;
         var d = Math.hypot(grapple.dest.x - player.x,
                            grapple.dest.y - player.feetY,
                            grapple.dest.z - player.z);
@@ -11236,7 +11615,42 @@
           wishZ = (-cos * nf - sin * ns) * speed;
         }
         var pulling = grapple.phase === "pulling" && grapple.dest;
-        if (pulling){
+        var anchorArc = pulling && grapple.anchorArc;
+        if (anchorArc){
+          /* V7.5 arco da argola: sobe, passa alto sobre o
+             parapeito e pousa firme na plataforma do topo */
+          var arc = grapple.anchorArc;
+          arc.t += dt / arc.dur;
+          var ak = clamp(arc.t, 0, 1);
+          var ae = ak * ak * (3 - 2 * ak);
+          var au = 1 - ae;
+          var apx = au*au*au*arc.from.x + 3*au*au*ae*arc.c1.x +
+                    3*au*ae*ae*arc.c2.x + ae*ae*ae*arc.to.x;
+          var apy = au*au*au*arc.from.y + 3*au*au*ae*arc.c1.y +
+                    3*au*ae*ae*arc.c2.y + ae*ae*ae*arc.to.y;
+          var apz = au*au*au*arc.from.z + 3*au*au*ae*arc.c1.z +
+                    3*au*ae*ae*arc.c2.z + ae*ae*ae*arc.to.z;
+          if (dt > 0){
+            player.vx = (apx - player.x) / dt;
+            player.vy = (apy - player.feetY) / dt;
+            player.vz = (apz - player.z) / dt;
+          }
+          player.x = apx; player.feetY = apy; player.z = apz;
+          player.onGround = false;
+          if (ak >= 1){
+            player.x = arc.to.x; player.z = arc.to.z;
+            player.feetY = arc.to.y;
+            player.vx = 0; player.vy = 0; player.vz = 0;
+            player.onGround = true; player.jumpsUsed = 0;
+            if (player.wallJumpCount) resetWallJump();
+            var arcLabel = arc.label;
+            if (G.versus && ROOM.code)
+              channelSend({ t:"grapple", on:false });
+            resetGrapple(); updateGrappleUi(true);
+            scorePop(arcLabel + "! olha lá embaixo", false);
+            SFX.grappleHit();
+          }
+        } else if (pulling){
           /* a corda puxa: velocidade direta rumo ao destino, sem gravidade */
           var pdx = grapple.dest.x - player.x;
           var pdy = grapple.dest.y - player.feetY;
@@ -11261,15 +11675,19 @@
           return pen0 > 0.001 &&
             penetrationAt(nx, nz, PLAYER_R, player.feetY) < pen0 - 0.0005;
         }
-        var nx = clamp(player.x + player.vx * dt, -MAP_HALF + PLAYER_R, MAP_HALF - PLAYER_R);
-        if (playerCan(nx, player.z)) player.x = nx; else if (!pulling) player.vx = 0;
-        var nz = clamp(player.z + player.vz * dt, -MAP_HALF + PLAYER_R, MAP_HALF - PLAYER_R);
-        if (playerCan(player.x, nz)) player.z = nz; else if (!pulling) player.vz = 0;
+        if (!anchorArc){
+          var nx = clamp(player.x + player.vx * dt, -MAP_HALF + PLAYER_R, MAP_HALF - PLAYER_R);
+          if (playerCan(nx, player.z)) player.x = nx; else if (!pulling) player.vx = 0;
+          var nz = clamp(player.z + player.vz * dt, -MAP_HALF + PLAYER_R, MAP_HALF - PLAYER_R);
+          if (playerCan(player.x, nz)) player.z = nz; else if (!pulling) player.vz = 0;
+        }
 
         var ground = groundHeightAt(player.x, player.z);
         var prevFeetY = player.feetY;
         var bodyH = player.crouch ? 1.35 : PLAYER_H;
-        if (pulling){
+        if (anchorArc){
+          /* posicao vertical ja veio da curva do arco */
+        } else if (pulling){
           player.feetY = clamp(player.feetY + player.vy * dt, 0, 17.5);
           /* gancho não atravessa laje: bateu a cabeça no teto,
              a corda solta e o personagem cai de volta */
@@ -11381,6 +11799,36 @@
           wallRoll = Math.sin((1 - (player.wallKickUntil - G.elapsed) / 340) *
                      Math.PI) * 0.035 * (player.wallKickSide || 1);
         camera.rotation.z = clamp(-strafe * 0.012, -0.02, 0.02) * (reducedMotion ? 0 : 1) + shakeRoll + wallRoll;
+        /* V7.5 camera de morte em 3a pessoa: atras e acima de
+           quem abateu, olhando pra ele, acompanhando ele andar
+           ate o respawn. Sem abatedor conhecido (snapshot),
+           fica a vista levantada de antes. */
+        if (G && G.deadUntil && deathCam.rivalId){
+          var killer = rivalById(deathCam.rivalId);
+          if (killer && !killer.dead){
+            var kfx = Math.sin(killer.faceYaw || 0);
+            var kfz = Math.cos(killer.faceYaw || 0);
+            var kScale = killer.baseScale || 1;
+            var wantPos = new THREE.Vector3(
+              clamp(killer.x - kfx * 4.8, -MAP_HALF + 0.6, MAP_HALF - 0.6),
+              killer.feetY + 2.7 * kScale,
+              clamp(killer.z - kfz * 4.8, -MAP_HALF + 0.6, MAP_HALF - 0.6));
+            var wantTgt = new THREE.Vector3(killer.x,
+              killer.feetY + 1.3 * kScale, killer.z);
+            if (!deathCam.pos){
+              deathCam.pos = camera.position.clone();
+              deathCam.target = wantTgt.clone();
+            }
+            var dk = Math.min(1, dt * 6);
+            deathCam.pos.lerp(wantPos, dk);
+            deathCam.target.lerp(wantTgt, Math.min(1, dt * 10));
+            camera.position.copy(deathCam.pos);
+            camera.lookAt(deathCam.target);
+          } else if (deathCam.pos && deathCam.target){
+            camera.position.copy(deathCam.pos);
+            camera.lookAt(deathCam.target);
+          }
+        }
 
         /* arma: balanço, recuo, agachado e animação de recarga */
         recoil = Math.max(0, recoil - dt * (player.crouch ? 11 : 7));
@@ -11938,6 +12386,7 @@
       /* feedback de ter tomado dano (tela vermelha, direção,
          empurrão, aviso) — a vida em si quem decide é o host */
       function playerHitFeedback(amount, fromX, fromZ, attacker){
+        bloodSplatAt(player.x, player.feetY, player.z, "me");
         G.combo = 0;
         shake = Math.min(1, shake + 0.9);
         var dx = player.x - fromX, dz = player.z - fromZ;
@@ -11994,7 +12443,26 @@
               zone: attacker ? attacker.zone : null,
               mine:false, iDied:true
             });
-            endGame("morte");
+            /* V7.5 solo/ondas: camera em quem abateu por um
+               instante (nome/arma no aviso) e so depois o
+               resultado — updateRivals fecha quando o tempo
+               da camera acaba */
+            startDeathCam(attacker);
+            G.soloDeath = true;
+            G.deadUntil = G.elapsed + RESPAWN_MS;
+            suspendHeldControls();
+            player.vx = 0; player.vz = 0;
+            aiming = false; clearAimToggle();
+            resetGrapple(); setCrouch(false);
+            if (weapon) weapon.visible = false;
+            $("game").classList.add("dead");
+            $("respawnBy").textContent = deathCam.name
+              ? deathCam.name + " te eliminou" +
+                (deathCam.weapon ? " com a " + deathCam.weapon : "") +
+                (deathCam.zone === "head" ? " — NA CABEÇA!" : "")
+              : "";
+            lastRespawnShown = 0;
+            updateRespawnUi();
           }
         }
       }
@@ -12225,7 +12693,152 @@
       function spawnTracerFrom(from, to, color, width, opts){
         spawnBullet(from, to, color, width, opts);
       }
+      /* V7.5 manchas no caderno: granada pinta o chao de tinta
+         onde explode; quem e atingido deixa marca vermelha no
+         chao e na parede perto. Sem exagero: mancha rabiscada
+         translucida, teto de quantidade e some depois de um
+         tempo (fade no fim). */
+      var splats = [], splatTex = null, splatGeo = null;
+      var lastBloodSplatAt = {};
+      function splatTexture(){
+        if (splatTex) return splatTex;
+        splatTex = makeTexture(256, 256, function(ctx, w, h){
+          ctx.clearRect(0, 0, w, h);
+          ctx.fillStyle = "#ffffff";
+          /* borrao irregular de tinta */
+          ctx.beginPath();
+          for (var i = 0; i <= 14; i++){
+            var a = i / 14 * Math.PI * 2;
+            var r = 62 + Math.sin(a * 3 + 1.3) * 20 +
+                    Math.cos(a * 5) * 12;
+            var px = 128 + Math.cos(a) * r, py = 128 + Math.sin(a) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.quadraticCurveTo(
+              128 + Math.cos(a - 0.22) * (r + 14),
+              128 + Math.sin(a - 0.22) * (r + 14), px, py);
+          }
+          ctx.closePath(); ctx.fill();
+          /* gotinhas em volta */
+          [[52, 70, 13], [205, 62, 10], [218, 168, 14],
+           [66, 205, 11], [128, 34, 8], [38, 138, 9],
+           [196, 216, 8]].forEach(function(d){
+            ctx.beginPath();
+            ctx.arc(d[0], d[1], d[2], 0, Math.PI * 2);
+            ctx.fill();
+          });
+          /* hachura de caneta por cima do borrao */
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 3;
+          for (var hx = 60; hx < 200; hx += 16){
+            ctx.beginPath();
+            ctx.moveTo(hx, 70); ctx.lineTo(hx + 26, 190);
+            ctx.stroke();
+          }
+          ctx.globalCompositeOperation = "source-over";
+        });
+        splatTex.userData.shared = true;
+        return splatTex;
+      }
+      function addSplatMesh(x, y, z, color, size, opacity, life, wall){
+        if (!scene) return;
+        if (!splatGeo) splatGeo = new THREE.PlaneGeometry(1, 1);
+        var cap = qualityTier === 0 ? 40 : 70;
+        while (splats.length >= cap){
+          var old = splats.shift();
+          if (old.mesh.parent) old.mesh.parent.remove(old.mesh);
+          old.mesh.material.dispose();
+        }
+        var mesh = new THREE.Mesh(splatGeo,
+          new THREE.MeshBasicMaterial({
+            map:splatTexture(), color:color, transparent:true,
+            opacity:opacity, depthWrite:false, fog:true }));
+        mesh.scale.set(size, size, 1);
+        mesh.position.set(x, y, z);
+        if (wall){
+          mesh.rotation.y = wall.rotY;
+          mesh.rotation.z = rand(0, Math.PI * 2);
+        } else {
+          mesh.rotation.x = -Math.PI / 2;
+          mesh.rotation.z = rand(0, Math.PI * 2);
+        }
+        mesh.renderOrder = 3;
+        scene.add(mesh);
+        splats.push({ mesh:mesh, age:0, life:life,
+                      opacity:opacity });
+      }
+      /* parede mais perto do ponto (pra mancha grudar nela) */
+      function nearestWallFace(x, y, z, maxDist){
+        var best = null;
+        for (var i = 0; i < colliders.length; i++){
+          var c = colliders[i];
+          if (c.top < 0.9) continue;
+          if (y > c.top - 0.15 || y < (c.bottom || 0) + 0.3) continue;
+          var faces = [
+            { d:x - c.minX, px:c.minX - 0.03, pz:clamp(z, c.minZ, c.maxZ),
+              rotY:-Math.PI / 2, ok:z >= c.minZ - 0.4 && z <= c.maxZ + 0.4 },
+            { d:c.maxX - x, px:c.maxX + 0.03, pz:clamp(z, c.minZ, c.maxZ),
+              rotY:Math.PI / 2, ok:z >= c.minZ - 0.4 && z <= c.maxZ + 0.4 },
+            { d:z - c.minZ, px:clamp(x, c.minX, c.maxX), pz:c.minZ - 0.03,
+              rotY:Math.PI, ok:x >= c.minX - 0.4 && x <= c.maxX + 0.4 },
+            { d:c.maxZ - z, px:clamp(x, c.minX, c.maxX), pz:c.maxZ + 0.03,
+              rotY:0, ok:x >= c.minX - 0.4 && x <= c.maxX + 0.4 }
+          ];
+          faces.forEach(function(f){
+            if (!f.ok || f.d < -0.2 || f.d > maxDist) return;
+            if (!best || f.d < best.d)
+              best = { d:f.d, x:f.px, z:f.pz, rotY:f.rotY,
+                       y:clamp(y, (c.bottom || 0) + 0.55, c.top - 0.35) };
+          });
+        }
+        return best;
+      }
+      function inkSplatAt(x, y, z){
+        var gy = topAt(x, z, Math.max(y, 0.5));
+        addSplatMesh(x, gy + 0.025, z, 0x173a7d,
+                     rand(3.4, 4.4), 0.78, 20, null);
+        addSplatMesh(x + rand(-0.5, 0.5), gy + 0.035,
+                     z + rand(-0.5, 0.5), 0xc22e2e,
+                     rand(1.5, 2.1), 0.7, 20, null);
+        var wf = nearestWallFace(x, Math.max(y, 0.8), z, 2.2);
+        if (wf) addSplatMesh(wf.x, wf.y, wf.z, 0x173a7d,
+                             rand(1.9, 2.5), 0.72, 20, wf);
+      }
+      function bloodSplatAt(x, feetY, z, key){
+        if (!G) return;
+        var now = G.elapsed;
+        if (key && lastBloodSplatAt[key] &&
+            now - lastBloodSplatAt[key] < 500) return;
+        if (key) lastBloodSplatAt[key] = now;
+        var gy = topAt(x, z, feetY + 0.5);
+        addSplatMesh(x + rand(-0.35, 0.35), gy + 0.025,
+                     z + rand(-0.35, 0.35), 0xc22e2e,
+                     rand(0.95, 1.45), 0.72, 14, null);
+        var wf = nearestWallFace(x, feetY + 1.15, z, 1.5);
+        if (wf) addSplatMesh(wf.x, wf.y, wf.z, 0xc22e2e,
+                             rand(0.85, 1.2), 0.68, 14, wf);
+      }
+      function clearSplats(){
+        splats.forEach(function(sp){
+          if (sp.mesh.parent) sp.mesh.parent.remove(sp.mesh);
+          sp.mesh.material.dispose();
+        });
+        splats = [];
+        lastBloodSplatAt = {};
+      }
       function updateEffects(dt){
+        for (var si = splats.length - 1; si >= 0; si--){
+          var sp2 = splats[si];
+          sp2.age += dt;
+          if (sp2.age >= sp2.life){
+            if (sp2.mesh.parent) sp2.mesh.parent.remove(sp2.mesh);
+            sp2.mesh.material.dispose();
+            splats.splice(si, 1);
+            continue;
+          }
+          var fade = sp2.life - sp2.age;
+          if (fade < 4)
+            sp2.mesh.material.opacity = sp2.opacity * (fade / 4);
+        }
         var i;
         for (i = explosionFx.length - 1; i >= 0; i--){
           var fx = explosionFx[i];
@@ -13672,7 +14285,12 @@
             ROOM.lastMapSentAt = Date.now();
             srvSend({ type:"setMap", map:versusArena().name,
                       mapId:versusMapId });
+            ROOM.lastRulesSentAt = Date.now();
+            srvSend({ type:"setRules", minutes:versusMinutes(),
+                      killTarget:VERSUS_KILL_TARGET });
             srvSend({ type:"start", fillBots:ROOM.fillBots,
+                      minutes:versusMinutes(),
+                      killTarget:VERSUS_KILL_TARGET,
                       map:versusArena().name, mapId:versusMapId });
           }
           else if (matchLoadActive)
@@ -14242,6 +14860,7 @@
            desligada em toda sala nova. Convidado só vê a
            escolha do host — o interruptor dele fica travado. */
         renderVersusMapPicker();
+        renderVersusRulesPicker();
         var fb = $("fillBotsBtn");
         fb.setAttribute("aria-pressed", ROOM.fillBots ? "true" : "false");
         fb.textContent = "Completar com bots";
@@ -14536,6 +15155,8 @@
                       /* V4.7 direto: mapa escolhido pelo host vai
                          no roster; convidado acende o chip dele */
                       map:versusArena().name, mapId:versusMapId,
+                      minutes:versusMinutes(),
+                      killTarget:VERSUS_KILL_TARGET,
                       inMatch:!!(G && G.versus && gameVisible() && !G.over) });
       }
       function destroyPeer(){
@@ -15929,7 +16550,7 @@
          próximo (phase ended) e o servidor abre a revanche
          nele; convidado adota o mesmo próximo na tela dele.
          Cliente -> servidor:
-           create { map:"Cantina", mapId:"cantina" }  (pré-escolha)
+           create { map:"Praça do Relógio", mapId:"relogio" }  (pré-escolha)
            setMap { map, mapId }  só host, no lobby/ended: troca a
                                   escolha e o servidor rebroadcast
            start  { fillBots, map, mapId }  reafirma na largada
@@ -15946,16 +16567,16 @@
          (o carregamento mostra o nome dele).
          Direto (sem servidor): roster { map, mapId } do host,
          start.match.arena e matchEnd { nextArenaIdx, map, mapId }.
-         V4.9: mapa novo mapId "farmacia" (nome "Farmácia") — o
-         servidor online (Render) e o local (APK) precisam incluir
-         "farmacia" na lista de arenas que ele valida, senão o
-         setMap/start da Farmácia é rejeitado e a sala volta pro
-         mapa anterior. O cliente já manda map+mapId em tudo.
-         V7.1: idem pro mapa novo mapId "piscina" (nome
-         "Piscina", índice 8 de 10) — servidor online/local e
-         a ponte nativa do APK precisam aceitar "piscina" na
-         validação de arenas (rotação de 10 mapas), senão o
-         setMap/start da Piscina é rejeitado igual. */
+         V7.5: SO DOIS MAPAS — "relogio" (Praca do Relogio) e
+         "piscina" (Piscina). Servidor online (Render), servidor
+         local e ponte nativa do APK precisam validar SO esses
+         dois mapIds e girar a revanche entre eles; qualquer
+         outro mapa (patio, sala, cantina, biblioteca, quadra,
+         corredor, farmacia, telhado) saiu do jogo e o cliente
+         ignora se vier da rede. V7.5 tambem: tempo/meta do host
+         viajam em create/setRules/start { minutes, killTarget }
+         (3/5/10/12 e 5/10/15/20/30) e o servidor guarda, ecoa
+         em welcome/room/started e usa no relogio e na meta. */
       function srvSend(obj){
         if (ROOM.ws && ROOM.ws.readyState === 1){
           try{ ROOM.ws.send(JSON.stringify(obj)); }catch(e){}
@@ -16032,6 +16653,7 @@
           code:ROOM.code, isHost:!!ROOM.isHost,
           token:ROOM.directToken || "",
           fillBots:!!ROOM.fillBots,
+          minutes:versusMinutes(), killTarget:VERSUS_KILL_TARGET,
           inMatch:!!(typeof inVersusMatch === "function" &&
                      inVersusMatch()),
           at:Date.now()
@@ -16535,6 +17157,8 @@
               ? { type:"create", name:myName(),
                   skin:charState.equipped, aguardarSemLimite:true,
                   fillBots:ROOM.fillBots,
+                  minutes:versusMinutes(),
+                  killTarget:VERSUS_KILL_TARGET,
                   map:versusArena().name, mapId:versusMapId }
               : attempt.reconnect && !attempt.plain &&
                 ROOM.reconnectToken
@@ -16612,6 +17236,7 @@
               if (action !== "create"){
                 adoptFillBots(msg.fillBots);
                 adoptVersusMap(msg.mapId, msg.map);
+                adoptVersusRules(msg.minutes, msg.killTarget);
               }
               saveReconnectSession();
               ROOM.ping = {};
@@ -16624,6 +17249,9 @@
                 ROOM.lastMapSentAt = Date.now();
                 srvSend({ type:"setMap", map:versusArena().name,
                           mapId:versusMapId });
+                ROOM.lastRulesSentAt = Date.now();
+                srvSend({ type:"setRules", minutes:versusMinutes(),
+                          killTarget:VERSUS_KILL_TARGET });
               }
               srvSend({ type:"ping", t:Date.now() });
               renderRoom();
@@ -16995,8 +17623,10 @@
         }
         /* V4.7: convidado adota o mapa que o host escolheu (vem
            no room); host nunca adota outro — reenvia a escolha */
-        if (ROOM.phase === "lobby" || ROOM.phase === "ended")
+        if (ROOM.phase === "lobby" || ROOM.phase === "ended"){
           adoptVersusMap(msg.mapId, msg.map);
+          adoptVersusRules(msg.minutes, msg.killTarget);
+        }
         renderRoom();
         updateSummary();
         if ($("lobby").hidden !== false) return;
@@ -17051,6 +17681,8 @@
       function srvStarted(msg){
         ROOM.phase = "playing";
         adoptFillBots(msg.fillBots);
+        adoptVersusRules(msg.minutes, msg.killTarget);
+        resendVersusRules();
         /* começo/revanche: host reafirma a escolha pro servidor
            (antigo pode ter religado os bots sozinho) */
         resendFillBots();
@@ -17399,6 +18031,7 @@
           if (msg.byId !== ROOM.myId)
             spawnBurst(rv.group.position.clone()
               .add(new THREE.Vector3(0, 1.1, 0)), 0xd63a2f);
+          bloodSplatAt(rv.x, rv.feetY, rv.z, rv.id);
           renderVersusBoard();
         }
       }
@@ -18074,6 +18707,8 @@
         });
         sendTo(id, { t:"resume",
           match:{ players:entries, arena:G.arena.id,
+                  minutes:versusMinutes(),
+                  killTarget:VERSUS_KILL_TARGET,
                   fillBots:ROOM.fillBots, diff:sel.diff,
                   hostId:ROOM.myId, seed:1 },
           board:boardSnapshot(), elapsed:Math.round(G.elapsed) });
@@ -18381,6 +19016,7 @@
           if (ROOM.isHost) return;
           adoptFillBots(data.fillBots);
           adoptVersusMap(data.mapId, data.map);
+          adoptVersusRules(data.minutes, data.killTarget);
           ROOM.players = stripBots((Array.isArray(data.players)
             ? data.players.slice(0, MAX_PLAYERS) : [])
             .filter(function(p){
@@ -18483,6 +19119,7 @@
           ROOM.hostId = data.from;
           ROOM.lastHostSeen = Date.now();
           adoptFillBots(data.match.fillBots);
+          adoptVersusRules(data.match.minutes, data.match.killTarget);
           if (inVersusMatch() && G.arena &&
               data.match.arena === G.arena.id){
             /* voltei pra mesma tela: placar/relógio do host */
@@ -18536,6 +19173,7 @@
               typeof data.match !== "object" ||
               !Array.isArray(data.match.players)) return;
           adoptFillBots(data.match.fillBots);
+          adoptVersusRules(data.match.minutes, data.match.killTarget);
           var cleanEntries = stripBots(data.match.players
             .slice(0, MAX_PLAYERS)
             .filter(function(p){
@@ -18641,7 +19279,12 @@
           ROOM.lastMapSentAt = Date.now();
           srvSend({ type:"setMap", map:versusArena().name,
                     mapId:versusMapId });
+          ROOM.lastRulesSentAt = Date.now();
+          srvSend({ type:"setRules", minutes:versusMinutes(),
+                    killTarget:VERSUS_KILL_TARGET });
           srvSend({ type:"start", fillBots:ROOM.fillBots,
+                    minutes:versusMinutes(),
+                    killTarget:VERSUS_KILL_TARGET,
                     map:versusArena().name, mapId:versusMapId });
           return;
         }
@@ -18670,6 +19313,8 @@
           return;
         }
         ROOM.match = { players:entries, fillBots:ROOM.fillBots,
+                       minutes:versusMinutes(),
+                       killTarget:VERSUS_KILL_TARGET,
                        arena:versusMapId,
                        diff:sel.diff, hostId:ROOM.myId,
                        seed:Math.floor(Math.random() * 1e9) };
@@ -19059,6 +19704,7 @@
           }
           $("joinCode").value = saved.code;
           if (saved.isHost && !saved.inMatch){
+            setVersusRules(saved.minutes, saved.killTarget, false);
             createRoomDirect(
               'Sua sala voltou — código <span class="red">' +
               escapeHtml(saved.code) + '</span> <b>igual ao ' +
@@ -19329,9 +19975,11 @@
         var hairStyle = variant ? variant.hair : (def.hair || "curto");
         var hairHex = hex(variant ? variant.hairColor
                                   : (def.hairColor || "#3a2a1c"));
-        var shirtHex = def.id === "aluno"
-          ? hex(PLAYER_COLORS[colorIdx] || PLAYER_COLORS[0])
-          : hex(def.shirt);
+        /* V7.5: a cor da vaga manda no corpo inteiro (vale pra
+           bot, amigo e desbloqueavel — a silhueta/acessorio do
+           personagem fica, a cor e a do jogador) */
+        var playerHex = hex(PLAYER_COLORS[((colorIdx % 8) + 8) % 8]);
+        var shirtHex = playerHex;
         var pattern = { camiseta:"hachura", moletom:"hachura",
           uniforme:"xadrez", jaqueta:"jeans", terno:"risca",
           vestido:"bolinhas", social:"listras", esporte:"listras",
@@ -19339,35 +19987,37 @@
           espacial:"hachura", manto:"bolinhas" }[outfit] || "hachura";
         var pantsPattern = outfit === "terno" || outfit === "social"
           ? "risca" : "jeans";
-        /* V6.1: personagem de papel igual ao genero rabisco —
-           corpo branco de folha pautada com contorno de caneta
-           e cor so no basico (bone, sapatao, detalhe da roupa).
-           A cor de cada um continua reconhecivel no bone e nos
-           detalhes; as variacoes do Diego (barba, bigode, calvo,
-           careca, terno, vestido, moletom...) ficam todas. */
+        /* V7.5: corpo INTEIRO na cor viva da vaga pra destacar
+           no mapa de papel branco — tronco/braco na cor cheia,
+           calca num tom mais escuro dela, sapatao mais escuro
+           ainda, cabeca tingida da cor (rosto continua legivel
+           com olhos/boca de caneta) e detalhe em tom claro.
+           Contorno de caneta e variacoes (barba, bigode, calvo,
+           careca, terno, vestido, moletom...) ficam todos. */
         function paperTint(hexInt, amt){
           var c = new THREE.Color(hexInt);
           c.lerp(new THREE.Color(0xfffdf4), amt);
           return c.getHex();
         }
-        var shirtMat = lambert({ color:paperTint(shirtHex, 0.8),
+        function shadeOf(hexInt, f){
+          var c = new THREE.Color(hexInt);
+          c.multiplyScalar(f);
+          return c.getHex();
+        }
+        var shirtMat = lambert({ color:shirtHex,
                                  map:charPatternTexture(pattern) });
-        var skinMat = lambert({
-          color:paperTint(hex(variant ? variant.skin : def.skin), 0.74),
+        var skinCol = new THREE.Color(
+          hex(variant ? variant.skin : def.skin));
+        skinCol.lerp(new THREE.Color(playerHex), 0.42);
+        var skinMat = lambert({ color:skinCol.getHex(),
           map:charPatternTexture("hachura") });
-        var pantsMat = lambert({
-          color:paperTint(hex(variant ? variant.pants : def.pants), 0.7),
+        var pantsMat = lambert({ color:shadeOf(playerHex, 0.66),
           map:charPatternTexture(pantsPattern) });
-        var shoeMat = lambert({ color:hex(variant ? variant.shoe : def.shoe) });
-        var accentMat = lambert({ color:hex(variant ? variant.accent
-                                                     : def.accent) });
-        var hatMat = lambert({ color:paperTint(hex(def.hat), 0.22),
+        var shoeMat = lambert({ color:shadeOf(playerHex, 0.42) });
+        var accentMat = lambert({ color:paperTint(playerHex, 0.62) });
+        var hatMat = lambert({ color:playerHex,
                                map:charPatternTexture("hachura") });
-        /* bone na cor cheia do jogador: e ele que identifica */
-        var capMat = variant
-          ? lambert({ color:shirtHex,
-                      map:charPatternTexture("hachura") })
-          : hatMat;
+        var capMat = hatMat;
         var hairMat = lambert({ color:paperTint(hairHex, 0.14) });
         var inkMat = lambert({ color:0x173a7d });
         var goldMat = lambert({ color:0xf2b83b });
@@ -20464,9 +21114,17 @@
           ctx.arc(88, h / 2 - 10, 34, 0, Math.PI * 2);
           ctx.fill();
           inkStroke(ctx, 9); ctx.stroke();
-          ctx.fillStyle = "#10275c";
+          /* V7.5: nome na cor viva do jogador, com contorno de
+             caneta pra ler ate o amarelo na placa de papel */
           ctx.font = fontOf(fontPx);
           ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          if (!boss){
+            ctx.lineJoin = "round";
+            ctx.strokeStyle = "#10275c"; ctx.lineWidth = 13;
+            ctx.strokeText(label, (w + 92) / 2, h / 2 - 6);
+          }
+          ctx.fillStyle = boss ? "#10275c"
+            : (PLAYER_COLORS[((colorIdx % 8) + 8) % 8] || PLAYER_COLORS[0]);
           ctx.fillText(label, (w + 92) / 2, h / 2 - 6);
         });
         var plateH = boss ? 0.54 : 0.47;
@@ -20876,6 +21534,7 @@
         });
         var myRow = G.board[ROOM.myId];
         if (myRow){ G.kills = myRow.kills; G.deaths = myRow.deaths; G.score = myRow.kills; }
+        applyEquippedToWeapon();   // V7.5 manga na cor da minha vaga
         G.rivals = entries
           .map(function(e, i){ return { e:e, i:i }; })
           .filter(function(o){ return o.e.id !== ROOM.myId; })
@@ -21778,6 +22437,7 @@
         G.invulnUntil = SPAWN_PROTECT_MS;
         G.spawnProtectUntil = SPAWN_PROTECT_MS;
         G.deadUntil = 0;
+        applyEquippedToWeapon();   // V7.5 manga na minha cor
       }
       function rivalById(id){
         var found = null;
@@ -21796,7 +22456,8 @@
       function showVersusBanner(){
         var b = $("waveBanner");
         b.innerHTML = "Valendo!<small>primeiro a " + VERSUS_KILL_TARGET +
-          " eliminações ou mais em 10:00 • " + (ROOM.code
+          " eliminações ou mais em " +
+          fmtClock(VERSUS_MS / 1000) + " • " + (ROOM.code
             ? "próxima: " +
               ARENAS[nextVersusArenaIdx(G ? G.arenaIdx : null)].name
             : "revanche neste mapa: " + versusArena().name) +
@@ -22376,6 +23037,7 @@
           r.hp = Math.max(0, data.hp);
           r.flashUntil = G.elapsed + 140;
           spawnBurst(r.group.position.clone().add(new THREE.Vector3(0, 1.1, 0)), 0xd63a2f);
+          bloodSplatAt(r.x, r.feetY, r.z, r.id);
           renderVersusBoard();
         }
       }
@@ -22553,6 +23215,7 @@
           if (fx.mesh.material) fx.mesh.material.dispose();
         });
         explosionFx = [];
+        clearSplats();
         explodedIds = {};   // B4: id explodido não vaza pra outra partida
       }
       var throwHold = null;   // { kind, id } enquanto segura pra mirar
@@ -22849,6 +23512,7 @@
       function explosionVisual(x, y, z, kind){
         var pos = new THREE.Vector3(x, y + 0.35, z);
         if (kind === "grenade"){
+          inkSplatAt(x, y, z);   // V7.5 tinta no chao/parede
           spawnBurst(pos, 0xff8c2e);
           spawnBurst(pos, 0xd63a2f);
           if (qualityTier > 0 &&
@@ -23090,11 +23754,13 @@
       var lastRespawnShown = 0;
       function updateRespawnUi(){
         var overlay = $("respawnOverlay");
-        if (!G || !G.versus || !G.deadUntil || G.over){
+        if (!G || (!G.versus && !G.soloDeath) || !G.deadUntil || G.over){
           overlay.hidden = true;
           return;
         }
         overlay.hidden = false;
+        $("respawnCountLabel").textContent =
+          G.soloDeath ? "Resultado em" : "Ressurgindo em";
         var remain = Math.max(0, G.deadUntil - G.elapsed);
         var num = clamp(Math.ceil(remain / 1000), 1, 3);
         if (num !== lastRespawnShown){
@@ -23116,7 +23782,8 @@
         }
       }
       function handlePlayerDeath(attacker, alreadyCredited){
-        /* some do mapa um instante, assistindo com a contagem */
+        /* some do mapa um instante: camera em quem abateu */
+        startDeathCam(attacker);
         G.deadUntil = G.elapsed + RESPAWN_MS;
         G.regenerating = false;
         $("hudHealthBox").classList.remove("regenerating");
@@ -23135,11 +23802,10 @@
         $("waveBanner").hidden = true;
         clearTimeout(waveTimeout);
         $("game").classList.add("dead");
-        $("respawnBy").textContent = attacker && attacker.name
-          ? attacker.name + " te eliminou" +
-            (attacker.weapon && WEAPONS[attacker.weapon]
-              ? " com a " + WEAPONS[attacker.weapon].name.toLowerCase() : "") +
-            (attacker.zone === "head" ? " — NA CABEÇA!" : "")
+        $("respawnBy").textContent = deathCam.name
+          ? deathCam.name + " te eliminou" +
+            (deathCam.weapon ? " com a " + deathCam.weapon : "") +
+            (deathCam.zone === "head" ? " — NA CABEÇA!" : "")
           : "";
         lastRespawnShown = 0;
         updateRespawnUi();
@@ -23163,6 +23829,7 @@
         player.vx = 0; player.vz = 0; player.deadLift = 0;
         player.yaw = Math.atan2(sp.x, sp.z);
         player.pitch = -0.02;
+        clearDeathCam();
         G.hp = 100;
         G.lastDamageAt = -1e9;
         G.regenerating = false;
@@ -24916,7 +25583,10 @@
            local se ele se perder */
         if (G.deadUntil && !G.over){
           if (!ROOM.code){
-            if (G.elapsed >= G.deadUntil) respawnPlayer();
+            if (G.elapsed >= G.deadUntil){
+              if (G.soloDeath) endGame("morte");
+              else respawnPlayer();
+            }
           } else if ((!ROOM.isHost || ROOM.viaServer) &&
                      G.elapsed >= G.deadUntil + 2500){
             respawnPlayer();
@@ -25171,7 +25841,7 @@
         "Sem tomar dano por uns segundos, a vida volta a encher sozinha.",
         "Gancho pra qualquer lado — e se acertar um bot, ele vem pra perto de você!",
         "Granada tira bot escondido do lugar — e parede salva você do tiro.",
-        "No versus, o primeiro a 20 eliminações vence a partida.",
+        "No versus, quem bater a meta de abates que o host escolheu vence na hora.",
         "Recarrega antes de entrar na briga: pente vazio não perdoa.",
         "Agachar firma a mira. Botão MIRA abre a luneta da sniper.",
         "Nas Ondas o chefão é o último dos 20 — e joga material escolar: desvia do avião de papel!"

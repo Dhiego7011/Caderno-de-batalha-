@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.14.0'; // V7.4
+const SERVER_VERSION = '1.15.0'; // V7.5: so Relogio/Piscina + minutes/killTarget
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -38,19 +38,18 @@ const BOT_FILL_TARGET = 8;     // bots completam até 8 se há poucos
 // Expiração do lobby esquecido: só online. Local aguarda sem limite
 // de tempo. LOBBY_EXPIRA_MS existe pra teste encurtar o prazo online.
 const LOBBY_EXPIRA_MS = Math.max(1, +process.env.LOBBY_EXPIRA_MS || 30 * 60 * 1000);
-const GOAL_KILLS = 20;
-const MATCH_SECONDS = 10 * 60;
+const GOAL_KILLS = 20;         // padrao; host escolhe killTarget
+const MATCH_SECONDS = 10 * 60; // padrao; host escolhe minutes
+const MINUTES_OPTS = [3, 5, 10, 12];
+const KILL_OPTS = [5, 10, 15, 20, 30];
 const REMATCH_SECONDS = 5;
 const RESPAWN_SECONDS = 3;
 const REGEN_DELAY_MS = 4000;   // 4s sem dano começa a regenerar
 const REGEN_PER_SECOND = 20;   // 20 pontos por segundo
-// 10 mapas do jogo (mesma ordem/ids das ARENAS do cliente).
-const MAPS = ['Pátio da Escola', 'Sala de Aula', 'Cantina', 'Biblioteca',
-  'Quadra Coberta', 'Corredor da Escola', 'Telhado', 'Farmácia', 'Relógio', 'Piscina'];
-const MAP_IDS = ['patio', 'sala', 'cantina', 'biblioteca', 'quadra', 'corredor', 'telhado', 'farmacia', 'relogio', 'piscina'];
-const MAP_ALIASES = { patio:0, 'patio da escola':0, sala:1, 'sala de aula':1,
-  cantina:2, biblioteca:3, quadra:4, 'quadra coberta':4,
-  corredor:5, 'corredor da escola':5, telhado:6, farmacia:7, 'almoxarifado farmacia':7, almoxarifado:7, relogio:8, 'torre do relogio':8, piscina:9 };
+// V7.5: so 2 mapas (mesma ordem/ids das ARENAS do cliente).
+const MAPS = ['Praça do Relógio', 'Piscina'];
+const MAP_IDS = ['relogio', 'piscina'];
+const MAP_ALIASES = { relogio:0, 'praca do relogio':0, 'torre do relogio':0, piscina:1 };
 const MAP_BOUND = 45;          // mapas maiores: -45..45 nos eixos x/z
 const MAX_SPEED = 14;          // unidades/s (validação leve de movimento)
 // Tetos anti-DoS simples: sem eles, um script abre centenas de salas
@@ -985,13 +984,36 @@ function parseMapIdx(msg){
 function applyMapChoice(room, msg){
   const idx = parseMapIdx(msg);
   if(idx===null || idx<0) return false;
-  room.mapIdx = idx; room.mapChosen = true; // revanche mantém o escolhido
+  room.mapIdx = idx; room.mapChosen = true;
   return true;
+}
+// V7.5: regras do host (minutes/killTarget). Ausente mantem;
+// presente fora das opcoes = invalido (nao troca nada).
+function parseRules(msg){
+  const hasM = msg?.minutes!==undefined && msg?.minutes!==null;
+  const hasK = msg?.killTarget!==undefined && msg?.killTarget!==null;
+  if(!hasM && !hasK) return null;
+  const minutes = hasM ? +msg.minutes : null;
+  const killTarget = hasK ? +msg.killTarget : null;
+  if(hasM && !MINUTES_OPTS.includes(minutes)) return -1;
+  if(hasK && !KILL_OPTS.includes(killTarget)) return -1;
+  return { minutes, killTarget };
+}
+function applyRules(room, msg){
+  const r = parseRules(msg);
+  if(r===null || r<0) return false;
+  if(r.minutes!==null) room.minutes = r.minutes;
+  if(r.killTarget!==null) room.killTarget = r.killTarget;
+  return true;
+}
+function ruleFields(room){
+  return { minutes: room.minutes ?? 10, killTarget: room.killTarget ?? GOAL_KILLS,
+    goal: room.killTarget ?? GOAL_KILLS };
 }
 function mapFields(room){
   return { map: MAPS[room.mapIdx], mapa: MAPS[room.mapIdx],
     mapId: MAP_IDS[room.mapIdx], arena: MAP_IDS[room.mapIdx],
-    mapIdx: room.mapIdx, mapChosen: room.mapChosen===true };
+    mapIdx: room.mapIdx, mapChosen: room.mapChosen===true, ...ruleFields(room) };
 }
 function roomState(room) {
   return {
@@ -1018,7 +1040,7 @@ function welcomeMsg(room, player, reconnected) {
 }
 function startedMsg(room, now) {
   return {
-    type: 'started', ...mapFields(room), goal: GOAL_KILLS,
+    type: 'started', ...mapFields(room),
     fillBots: room.fillBots===true, completarBots: room.fillBots===true,
     seconds: Math.max(0, Math.round((room.endsAt - now) / 1000)),
     players: [...room.players.values()].map(publicPlayer),
@@ -1120,7 +1142,7 @@ function startMatch(room) {
   // o projétil congelava no fim e explodia no spawn da partida nova.
   room.projectiles.clear();
   room.phase = 'playing';
-  room.endsAt = Date.now() + MATCH_SECONDS * 1000;
+  room.endsAt = Date.now() + (room.minutes ?? 10) * 60 * 1000;
   // Nasce espalhado: marca todos mortos e posiciona um a um no ponto
   // mais longe de quem já nasceu.
   for (const p of room.players.values()) p.alive = false;
@@ -1132,8 +1154,8 @@ function startMatch(room) {
     p.lastStateAt = Date.now(); p.lastShotAt = 0; p.lastDamageAt = 0; p.lastReflectAt = 0;
   }
   broadcast(room, {
-    type: 'started', ...mapFields(room), goal: GOAL_KILLS, fillBots: room.fillBots===true, completarBots: room.fillBots===true,
-    seconds: MATCH_SECONDS, players: [...room.players.values()].map(publicPlayer),
+    type: 'started', ...mapFields(room), fillBots: room.fillBots===true, completarBots: room.fillBots===true,
+    seconds: (room.minutes ?? 10) * 60, players: [...room.players.values()].map(publicPlayer),
   });
   broadcast(room, roomState(room));
 }
@@ -1177,7 +1199,7 @@ function applyDamage(room, attacker, victim, damage, weapon, zone, reflected) {
       weapon, headshot: zone === 'head',
       scores: [...room.players.values()].map(p => ({ id: p.id, kills: p.kills })),
     });
-    if (attacker && attacker.kills >= GOAL_KILLS) endMatch(room, attacker);
+    if (attacker && attacker.kills >= (room.killTarget ?? GOAL_KILLS)) endMatch(room, attacker);
   }
 }
 
@@ -1469,9 +1491,11 @@ wss.on('connection', (ws, req) => {
           code: makeCode(), hostId: me.id, phase: 'lobby', createdAt: now, fillBots: parseFillBots(msg,false),
           mapIdx: (chosenIdx!==null && chosenIdx>=0) ? chosenIdx : 0,
           mapChosen: chosenIdx!==null && chosenIdx>=0,
+          minutes: 10, killTarget: GOAL_KILLS,
           endsAt: 0, rematchAt: 0,
           players: new Map([[me.id, me]]), projectiles: new Set(),
         };
+        applyRules(room, msg);
         rooms.set(room.code, room);
         send(me, welcomeMsg(room, me, false));
         broadcast(room, roomState(room));
@@ -1586,7 +1610,15 @@ wss.on('connection', (ws, req) => {
         if (room.hostId !== me.id) return fail('Só quem criou a sala pode mudar os bots.');
         room.fillBots = parseFillBots(msg, room.fillBots===true);
         if (room.fillBots===false) for (const [id,p] of room.players) if (p.bot) room.players.delete(id);
-        if (room.phase !== 'playing') applyMapChoice(room, msg);
+        if (room.phase !== 'playing'){ applyMapChoice(room, msg); applyRules(room, msg); }
+        broadcast(room, roomState(room));
+        break;
+      }
+      case 'setRules': case 'rules': case 'regras': {
+        if (!room || !me) return fail('Entre numa sala primeiro.');
+        if (room.hostId !== me.id) return fail('Só quem criou a sala pode mudar as regras.');
+        if (room.phase === 'playing') return fail('Troque as regras no lobby, antes de começar.');
+        if (!applyRules(room, msg)) return fail('Regra inválida. Tempo 3/5/10/12 min, meta 5/10/15/20/30.');
         broadcast(room, roomState(room));
         break;
       }
@@ -1595,7 +1627,7 @@ wss.on('connection', (ws, req) => {
         if (!room || !me) return fail('Entre numa sala primeiro.');
         if (room.hostId !== me.id) return fail('Só quem criou a sala pode escolher o mapa.');
         if (room.phase === 'playing') return fail('Troque o mapa no lobby, antes de começar.');
-        if (!applyMapChoice(room, msg)) return fail('Mapa inválido. Escolha um dos 10 mapas.');
+        if (!applyMapChoice(room, msg)) return fail('Mapa inválido. Escolha Praça do Relógio ou Piscina.');
         broadcast(room, roomState(room));
         break;
       }
@@ -1604,7 +1636,7 @@ wss.on('connection', (ws, req) => {
         if (room.hostId !== me.id) return fail('Só quem criou a sala pode começar.');
         if (room.phase === 'playing') return fail('A partida já começou.');
         room.fillBots = parseFillBots(msg, room.fillBots===true);
-        applyMapChoice(room, msg);
+        applyMapChoice(room, msg); applyRules(room, msg);
         startMatch(room);
         break;
       }
