@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V8.1";
+      window.CADERNO_VERSION = "V8.2";
     </script>
     <style>
       :root{
@@ -3679,14 +3679,6 @@
       #game.spectator .throw-btn,#game.spectator #reloadBtn,
       #game.spectator .grapple-btn,#game.spectator #hudHealthBox,
       #game.spectator .hud-ammo{display:none!important}
-      /* modo teste marcado */
-      .test-toggle{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0 2px}
-      .test-toggle .room-btn{min-height:38px;font-size:.86rem;padding:5px 14px}
-      .test-toggle .room-btn[aria-pressed="true"]{background:var(--yellow)}
-      .test-note{font-size:.78rem;font-weight:800;color:var(--red);line-height:1.35;flex:1 1 180px}
-      .test-chip{display:inline-block;border:2px solid var(--ink);border-radius:999px;
-        background:var(--red);color:#fff;font-weight:900;font-size:.66rem;
-        padding:1px 8px;margin-left:6px;vertical-align:middle;letter-spacing:.04em}
       @media(orientation:landscape) and (max-height:640px){
         .room-opts .mini-seg button{min-height:26px;font-size:.7rem;padding:3px 8px}
         .room-opts #publicRoomsBtn{min-height:28px;font-size:.76rem}
@@ -3976,10 +3968,10 @@
                   <button class="room-btn ghost" id="scanLocalBtn" type="button">Procurar servidor local</button>
                 </div>
                 <div class="room-row manual-row" id="localManualRow" hidden>
-                  <button class="room-btn ghost" id="manualIpBtn" type="button" aria-expanded="false" aria-label="Digitar o IP manualmente (avançado)">Manual</button>
+                  <button class="room-btn ghost" id="manualIpBtn" type="button" aria-expanded="false" aria-label="Digitar o link ou IP do anfitrião">Manual</button>
                 </div>
                 <div class="room-row ip-row" id="localIpRow" hidden>
-                  <input id="localIp" type="text" maxlength="45" placeholder="IP: 192.168.0.10" aria-label="IP do servidor local" autocomplete="off" autocapitalize="none" spellcheck="false" />
+                  <input id="localIp" type="text" maxlength="140" placeholder="Link ou IP do anfitrião" aria-label="Link ou IP do anfitrião local" autocomplete="off" autocapitalize="none" spellcheck="false" />
                 </div>
                 <div class="room-row port-row" id="localPortRow" hidden>
                   <input id="localPort" type="text" maxlength="5" value="8080" placeholder="8080" aria-label="Porta do servidor local" autocomplete="off" inputmode="numeric" />
@@ -4144,7 +4136,7 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="18" r="7" fill="#f2c49b"/><path d="M11 15 q6-6 12 0" stroke="#d63a2f" stroke-width="3.2"/><path d="M17 25 v12 M17 30 l-8 5 M17 37 l-6 10 M17 37 l7 9" stroke-width="3.2"/><circle cx="38" cy="18" r="7" fill="#f2c49b"/><path d="M32 15 q6-6 12 0" stroke="#2e8b57" stroke-width="3.2"/><path d="M38 25 v12 M38 30 l8-4 M38 37 l-6 10 M38 37 l7 9" stroke-width="3.2"/></g></svg>
               <h3>Multiplayer online</h3>
-              <p><b>Privada</b>: só com <b>link/código</b>. <b>Pública</b>: aparece em <b>Salas públicas</b> pra qualquer um entrar. <b>👁 Observador</b> voa e segue um jogador, sem atirar e sem ocupar vaga. Direto entre os aparelhos (P2P), até <b>8 pessoas</b>, por padrão <b>só amigos, sem bots</b>. No <b>Local</b>, o jogo <b>procura o anfitrião sozinho</b> no Wi-Fi.</p>
+              <p><b>Privada</b>: só com <b>link/código</b>. <b>Pública</b>: aparece em <b>Salas públicas</b> pra qualquer um entrar. <b>👁 Observador</b> voa e segue um jogador, sem atirar e sem ocupar vaga. Direto entre os aparelhos (P2P), até <b>8 pessoas</b>, por padrão <b>só amigos, sem bots</b>. No <b>Local</b> do <b>APK</b>, o jogo <b>procura o anfitrião sozinho</b>; no navegador, cola o <b>link/IP dele</b> e toca <b>Abrir</b>.</p>
               <span class="how-big">Bateu a meta de abates, venceu!</span>
               <span class="how-small">O host escolhe tempo (3–12 min) e meta (5–30) • caiu? ressurge rapidinho</span>
             </article>
@@ -4164,10 +4156,11 @@
           </div>
           <ul class="news-list">
             <li><span class="news-ico" aria-hidden="true">👁</span><span><b>Sala pública, privada e observador</b>Crie sala <b>pública</b> (aparece na lista <b>Salas públicas</b> pra qualquer um entrar) ou <b>privada</b> (só com código, pros amigos). E dá pra entrar como <b>Observador</b>: voa pelo mapa, segue um jogador e não atira.</span></li>
-            <li><span class="news-ico" aria-hidden="true">🧪</span><span><b>Modo teste</b>Em <b>Personagem</b>, o Modo teste libera todos os personagens e mascotes só pra testar neste aparelho — marcado na tela, sem salvar nem ir pra nuvem.</span></li>
+            <li><span class="news-ico" aria-hidden="true">⌂</span><span><b>Local no navegador</b>Página <b>https</b> não pode procurar no Wi-Fi. Em <b>Local</b>, cola o <b>link/IP do anfitrião</b> e toca <b>Abrir</b>. No <b>APK</b>, a procura continua automática.</span></li>
+            <li><span class="news-ico" aria-hidden="true">★</span><span><b>Personagens por conquista</b>Retirei a opção de liberar personagens e mascotes: agora só desbloqueia completando o desafio de cada um.</span></li>
             <li><span class="news-ico" aria-hidden="true">≋</span><span><b>Deslizar correndo</b>Correndo em disparada, <b>agache</b> (botão ou C/V) pra deslizar pelo chão com impulso. Pule pra sair do deslize.</span></li>
             <li><span class="news-ico" aria-hidden="true">♪</span><span><b>Sons de arma de verdade</b>Estampido, corpo e mecanismo de cada arma refeitos — de longe o tiro fica abafado, de perto bate forte.</span></li>
-            <li><span class="news-ico" aria-hidden="true">⌂</span><span><b>Casas mais altas, escadas certas</b>Escadas das casas da Piscina corrigidas (descer não é mais cair) e tetos de todas as casas mais altos. No <b>Local</b>, o jogo procura o anfitrião sozinho ao abrir.</span></li>
+            <li><span class="news-ico" aria-hidden="true">⌂</span><span><b>Casas mais altas, escadas certas</b>Escadas das casas da Piscina corrigidas (descer não é mais cair) e tetos de todas as casas mais altos. No <b>Local</b> do APK, o jogo procura o anfitrião sozinho ao abrir.</span></li>
             <li><span class="news-ico" aria-hidden="true">✦</span><span><b>Papagaio no tamanho certo</b>Menor que a cabeça do personagem, pousa no ombro e <b>fecha as asas</b> quando para de voar.</span></li>
             <li><span class="news-ico" aria-hidden="true">★</span><span><b>Corrida de verdade</b>Correndo, a arma inclina levemente pra cima e balança com a passada. E a pistola agora vai com <b>as duas mãos</b> pra atirar.</span></li>
             <li><span class="news-ico" aria-hidden="true">≈</span><span><b>Armas refeitas</b>Metralhadora, pistola e sniper redesenhadas mais realistas — no caderno, na mão dos outros e nos ícones.</span></li>
@@ -4212,10 +4205,6 @@
           <div class="char-head">
             <h2 id="charTitle">Personagens</h2>
             <p>Completa o desafio pra desbloquear. <b>Especialista ★</b>: com a arma dele na mão, +5% corrida, +5% mira e recarga 5% mais rápida. <b id="charCount"></b></p>
-            <div class="test-toggle">
-              <button class="room-btn ghost" id="testModeBtn" type="button" aria-pressed="false">🧪 Modo teste: desligado</button>
-              <span class="test-note" id="testModeNote" hidden>TESTE LOCAL: todos os personagens e mascotes liberados só pra testar neste aparelho — não salva, não vai pra nuvem e desliga ao entrar numa sala.</span>
-            </div>
           </div>
           <div class="char-grid" id="charGrid" role="group" aria-label="Personagens desbloqueáveis"></div>
           <div class="pet-head">
@@ -5630,15 +5619,8 @@
       var charState = { equipped:"aluno", unlocked:{ aluno:true },
                         progress:{}, ts:0,
                         pet:"", petUnlocked:{} };
-      /* V8.1 MODO TESTE (so local, marcado na tela): libera
-         todos os personagens/mascotes pra testar mecanica e
-         habilidade NESTE aparelho. Nao salva desbloqueio, nao
-         vai pra nuvem (charSnapshot usa os desbloqueios REAIS
-         e o equipado real), nao conta progresso de desafio e
-         desliga sozinho ao criar/entrar numa sala — vantagem
-         de especialista em partida com amigos, nunca. */
-      var testMode = false;
-      var testRealEquipped = "aluno", testRealPet = "";
+      /* V8.2: sem opcao de liberar personagem/mascote —
+         desbloqueio so completando o desafio de cada um. */
       /* V7.9 mascotes desbloqueaveis: gato, cachorro e papagaio.
          Mesmos contadores reais dos personagens; acompanham o
          jogador (papagaio voa no ombro), so visual — sem caixa
@@ -5667,7 +5649,7 @@
                charProgressOf(def) >= def.goal);
       }
       function mascotUnlocked(def){
-        return testMode ? !!def : mascotUnlockedReal(def);
+        return mascotUnlockedReal(def);
       }
       function equippedPetId(){
         var def = mascotDef(charState.pet);
@@ -5700,17 +5682,12 @@
                (def.goal > 0 && charProgressOf(def) >= def.goal);
       }
       function charUnlocked(def){
-        return testMode ? true : charUnlockedReal(def);
+        return charUnlockedReal(def);
       }
       function charSnapshot(){
-        /* V8.1: snapshot (aparelho + nuvem) SEMPRE com o real,
-           mesmo com o modo teste ligado e outro equipado */
         return {
-          equipado:testMode ? testRealEquipped : charState.equipped,
-          mascote:testMode
-            ? (mascotUnlockedReal(mascotDef(testRealPet))
-               ? testRealPet : "")
-            : equippedPetId(),
+          equipado:charState.equipped,
+          mascote:equippedPetId(),
           mascotes:MASCOTS.filter(mascotUnlockedReal)
             .map(function(d){ return d.id; }),
           desbloqueados:CHARACTERS.filter(function(d){
@@ -5774,16 +5751,13 @@
             newly.push(d);
           }
         });
-        if (announce && !testMode) newly.forEach(showCharToast);
-        if (!testMode){
-          if (!charUnlockedReal(charDef(charState.equipped)))
-            charState.equipped = "aluno";
-          if (charState.pet && !equippedPetId()) charState.pet = "";
-        }
+        if (announce) newly.forEach(showCharToast);
+        if (!charUnlockedReal(charDef(charState.equipped)))
+          charState.equipped = "aluno";
+        if (charState.pet && !equippedPetId()) charState.pet = "";
         return newly;
       }
       function charSetProgress(counter, value, announce){
-        if (testMode) return false;   // V8.1 teste nao farma desafio
         var goal = charCounterGoal(counter);
         if (!goal) return false;
         var v = Math.max(0, Math.min(goal, Math.floor(value) || 0));
@@ -5848,7 +5822,6 @@
         charCheckUnlocks(false);
         var ts = safeTs(data.atualizadoEm);
         var equipped = data.equipado || data.equipped;
-        if (testMode) applyEquipped = false;   // V8.1 teste manda na tela
         if (applyEquipped && typeof equipped === "string" &&
             charDef(equipped).id === equipped &&
             charUnlockedReal(charDef(equipped)) &&
@@ -5874,7 +5847,7 @@
         var def = charDef(id);
         if (!charUnlocked(def)) return false;
         charState.equipped = def.id;
-        if (!testMode){ charState.ts = Date.now(); charSave(); }
+        { charState.ts = Date.now(); charSave(); }
         renderCharPanel();
         renderCharButton();
         applyEquippedToWeapon();
@@ -6161,55 +6134,10 @@
       function renderCharButton(){
         var def = charDef(charState.equipped);
         $("charBtnArt").innerHTML = charPreviewSvg(def);
-        $("charBtnName").innerHTML = escapeHtml(def.name) +
-          (testMode ? '<span class="test-chip">🧪 TESTE</span>' : "");
+        $("charBtnName").textContent = def.name;
         $("charBtn").setAttribute("aria-label",
-          "Personagem: " + def.name +
-          (testMode ? " (modo teste local)" : "") +
-          " — tocar pra trocar");
+          "Personagem: " + def.name + " — tocar pra trocar");
       }
-      /* V8.1 liga/desliga o modo teste guardando o equipado
-         real; desligar restaura personagem/mascote de verdade */
-      function setTestMode(on, quiet){
-        on = !!on;
-        if (on === testMode){ syncTestModeUi(); return; }
-        if (on){
-          testRealEquipped = charState.equipped;
-          testRealPet = charState.pet;
-          testMode = true;
-        } else {
-          testMode = false;
-          charState.equipped =
-            charUnlockedReal(charDef(testRealEquipped))
-              ? testRealEquipped : "aluno";
-          charState.pet =
-            mascotUnlockedReal(mascotDef(testRealPet))
-              ? testRealPet : "";
-        }
-        syncTestModeUi();
-        renderCharPanel();
-        renderCharButton();
-        applyEquippedToWeapon();
-        if (!quiet && typeof SFX !== "undefined" && SFX.tick)
-          SFX.tick(on ? 2 : 1);
-      }
-      function syncTestModeUi(){
-        var b = $("testModeBtn");
-        if (!b) return;
-        b.setAttribute("aria-pressed", testMode ? "true" : "false");
-        b.textContent = testMode
-          ? "🧪 Modo teste: LIGADO (toque pra desligar)"
-          : "🧪 Modo teste: desligado";
-        $("testModeNote").hidden = !testMode;
-      }
-      /* sala (online/local) nunca com teste: desliga e avisa */
-      function testModeOffForRoom(){
-        if (!testMode) return;
-        setTestMode(false, true);
-        if (typeof roomNote === "function")
-          roomNote("🧪 <b>Modo teste desligado</b> — na sala vale só o personagem/mascote que você desbloqueou de verdade.");
-      }
-
       /* V7.9 previa rabiscada de cada mascote pro painel */
       function mascotPreviewSvg(id){
         var ink = "#173a7d";
@@ -6276,7 +6204,7 @@
       function mascotEquip(id){
         if (id && !mascotUnlocked(mascotDef(id))) return false;
         charState.pet = id || "";
-        if (!testMode){ charState.ts = Date.now(); charSave(); }
+        { charState.ts = Date.now(); charSave(); }
         renderCharPanel();
         try{ if (typeof SFX !== "undefined" && SFX.tick) SFX.tick(2); }
         catch(e){}
@@ -6286,9 +6214,8 @@
         var grid = $("petGrid");
         if (!grid) return;
         var liberados = MASCOTS.filter(mascotUnlocked).length;
-        $("petCount").textContent = testMode
-          ? "🧪 TESTE: todos liberados só pra testar."
-          : liberados + " de " + MASCOTS.length + " liberados.";
+        $("petCount").textContent =
+          liberados + " de " + MASCOTS.length + " liberados.";
         grid.innerHTML = "";
         var cards = [{ id:"", name:"Nenhum", challenge:"Sem mascote",
                        desc:"Só você e sua arma", goal:0, counter:null }]
@@ -6339,9 +6266,8 @@
         var grid = $("charGrid");
         if (!grid || $("charOverlay").hidden) return;
         var liberados = CHARACTERS.filter(charUnlocked).length;
-        $("charCount").textContent = testMode
-          ? "🧪 TESTE LOCAL ligado."
-          : liberados + " de " + CHARACTERS.length + " liberados.";
+        $("charCount").textContent =
+          liberados + " de " + CHARACTERS.length + " liberados.";
         grid.innerHTML = "";
         CHARACTERS.forEach(function(def){
           var unlocked = charUnlocked(def);
@@ -17411,6 +17337,44 @@
         try{ return window.location.protocol === "https:"; }
         catch(e){ return false; }
       }
+      /* V8.2 diagnostico do Local no navegador: pagina https
+         NAO escaneia a rede local — fetch http:// e ws:// pra
+         IP da casa sao conteudo misto e o navegador bloqueia
+         antes de sair (nao e o anfitriao que falhou). O que o
+         navegador PERMITE: navegar pro link http do anfitriao
+         (http://IP:8080/?sala=CODIGO), que serve o jogo e ai
+         o ws:// da mesma origem funciona. No APK (bridge) e
+         em pagina http a procura automatica segue valendo. */
+      function browserLocalNeedsLink(){
+        return localHttpsBlocked() &&
+          !(typeof localHostBridge === "function" && localHostBridge()) &&
+          !(typeof detectedLocalAddr !== "undefined" && detectedLocalAddr);
+      }
+      function openManualIp(open, focusIt){
+        $("localIpRow").hidden = !open;
+        $("localPortRow").hidden = !open;
+        $("multiplayer").classList.toggle("net-manual", open);
+        $("manualIpBtn").setAttribute("aria-expanded",
+          open ? "true" : "false");
+        syncManualBtn();
+        if (open && focusIt) $("localIp").focus();
+      }
+      function syncManualBtn(){
+        var b = $("manualIpBtn");
+        if (!b) return;
+        var open = !$("localIpRow").hidden;
+        /* https no navegador: com o campo aberto o botao ABRE
+           o anfitriao; nos outros casos ele so mostra/esconde */
+        b.textContent = (browserLocalNeedsLink() && open)
+          ? "Abrir ▸" : "Manual";
+        b.setAttribute("aria-label", browserLocalNeedsLink() && open
+          ? "Abrir o jogo no anfitrião local"
+          : "Digitar o link ou IP do anfitrião");
+      }
+      function browserLocalNote(){
+        roomNote("<b>Https</b> não procura no Wi-Fi: cola o " +
+          "<b>link/IP</b> e toca <b>Abrir</b>. No <b>APK</b> é automático.");
+      }
       /* ---------- V3.4: anfitrião local no APK ----------
          O jogo É o servidor, mas ninguém hospeda à toa: tocar
          Local no APK primeiro faz uma varredura rápida da rede
@@ -17595,11 +17559,14 @@
              !(typeof detectedLocalAddr !== "undefined" &&
                detectedLocalAddr))
           ? "Ser anfitrião" : "Criar sala";
+        syncManualBtn();
         var scanBtn = $("scanLocalBtn");
         if (scanBtn && !(typeof localScanning !== "undefined" &&
                          localScanning)){
           scanBtn.textContent = ROOM.localHost
             ? "Entrar em outra sala"
+            : browserLocalNeedsLink()
+              ? "Colar link/IP do anfitrião"
             : scanFoundAddr ? "Servidor local: " + scanFoundAddr
             : "Procurar servidor local";
         }
@@ -17750,16 +17717,23 @@
         });
       }
 
-      /* lê IP + porta dos campos; aceita colar "ws://IP:8080/"
-         inteiro. Devolve {ip, port, addr, url} ou null (e, com
+      /* lê IP + porta dos campos; aceita colar o link inteiro
+         do anfitrião ("http://IP:8080/?sala=ABCD", ws:// idem)
+         ou só "IP" / "IP:porta". Código do link entra no campo
+         CÓDIGO. Devolve {ip, port, addr, url} ou null (e, com
          showError, explica e foca o campo errado). */
       function parseLocalAddr(showError){
         var raw = $("localIp").value.trim();
         var portRaw = $("localPort").value.trim();
-        raw = raw.replace(/^wss?:\/\//i, "").replace(/\/.*$/, "");
+        var codeInLink = /[?&#](?:sala|codigo|code)=([A-Za-z0-9]{4})/i
+          .exec(raw);
+        if (codeInLink)
+          $("joinCode").value = codeInLink[1].toUpperCase();
+        raw = raw.replace(/^(?:https?|wss?):\/\//i, "")
+                 .replace(/[\/?#].*$/, "");
         var hostPort = raw.match(/^(.+):(\d{1,5})$/);
-        if (hostPort && !portRaw){ raw = hostPort[1]; portRaw = hostPort[2]; }
-        else if (hostPort) raw = hostPort[1];
+        /* porta explicita no link/IP colado vence o campo porta */
+        if (hostPort){ raw = hostPort[1]; portRaw = hostPort[2]; }
         var ip = raw.trim().toLowerCase();
         var port = portRaw === "" ? 8080 : parseInt(portRaw, 10);
         var ipOk = false;
@@ -17767,7 +17741,8 @@
           ipOk = ip.split(".").every(function(o){
             return parseInt(o, 10) <= 255;
           });
-        } else if (/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(ip)){
+        } else if (!/^[\d.]+$/.test(ip) &&
+                   /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/.test(ip)){
           ipOk = true;   // nome na rede, ex.: meu-pc.local
         }
         var portOk = /^\d{1,5}$/.test(portRaw || "8080") &&
@@ -17775,9 +17750,12 @@
         if (!ipOk || !portOk){
           if (showError){
             roomNote(!ipOk
-              ? 'Toca em <b>Procurar servidor local</b> que eu acho sozinho — ou <b>Manual</b> pra digitar o IP.'
+              ? (browserLocalNeedsLink()
+                  ? 'Cola o <b>link do anfitrião</b> (ex.: <b>http://192.168.0.10:8080</b>) ou só o <b>IP</b> dele.'
+                  : 'Toca em <b>Procurar servidor local</b> que eu acho sozinho — ou <b>Manual</b> pra digitar o IP.')
               : 'A <span class="red">porta</span> do servidor local vai de 1 a 65535 (padrão <b>8080</b>).');
-            if (!ipOk && $("localIpRow").hidden) $("scanLocalBtn").focus();
+            if (!ipOk && $("localIpRow").hidden && !browserLocalNeedsLink())
+              $("scanLocalBtn").focus();
             else ($( !ipOk ? "localIp" : "localPort")).focus();
           }
           return null;
@@ -17788,6 +17766,37 @@
         localStoreSet(LOCAL_PORT_KEY, String(port));
         return { ip:ip, port:port, addr:ip + ":" + port,
                  url:"ws://" + ip + ":" + port };
+      }
+      /* V8.2 caminho permitido no navegador https: NAVEGAR pro
+         link http do anfitriao. La o jogo abre servido por ele
+         (detectLocalServer) e entra na sala do codigo sozinho;
+         sem codigo, pergunta a sala aberta; criar=1 so abre e
+         espera o toque em Criar sala. */
+      var pendingLocalIntent = "";
+      function openLocalHostLink(intent){
+        if (intent) pendingLocalIntent = intent;
+        var raw = $("localIp").value.trim();
+        var parsed = parseLocalAddr(false);
+        /* link https publico colado inteiro: abre como veio */
+        if (/^https:\/\//i.test(raw) && parsed &&
+            !isPrivateLanHost(parsed.ip)){
+          roomNote("Abrindo o <b>link do anfitrião</b>…");
+          window.location.href = raw;
+          return true;
+        }
+        if (!parsed){
+          openManualIp(true, true);
+          parseLocalAddr(true);
+          return false;
+        }
+        var code = $("joinCode").value.trim().toUpperCase();
+        var url = "http://" + parsed.addr + "/" +
+          (intent === "create" ? "?criar=1"
+           : validRoomCode(code) ? "?sala=" + code : "");
+        roomNote("Abrindo o <b>anfitrião</b> em <b>" +
+          escapeHtml(parsed.addr) + "</b>…");
+        window.location.href = url;
+        return true;
       }
       var detectedLocalAddr = null;  // jogo servido pelo servidor local
       function isPrivateLanHost(host){
@@ -17869,6 +17878,7 @@
           $("localPortRow").hidden = true;
           $("multiplayer").classList.remove("net-manual");
           $("manualIpBtn").setAttribute("aria-expanded", "false");
+          syncManualBtn();
         }
         renderRoom();
         if (silent) return;
@@ -17927,15 +17937,26 @@
           return;
         }
         var known = parseLocalAddr(false);
-        if (known && validRoomCode(typedCode)){
+        typedCode = $("joinCode").value.trim().toUpperCase();
+        if (browserLocalNeedsLink()){
+          /* https: sem varredura (conteudo misto). Campo do
+             link/IP ja aberto, botao vira Abrir. */
+          openManualIp(true, false);
+          if (known)
+            roomNote("Anfitrião em <b>" + escapeHtml(known.addr) +
+              "</b> — toca <b>Abrir ▸</b>" +
+              (validRoomCode(typedCode)
+                ? " pra entrar na sala <b>" + escapeHtml(typedCode) +
+                  "</b>."
+                : " pra entrar no jogo dele."));
+          else browserLocalNote();
+        } else if (known && validRoomCode(typedCode)){
           updateScanBtn(known.addr);
           joinRoom();
         } else if (known){
           updateScanBtn(known.addr);
           roomNote("Servidor local em <b>" + escapeHtml(known.addr) +
             "</b> — entra com o <b>código</b> do anfitrião ou cria a sala.");
-        } else if (localHttpsBlocked()){
-          roomNote('Usa o <b>APK</b>: toca <b>Local</b> pra entrar ou hospedar.');
         } else {
           scanLocalServer();
         }
@@ -18006,8 +18027,9 @@
         LOCAL_LIKELY_HOSTS.push(lh2);
       LOCAL_LIKELY_HOSTS.push(30, 50, 150, 200);
       var LOCAL_COMMON_SUBNETS = ["192.168.0", "192.168.1",
-        "192.168.18", "192.168.100", "192.168.15", "10.0.0",
-        "172.16.0"];
+        "192.168.18", "192.168.100", "192.168.15", "192.168.2",
+        "192.168.3", "192.168.10", "192.168.31", "192.168.50",
+        "192.168.178", "10.0.0", "10.0.1", "172.16.0", "172.16.1"];
       function localCandidateBuilder(ownIp){
         var seen = {}, out = [];
         var builder = {
@@ -18090,8 +18112,9 @@
       function scanLocalServer(opts){
         opts = opts || {};
         if (localScanning){ cancelLocalScan(false); return; }
-        if (localHttpsBlocked() && !localHostBridge()){
-          roomNote('Usa o <b>APK</b> ou abre o <b>link do anfitrião</b>.');
+        if (browserLocalNeedsLink()){
+          openManualIp(true, true);
+          browserLocalNote();
           return;
         }
         var autoHost = !!opts.autoHost && !!localHostBridge();
@@ -18272,7 +18295,9 @@
       function localFailNote(addr){
         return 'Não achei o <b>servidor local</b> em <span class="red">' +
           escapeHtml(addr) + '</span> — <b>mesmo Wi-Fi</b> e servidor ligado?' +
-          (localHttpsBlocked() ? ' No https, usa o <b>APK</b>.' : '');
+          (browserLocalNeedsLink()
+            ? ' No navegador, cola o <b>link/IP</b> e toca <b>Abrir</b>.'
+            : '');
       }
       var SRV_SCALE = 30 / 22;
       var SRV_INV = 22 / 30;
@@ -20137,7 +20162,6 @@
          de amigo desliga o meu servidor e procura o dele. */
       function createRoom(){
         ensureAudio();
-        testModeOffForRoom();
         cancelAutoJoin();   // V3.5: criar cancela a procura automática
         /* V6.6: já sou host de uma sala P2P aberta — tocar em
            Criar de novo NÃO recria a sala nem troca o código
@@ -20158,6 +20182,10 @@
            baixo dos panos a sala que já está aberta. */
         if (!ROOM.code && !ROOM.localHost && !ROOM.connecting)
           ROOM.fillBots = false;
+        if (netMode === "local" && browserLocalNeedsLink()){
+          openLocalHostLink("create");
+          return;
+        }
         if (netMode === "local" && localHostBridge() &&
             !detectedLocalAddr &&
             !$("multiplayer").classList.contains("net-manual")){
@@ -20184,8 +20212,8 @@
       }
       function joinRoom(fromAuto){
         ensureAudio();
-        testModeOffForRoom();
         cancelAutoJoin();   // V3.5: entrar (auto ou no botão) não duplica
+        if (netMode === "local") parseLocalAddr(false);
         var code = $("joinCode").value.trim().toUpperCase();
         if (!validRoomCode(code)){
           roomNote('Digite o código de <span class="red">4 letras/números</span> da sala pra entrar.');
@@ -20207,6 +20235,10 @@
         /* V3.8: convidado entra sem bots por padrão; se o host
            ligou os bots, o welcome/roster dele atualiza aqui */
         ROOM.fillBots = false;
+        if (netMode === "local" && browserLocalNeedsLink()){
+          openLocalHostLink("join");
+          return;
+        }
         if (netMode === "local" && ROOM.localHost){
           /* era anfitrião, agora sou convidado: desliga meu
              servidor e procura o do amigo */
@@ -20241,7 +20273,6 @@
       }
       function createRoomDirect(noteOverride, fixedCode, restoreFillBots){
         ensureAudio();
-        testModeOffForRoom();
         ROOM.spectator = false;
         ROOM.spectators = [];
         ROOM.visibility = roomVisibility;
@@ -20289,7 +20320,6 @@
       }
       function joinRoomDirect(code, noteOverride, fixedToken){
         ensureAudio();
-        testModeOffForRoom();
         ROOM.spectator = !!joinAsSpectator;
         ROOM.spectators = [];
         code = String(code || "").trim().toUpperCase();
@@ -21258,11 +21288,21 @@
       });
       $("manualIpBtn").addEventListener("click", function(){
         var open = $("localIpRow").hidden;
-        $("localIpRow").hidden = !open;
-        $("localPortRow").hidden = !open;
-        $("multiplayer").classList.toggle("net-manual", open);
-        $("manualIpBtn").setAttribute("aria-expanded", open ? "true" : "false");
-        if (open) $("localIp").focus();
+        /* navegador https com campo aberto: o botao e Abrir */
+        if (!open && browserLocalNeedsLink()){
+          openLocalHostLink(pendingLocalIntent ||
+            (validRoomCode($("joinCode").value.trim().toUpperCase())
+              ? "join" : "open"));
+          return;
+        }
+        openManualIp(open, open);
+      });
+      $("localIp").addEventListener("paste", function(){
+        setTimeout(function(){
+          var m = /[?&#](?:sala|codigo|code)=([A-Za-z0-9]{4})/i
+            .exec($("localIp").value);
+          if (m) $("joinCode").value = m[1].toUpperCase();
+        }, 0);
       });
       $("localIp").addEventListener("input", function(){
         localStoreSet(LOCAL_IP_KEY, $("localIp").value.trim());
@@ -21273,7 +21313,11 @@
       ["localIp", "localPort"].forEach(function(id){
         $(id).addEventListener("keydown", function(ev){
           if (ev.key !== "Enter") return;
-          if ($("joinCode").value.trim().length === 4 && !ROOM.code) joinRoom();
+          if (browserLocalNeedsLink()){
+            openLocalHostLink(pendingLocalIntent ||
+              (validRoomCode($("joinCode").value.trim().toUpperCase())
+                ? "join" : "open"));
+          } else if ($("joinCode").value.trim().length === 4 && !ROOM.code) joinRoom();
           else if (!ROOM.code) createRoom();
         });
       });
@@ -21296,7 +21340,11 @@
           var m = /[?&#](?:sala|codigo|code)=([A-Za-z0-9]{4})/.exec(
             (window.location.search || "") +
             (window.location.hash || ""));
-          if (m){
+          if (!m && /[?&#]criar=1/.test(window.location.search || "")){
+            roomNote("Você abriu pelo <b>anfitrião local</b> em <b>" +
+              escapeHtml(detectedLocalAddr.addr) +
+              "</b> — toca <b>Criar sala</b>.");
+          } else if (m){
             $("joinCode").value = m[1].toUpperCase();
             roomNote("Entrando na sala do <b>anfitrião local</b>…");
             joinRoom();
@@ -21532,6 +21580,7 @@
         if (ROOM.code || ROOM.connecting || ROOM.localHost ||
             localScanning) return;
         if ($("multiplayer").classList.contains("net-manual")) return;
+        if (browserLocalNeedsLink()) return;
         if (validRoomCode($("joinCode").value.trim().toUpperCase()))
           return;
         setNetMode("local");
@@ -21543,7 +21592,7 @@
       var copyCodeLabel = HAS_SHARE ? "Compartilhar código" : "Copiar código";
       var copyInviteLabel = HAS_SHARE ? "Compartilhar link" : "Link da sala";
       /* V8.1 fiação: publica/privada, jogador/observador,
-         lista publica, modo teste e barra do observador */
+         lista publica e barra do observador */
       $("visPublicBtn").addEventListener("click", function(){
         ensureAudio(); setRoomVisibility("public", true);
       });
@@ -21566,9 +21615,6 @@
       });
       $("publicRefreshBtn").addEventListener("click", function(){
         ensureAudio(); refreshPublicRooms();
-      });
-      $("testModeBtn").addEventListener("click", function(){
-        ensureAudio(); setTestMode(!testMode);
       });
       $("specFollowBtn").addEventListener("click", function(){
         specFollowNext();
@@ -30378,7 +30424,6 @@
       $("charBtn").addEventListener("click", function(){
         ensureAudio();
         openLobbyPanel("charOverlay", "charBtn");
-        syncTestModeUi();
         renderCharPanel();
       });
       $("charCloseBtn").addEventListener("click", function(){
@@ -30387,7 +30432,6 @@
       $("homeCharBtn").addEventListener("click", function(){
         ensureAudio();
         openLobbyPanel("charOverlay", "homeCharBtn");
-        syncTestModeUi();
         renderCharPanel();
       });
       $("newsBtn").addEventListener("click", function(){
