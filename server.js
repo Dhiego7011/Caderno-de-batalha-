@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.19.0'; // V7.9: mascotes gato/cachorro/papagaio (relay pet/mascote)
+const SERVER_VERSION = '1.20.0'; // V8.0: vida só regenera parado
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -44,7 +44,9 @@ const MINUTES_OPTS = [3, 5, 10, 12];
 const KILL_OPTS = [5, 10, 15, 20, 30];
 const REMATCH_SECONDS = 5;
 const RESPAWN_SECONDS = 3;
-const REGEN_DELAY_MS = 4000;   // 4s sem dano começa a regenerar
+const REGEN_DELAY_MS = 3200;   // 3,2s sem dano (igual ao cliente V8.0)
+const REGEN_MAX_SPEED = 0.6;   // V8.0: acima disso (correndo/andando) não regenera
+const REGEN_STILL_MS = 300;    // precisa estar parado há 300ms (bot anda a cada 200ms)
 const REGEN_PER_SECOND = 20;   // 20 pontos por segundo
 // V7.5: so 2 mapas (mesma ordem/ids das ARENAS do cliente).
 const MAPS = ['Praça do Relógio', 'Piscina'];
@@ -1177,6 +1179,7 @@ function startMatch(room) {
     p.hp = 100; p.alive = p.bot || p.connected === true; p.kills = 0; p.deaths = 0;
     p.grenades = 6; p.flashes = 2; p.blindUntil = 0;
     p.lastStateAt = Date.now(); p.lastShotAt = 0; p.lastDamageAt = 0; p.lastReflectAt = 0;
+    p.prevX = p.x; p.prevZ = p.z; p.lastMoveAt = 0;
   }
   broadcast(room, {
     type: 'started', ...mapFields(room), fillBots: room.fillBots===true, completarBots: room.fillBots===true,
@@ -1379,8 +1382,16 @@ setInterval(() => {
 
     for (const p of room.players.values()) {
       if (!p.bot && p.connected !== true) continue; // caiu: congelado na vaga
-      // Regeneração: 4s sem dano -> +20/s até 100.
-      if (p.alive && p.hp < 100 && now - p.lastDamageAt > REGEN_DELAY_MS) {
+      // V8.0: detecta movimento pela posição entre ticks (humano via
+      // state, bot via botThink) — correndo/andando não regenera.
+      if (p.prevX === undefined) { p.prevX = p.x; p.prevZ = p.z; p.lastMoveAt = 0; }
+      if (Math.hypot(p.x - p.prevX, p.z - p.prevZ) > REGEN_MAX_SPEED * TICK_MS / 1000) {
+        p.lastMoveAt = now;
+      }
+      p.prevX = p.x; p.prevZ = p.z;
+      // Regeneração: 3,2s sem dano E parado -> +20/s até 100.
+      if (p.alive && p.hp < 100 && now - p.lastDamageAt > REGEN_DELAY_MS &&
+          now - (p.lastMoveAt || 0) >= REGEN_STILL_MS) {
         p.hp = Math.min(100, p.hp + REGEN_PER_SECOND * TICK_MS / 1000);
       }
       // Respawn após 3s, num canto longe dos adversários.
@@ -1388,6 +1399,7 @@ setInterval(() => {
         const s = pickSpawn(room, p);
         p.x = s.x; p.z = s.z; p.y = 0; p.hp = 100; p.alive = true;
         p.grenades = 6; p.flashes = 2; p.lastStateAt = now;
+        p.prevX = p.x; p.prevZ = p.z; p.lastMoveAt = 0;
         broadcast(room, { type: 'respawn', id: p.id, x: p.x, z: p.z });
       }
       if (p.bot) botThink(room, p, now);

@@ -20,8 +20,9 @@
     "test:ciclo2": "node test/teste-ciclo2.js",
     "local": "node server.js",
     "test:local-lobby": "node test/teste-local-lobby.js",
-    "test:pet": "node test/teste-pet.js"
+    "test:pet": "node test/teste-pet.js",
+    "test:regen": "node test/teste-regen.js"
   },
   "type": "commonjs",
-  "version": "1.19.0"
+  "version": "1.20.0"
 }
