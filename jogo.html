@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V8.2";
+      window.CADERNO_VERSION = "V8.3";
     </script>
     <style>
       :root{
@@ -2328,6 +2328,11 @@
       .quality-btns .btn{min-height:48px;font-size:1rem;padding:6px 4px}
       .quality-btns .btn[aria-pressed="false"]{background:#e8e2c8;color:var(--ink-soft)}
       @media(max-width:640px){.quality-btns{grid-template-columns:1fr 1fr}}
+      /* gráficos (V8.3): toggles de efeito, mesmo desenho */
+      .gfx-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:8px}
+      .gfx-btns .btn{min-height:48px;font-size:.98rem;padding:6px 8px;line-height:1.15}
+      .gfx-btns .btn[aria-pressed="false"]{background:#e8e2c8;color:var(--ink-soft)}
+      .gfx-hint{margin:8px 0 0;font-weight:700;color:var(--ink-soft);font-size:.82rem}
       .fps-counter{
         pointer-events:none;white-space:nowrap;
         font-family:var(--hand);font-weight:800;font-size:.95rem;color:var(--ink);
@@ -4155,6 +4160,7 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">✎</span><span><b>Gráficos novos</b><b>Oclusão ambiental</b> nos cantos, <b>céu HDRI</b> de caderno, <b>sombras suaves</b>, <b>desfoque de movimento</b> leve e <b>correção de cor</b>. Liga/desliga cada um em <b>Configurações → Gráficos</b>. No <b>Leve</b>, o pesado desliga pra não esquentar o celular.</span></li>
             <li><span class="news-ico" aria-hidden="true">👁</span><span><b>Sala pública, privada e observador</b>Crie sala <b>pública</b> (aparece na lista <b>Salas públicas</b> pra qualquer um entrar) ou <b>privada</b> (só com código, pros amigos). E dá pra entrar como <b>Observador</b>: voa pelo mapa, segue um jogador e não atira.</span></li>
             <li><span class="news-ico" aria-hidden="true">⌂</span><span><b>Local no navegador</b>Página <b>https</b> não pode procurar no Wi-Fi. Em <b>Local</b>, cola o <b>link/IP do anfitrião</b> e toca <b>Abrir</b>. No <b>APK</b>, a procura continua automática.</span></li>
             <li><span class="news-ico" aria-hidden="true">★</span><span><b>Personagens por conquista</b>Retirei a opção de liberar personagens e mascotes: agora só desbloqueia completando o desafio de cada um.</span></li>
@@ -4166,7 +4172,6 @@
             <li><span class="news-ico" aria-hidden="true">≈</span><span><b>Armas refeitas</b>Metralhadora, pistola e sniper redesenhadas mais realistas — no caderno, na mão dos outros e nos ícones.</span></li>
             <li><span class="news-ico" aria-hidden="true">%</span><span><b>Mascotes desbloqueáveis</b>Gato, cachorro e papagaio te acompanham na partida. Escolhe em <b>Personagem → Mascotes</b> (ou nenhum).</span></li>
             <li><span class="news-ico" aria-hidden="true">+</span><span><b>Vida só parado</b>A vida não regenera correndo nem andando — tem que parar pra se recuperar. Vale pros bots também!</span></li>
-            <li><span class="news-ico" aria-hidden="true">6</span><span><b>AK-47</b>Tecla 6, pente de 50. Segurar o tiro espalha as balas: rajada curta acerta mais!</span></li>
           </ul>
           <p class="news-old">Antes: papagaio menor que a cabeça e asas que fecham, corrida com arma inclinada, pistola com duas mãos, armas refeitas, mascotes, vida só parado, AK-47, 4 especialistas (Miguel/Yan/Diego/Rodrigo), casas da Piscina fechadas com paredes, água sem freio, começa de metralhadora, X no ponto de queda da granada, bolinha da torre no topo, Alienígena desbloqueável, só Praça e Piscina.</p>
         </div>
@@ -4220,7 +4225,7 @@
         <div class="overlay-card config-card" role="dialog" aria-modal="true" aria-labelledby="configTitle">
           <button type="button" class="overlay-close" id="configCloseBtn">✕ Fechar</button>
           <h2 id="configTitle">Configurações</h2>
-          <p class="config-sub">Ajusta a mira de cada arma, o som, a música suave do menu e a de guerra, a qualidade (FPS), a posição dos botões e o progresso na nuvem.</p>
+          <p class="config-sub">Ajusta a mira de cada arma, o som, a música, a qualidade (FPS), os gráficos, a posição dos botões e o progresso na nuvem.</p>
         <div class="sens-sliders" role="group" aria-label="Velocidade da mira por arma no celular">
           <div class="sens-sliders-head">Velocidade da mira por arma (celular) + mouse (PC)</div>
           <div class="sens-weapon" data-weapon="mg">
@@ -4289,6 +4294,17 @@
               <button class="btn" id="qualityLeveBtn" type="button" aria-pressed="false">Leve</button>
               <button class="btn" id="fpsToggleBtn" type="button" aria-pressed="false">FPS: desligado</button>
             </div>
+          </div>
+          <div class="quality-row" role="group" aria-label="Gráficos">
+            <div class="quality-head">Gráficos <small>Liga/desliga cada efeito. Oclusão e céu são leves; no Leve, o resto desliga pra não esquentar.</small></div>
+            <div class="gfx-btns">
+              <button class="btn" type="button" data-gfx="ao" aria-pressed="true">Oclusão ambiental</button>
+              <button class="btn" type="button" data-gfx="sky" aria-pressed="true">Céu HDRI</button>
+              <button class="btn" type="button" data-gfx="soft" aria-pressed="true">Sombras suaves</button>
+              <button class="btn" type="button" data-gfx="blur" aria-pressed="true">Desfoque de movimento</button>
+              <button class="btn" type="button" data-gfx="grade" aria-pressed="true">Correção de cor</button>
+            </div>
+            <p class="gfx-hint" id="gfxHint">Auto segura 60 FPS e esfria o aparelho mesmo com tudo ligado.</p>
           </div>
           <section class="cloud-save" aria-labelledby="cloudTitle">
             <h3 id="cloudTitle">☁ Progresso na nuvem</h3>
@@ -7712,11 +7728,12 @@
           for (var y = 0; y < h; y++) for (var x = 0; x < w; x++){
             var d = Math.max(Math.abs(x / (w - 1) - 0.5),
                              Math.abs(y / (h - 1) - 0.5)) * 2;
-            var a = Math.max(0, Math.min(1, (1 - d) / 0.34));
+            var a = Math.max(0, Math.min(1, (1 - d) / 0.42));
+            a = a * a * (3 - 2 * a);   // V8.3 queda suave (smoothstep)
             var k = (y * w + x) * 4;
             img.data[k] = 23; img.data[k + 1] = 58;
             img.data[k + 2] = 125;
-            img.data[k + 3] = Math.round(104 * a * a);
+            img.data[k + 3] = Math.round(112 * a);
           }
           ctx.putImageData(img, 0, 0);
         });
@@ -7732,6 +7749,145 @@
           tex.userData.shared = true;
         });
         return surfaceTexCache;
+      }
+      /* ===== V8.3 céu HDRI procedural de caderno =====
+         Textura equirretangular desenhada na hora (sem baixar
+         arquivo): zênite azul clarinho com hachura, horizonte
+         quente de papel, pauta fraquinha, brilho do sol na
+         direção do sol rabiscado e nuvens de contorno. Vai numa
+         cúpula própria e a luz ambiente acompanha o horizonte.
+         Custo: igual ao céu hachurado de antes. */
+      var skyTexCache = {};
+      var currentSky = null;   // { indoor, night, hemiI, sunI }
+      var skyHatchMesh = null, skyHdriMesh = null, hemiLight = null;
+      function hdriSkyTexture(night){
+        var key = night ? "night" : "day";
+        if (skyTexCache[key]) return skyTexCache[key];
+        var tex = makeTexture(768, 384, function(ctx, w, h){
+          var g = ctx.createLinearGradient(0, 0, 0, h);
+          if (night){
+            g.addColorStop(0, "#2c425f");
+            g.addColorStop(0.34, "#54708f");
+            g.addColorStop(0.5, "#c8d6e6");
+            g.addColorStop(0.54, "#e8e4d4");
+            g.addColorStop(1, "#d8d2bd");
+          } else {
+            g.addColorStop(0, "#a8c8ec");
+            g.addColorStop(0.3, "#cfe3f6");
+            g.addColorStop(0.47, "#eef3ec");
+            g.addColorStop(0.515, "#fdf6e0");
+            g.addColorStop(0.56, "#f6eed8");
+            g.addColorStop(1, "#ece1c8");
+          }
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+          /* pauta do caderno atravessando o céu, bem fraquinha */
+          ctx.strokeStyle = night ? "rgba(220,232,248,.10)"
+                                  : "rgba(92,144,224,.10)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (var y = 28; y < h * 0.52; y += 28){
+            ctx.moveTo(0, y); ctx.lineTo(w, y);
+          }
+          ctx.stroke();
+          /* hachura de caneta perto do zênite (teto do desenho) */
+          ctx.save();
+          ctx.beginPath(); ctx.rect(0, 0, w, h * 0.3); ctx.clip();
+          ctx.strokeStyle = night ? "rgba(220,232,248,.07)"
+                                  : "rgba(52,82,125,.07)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (var hx = -h; hx < w + h; hx += 26){
+            ctx.moveTo(hx, h * 0.3); ctx.lineTo(hx + h * 0.3, 0);
+          }
+          ctx.stroke();
+          ctx.restore();
+          if (night){
+            ctx.fillStyle = "rgba(255,255,255,.85)";
+            for (var s = 0; s < 260; s++){
+              var sx = Math.random() * w, sy = Math.random() * h * 0.46;
+              ctx.globalAlpha = 0.25 + Math.random() * 0.6;
+              ctx.fillRect(sx, sy, 2, 2);
+            }
+            ctx.globalAlpha = 1;
+          }
+          /* brilho do sol/lua na direção do sprite do céu:
+             u = atan2(z,x)/2pi + .5, v pela altura (equiret) */
+          var sp = night ? [-44, 30, -58] : [40, 30, -58];
+          var sl = Math.sqrt(sp[0] * sp[0] + sp[1] * sp[1] + sp[2] * sp[2]);
+          var su = (Math.atan2(sp[2], sp[0]) / (Math.PI * 2) + 0.5) * w;
+          var sv = (0.5 - Math.asin(sp[1] / sl) / Math.PI) * h;
+          [-w, 0, w].forEach(function(off){
+            var rg = ctx.createRadialGradient(su + off, sv, 8,
+                                              su + off, sv, 170);
+            rg.addColorStop(0, night ? "rgba(240,246,255,.95)"
+                                     : "rgba(255,248,214,.98)");
+            rg.addColorStop(0.25, night ? "rgba(210,226,248,.45)"
+                                        : "rgba(255,238,178,.55)");
+            rg.addColorStop(1, "rgba(255,244,200,0)");
+            ctx.fillStyle = rg;
+            ctx.fillRect(su + off - 170, sv - 170, 340, 340);
+          });
+          /* nuvens de contorno rabiscadas (com cópia nas bordas
+             pra emenda do equirretangular não aparecer) */
+          function doodleCloud(cx, cy, s, alpha){
+            [-w, 0, w].forEach(function(off){
+              ctx.save();
+              ctx.translate(cx + off, cy); ctx.scale(s, s);
+              ctx.fillStyle = night ? "rgba(226,236,248," + alpha + ")"
+                                    : "rgba(255,255,255," + alpha + ")";
+              ctx.strokeStyle = "rgba(23,58,125,.35)";
+              ctx.lineWidth = 3 / s;
+              ctx.beginPath();
+              ctx.arc(-46, 8, 26, Math.PI * 0.5, Math.PI * 1.5);
+              ctx.arc(-18, -12, 32, Math.PI * 0.95, Math.PI * 1.95);
+              ctx.arc(22, -8, 28, Math.PI * 1.1, Math.PI * 2.05);
+              ctx.arc(48, 8, 22, Math.PI * 1.5, Math.PI * 0.5);
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+              ctx.restore();
+            });
+          }
+          doodleCloud(150, 118, 1.0, 0.75);
+          doodleCloud(430, 78, 0.72, 0.6);
+          doodleCloud(700, 138, 1.15, 0.7);
+          doodleCloud(930, 92, 0.8, 0.55);
+          doodleCloud(300, 178, 0.6, 0.45);
+          doodleCloud(830, 196, 0.66, 0.4);
+        });
+        /* cúpula com UV comum (nada de shader equirretangular
+           por pixel nem PMREM: leve no celular e no APK); o
+           espelho pra alinhar o brilho com o sol vai no UV da
+           cúpula, e sem anisotropia (céu não precisa) */
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.anisotropy = 1;
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.userData.shared = true;
+        skyTexCache[key] = tex;
+        return tex;
+      }
+      /* aplica céu HDRI ou céu hachurado conforme o toggle;
+         ambiente fechado nunca tem céu. A luz ambiente sobe
+         um fio com o céu ligado, combinando com o horizonte
+         quente — é a parte "HDRI" na iluminação, sem custo. */
+      function applySky(){
+        if (!scene || !currentSky) return;
+        var on = !currentSky.indoor && gfx.sky;
+        scene.background = new THREE.Color(
+          currentSky.indoor ? 0xc9d8e8 : 0xdbe6f1);
+        if (scene.fog)
+          scene.fog.color.setHex(on ? 0xeef0e6 : 0xe6eef6);
+        if (skyHatchMesh) skyHatchMesh.visible = !on;
+        if (skyHdriMesh){
+          skyHdriMesh.visible = on;
+          if (on){
+            skyHdriMesh.material.map =
+              hdriSkyTexture(currentSky.night);
+            skyHdriMesh.material.needsUpdate = true;
+          }
+        }
+        if (hemiLight)
+          hemiLight.intensity = currentSky.hemiI * (on ? 1.14 : 1);
+        if (sunLight)
+          sunLight.intensity = currentSky.sunI * (on ? 1.06 : 1);
       }
       function crateTexture(){
         return makeTexture(256, 256, function(ctx, w, h){
@@ -8432,6 +8588,12 @@
          tinge a textura, então casa rosa continua rosa — só
          que agora dá pra saber onde é chão, parede e teto. */
       var SURFACE_TILE = 3.2;
+      /* V8.3 oclusão ambiental assada: a cor por vértice das
+         caixas/cilindros escurece base, cantos verticais e o
+         encontro com o teto (ver orientBoxGeometry). Custo
+         zero por quadro; o toggle só liga/desliga vertexColors
+         nos materiais de superfície e as sombras de contato. */
+      var aoRoleMats = [], aoContactMeshes = [];
       function surfaceRoleMaterial(material, role){
         if (!material || Array.isArray(material)) return material;
         if (material.transparent ||
@@ -8451,8 +8613,10 @@
             color.multiply(new THREE.Color(0xd7e2ee));
         }
         cache[role] = new THREE.MeshBasicMaterial({
-          map:tex, color:color, side:material.side, fog:true
+          map:tex, color:color, side:material.side, fog:true,
+          vertexColors:!!gfx.ao
         });
+        aoRoleMats.push(cache[role]);
         return cache[role];
       }
       function orientedBoxMaterials(material){
@@ -8476,12 +8640,42 @@
         if (t > h - top) return 0.9219 + (t - (h - top)) / top * 0.0781;
         return 0.1406 + (t - base) / (h - base - top) * 0.7813;
       }
+      /* caixa com segmentos suficientes pro degradê da
+         oclusão (base/canto) sem pesar: teto baixo de vértices */
+      function aoBoxGeometry(w, h, d){
+        return new THREE.BoxGeometry(w, h, d,
+          clamp(Math.round(w / 1.6), 1, 8),
+          h > 0.95 ? clamp(Math.round(h / 0.6), 4, 8) : 2,
+          clamp(Math.round(d / 1.6), 1, 8));
+      }
+      /* fator de oclusão 0..1 (1 = sem sombra) com tinta azul:
+         base encostando no chão, canto vertical e topo sob
+         teto/beiral escurecem de leve — papel continua branco */
+      function aoShade(f){
+        return [f * 0.955, f * 0.98, Math.min(1, f * 1.01)];
+      }
+      function aoWallFactor(t, h, edgeDist, faceW){
+        var f = 1;
+        var baseRange = Math.min(0.9, h * 0.75);
+        if (t < baseRange){
+          var b = 1 - t / baseRange;
+          f *= 1 - 0.21 * b * Math.sqrt(b);
+        }
+        if (h > 2.4 && h - t < 0.55)
+          f *= 1 - 0.10 * (1 - (h - t) / 0.55);
+        if (faceW > 2.2 && edgeDist < 0.6){
+          var c = 1 - edgeDist / 0.6;
+          f *= 1 - 0.13 * c * c;
+        }
+        return f;
+      }
       function orientBoxGeometry(geo, x, z, w, d, h, material){
         var pos = geo.attributes.position, uv = geo.attributes.uv;
         /* material com desenho próprio (caixa, estante,
            armário, prédio) mantém o UV da face lateral;
            só topo/base ganham piso/teto */
         var mapped = !!(material && material.map);
+        var colors = new Float32Array(pos.count * 3);
         geo.groups.forEach(function(group){
           var face = group.materialIndex;
           for (var k = group.start; k < group.start + group.count; k++){
@@ -8494,14 +8688,37 @@
               uv.setXY(i, (z + pz) / SURFACE_TILE, wallV(py, h));
             else if (!mapped)
               uv.setXY(i, (x + px) / SURFACE_TILE, wallV(py, h));
+            /* V8.3 oclusão: parede = base+canto+topo; piso/
+               telhado = borda; teto = borda mais fechada */
+            var f;
+            if (face === 0 || face === 1)
+              f = aoWallFactor(py + h / 2, h, d / 2 - Math.abs(pz), d);
+            else if (face === 4 || face === 5)
+              f = aoWallFactor(py + h / 2, h, w / 2 - Math.abs(px), w);
+            else {
+              var edge = Math.min(w / 2 - Math.abs(px),
+                                  d / 2 - Math.abs(pz));
+              f = face === 3 ? 0.95 : 1;
+              if (w > 2.2 && d > 2.2 && edge < 0.55){
+                var e = 1 - edge / 0.55;
+                f *= 1 - (face === 3 ? 0.17 : 0.10) * e * e;
+              }
+            }
+            var rgb = aoShade(f);
+            colors[i * 3] = rgb[0];
+            colors[i * 3 + 1] = rgb[1];
+            colors[i * 3 + 2] = rgb[2];
           }
         });
+        geo.setAttribute("color",
+          new THREE.BufferAttribute(colors, 3));
         uv.needsUpdate = true;
         return geo;
       }
       function orientCylinderGeometry(geo, x, z, r, h){
         var pos = geo.attributes.position, uv = geo.attributes.uv;
         var around = Math.max(1, Math.round(2 * Math.PI * r / SURFACE_TILE));
+        var colors = new Float32Array(pos.count * 3);
         geo.groups.forEach(function(group){
           for (var k = group.start; k < group.start + group.count; k++){
             var i = geo.index ? geo.index.getX(k) : k;
@@ -8512,16 +8729,27 @@
             else
               uv.setXY(i, (x + pos.getX(i)) / SURFACE_TILE,
                           (z + pos.getZ(i)) / SURFACE_TILE);
+            var f = group.materialIndex === 0
+              ? aoWallFactor(pos.getY(i) + h / 2, h, 99, 0)
+              : (group.materialIndex === 2 ? 0.94 : 0.97);
+            var rgb = aoShade(f);
+            colors[i * 3] = rgb[0];
+            colors[i * 3 + 1] = rgb[1];
+            colors[i * 3 + 2] = rgb[2];
           }
         });
+        geo.setAttribute("color",
+          new THREE.BufferAttribute(colors, 3));
         uv.needsUpdate = true;
         return geo;
       }
       /* sombra de contato macia no piso, em volta da base de
-         parede/pilar/estante — cola a parede no chão */
+         parede/pilar/estante — cola a parede no chão.
+         V8.3: é a metade "chão" da oclusão ambiental, um
+         pouco mais larga e suave; some junto no toggle. */
       function addContactShadow(x, z, w, d, baseY, rotY){
         var shadow = new THREE.Mesh(
-          new THREE.PlaneGeometry(w + 0.95, d + 0.95),
+          new THREE.PlaneGeometry(w + 1.3, d + 1.3),
           new THREE.MeshBasicMaterial({
             map:surfaceTextures().contact, transparent:true,
             depthWrite:false, fog:true
@@ -8531,13 +8759,15 @@
         if (rotY) shadow.rotation.z = rotY;
         shadow.position.set(x, (baseY || 0) + 0.04, z);
         shadow.renderOrder = 3;
+        shadow.visible = !!gfx.ao;
         scene.add(shadow);
+        aoContactMeshes.push(shadow);
         return shadow;
       }
       function addBox(x, z, w, d, h, material, opts){
         opts = opts || {};
         var geo = orientBoxGeometry(
-          new THREE.BoxGeometry(w, h, d, 1, h > 0.95 ? 8 : 1, 1),
+          aoBoxGeometry(w, h, d),
           x, z, w, d, h, material);
         var mesh = new THREE.Mesh(geo, orientedBoxMaterials(material));
         mesh.position.set(x, (opts.baseY || 0) + h / 2, z);
@@ -8560,7 +8790,8 @@
         opts = opts || {};
         var geo = orientCylinderGeometry(
           new THREE.CylinderGeometry(opts.rTop || r, r, h,
-                                     opts.seg || 14, h > 0.95 ? 8 : 1),
+                                     opts.seg || 14,
+                                     h > 0.95 ? 6 : 2),
           x, z, r, h);
         var mesh = new THREE.Mesh(geo, [
           surfaceRoleMaterial(material, "wallStrong"),
@@ -8615,11 +8846,16 @@
         var indoor = arena.id === "sala" || arena.id === "cantina" ||
                      arena.id === "corredor" || arena.id === "farmacia";
         scene = new THREE.Scene();
-        /* V6.2: fundo azul-acinzentado (céu/teto hachurados
-           entram no fim do buildMap) — o piso claro e as
-           paredes médias se destacam dele */
-        scene.background = new THREE.Color(indoor ? 0xc9d8e8 : 0xdbe6f1);
+        /* V8.3: céu HDRI procedural de caderno (toggle nas
+           Configurações); desligado ou ambiente fechado volta
+           o fundo chapado azul-acinzentado de antes */
         scene.fog = new THREE.Fog(0xe6eef6, 68, 170);
+        currentSky = { indoor:indoor, night:night,
+                       hemiI:theme.hemi, sunI:theme.sunI };
+        skyHatchMesh = null; skyHdriMesh = null; hemiLight = null;
+        aoRoleMats = []; aoContactMeshes = [];
+        postPrevValid = false; blurK = 0;
+        applySky();
         colliders = []; suspendedColliders = []; solids = []; grappleAnchors = [];
         clearSplats();
         clouds = []; spawnMarkMats = [];
@@ -8629,20 +8865,25 @@
         scene.add(camera);
 
         var hemi = new THREE.HemisphereLight(theme.hemiSky, theme.hemiGround, theme.hemi);
+        hemiLight = hemi;
         scene.add(hemi);
         var sun = new THREE.DirectionalLight(theme.sun, theme.sunI);
         sunLight = sun;
         sun.position.set(theme.sunPos[0], theme.sunPos[1], theme.sunPos[2]);
         sun.castShadow = qualityTier > 0;
-        var shadowSize = qualityTier === 2
-          ? (thermalTouch() ? 768 : 1024) : 512;
+        var shadowSize = shadowMapSizeForTier();
         sun.shadow.mapSize.set(shadowSize, shadowSize);
         if (renderer && renderer.shadowMap)
           renderer.shadowMap.needsUpdate = true;
-        sun.shadow.camera.left = -38; sun.shadow.camera.right = 38;
-        sun.shadow.camera.top = 38; sun.shadow.camera.bottom = -38;
+        /* V8.3 sombras suaves: caixa um pouco mais apertada
+           (texel menor = borda mais limpa) + normalBias pra
+           não dar acne com o filtro macio */
+        sun.shadow.camera.left = -31; sun.shadow.camera.right = 31;
+        sun.shadow.camera.top = 31; sun.shadow.camera.bottom = -31;
         sun.shadow.camera.far = 120;
-        sun.shadow.bias = -0.0006;
+        sun.shadow.bias = -0.0004;
+        sun.shadow.normalBias = 0.025;
+        sun.shadow.radius = gfx.soft ? 6 : 2;
         scene.add(sun);
         /* V6.2: a luz forte continua pros personagens e
            objetos redondos; chão/parede/teto não dependem
@@ -8712,7 +8953,7 @@
           var bx = Math.cos(a) * dist, bz = Math.sin(a) * dist;
           var b = new THREE.Mesh(
             orientBoxGeometry(
-              new THREE.BoxGeometry(bw, bh, bw, 1, 8, 1),
+              aoBoxGeometry(bw, bh, bw),
               bx, bz, bw, bw, bh, skyMat),
             orientedBoxMaterials(skyMat));
           b.position.set(bx, bh / 2 - 0.5, bz);
@@ -9152,9 +9393,20 @@
           var yellowGeo = new THREE.PlaneGeometry(30, 5.6, 1, 8);
           var ywPos = yellowGeo.attributes.position;
           var ywUv = yellowGeo.attributes.uv;
-          for (var ywi = 0; ywi < ywUv.count; ywi++)
+          var ywColors = new Float32Array(ywPos.count * 3);
+          for (var ywi = 0; ywi < ywUv.count; ywi++){
             ywUv.setXY(ywi, ywPos.getX(ywi) / SURFACE_TILE,
                             wallV(ywPos.getY(ywi), 5.6));
+            /* V8.3 oclusão da base (material de superfície
+               usa cor por vértice; sem isso o plano sai preto) */
+            var ywRgb = aoShade(aoWallFactor(
+              ywPos.getY(ywi) + 2.8, 5.6, 99, 0));
+            ywColors[ywi * 3] = ywRgb[0];
+            ywColors[ywi * 3 + 1] = ywRgb[1];
+            ywColors[ywi * 3 + 2] = ywRgb[2];
+          }
+          yellowGeo.setAttribute("color",
+            new THREE.BufferAttribute(ywColors, 3));
           var yellowWall = new THREE.Mesh(yellowGeo,
             surfaceRoleMaterial(lambert({ color:0xf7ecc8 }), "wallStrong"));
           yellowWall.position.set(21.92, 2.8, 3);
@@ -9266,7 +9518,7 @@
           function visualBox(x, z, w, d, h, mat, baseY){
             var m = new THREE.Mesh(
               orientBoxGeometry(
-                new THREE.BoxGeometry(w, h, d, 1, h > 0.95 ? 8 : 1, 1),
+                aoBoxGeometry(w, h, d),
                 x, z, w, d, h, mat),
               orientedBoxMaterials(mat));
             m.position.set(x, (baseY || 0) + h / 2, z);
@@ -9672,7 +9924,7 @@
           function visualBox(x, z, w, d, h, mat, baseY){
             var m = new THREE.Mesh(
               orientBoxGeometry(
-                new THREE.BoxGeometry(w, h, d, 1, h > 0.95 ? 8 : 1, 1),
+                aoBoxGeometry(w, h, d),
                 x, z, w, d, h, mat),
               orientedBoxMaterials(mat));
             m.position.set(x, (baseY || 0) + h / 2, z);
@@ -10060,13 +10312,29 @@
           var skyUv = skyGeo.attributes.uv;
           for (var ski = 0; ski < skyUv.count; ski++)
             skyUv.setXY(ski, skyUv.getX(ski) * 36, skyUv.getY(ski) * 18);
-          var skyDome = new THREE.Mesh(skyGeo,
+          skyHatchMesh = new THREE.Mesh(skyGeo,
             new THREE.MeshBasicMaterial({
               map:surfaceTextures().sky, side:THREE.BackSide,
               depthWrite:false, fog:false
             }));
-          skyDome.renderOrder = -10;
-          scene.add(skyDome);
+          skyHatchMesh.renderOrder = -10;
+          scene.add(skyHatchMesh);
+          /* V8.3 céu HDRI: cúpula própria logo dentro da
+             hachurada; applySky mostra uma ou outra */
+          var hdriGeo = new THREE.SphereGeometry(174, 28, 14);
+          var hdriUv = hdriGeo.attributes.uv;
+          for (var hki = 0; hki < hdriUv.count; hki++)
+            hdriUv.setX(hki, 1 - hdriUv.getX(hki));
+          /* textura HDRI só nasce com o céu ligado (applySky):
+             céu desligado não paga desenho nem upload */
+          skyHdriMesh = new THREE.Mesh(hdriGeo,
+            new THREE.MeshBasicMaterial({
+              map:surfaceTextures().sky, side:THREE.BackSide,
+              depthWrite:false, fog:false
+            }));
+          skyHdriMesh.renderOrder = -10;
+          scene.add(skyHdriMesh);
+          applySky();
         }
 
         /* marcas de ressurgimento (depois da escala, pra marca
@@ -14934,6 +15202,200 @@
          do papel não muda: NoToneMapping e luz seguem iguais. */
       var qualityMode = "auto";   // auto | alta | leve (Configuracoes)
       var qualityTier = 1;        // nivel vigente 0..2
+      /* ===== V8.3 gráficos (toggles nas Configurações) =====
+         oclusão ambiental assada nos vértices + contato no
+         chão (custo zero/quadro), céu HDRI procedural,
+         sombras suaves PCFSoft, desfoque de movimento leve e
+         correção de cor num passe final barato (copia o
+         quadro, mistura com o anterior só girando rápido e
+         corrige a cor — sem render target nem MSAA perdido).
+         Térmica: no Leve (tier 0) desfoque/correção/sombras
+         desligam sozinhos; oclusão e céu ficam. No Auto, se
+         apertar, o tier cai e o passe final sai junto. */
+      var gfx = { ao:true, sky:true, soft:true,
+                  blur:true, grade:true };
+      var postScene = null, postCam = null, postMat = null;
+      var postCurTex = null, postPrevTex = null;
+      var postW = 0, postH = 0, postPrevValid = false;
+      var postPrevYaw = null, postPrevPitch = 0;
+      var postPrevCamPos = null, blurK = 0;
+      function shadowMapSizeForTier(){
+        return qualityTier === 2 ? (thermalTouch() ? 1024 : 2048)
+             : qualityTier === 1 ? (thermalTouch() ? 512 : 1024)
+             : 512;
+      }
+      function postEnabled(){
+        return qualityTier > 0 &&
+          (gfx.grade || (gfx.blur && !reducedMotion));
+      }
+      function ensurePost(){
+        var w = renderer.domElement.width,
+            h = renderer.domElement.height;
+        if (!w || !h) return false;
+        if (!postScene){
+          postScene = new THREE.Scene();
+          postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+          postMat = new THREE.ShaderMaterial({
+            depthTest:false, depthWrite:false,
+            uniforms:{
+              tCur:{ value:null }, tPrev:{ value:null },
+              uBlur:{ value:0 }, uVel:{ value:new THREE.Vector2() },
+              uGrade:{ value:1 }
+            },
+            vertexShader:
+              "varying vec2 vUv;" +
+              "void main(){ vUv = uv;" +
+              " gl_Position = vec4(position.xy, 0.0, 1.0); }",
+            fragmentShader:
+              "uniform sampler2D tCur;" +
+              "uniform sampler2D tPrev;" +
+              "uniform float uBlur;" +
+              "uniform vec2 uVel;" +
+              "uniform float uGrade;" +
+              "varying vec2 vUv;" +
+              "void main(){" +
+              " vec3 c = texture2D(tCur, vUv).rgb;" +
+              /* desfoque: mistura o quadro anterior em 3
+                 amostras ao longo do giro — rastro leve,
+                 HUD (DOM) nunca borra */
+              " if (uBlur > 0.001){" +
+              "  vec3 p = texture2D(tPrev, vUv).rgb * 0.5" +
+              "   + texture2D(tPrev, vUv + uVel * 0.5).rgb * 0.3" +
+              "   + texture2D(tPrev, vUv + uVel).rgb * 0.2;" +
+              "  c = mix(c, p, uBlur);" +
+              " }" +
+              /* correção de cor de papel: saturação e contraste
+                 de leve, branco continua branco, luz quente e
+                 sombra com um fio de azul de caneta */
+              " if (uGrade > 0.5){" +
+              "  float l = dot(c, vec3(0.299, 0.587, 0.114));" +
+              "  c = mix(vec3(l), c, 1.10);" +
+              "  c = (c - 0.5) * 1.045 + 0.5;" +
+              "  c *= 1.015;" +
+              "  c += vec3(0.012, 0.004, -0.010)" +
+              "       * smoothstep(0.55, 1.0, l);" +
+              "  c += vec3(-0.004, 0.0, 0.010)" +
+              "       * (1.0 - smoothstep(0.0, 0.45, l));" +
+              " }" +
+              " gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);" +
+              "}"
+          });
+          var quad = new THREE.Mesh(
+            new THREE.PlaneGeometry(2, 2), postMat);
+          quad.frustumCulled = false;
+          postScene.add(quad);
+        }
+        if (postW !== w || postH !== h){
+          if (postCurTex) postCurTex.dispose();
+          if (postPrevTex) postPrevTex.dispose();
+          postCurTex = new THREE.FramebufferTexture(w, h);
+          postPrevTex = new THREE.FramebufferTexture(w, h);
+          postCurTex.minFilter = postPrevTex.minFilter =
+            THREE.LinearFilter;
+          postCurTex.magFilter = postPrevTex.magFilter =
+            THREE.LinearFilter;
+          postMat.uniforms.tCur.value = postCurTex;
+          postMat.uniforms.tPrev.value = postPrevTex;
+          postW = w; postH = h;
+          postPrevValid = false; blurK = 0;
+        }
+        return true;
+      }
+      var postZero = null;
+      function renderPost(dt, reduced){
+        if (!ensurePost()) return;
+        if (!postZero) postZero = new THREE.Vector2(0, 0);
+        var yaw = camera.rotation.y, pitch = camera.rotation.x;
+        var dyaw = 0, dpitch = 0, camSpeed = 0;
+        if (postPrevYaw !== null){
+          dyaw = yaw - postPrevYaw;
+          while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+          while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+          dpitch = pitch - postPrevPitch;
+        }
+        if (postPrevCamPos && dt > 0)
+          camSpeed = camera.position.distanceTo(postPrevCamPos) / dt;
+        postPrevYaw = yaw; postPrevPitch = pitch;
+        if (!postPrevCamPos) postPrevCamPos = new THREE.Vector3();
+        postPrevCamPos.copy(camera.position);
+        var blurOn = gfx.blur && !reducedMotion && !reduced;
+        var target = 0;
+        if (blurOn){
+          var ang = Math.sqrt(dyaw * dyaw + dpitch * dpitch);
+          var maxK = qualityTier === 2 ? 0.34 : 0.27;
+          target = clamp((ang - 0.012) * 2.6, 0, 1) * maxK +
+            clamp((camSpeed - 8.5) / 9, 0, 1) * 0.10;
+          target = Math.min(target, maxK);
+        }
+        var rate = target > blurK ? 22 : 7;
+        blurK += (target - blurK) *
+          (1 - Math.exp(-Math.max(dt, 0.001) * rate));
+        if (blurK < 0.004) blurK = 0;
+        /* parado e sem correção de cor: nenhum passe, nenhuma
+           cópia — o desfoque só acorda girando/correndo */
+        var blurActive = blurOn && (target > 0 || blurK > 0.004);
+        if (!gfx.grade && !blurActive){
+          postPrevValid = false;
+          return;
+        }
+        var vx = clamp(-dyaw * 0.55, -0.06, 0.06);
+        var vy = clamp(dpitch * 0.7, -0.06, 0.06);
+        postMat.uniforms.uVel.value.set(vx, vy);
+        postMat.uniforms.uBlur.value =
+          blurActive && postPrevValid ? blurK : 0;
+        postMat.uniforms.uGrade.value = gfx.grade ? 1 : 0;
+        renderer.copyFramebufferToTexture(postCurTex, postZero);
+        renderer.autoClear = false;
+        renderer.render(postScene, postCam);
+        renderer.autoClear = true;
+        if (blurActive){
+          renderer.copyFramebufferToTexture(postPrevTex, postZero);
+          postPrevValid = true;
+        } else postPrevValid = false;
+      }
+      function syncGfxUi(){
+        document.querySelectorAll("[data-gfx]").forEach(function(b){
+          b.setAttribute("aria-pressed",
+            gfx[b.getAttribute("data-gfx")] ? "true" : "false");
+        });
+        var hint = $("gfxHint");
+        if (hint)
+          hint.textContent = qualityTier === 0
+            ? "Leve: desfoque, correção de cor e sombras desligados pra esfriar — oclusão e céu ficam."
+            : "Auto segura 60 FPS e esfria o aparelho mesmo com tudo ligado.";
+      }
+      /* aplica os toggles ao vivo (sem reiniciar a partida) */
+      function applyGfx(){
+        aoRoleMats.forEach(function(m){
+          if (m.vertexColors !== !!gfx.ao){
+            m.vertexColors = !!gfx.ao;
+            m.needsUpdate = true;
+          }
+        });
+        aoContactMeshes.forEach(function(m){ m.visible = !!gfx.ao; });
+        applySky();
+        if (renderer){
+          var want = gfx.soft ? THREE.PCFSoftShadowMap
+                              : THREE.PCFShadowMap;
+          if (renderer.shadowMap.type !== want){
+            renderer.shadowMap.type = want;
+            if (sunLight && sunLight.shadow.map){
+              sunLight.shadow.map.dispose();
+              sunLight.shadow.map = null;
+            }
+            if (scene) scene.traverse(function(obj){
+              if (!obj.material) return;
+              var mats = Array.isArray(obj.material)
+                ? obj.material : [obj.material];
+              mats.forEach(function(m){ m.needsUpdate = true; });
+            });
+          }
+          renderer.shadowMap.needsUpdate = true;
+        }
+        if (sunLight) sunLight.shadow.radius = gfx.soft ? 6 : 2;
+        postPrevValid = false; blurK = 0;
+        syncGfxUi();
+      }
       var showFps = false;
       var sunLight = null;        // sol da arena (sombra liga/desliga)
       var fpsEma = 60;            // FPS suavizado
@@ -14982,8 +15444,7 @@
         }
         if (sunLight){
           sunLight.castShadow = qualityTier > 0;
-          var size = qualityTier === 2
-            ? (thermalTouch() ? 768 : 1024) : 512;
+          var size = shadowMapSizeForTier();
           if (sunLight.shadow.mapSize.x !== size){
             sunLight.shadow.mapSize.set(size, size);
             if (sunLight.shadow.map){
@@ -15028,6 +15489,7 @@
         }
         var fc = $("fpsCounter");
         if (fc) fc.hidden = !showFps;
+        syncGfxUi();
       }
       /* mede o quadro real e, no Auto, ajusta com histerese:
          no celular primeiro baixa a resolução em degraus de
@@ -15218,6 +15680,9 @@
               renderer.shadowMap.needsUpdate = true;
             renderSeq++;
             renderer.render(scene, camera);
+            /* V8.3 passe final: desfoque de movimento leve +
+               correção de cor (fora no Leve/tier 0) */
+            if (postEnabled()) renderPost(effDt, reducedRender);
           }
         }catch(err){
           showFpsError(err);
@@ -15297,7 +15762,10 @@
         });
         renderer.setPixelRatio(qualityPixelRatio());
         renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFShadowMap;
+        /* V8.3 sombras suaves (toggle): PCFSoft; desligado
+           volta o PCF duro de antes */
+        renderer.shadowMap.type = gfx.soft
+          ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
         renderer.shadowMap.autoUpdate = false;
         renderer.shadowMap.needsUpdate = true;
         /* V5.2: SEM tone mapping — o ACES filmic era o
@@ -15332,6 +15800,11 @@
         colliders = []; solids = []; clouds = []; particles = []; tracers = [];
         bulletPool = [];
         sunLight = null;
+        aoRoleMats = []; aoContactMeshes = [];
+        currentSky = null; skyHatchMesh = null;
+        skyHdriMesh = null; hemiLight = null;
+        postPrevValid = false; blurK = 0;
+        postPrevYaw = null;
         spawnMarkMats = [];
       }
 
@@ -29506,6 +29979,8 @@
           musica:{ ligada:musicOn, volume:musicVolume },
           qualidade:qualityMode,
           mostrarFps:showFps,
+          graficos:{ ao:gfx.ao, ceu:gfx.sky, sombras:gfx.soft,
+                     desfoque:gfx.blur, cor:gfx.grade },
           personagens:charSnapshot()
         };
       }
@@ -29597,6 +30072,19 @@
             if (typeof d.mostrarFps === "boolean"){
               showFps = d.mostrarFps;
               syncQualityUi();
+            }
+            if (d.graficos && typeof d.graficos === "object"){
+              if (typeof d.graficos.ao === "boolean")
+                gfx.ao = d.graficos.ao;
+              if (typeof d.graficos.ceu === "boolean")
+                gfx.sky = d.graficos.ceu;
+              if (typeof d.graficos.sombras === "boolean")
+                gfx.soft = d.graficos.sombras;
+              if (typeof d.graficos.desfoque === "boolean")
+                gfx.blur = d.graficos.desfoque;
+              if (typeof d.graficos.cor === "boolean")
+                gfx.grade = d.graficos.cor;
+              applyGfx();
             }
           }
         } finally { cloudApplying = false; }
@@ -30541,6 +31029,16 @@
         syncQualityUi();
         ensureAudio(); SFX.tick(1);
         cloudSaveSoon();
+      });
+      /* gráficos (V8.3): cada toggle aplica ao vivo e salva */
+      document.querySelectorAll("[data-gfx]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var key = b.getAttribute("data-gfx");
+          gfx[key] = !gfx[key];
+          applyGfx();
+          ensureAudio(); SFX.tick(1);
+          cloudSaveSoon();
+        });
       });
       syncQualityUi();
 
