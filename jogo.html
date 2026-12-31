@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V7.5";
+      window.CADERNO_VERSION = "V7.6";
     </script>
     <style>
       :root{
@@ -1052,6 +1052,28 @@
       }
       .throw-btn.empty{opacity:.45}
       .throw-btn.held{outline:3px solid #1463d8;outline-offset:2px;transform:scale(1.08)}
+      /* V7.6 chip da distancia do arremesso: aparece segurando
+         a granada/flash, embaixo da mira, com barrinha de forca */
+      .throw-chip{
+        position:absolute;z-index:7;left:50%;top:calc(50% + 36px);
+        transform:translateX(-50%) rotate(-1deg);
+        background:rgba(255,253,241,.94);border:2.5px solid var(--ink);
+        border-radius:999px;box-shadow:var(--shadow-sm);
+        padding:3px 14px 6px;font-family:var(--hand);font-weight:700;
+        font-size:.9rem;line-height:1.15;color:var(--ink);
+        pointer-events:none;white-space:nowrap;text-align:center;
+      }
+      .throw-chip[hidden]{display:none}
+      .throw-chip .throw-bar{
+        display:block;height:5px;margin-top:2px;
+        border:1.5px solid var(--ink);border-radius:99px;
+        background:#fff;overflow:hidden;
+      }
+      .throw-chip .throw-bar i{
+        display:block;height:100%;width:50%;
+        background:#1463d8;border-radius:99px;
+      }
+      .throw-chip.flash .throw-bar i{background:#f2b83b}
       .throw-btn.empty .count{background:#8a94ad}
       .throw-counts{font-size:.72rem;font-weight:800;color:var(--ink-soft);white-space:nowrap}
       .throw-counts b{color:var(--red);font-variant-numeric:tabular-nums}
@@ -2103,6 +2125,33 @@
         padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
       }
       .lobby-overlay .how-card-wrap{width:min(880px,100%)}
+      /* V7.6 Novidades: lista curta, letra grande, uma tela */
+      .head-btn.news-btn{background:#bfe8c9}
+      .lobby-overlay .news-card{width:min(520px,100%)}
+      .news-head{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+      .news-head h2{font-size:1.55rem;text-transform:uppercase;margin:0}
+      .news-list{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+      .news-list li{
+        display:flex;gap:10px;align-items:flex-start;
+        background:#fff;border:2.5px solid var(--ink);
+        border-radius:14px 6px 16px 7px;box-shadow:3px 3px 0 var(--ink);
+        padding:9px 12px;font-size:.98rem;line-height:1.35;font-weight:700;
+      }
+      .news-list li:nth-child(odd){transform:rotate(-.4deg)}
+      .news-list li:nth-child(even){transform:rotate(.4deg)}
+      .news-list .news-ico{
+        flex:none;width:34px;height:34px;display:grid;place-items:center;
+        background:var(--yellow-soft);border:2px solid var(--ink);
+        border-radius:50% 46% 52% 48%;font-size:1.05rem;
+      }
+      .news-list b{display:block;font-family:var(--hand);font-size:1.08rem}
+      .news-old{
+        margin:12px 2px 0;font-weight:700;color:var(--ink-soft);
+        font-size:.88rem;line-height:1.4;
+      }
+      .char-card .char-ability{
+        font-weight:800;font-size:.74rem;line-height:1.3;color:var(--green);
+      }
       .lobby-overlay .config-card{width:min(560px,100%)}
       /* ---------- personagens desbloqueáveis (V2.1) ----------
          botão compacto ao lado do Jogar (mesma altura, lobby
@@ -2875,6 +2924,60 @@
       }
       .mp-rule-chip:disabled{cursor:default;opacity:.6}
       .mp-rule-chip[aria-pressed="true"]:disabled{opacity:1}
+      /* V7.6 tempo e meta: UM botao cada, toque alterna a
+         opcao — libera o espaco dos chips pras vagas */
+      .mp-rules-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+      .mp-rule-btn{
+        display:flex;align-items:center;gap:8px;min-width:0;
+        padding:7px 12px;cursor:pointer;background:#fff;color:var(--ink);
+        border:2.5px solid var(--ink);border-radius:12px 5px 13px 6px;
+        box-shadow:2px 2px 0 var(--ink);font-family:var(--hand);
+        font-weight:700;line-height:1.05;text-align:left;
+      }
+      .mp-rule-btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+      .mp-rule-btn .mp-rule-label{
+        font-family:var(--body);font-weight:800;font-size:.72rem;
+        text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);
+      }
+      .mp-rule-btn .mp-rule-value{
+        font-size:1.12rem;white-space:nowrap;
+        background:var(--yellow);border:2px solid var(--ink);
+        border-radius:999px;padding:1px 10px;
+      }
+      .mp-rule-btn .mp-rule-cycle{
+        margin-left:auto;font-size:1.05rem;color:var(--red);flex:none;
+      }
+      .mp-rule-btn:disabled{cursor:default;opacity:.72}
+      .mp-rules-hint{
+        margin:3px 2px 0;text-align:right;font-weight:800;
+        font-size:.68rem;color:var(--ink-soft);line-height:1.1;
+      }
+      /* V7.6 janelinha de opcoes do tempo/meta: toca no botao,
+         abre, escolhe uma opcao grande e fecha */
+      .lobby-overlay .rules-card{width:min(430px,100%)}
+      .rules-head h2{font-size:1.4rem;text-transform:uppercase;margin:0 0 2px}
+      .rules-head p{
+        margin:0 0 12px;font-weight:700;color:var(--ink-soft);
+        font-size:.88rem;line-height:1.35;
+      }
+      .rules-options{
+        display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));
+        gap:8px;
+      }
+      .rules-option{
+        padding:13px 6px;cursor:pointer;background:#fff;color:var(--ink);
+        border:2.5px solid var(--ink);border-radius:14px 6px 16px 7px;
+        box-shadow:3px 3px 0 var(--ink);font-family:var(--hand);
+        font-weight:700;font-size:1.28rem;line-height:1.05;
+      }
+      .rules-option small{
+        display:block;font-family:var(--body);font-weight:800;
+        font-size:.72rem;color:var(--ink-soft);margin-top:2px;
+      }
+      .rules-option[aria-pressed="true"]{
+        background:repeating-linear-gradient(45deg,rgba(255,217,59,.85) 0 10px,rgba(255,217,59,.45) 10px 20px),#fff;
+      }
+      .rules-option:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
       @media(orientation:landscape) and (max-height:560px){
         .mp-rule-chip{padding:4px 1px;font-size:.9rem;border-width:2px}
         .mp-rules-grid{margin-bottom:4px}
@@ -2940,14 +3043,14 @@
       /* título grande sublinhado de amarelo no menu inicial */
       #lobby[data-screen="home"] .lobby-brand > svg{width:42px;height:42px}
       #lobby[data-screen="home"] .lobby-head h1{
-        font-size:clamp(1.5rem,4.4vw,2.65rem);line-height:1;
+        font-size:clamp(1.5rem,2.6vw,2.05rem);line-height:1;
       }
       #lobby[data-screen="home"] .lobby-head h1 .hl{
         text-decoration:underline wavy var(--red);
         text-decoration-thickness:3px;text-underline-offset:5px;
       }
       #lobby[data-screen="home"] .lobby-credit{font-size:.92rem}
-      @media(max-width:980px){
+      @media(max-width:1260px){
         #lobby[data-screen="home"] .head-btn .head-btn-text{display:none}
         #lobby[data-screen="home"] .head-btn{padding:6px 9px}
       }
@@ -3386,6 +3489,118 @@
       #lobby[data-screen="versus"] .arena-card svg{
         width:min(120px,80%);height:auto;max-height:60%;
       }
+      /* ---------- V7.6 lobby multiplayer em paisagem (APK) ----------
+         Empilhar tudo numa coluna esmagava as vagas embaixo do
+         interruptor de bots e do botão de iniciar. Agora, no
+         celular deitado, são DUAS colunas numa tela só:
+         esquerda = sala + mapa + tempo/meta; direita =
+         vagas em grade 2x4 legível, bots e iniciar no pé,
+         cada um no seu lugar, nada cobrindo nada. */
+      @media(orientation:landscape) and (max-height:640px) and (min-width:600px){
+        #lobby[data-screen="multiplayer"] .lobby-head h1{font-size:1.18rem}
+        #lobby[data-screen="multiplayer"] .lobby-credit{font-size:.74rem}
+        #lobby[data-screen="multiplayer"] .head-btn{
+          min-height:36px;min-width:38px;padding:4px 8px;
+        }
+        #lobby[data-screen="multiplayer"] .multiplayer-section{
+          gap:4px;padding:7px 11px 9px;min-height:0;
+        }
+        #lobby[data-screen="multiplayer"] .panel-head h2{font-size:1.12rem}
+        #lobby[data-screen="multiplayer"] .section-badge{
+          width:24px;height:24px;font-size:.9rem;
+        }
+        #lobby[data-screen="multiplayer"] .room-panel{
+          display:grid;flex:1 1 auto;min-height:0;
+          grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);
+          grid-template-rows:auto auto auto minmax(0,1fr) auto auto;
+          grid-template-areas:
+            "room roster"
+            "status roster"
+            "map roster"
+            "rules roster"
+            "rules bots"
+            "rules start";
+          gap:5px 12px;
+        }
+        #lobby[data-screen="multiplayer"] .room-grid{grid-area:room;gap:5px}
+        #lobby[data-screen="multiplayer"] .room-status{grid-area:status}
+        #lobby[data-screen="multiplayer"] .mp-map-block{grid-area:map}
+        #lobby[data-screen="multiplayer"] .mp-rules-block{
+          grid-area:rules;align-self:start;
+        }
+        #lobby[data-screen="multiplayer"] .roster-block{
+          grid-area:roster;min-height:0;display:flex;
+          flex-direction:column;gap:4px;
+        }
+        #lobby[data-screen="multiplayer"] .room-btns{
+          grid-area:bots;margin-top:0;align-items:stretch;
+        }
+        #lobby[data-screen="multiplayer"] .versus-cta{
+          grid-area:start;margin-top:0;width:100%;
+          min-height:44px;font-size:1.04rem;
+        }
+        /* esquerda compacta, mas com letra legível */
+        #lobby[data-screen="multiplayer"] .room-grid input,
+        #lobby[data-screen="multiplayer"] .room-grid .room-btn{
+          min-height:36px;font-size:.96rem;padding:4px 10px;
+        }
+        #lobby[data-screen="multiplayer"] .room-note{
+          font-size:.76rem;line-height:1.25;
+        }
+        #lobby[data-screen="multiplayer"] .mp-map-head{
+          font-size:.88rem;margin-bottom:3px;
+        }
+        #lobby[data-screen="multiplayer"] .mp-map-chip{padding:2px 2px 1px}
+        #lobby[data-screen="multiplayer"] .mp-map-chip svg{height:20px}
+        #lobby[data-screen="multiplayer"] .mp-map-chip .mp-map-name{
+          font-size:.78rem;
+        }
+        #lobby[data-screen="multiplayer"] .mp-rules-grid{
+          gap:5px;margin-bottom:5px;
+        }
+        #lobby[data-screen="multiplayer"] .mp-rule-btn{
+          min-height:40px;padding:5px 10px;
+        }
+        #lobby[data-screen="multiplayer"] .mp-rule-btn .mp-rule-value{
+          font-size:1.02rem;
+        }
+        /* direita: 8 vagas em grade 2x4, nome inteiro legível */
+        #lobby[data-screen="multiplayer"] .roster-title{
+          display:block;margin:0;font-size:.95rem;line-height:1.1;flex:none;
+        }
+        #lobby[data-screen="multiplayer"] .roster{
+          flex:1 1 auto;min-height:0;height:auto;display:grid;
+          grid-template-columns:repeat(2,minmax(0,1fr));
+          grid-template-rows:repeat(4,minmax(0,1fr));
+          gap:5px;margin:0;
+        }
+        #lobby[data-screen="multiplayer"] .roster li{
+          min-height:30px;min-width:0;padding:3px 9px;gap:6px;
+          font-size:.84rem;border-radius:11px 5px 12px 6px;
+          background:#fff;
+        }
+        #lobby[data-screen="multiplayer"] .roster li.empty{
+          border-style:dashed;background:rgba(255,255,255,.55);
+        }
+        #lobby[data-screen="multiplayer"] .roster .dot{
+          width:12px;height:12px;flex:none;
+        }
+        #lobby[data-screen="multiplayer"] .roster .rname{
+          flex:1;min-width:0;white-space:nowrap;
+          overflow:hidden;text-overflow:ellipsis;
+        }
+        #lobby[data-screen="multiplayer"] .roster .tag{
+          display:inline;font-size:.62rem;margin-left:auto;
+        }
+        #lobby[data-screen="multiplayer"] .roster .ping{font-size:.68rem}
+        /* bots: interruptor na própria fileira, sem cobrir vaga */
+        #lobby[data-screen="multiplayer"] .room-btns .room-btn{
+          min-height:36px;font-size:.86rem;
+        }
+        #lobby[data-screen="multiplayer"] .room-btns #fillBotsBtn{
+          flex:1 1 auto;min-height:36px;font-size:.9rem;
+        }
+      }
     </style>
   </head>
   <body class="booting">
@@ -3577,6 +3792,7 @@
           </div>
           <span class="lobby-head-spacer"></span>
           <button type="button" class="head-btn" id="homeCharBtn" aria-haspopup="dialog" aria-label="Personagem"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6.4" r="3.6" fill="#f2c49b"/><path d="M8.6 5.2q3.4-2.6 6.8 0l1.2-1.4q-4.6-2.8-9.2 0Z" fill="#d63a2f"/><path d="M12 10.4v5M12 12.4l4.4 1.8M12 15.4l-3.2 5.4M12 15.4l3.4 5.2"/></g></svg><span class="head-btn-text">Personagem</span></button>
+          <button type="button" class="head-btn news-btn" id="newsBtn" aria-haspopup="dialog" aria-label="Novidades da atualização"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6.5A2.5 2.5 0 0 1 4 16.5Z" fill="#fff"/><path d="M17 8h2.5A1.5 1.5 0 0 1 21 9.5V17a2 2 0 0 1-2 2h-2"/><path d="M7 9h7M7 12.5h7M7 16h4.5" stroke="#d63a2f"/></g></svg><span class="head-btn-text">Novidades</span></button>
           <button type="button" class="head-btn" id="howBtn" aria-haspopup="dialog" aria-label="Como jogar"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2" fill="#fff"/><path d="M9.6 9.2q.3-2.6 2.7-2.5q2.3.1 2.3 2.1q0 1.6-1.5 2.2q-1.2.5-1.2 2" stroke="#d63a2f"/><circle cx="12" cy="16.9" r="1.15" fill="#d63a2f" stroke="none"/></g></svg><span class="head-btn-text">Como jogar</span></button>
           <button type="button" class="head-btn config-btn" id="configBtn" aria-haspopup="dialog" aria-label="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#173a7d"><rect x="10" y="1.4" width="4" height="5" rx="1.2" transform="rotate(0 12 12)"/><rect x="10" y="1.4" width="4" height="5" rx="1.2" transform="rotate(45 12 12)"/><rect x="10" y="1.4" width="4" height="5" rx="1.2" transform="rotate(90 12 12)"/><rect x="10" y="1.4" width="4" height="5" rx="1.2" transform="rotate(135 12 12)"/><rect x="10" y="1.4" width="4" height="5" rx="1.2" transform="rotate(180 12 12)"/><rect x="10" y="1.4" width="4" height="5" rx="1.2" transform="rotate(225 12 12)"/><rect x="10" y="1.4" width="4" height="5" rx="1.2" transform="rotate(270 12 12)"/><rect x="10" y="1.4" width="4" height="5" rx="1.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="6.1"/><circle cx="12" cy="12" r="3.3" fill="#ffd93b"/><circle cx="12" cy="12" r="1.3" fill="#173a7d"/></g></svg><span class="head-btn-text">Configurações</span></button>
         </header>
@@ -3692,21 +3908,19 @@
                 <div class="mp-map-grid" id="mpMapGrid" role="group" aria-label="Mapa do multiplayer"></div>
               </div>
               <div class="mp-rules-block">
-                <p class="mp-map-head">Tempo <span class="mp-map-chosen" id="mpTimeChosen"></span><small id="mpRulesHint">você escolhe</small></p>
-                <div class="mp-rules-grid time" id="mpTimeGrid" role="group" aria-label="Tempo da partida">
-                  <button type="button" class="mp-rule-chip" data-minutes="3" aria-pressed="false" aria-label="Partida de 3 minutos">3 min</button>
-                  <button type="button" class="mp-rule-chip" data-minutes="5" aria-pressed="false" aria-label="Partida de 5 minutos">5 min</button>
-                  <button type="button" class="mp-rule-chip" data-minutes="10" aria-pressed="true" aria-label="Partida de 10 minutos">10 min</button>
-                  <button type="button" class="mp-rule-chip" data-minutes="12" aria-pressed="false" aria-label="Partida de 12 minutos">12 min</button>
+                <div class="mp-rules-row">
+                  <button type="button" class="mp-rule-btn" id="mpTimeBtn" aria-label="Tempo da partida: 10 minutos. Toque pra escolher.">
+                    <span class="mp-rule-label">Tempo</span>
+                    <span class="mp-rule-value" id="mpTimeChosen">10 min</span>
+                    <span class="mp-rule-cycle" aria-hidden="true">▸</span>
+                  </button>
+                  <button type="button" class="mp-rule-btn" id="mpKillBtn" aria-label="Meta de abates: 20. Toque pra escolher.">
+                    <span class="mp-rule-label">Meta</span>
+                    <span class="mp-rule-value" id="mpKillChosen">20 abates</span>
+                    <span class="mp-rule-cycle" aria-hidden="true">▸</span>
+                  </button>
                 </div>
-                <p class="mp-map-head">Meta de abates <span class="mp-map-chosen" id="mpKillChosen"></span></p>
-                <div class="mp-rules-grid kill" id="mpKillGrid" role="group" aria-label="Meta de abates">
-                  <button type="button" class="mp-rule-chip" data-kills="5" aria-pressed="false" aria-label="Meta de 5 abates">5</button>
-                  <button type="button" class="mp-rule-chip" data-kills="10" aria-pressed="false" aria-label="Meta de 10 abates">10</button>
-                  <button type="button" class="mp-rule-chip" data-kills="15" aria-pressed="false" aria-label="Meta de 15 abates">15</button>
-                  <button type="button" class="mp-rule-chip" data-kills="20" aria-pressed="true" aria-label="Meta de 20 abates">20</button>
-                  <button type="button" class="mp-rule-chip" data-kills="30" aria-pressed="false" aria-label="Meta de 30 abates">30</button>
-                </div>
+                <p class="mp-rules-hint" id="mpRulesHint">você escolhe — toque pra abrir as opções</p>
               </div>
               <div class="roster-block">
                 <p class="roster-title">Jogadores <span>até 8, sem limite de espera</span></p>
@@ -3794,8 +4008,8 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="34" r="12" fill="#e4f4e8"/><path d="M8.5 27 q9.5 5 19 0 M6.5 34 h23 M8.5 41 q9.5-5 19 0" stroke="#2e8b57"/><path d="M12 28 l3 5 M19 27.5 l3 5" stroke-width="1.6" opacity=".45"/><path d="M18 22 v-5 M18 17 h8" stroke="#d63a2f"/><circle cx="29" cy="17" r="3.4" stroke="#d63a2f"/><path d="M40 26 l2.2 5.4 5.8.6 -4.4 3.9 1.3 5.7 -5-3 -5 3.1 1.2-5.7 -4.4-3.8 5.8-.7 Z" fill="#ffd93b"/></g></svg>
               <h3>Granada e flash</h3>
-              <p><b>6 granadas + 2 flash</b> por vida. <b>Segure</b> pra ver a <b>linha azul pontilhada</b> até onde ela cai, <b>solte</b> pra jogar pra onde aponta.</p>
-              <span class="how-small">PC: segure G/F pra mirar a linha azul, solte pra jogar — vire de costas pra sua própria flash!</span>
+              <p><b>6 granadas + 2 flash</b> por vida. <b>Segure e arraste</b> no botão: <b>pra cima joga mais longe, pra baixo mais perto</b> — a <b>linha azul curva</b> e o anel mostram onde ela cai. <b>Solte</b> pra jogar.</p>
+              <span class="how-small">PC: segure G/F, mire com o mouse e gire a roda pra ajustar a distância, solte pra jogar — vire de costas pra sua própria flash!</span>
             </article>
 
             <article class="how-card">
@@ -3808,7 +4022,7 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46 q16-3 22-17" stroke-dasharray="1 4.5"/><path d="M30 29 L42 10" stroke-width="3.2"/><path d="M42 10 q6.5 2 4.8 8.2 q-1.5 5.4-7.6 4.4" stroke="#d63a2f" stroke-width="3.2"/><circle cx="8" cy="46" r="3" fill="#173a7d" stroke="none"/><path d="M12 14 l1.6 3.6 3.9.5 -2.9 2.7 .8 3.8 -3.4-1.9 -3.4 2 .7-3.9 -2.9-2.6 3.9-.5 Z" fill="#ffd93b"/></g></svg>
               <h3>Gancho pra todo lado!</h3>
-              <p>Mire numa <b>parede, muro, teto ou estrutura</b> e voe até lá — no céu/ar ele não prende. Na <b>Praça</b>, mire na <b>argola dourada</b> do topo da torre pra pousar lá em cima. Acertou um <b>bot</b>? Ele é <b>puxado pra perto de você</b>, atordoado. Vem cá!</p>
+              <p>Mire numa <b>parede, muro, teto ou estrutura</b> e voe até lá — no céu/ar ele não prende. Na <b>Praça</b>, mire na <b>bolinha dourada</b> bem no alto, no centro do topo da torre, pra pousar lá em cima. Acertou um <b>bot</b>? Ele é <b>puxado pra perto de você</b>, atordoado. Vem cá!</p>
               <span class="how-small">PC: E lança o gancho (botão do meio do mouse também), recarga de 1s • C, V ou Ctrl agacha (mira firme) — cuidado: Ctrl+W fecha a aba, prefere o V</span>
             </article>
 
@@ -3828,6 +4042,36 @@
           </div>
           <div class="legend" id="legend" aria-label="O bot rabiscado e os pontos"></div>
         </section>
+        </div>
+      </div>
+
+      <!-- Novidades: o que mudou, curto e legível (V7.6) -->
+      <div class="overlay lobby-overlay" id="newsOverlay" hidden>
+        <div class="overlay-card news-card" role="dialog" aria-modal="true" aria-labelledby="newsTitle">
+          <button type="button" class="overlay-close" id="newsCloseBtn">✕ Fechar</button>
+          <div class="news-head">
+            <h2 id="newsTitle">Novidades</h2>
+            <span class="version-chip" data-game-version></span>
+          </div>
+          <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">◎</span><span><b>Granada na medida</b>Segure e arraste no botão: pra cima joga longe, pra baixo joga perto. Solte pra jogar.</span></li>
+            <li><span class="news-ico" aria-hidden="true">●</span><span><b>Bolinha da torre</b>Subiu pro centro do topo da Praça, bem visível do chão. Mire nela com o gancho e pouse lá em cima.</span></li>
+            <li><span class="news-ico" aria-hidden="true">★</span><span><b>Novo personagem</b>Alienígena do Caderno: elimine 15 com a escopeta. Antenas brilhantes, habilidade só visual.</span></li>
+            <li><span class="news-ico" aria-hidden="true">▦</span><span><b>Lobby multiplayer novo</b>No celular deitado, as 8 vagas ficam legíveis numa grade, sem nada cortado nem sobreposto.</span></li>
+          </ul>
+          <p class="news-old">Antes: só Praça e Piscina, tempo e meta no multiplayer, câmera de quem te abateu e cor viva pra cada jogador.</p>
+        </div>
+      </div>
+
+      <!-- Tempo/meta: janelinha de opções (V7.6) -->
+      <div class="overlay lobby-overlay" id="rulesOverlay" hidden>
+        <div class="overlay-card rules-card" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+          <button type="button" class="overlay-close" id="rulesCloseBtn">✕ Fechar</button>
+          <div class="rules-head">
+            <h2 id="rulesTitle">Tempo da partida</h2>
+            <p id="rulesSub">Toque numa opção pra escolher.</p>
+          </div>
+          <div class="rules-options" id="rulesOptions" role="group" aria-label="Opções"></div>
         </div>
       </div>
 
@@ -4045,12 +4289,13 @@
           </div>
           <div class="weapon-bar" id="weaponBar" role="group" aria-label="Trocar de arma"></div>
           <svg class="crosshair" id="crosshair" viewBox="0 0 44 44" aria-hidden="true"><g fill="none" stroke="#d63a2f" stroke-linecap="round"><circle cx="22" cy="22" r="8.6" stroke-width="1.6" stroke-dasharray="11 7" transform="rotate(-24 22 22)"/><path stroke-width="2.3" d="M22 2.6Q22.8 7.4 22 11.6M22 41.4Q21.2 36.6 22 32.4M2.6 22Q7.4 21.2 11.6 22M41.4 22Q36.6 22.8 32.4 22"/></g><circle class="ch-dot" cx="22" cy="22" r="1.8" fill="#d63a2f"/></svg>
+          <div class="throw-chip" id="throwChip" hidden><span id="throwChipText">granada • cai a 0 m</span><span class="throw-bar"><i id="throwChipBar"></i></span></div>
           <div class="crouch-chip" id="crouchChip" hidden>agachado — mira firme</div>
           <svg class="hitmarker" id="hitmarker" viewBox="0 0 34 34" aria-hidden="true"><g stroke="#173a7d" stroke-width="3.4" stroke-linecap="round"><path d="M5 5l7 7M29 5l-7 7M5 29l7-7M29 29l-7-7"/></g></svg>
           <div class="score-pops" id="scorePops" aria-live="polite"></div>
           <div class="wave-banner" id="waveBanner" hidden></div>
           <div class="lock-prompt" id="lockPrompt" hidden>Clique no mapa pra mirar com o mouse</div>
-          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta pra última arma, roda/1–5: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G: granada &nbsp;•&nbsp; F: flash &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho, recarga 1s (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço: pulo duplo / impulso na parede &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
+          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta pra última arma, roda/1–5: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G/F: segure granada/flash, roda = distância, solte joga &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho, recarga 1s (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço: pulo duplo / impulso na parede &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
           <div class="fps-error" id="fpsError" hidden></div>
 
           <div class="touch-ui">
@@ -4067,12 +4312,12 @@
             </button>
             <div class="touch-btns">
               <div class="touch-col">
-                <button class="act-btn throw-btn" id="grenadeBtn" type="button" aria-label="Jogar granada">
+                <button class="act-btn throw-btn" id="grenadeBtn" type="button" aria-label="Granada: segure e arraste pra cima pra jogar mais longe ou pra baixo pra jogar mais perto, solte pra jogar">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="15" r="6.5" fill="#2e8b57"/><path d="M6.5 11.5 q4.5 2.6 9 0 M5.8 15 h10.4 M6.5 18.5 q4.5-2.6 9 0"/><path d="M11 8.5 V5 M11 5 h5" stroke="#d63a2f"/><circle cx="18.5" cy="5.5" r="2.4" stroke="#d63a2f"/></g></svg>
                   granada
                   <span class="count" id="grenadeCount">6</span>
                 </button>
-                <button class="act-btn throw-btn" id="flashBtn" type="button" aria-label="Jogar bomba de luz">
+                <button class="act-btn throw-btn" id="flashBtn" type="button" aria-label="Bomba de luz: segure e arraste pra cima pra jogar mais longe ou pra baixo pra jogar mais perto, solte pra jogar">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 h7 l1.6 12 H7.4 Z" fill="#e8e2c8"/><path d="M8.6 11.5 h7.8" stroke="#f2b83b" stroke-width="3"/><path d="M12.5 4 V1.5 M18 5.5 l2-2 M7 5.5 l-2-2" stroke="#f2b83b"/></g></svg>
                   flash
                   <span class="count" id="flashCount">2</span>
@@ -4940,31 +5185,27 @@
       }
       renderVersusMapPicker();
 
-      /* V7.5 chips de tempo/meta: host toca e troca (avisa a
-         sala), convidado so ve o escolhido aceso */
+      /* V7.6 tempo/meta: um botao cada; tocar abre a janelinha
+         de opcoes pra escolher (host avisa a sala; convidado
+         so ve o valor) */
       function renderVersusRulesPicker(){
         var can = canChooseVersusMap();
         var mins = versusMinutes();
-        document.querySelectorAll("#mpTimeGrid .mp-rule-chip")
-          .forEach(function(c){
-            c.setAttribute("aria-pressed",
-              Number(c.dataset.minutes) === mins ? "true" : "false");
-            c.disabled = !can;
-          });
-        document.querySelectorAll("#mpKillGrid .mp-rule-chip")
-          .forEach(function(c){
-            c.setAttribute("aria-pressed",
-              Number(c.dataset.kills) === VERSUS_KILL_TARGET
-                ? "true" : "false");
-            c.disabled = !can;
-          });
+        $("mpTimeBtn").disabled = !can;
+        $("mpKillBtn").disabled = !can;
+        $("mpTimeBtn").setAttribute("aria-label",
+          "Tempo da partida: " + mins + " minutos" +
+          (can ? ". Toque pra escolher." : ". Quem escolhe é o host."));
+        $("mpKillBtn").setAttribute("aria-label",
+          "Meta de abates: " + VERSUS_KILL_TARGET +
+          (can ? ". Toque pra escolher." : ". Quem escolhe é o host."));
         $("mpTimeChosen").textContent = mins + " min";
         $("mpKillChosen").textContent =
           VERSUS_KILL_TARGET + " abates";
         $("mpRulesHint").textContent =
-          ROOM.code && !ROOM.isHost ? "host escolhe"
+          ROOM.code && !ROOM.isHost ? "host escolhe tempo e meta"
           : ROOM.viaServer && ROOM.phase === "playing"
-            ? "troca no lobby" : "você escolhe";
+            ? "troca no lobby" : "você escolhe — toque pra abrir as opções";
         /* botoes do versus bots acompanham a meta escolhida */
         ["versusModeBtn", "homeVersusBtn"].forEach(function(id){
           var sm = document.querySelector("#" + id + " small");
@@ -4993,18 +5234,54 @@
               " min</b>, meta de <b>" + VERSUS_KILL_TARGET +
               " abates</b>.");
         }
-        document.querySelectorAll("#mpTimeGrid .mp-rule-chip")
-          .forEach(function(c){
-            c.addEventListener("click", function(){
-              pick(Number(c.dataset.minutes), VERSUS_KILL_TARGET);
+        /* tocar abre a janelinha; escolher aplica e fecha */
+        function openRulesPicker(kind){
+          ensureAudio();
+          if (!canChooseVersusMap()){
+            pick(versusMinutes(), VERSUS_KILL_TARGET);
+            return;
+          }
+          var isTime = kind === "time";
+          $("rulesTitle").textContent = isTime
+            ? "Tempo da partida" : "Meta de abates";
+          $("rulesSub").textContent = isTime
+            ? "Quem bater a meta antes vence; se o tempo acabar, ganha quem tiver mais abates."
+            : "Quem bater a meta de abates vence na hora.";
+          var box = $("rulesOptions");
+          box.innerHTML = "";
+          (isTime ? VERSUS_MINUTES_OPTS : VERSUS_KILL_OPTS)
+          .forEach(function(v){
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "rules-option";
+            var current = isTime ? v === versusMinutes()
+                                 : v === VERSUS_KILL_TARGET;
+            b.setAttribute("aria-pressed", current ? "true" : "false");
+            b.setAttribute("aria-label", isTime
+              ? "Partida de " + v + " minutos"
+              : "Meta de " + v + " abates");
+            b.innerHTML = (isTime ? v + " min" : v) +
+              "<small>" + (current ? "escolhido ✓"
+                : isTime ? "minutos" : "abates") + "</small>";
+            b.addEventListener("click", function(){
+              if (isTime) pick(v, VERSUS_KILL_TARGET);
+              else pick(versusMinutes(), v);
+              closeLobbyPanel("rulesOverlay");
             });
+            box.appendChild(b);
           });
-        document.querySelectorAll("#mpKillGrid .mp-rule-chip")
-          .forEach(function(c){
-            c.addEventListener("click", function(){
-              pick(versusMinutes(), Number(c.dataset.kills));
-            });
-          });
+          openLobbyPanel("rulesOverlay",
+                         isTime ? "mpTimeBtn" : "mpKillBtn");
+        }
+        $("mpTimeBtn").addEventListener("click", function(){
+          openRulesPicker("time");
+        });
+        $("mpKillBtn").addEventListener("click", function(){
+          openRulesPicker("kill");
+        });
+        $("rulesCloseBtn").addEventListener("click", function(){
+          closeLobbyPanel("rulesOverlay");
+        });
       }
       wireVersusRulesChips();
       renderVersusRulesPicker();
@@ -5071,7 +5348,7 @@
       updateSummary();
 
       /* ---------- personagens desbloqueáveis (V2.1) ----------
-         Aluno é o padrão, sempre liberado. Os outros 10 só
+         Aluno é o padrão, sempre liberado. Os outros 11 só
          abrem completando o desafio — contadores reais dos
          eventos do jogo (onda, eliminações, headshot, granada,
          flash, gancho, pulo duplo, Versus, online no servidor),
@@ -5143,7 +5420,14 @@
           counter:"maiorOnda", goal:8,
           shirt:"#fffdf1", pants:"#2c4f9e", shoe:"#d63a2f",
           skin:"#f2c49b", accent:"#d63a2f", hat:"#2c4f9e",
-          outfit:"uniforme", hair:"penteado", hairColor:"#3a2a1c"  }
+          outfit:"uniforme", hair:"penteado", hairColor:"#3a2a1c"  },
+        { id:"alien", name:"Alienígena do Caderno", short:"Alienígena",
+          challenge:"Eliminar 15 com a escopeta",
+          counter:"escopetaKills", goal:15,
+          ability:"Antenas brilhantes: estrelinhas no pulo duplo e no gancho (só visual)",
+          shirt:"#35c4b5", pants:"#1d6f77", shoe:"#ffd93b",
+          skin:"#7ee08a", accent:"#b6ff5e", hat:"#2e8b57",
+          outfit:"alien", hair:"antenas", hairColor:"#2e8b57"  }
       ];
       var CHAR_LOCAL_KEY = "cadernoDeBatalhaPersonagensV1";
       var charState = { equipped:"aluno", unlocked:{ aluno:true },
@@ -5343,7 +5627,7 @@
         var outfit = def.outfit || "moletom";
         var hairC = def.hairColor || "#3a2a1c";
         var longSleeve = ["moletom","terno","casaco","manto","espacial",
-                          "ninja","tech","uniforme","social"]
+                          "ninja","tech","uniforme","social","alien"]
                           .indexOf(outfit) >= 0;
         var bareLegs = ["vestido","manto","esporte"].indexOf(outfit) >= 0;
         var behind = "", extra = "", hair = "", torsoDetail = "", facial = "";
@@ -5419,6 +5703,14 @@
             '<circle cx="47" cy="54" r="2.7" fill="#2e8b57" stroke="none"/>' +
             '<circle cx="33" cy="62" r="2.7" fill="#ffd93b" stroke="none"/>' +
             '<circle cx="47" cy="62" r="2.7" fill="#2c4f9e" stroke="none"/>';
+        } else if (outfit === "alien"){
+          /* disco voador no peito + luzinhas */
+          torsoDetail = '<ellipse cx="40" cy="58" rx="11" ry="4" fill="#bcd6f5"/>' +
+            '<path d="M33 57 q7-8 14 0 Z" fill="#9fd0ff"/>' +
+            '<circle cx="34" cy="60" r="1.8" fill="' + def.accent + '" stroke="none"/>' +
+            '<circle cx="40" cy="61" r="1.8" fill="#ffd93b" stroke="none"/>' +
+            '<circle cx="46" cy="60" r="1.8" fill="' + def.accent + '" stroke="none"/>' +
+            '<rect x="25" y="66" width="30" height="5" fill="' + def.accent + '"/>';
         } else if (outfit === "social"){
           torsoDetail = '<path d="M40 46 v24" stroke="#fffdf1" stroke-width="3"/>' +
             '<circle cx="40" cy="52" r="1.8" fill="#fffdf1" stroke="none"/>' +
@@ -5474,6 +5766,17 @@
             '<ellipse cx="40" cy="17" rx="20" ry="4.5" fill="' + def.hat + '"/>';
         } else if (def.id === "atleta"){
           extra = '<rect x="22" y="15" width="36" height="7" rx="3" fill="' + def.hat + '"/>';
+        } else if (def.id === "alien"){
+          /* antenas com bolinha brilhante + olhos grandes */
+          extra = '<path d="M31 14 q-3-8-8-11 M49 14 q3-8 8-11" stroke="' +
+            def.hat + '" stroke-width="3.2"/>' +
+            '<circle cx="22" cy="3" r="3.6" fill="' + def.accent + '"/>' +
+            '<circle cx="58" cy="3" r="3.6" fill="' + def.accent + '"/>' +
+            '<ellipse cx="32.5" cy="29" rx="4.6" ry="6" fill="#141e30" stroke="none" transform="rotate(-14 32.5 29)"/>' +
+            '<ellipse cx="47.5" cy="29" rx="4.6" ry="6" fill="#141e30" stroke="none" transform="rotate(14 47.5 29)"/>' +
+            '<circle cx="31" cy="26" r="1.4" fill="#fff" stroke="none"/>' +
+            '<circle cx="46" cy="26" r="1.4" fill="#fff" stroke="none"/>';
+          hair = "";
         }
         var legs = bareLegs
           ? '<rect x="28.5" y="70" width="9" height="16" rx="3" fill="' + def.skin + '"/>' +
@@ -5559,6 +5862,9 @@
             '<span class="char-name">' + escapeHtml(def.name) + "</span>" +
             '<span class="char-challenge">' +
               escapeHtml(def.challenge) + "</span>" +
+            (def.ability
+              ? '<span class="char-ability">✦ ' +
+                escapeHtml(def.ability) + "</span>" : "") +
             '<span class="char-bar" aria-hidden="true"><i style="width:' +
               pct + '%"></i></span>' +
             '<span class="char-status">' +
@@ -7253,7 +7559,7 @@
          corda puxa ELE pra perto do jogador) */
       var grapple = { phase:null, point:null, dest:null, t:0, rope:null, hook:null,
                       dirX:0, dirZ:0, targetRival:null, anchorArc:null };
-      /* V7.5: pontos de gancho especiais do mapa (argola no topo
+      /* V7.5: pontos de gancho especiais do mapa (bolinha no centro do topo
          da torre do Relogio): mirar perto prende e o arco pousa
          o jogador na plataforma. Preenchido no buildMap. */
       var grappleAnchors = [];
@@ -8520,54 +8826,37 @@
            [-2.4, towerZ - 0.92], [-2.4, towerZ + 0.92]].forEach(function(pp){
             visualBox(pp[0], pp[1], 0.4, 0.18, 1.12, redMat, 16.4);
           });
-          /* base da agulha é sólida: ninguém atravessa o cone
-             andando na plataforma (colisor na planta, escala junto) */
-          colliders.push({ minX:-0.95, maxX:0.95, minZ:towerZ - 0.95,
-                           maxZ:towerZ + 0.95, bottom:16.4, top:18.3 });
-          var spire = new THREE.Mesh(new THREE.ConeGeometry(1.5, 2.4, 4), roofMat);
-          spire.position.set(0, 17.6, towerZ);
-          spire.rotation.y = Math.PI / 4;
-          spire.castShadow = true;
-          addEdges(spire, 0.55);
-          scene.add(spire);
-          solids.push(spire);
-          /* V7.5 ARGOLAS do gancho no topo da torre: uma em cada
-             lateral da plataforma, do lado de fora do parapeito
-             (no centro, atras da agulha, quem esta embaixo nao
-             enxergava). Dourada com miolo vermelho, bracinho
-             ligando no parapeito. Mirar o gancho nela (raio
-             generoso de mira) puxa em arco e pousa no topo.
-             Contra-escala x/z igual ao mostrador, pra argola nao
-             virar elipse com o esticamento do mapa; a posicao do
-             ponto de gancho ja vai em coordenadas do mundo. */
-          addSphere(0, 19.05, towerZ, 0.4, yellowMat, {});
-          var ringGold = lambert({ color:0xffc400 });
-          var ringRed = lambert({ color:0xff2e2e });
-          [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function(dir){
-            var rx = dir[0] * 2.78, rz = towerZ + dir[1] * 2.78;
-            /* bracinho do parapeito ate a argola */
-            visualBox(dir[0] * 2.58, towerZ + dir[1] * 2.58,
-                      dir[0] ? 0.5 : 0.16, dir[1] ? 0.5 : 0.16,
-                      0.16, inkMat, 17.62);
-            var ringGroup = new THREE.Group();
-            ringGroup.position.set(rx, 17.7, rz);
-            ringGroup.scale.set(1 / MAP_SCALE, 1, 1 / MAP_SCALE);
-            ringGroup.rotation.y = Math.atan2(dir[0], dir[1]);
-            scene.add(ringGroup);
-            var ring = new THREE.Mesh(
-              new THREE.TorusGeometry(0.58, 0.13, 10, 28), ringGold);
-            ring.castShadow = true;
-            ringGroup.add(ring);
-            solids.push(ring);
-            var ringIn = new THREE.Mesh(
-              new THREE.TorusGeometry(0.33, 0.08, 8, 22), ringRed);
-            ringGroup.add(ringIn);
-            solids.push(ringIn);
-            grappleAnchors.push({
-              x:rx * MAP_SCALE, y:17.7, z:rz * MAP_SCALE,
-              cx:0, cz:towerZ * MAP_SCALE,
-              landY:16.4, landR:2.35, label:"topo da torre" });
-          });
+          /* V7.6 topo limpo, sem agulha e sem argolas nas
+             laterais (confundia): mastro fino bem no CENTRO da
+             plataforma com UMA bolinha dourada bem alta
+             (centro em 21,15 — mais de 4,5 acima do parapeito),
+             pra ser vista do solo de qualquer rua da praca.
+             Faixa vermelha no meio pra destacar contra o ceu.
+             Contra-escala x/z pra bolinha nao virar elipse com
+             o esticamento do mapa. Mastro sem colisor: o pouso
+             do gancho e no centro da plataforma. */
+          addCylinder(0, towerZ, 0.42, 0.22, roofMat,
+                      { baseY:16.4, collide:false });
+          visualBox(0, towerZ, 0.16, 0.16, 4.4, redMat, 16.4);
+          var ballMat = lambert({ color:0xffc400,
+            emissive:0xff9d00, emissiveIntensity:0.85 });
+          addSphere(0, 21.15, towerZ, 0.68, ballMat,
+            { scale:[1 / MAP_SCALE, 1, 1 / MAP_SCALE], solid:true });
+          var ballBand = new THREE.Mesh(
+            new THREE.TorusGeometry(0.68, 0.11, 8, 28),
+            lambert({ color:0xff2e2e, emissive:0xd63a2f,
+                      emissiveIntensity:0.55 }));
+          ballBand.position.set(0, 21.15, towerZ);
+          ballBand.rotation.x = Math.PI / 2;
+          ballBand.scale.set(1 / MAP_SCALE, 1, 1 / MAP_SCALE);
+          scene.add(ballBand);
+          solids.push(ballBand);
+          /* o gancho pega na bolinha (centro do topo) e pousa
+             no CENTRO da plataforma (landR 0) */
+          grappleAnchors.push({
+            x:0, y:21.15, z:towerZ * MAP_SCALE,
+            cx:0, cz:towerZ * MAP_SCALE,
+            landY:16.4, landR:0, label:"topo da torre" });
           /* janelinhas do nivel do meio */
           visualBox(0, towerZ + 2.48, 0.8, 0.12, 1.3, inkMat, 8.6);
           visualBox(0, towerZ - 2.48, 0.8, 0.12, 1.3, inkMat, 8.6);
@@ -10333,6 +10622,14 @@
       stage.addEventListener("wheel", function(ev){
         if (!playing() || pauseMenuOpen() || hudEditing) return;
         ev.preventDefault();
+        /* V7.6 segurando granada/flash (G/F), a roda ajusta a
+           distancia do arremesso em vez de trocar de arma */
+        if (throwHold){
+          throwHold.power = clamp((throwHold.power || 1) -
+            clamp(ev.deltaY, -120, 120) * 0.0012, 0.4, 1.6);
+          updateThrowPreview();
+          return;
+        }
         var now = performance.now();
         if (now - lastWheelAt < 200 || Math.abs(ev.deltaY) < 4) return;
         lastWheelAt = now;
@@ -10526,16 +10823,29 @@
             fireBtnRelease();
         });
       });
-      /* V7.3 granada/flash: segurar mostra o arco na direção da
-         mira (dá pra ajustar mirando com o outro dedo), soltar
-         joga pra onde a mira aponta; cancelar não joga */
+      /* V7.6 granada/flash: segurar mostra o arco; ARRASTAR o
+         dedo no botao mira a DISTANCIA (pra cima = mais longe,
+         pra baixo = mais perto, pros lados gira a mira) e o
+         arco/anel acompanham na hora. Soltar joga; cancelar
+         nao joga. Mirar com o outro dedo continua valendo. */
       [["grenadeBtn", "grenade"], ["flashBtn", "flash"]]
       .forEach(function(pair){
         var btn = $(pair[0]), kind = pair[1];
         btn.addEventListener("pointerdown", function(ev){
           ev.preventDefault(); ev.stopPropagation(); ensureAudio();
           try{ btn.setPointerCapture(ev.pointerId); }catch(e){}
-          beginThrowHold(kind, ev.pointerId);
+          beginThrowHold(kind, ev.pointerId, ev.clientX, ev.clientY);
+        });
+        btn.addEventListener("pointermove", function(ev){
+          if (!throwHold || throwHold.kind !== kind ||
+              throwHold.id !== ev.pointerId) return;
+          ev.preventDefault(); ev.stopPropagation();
+          throwHold.power = clamp(
+            1 + (throwHold.startY - ev.clientY) / 150, 0.4, 1.6);
+          player.yaw -= (ev.clientX - throwHold.lastX) *
+                        0.0046 * lookScale();
+          throwHold.lastX = ev.clientX;
+          updateThrowPreview();
         });
         btn.addEventListener("pointerup", function(ev){
           ev.preventDefault(); ev.stopPropagation();
@@ -10928,6 +11238,11 @@
           spawnBurst(feet, parseInt(charNow.accent.slice(1), 16));
           spawnBurst(feet.clone().add(new THREE.Vector3(0, 0.25, 0)),
                      parseInt(charNow.shirt.slice(1), 16));
+          /* V7.6 alienigena: habilidade SO visual — estrelinhas
+             verdes a mais no pulo duplo, sem vantagem nenhuma */
+          if (charNow.id === "alien")
+            spawnBurst(feet.clone().add(new THREE.Vector3(0, 0.45, 0)),
+                       0xb6ff5e);
         }
         SFX.doubleJump();
       }
@@ -11235,12 +11550,13 @@
         raycaster.far = GRAPPLE_RANGE;
         var hits = raycaster.intersectObjects(targets, false);
         var hit = hits.length ? hits[0] : null;
-        /* V7.5 argola do topo da torre: mirar PERTO dela ja
-           prende (raio generoso de 1,9 em volta do centro, facil
-           no celular) — so perde pra solido bem mais perto da
-           mira, pra nao roubar o gancho de quem mira na parede
-           de baixo. Prendeu na argola, o destino e pousar na
-           plataforma do topo (arco por cima do parapeito). */
+        /* V7.6 bolinha central do topo da torre: mirar PERTO
+           dela ja prende (raio generoso de 2,2 em volta do
+           centro, facil no celular mesmo do solo) — so perde
+           pra solido bem mais perto da mira, pra nao roubar o
+           gancho de quem mira na parede de baixo. Prendeu na
+           bolinha, o destino e pousar no CENTRO da plataforma
+           do topo (arco alto por cima do parapeito). */
         var anchorHit = null, anchorMiss = 1e9;
         (grappleAnchors || []).forEach(function(an){
           var center = new THREE.Vector3(an.x, an.y, an.z);
@@ -11248,7 +11564,7 @@
             .dot(raycaster.ray.direction);
           if (along < 3 || along > GRAPPLE_RANGE) return;
           var miss = raycaster.ray.distanceToPoint(center);
-          if (miss > 1.9 || miss >= anchorMiss) return;
+          if (miss > 2.2 || miss >= anchorMiss) return;
           if (hit && hit.distance < along - 3) return;
           anchorMiss = miss;
           anchorHit = { anchor:an, point:center, distance:along,
@@ -11287,7 +11603,7 @@
         grapple.dest.z = clamp(grapple.dest.z, -MAP_HALF + 0.5, MAP_HALF - 0.5);
         grapple.anchorArc = null;
         if (hit.anchor){
-          /* pouso na plataforma, do lado de onde o jogador veio,
+          /* pouso no CENTRO da plataforma (landR 0 na torre),
              em arco alto por cima do parapeito/abertura */
           var an2 = hit.anchor;
           var sdx = player.x - (an2.cx || 0),
@@ -11325,8 +11641,13 @@
                     roundTo(grapple.point.y, 2),
                     roundTo(grapple.point.z, 2)] });
         SFX.grappleLaunch();
+        /* V7.6 alienigena: estrelinhas verdes ao lancar o gancho
+           (habilidade so visual, equilibrada) */
+        if (scene && charDef(charState.equipped).id === "alien")
+          spawnBurst(new THREE.Vector3(player.x, player.feetY + 0.4,
+                                       player.z), 0xb6ff5e);
         scorePop(rival ? "gancho no " + rival.name + "!"
-          : grapple.anchorArc ? "argola da torre! subindo…"
+          : grapple.anchorArc ? "bolinha da torre! subindo…"
           : "gancho lançado!", false);
         updateGrappleUi(true);
       }
@@ -11406,7 +11727,7 @@
           return;
         }
         /* pulling: a corda fica esticada até o ponto mirado.
-           Arco da argola quem move e o updatePlayer (pouso
+           Arco da bolinha quem move e o updatePlayer (pouso
            firme no topo, sem impulso de saida). */
         updateRopeVisual(grapple.point);
         if (grapple.anchorArc) return;
@@ -11617,7 +11938,7 @@
         var pulling = grapple.phase === "pulling" && grapple.dest;
         var anchorArc = pulling && grapple.anchorArc;
         if (anchorArc){
-          /* V7.5 arco da argola: sobe, passa alto sobre o
+          /* V7.6 arco da bolinha: sobe, passa alto sobre o
              parapeito e pousa firme na plataforma do topo */
           var arc = grapple.anchorArc;
           arc.t += dt / arc.dur;
@@ -19984,7 +20305,8 @@
           uniforme:"xadrez", jaqueta:"jeans", terno:"risca",
           vestido:"bolinhas", social:"listras", esporte:"listras",
           tech:"circuito", ninja:"hachura", casaco:"hachura",
-          espacial:"hachura", manto:"bolinhas" }[outfit] || "hachura";
+          espacial:"hachura", manto:"bolinhas",
+          alien:"circuito" }[outfit] || "hachura";
         var pantsPattern = outfit === "terno" || outfit === "social"
           ? "risca" : "jeans";
         /* V7.5: corpo INTEIRO na cor viva da vaga pra destacar
@@ -20008,7 +20330,9 @@
                                  map:charPatternTexture(pattern) });
         var skinCol = new THREE.Color(
           hex(variant ? variant.skin : def.skin));
-        skinCol.lerp(new THREE.Color(playerHex), 0.42);
+        /* alienigena continua verdinho mesmo com a cor da vaga */
+        skinCol.lerp(new THREE.Color(playerHex),
+                     def.id === "alien" ? 0.16 : 0.42);
         var skinMat = lambert({ color:skinCol.getHex(),
           map:charPatternTexture("hachura") });
         var pantsMat = lambert({ color:shadeOf(playerHex, 0.66),
@@ -20218,6 +20542,20 @@
                           b[0], i < 2 ? 1.26 : 1.1, 0.19, body, 10, false);
             btn.rotation.x = Math.PI / 2;
           });
+        } else if (outfit === "alien"){
+          /* disco brilhante no peito, frente e costas */
+          [0.19, -0.19].forEach(function(z){
+            var saucer = cyl(0.13, 0.13, 0.035,
+              lambert({ color:0xb6ff5e, emissive:0x7ee08a,
+                        emissiveIntensity:0.7 }),
+              0, 1.2, z, body, 16, false);
+            saucer.rotation.x = Math.PI / 2;
+            var dome2 = ball(0.07, lambert({ color:0x9fd0ff }),
+                             0, 1.24, z * 1.04, body, 1, 0.7, 0.5);
+            dome2.castShadow = false;
+          });
+          rbox(0.57, 0.07, 0.37, 0.03, accentMat, 0, 0.93, 0, body,
+               0, false);
         } else if (outfit === "espacial"){
           rbox(0.46, 0.56, 0.2, 0.05, lambert({ color:0xbcd6f5 }),
                0, 1.16, -0.28, body, 1.04);
@@ -20511,12 +20849,32 @@
           buildHair(false);
           markHead(rbox(0.6, 0.12, 0.54, 0.05, accentMat,
                         0, 1.9, 0, body, 1.03, false));
+        } else if (def.id === "alien"){
+          /* sem cabelo: antenas com bolinha brilhante e olhos
+             grandes de alienigena sobre o rosto rabiscado */
+          [-1, 1].forEach(function(sd){
+            var stalk = markHead(cyl(0.016, 0.016, 0.3, inkMat,
+                                     sd * 0.17, 2.08, -0.02, body, 6,
+                                     false));
+            stalk.rotation.z = -sd * 0.45;
+            var tip = markHead(ball(0.055,
+              lambert({ color:0xb6ff5e, emissive:0x7ee08a,
+                        emissiveIntensity:0.95 }),
+              sd * 0.24, 2.23, -0.02, body));
+            tip.castShadow = false;
+            var eye = markHead(ball(0.085, darkMat,
+                                    sd * 0.14, 1.71, 0.25, body,
+                                    0.85, 1.25, 0.4));
+            eye.rotation.z = sd * 0.3;
+            markHead(ball(0.022, whiteMat, sd * 0.11, 1.76, 0.285,
+                          body));
+          });
         } else {
           buildHair(false);
         }
         /* ----- braços blocados com ombro, cotovelo e mão ----- */
         var longSleeve = ["moletom","terno","casaco","manto","espacial",
-                          "ninja","tech","uniforme","social"]
+                          "ninja","tech","uniforme","social","alien"]
                           .indexOf(outfit) >= 0;
         var sleeveless = outfit === "esporte" || outfit === "vestido";
         function makeArm(side){
@@ -22693,6 +23051,8 @@
           charSetProgress("melhorPartida", G.kills, true);
           if (zone === "head") charAddProgress("headshots", 1);
           if (weaponId === "grenade") charAddProgress("granadaKills", 1);
+          if (weaponId === "shotgun")
+            charAddProgress("escopetaKills", 1);   // Alienígena
           G.hits++;
           G.combo++;
           if (G.combo > G.maxCombo) G.maxCombo = G.combo;
@@ -23218,11 +23578,11 @@
         clearSplats();
         explodedIds = {};   // B4: id explodido não vaza pra outra partida
       }
-      var throwHold = null;   // { kind, id } enquanto segura pra mirar
+      var throwHold = null;   // { kind, id, power, startY, lastX } segurando pra mirar a distancia
       var throwPreviewLine = null, throwPreviewDots = null,
           throwPreviewRing = null;
       var THROW_SPEED = 16;
-      function throwVector(){
+      function throwVector(power){
         /* direção exata da câmera (centro da mira) */
         var dir;
         if (camera){
@@ -23241,12 +23601,15 @@
         /* arco: mirando reto, sobe um pouco; mirando pra baixo
            ou pra cima, respeita a mira (quase sem empurrão) */
         var lift = 2.3 * clamp(1 - Math.abs(dir.y), 0, 1);
+        /* V7.6 forca do arraste: 0,4 = pertinho, 1 = normal,
+           1,6 = longe — o arco mostra o alcance antes de soltar */
+        var speed = THROW_SPEED * (power || 1);
         return {
           dir:dir,
           x:player.x + hx * 0.55, y:eyeY - 0.08, z:player.z + hz * 0.55,
-          vx:dir.x * THROW_SPEED,
-          vy:dir.y * THROW_SPEED + lift,
-          vz:dir.z * THROW_SPEED
+          vx:dir.x * speed,
+          vy:dir.y * speed + lift * (power || 1),
+          vz:dir.z * speed
         };
       }
       /* V7.4: nada de linha vermelha — segurando pra mirar,
@@ -23291,6 +23654,8 @@
         if (throwPreviewLine) throwPreviewLine.visible = false;
         if (throwPreviewDots) throwPreviewDots.visible = false;
         if (throwPreviewRing) throwPreviewRing.visible = false;
+        var chip = $("throwChip");
+        if (chip) chip.hidden = true;
       }
       function updateThrowPreview(){
         if (!throwHold){ hideThrowPreview(); return; }
@@ -23300,7 +23665,7 @@
         }
         ensureThrowPreview();
         if (!throwPreviewLine) return;
-        var tv = throwVector();
+        var tv = throwVector(throwHold.power);
         var color = throwHold.kind === "grenade" ? 0x1463d8 : 0xf2b83b;
         throwPreviewLine.material.color.setHex(color);
         throwPreviewDots.material.color.setHex(color);
@@ -23366,8 +23731,25 @@
         var pulse = 1 + Math.sin(performance.now() / 110) * 0.12;
         throwPreviewRing.scale.set(pulse, pulse, 1);
         throwPreviewRing.visible = true;
+        /* V7.6 chip com a distancia ate onde ela cai + forca */
+        var chip = $("throwChip");
+        if (chip){
+          var distM = Math.round(Math.hypot(px - player.x,
+                                            pz - player.z));
+          var txt = (throwHold.kind === "grenade" ? "granada"
+                     : "flash") + " • cai a " + distM + " m";
+          if (chip.dataset.txt !== txt){
+            chip.dataset.txt = txt;
+            $("throwChipText").textContent = txt;
+          }
+          chip.classList.toggle("flash",
+                                throwHold.kind !== "grenade");
+          $("throwChipBar").style.width = Math.round(
+            ((throwHold.power || 1) - 0.4) / 1.2 * 100) + "%";
+          chip.hidden = false;
+        }
       }
-      function beginThrowHold(kind, id){
+      function beginThrowHold(kind, id, x, y){
         if (!playing() || pauseMenuOpen() || !G || G.deadUntil) return;
         if (throwHold) return;
         var left = kind === "grenade" ? G.grenades : G.flashes;
@@ -23375,7 +23757,8 @@
           throwThrowable(kind);   // avisa "sem granadas" / respeita espera
           return;
         }
-        throwHold = { kind:kind, id:id };
+        throwHold = { kind:kind, id:id, power:1,
+                      startY:y || 0, lastX:x || 0 };
         var btn = $(kind === "grenade" ? "grenadeBtn" : "flashBtn");
         if (btn) btn.classList.add("held");
         updateThrowPreview();
@@ -23383,11 +23766,12 @@
       function releaseThrowHold(kind, id){
         if (!throwHold || throwHold.kind !== kind ||
             (id != null && throwHold.id !== id)) return;
+        var power = throwHold.power || 1;
         throwHold = null;
         hideThrowPreview();
         var btn = $(kind === "grenade" ? "grenadeBtn" : "flashBtn");
         if (btn) btn.classList.remove("held");
-        throwThrowable(kind);   // sai na mira do instante de soltar
+        throwThrowable(kind, power);   // mira + distancia do arraste
       }
       function cancelThrowHold(){
         if (!throwHold) return;
@@ -23397,7 +23781,7 @@
         throwHold = null;
         hideThrowPreview();
       }
-      function throwThrowable(kind){
+      function throwThrowable(kind, power){
         if (!playing() || pauseMenuOpen() || !G || G.deadUntil) return;
         ensureAudio();
         if (G.elapsed < (G.throwReadyAt || 0)) return;
@@ -23414,7 +23798,7 @@
         updateThrowUi();
         /* V7.3: só a mira manda — sem velocidade do corpo, sem
            desvio: pra onde você aponta é pra onde ela vai */
-        var tv = throwVector();
+        var tv = throwVector(power);
         var o = {
           id:ROOM.myId + ":th" + (++throwSeq),
           kind:kind, ownerId:ROOM.myId, ownerName:myName(),
@@ -27484,6 +27868,13 @@
         openLobbyPanel("charOverlay", "homeCharBtn");
         renderCharPanel();
       });
+      $("newsBtn").addEventListener("click", function(){
+        ensureAudio();
+        openLobbyPanel("newsOverlay", "newsBtn");
+      });
+      $("newsCloseBtn").addEventListener("click", function(){
+        closeLobbyPanel("newsOverlay");
+      });
       $("howBtn").addEventListener("click", function(){
         ensureAudio();
         openLobbyPanel("howOverlay", "howBtn");
@@ -27498,14 +27889,18 @@
       $("configCloseBtn").addEventListener("click", function(){
         closeLobbyPanel("configOverlay");
       });
-      ["charOverlay", "howOverlay", "configOverlay"].forEach(function(id){
+      ["charOverlay", "howOverlay", "configOverlay", "newsOverlay",
+       "rulesOverlay"]
+      .forEach(function(id){
         $(id).addEventListener("pointerdown", function(ev){
           if (ev.target === $(id)) closeLobbyPanel(id);
         });
       });
       document.addEventListener("keydown", function(ev){
         if (ev.code !== "Escape" || gameVisible()) return;
-        if (!$("charOverlay").hidden) closeLobbyPanel("charOverlay");
+        if (!$("rulesOverlay").hidden) closeLobbyPanel("rulesOverlay");
+        else if (!$("newsOverlay").hidden) closeLobbyPanel("newsOverlay");
+        else if (!$("charOverlay").hidden) closeLobbyPanel("charOverlay");
         else if (!$("howOverlay").hidden) closeLobbyPanel("howOverlay");
         else if (!$("configOverlay").hidden) closeLobbyPanel("configOverlay");
         else if (!$("lobby").hidden && menuMode !== "home" &&

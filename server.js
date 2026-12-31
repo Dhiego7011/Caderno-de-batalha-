@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.15.0'; // V7.5: so Relogio/Piscina + minutes/killTarget
+const SERVER_VERSION = '1.16.0'; // V7.6: skin alien
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -112,7 +112,7 @@ const BOT_COLORS = ['#d64541', '#2e86de', '#27ae60', '#8e44ad', '#e67e22', '#16a
 // jogador em room/started/snapshot. Inválido/ausente (cliente antigo)
 // vira 'aluno'. Cosmético: não muda dano, vida nem caixa de acerto.
 const SKINS = ['aluno', 'borracha', 'lapis', 'robo', 'ninja', 'pirata',
-  'astronauta', 'mago', 'roboflash', 'atleta', 'gigante'];
+  'astronauta', 'mago', 'roboflash', 'atleta', 'gigante', 'alien'];
 const BOT_SKINS = SKINS.slice(1); // desbloqueáveis: sala mais viva
 
 function sanitizeSkin(raw) {
