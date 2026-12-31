@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V7.7";
+      window.CADERNO_VERSION = "V7.8";
     </script>
     <style>
       :root{
@@ -4073,7 +4073,7 @@
         </div>
       </div>
 
-      <!-- Novidades: o que mudou, curto e legível (V7.7) -->
+      <!-- Novidades: o que mudou, curto e legível (V7.8) -->
       <div class="overlay lobby-overlay" id="newsOverlay" hidden>
         <div class="overlay-card news-card" role="dialog" aria-modal="true" aria-labelledby="newsTitle">
           <button type="button" class="overlay-close" id="newsCloseBtn">✕ Fechar</button>
@@ -4082,12 +4082,13 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">▦</span><span><b>Casas da Piscina fechadas</b>Os vestiários ganharam paredes internas: três ambientes em cada casa, com portas e janelas. Nada de salão aberto!</span></li>
+            <li><span class="news-ico" aria-hidden="true">≈</span><span><b>Água sem freio</b>Andar na piscina não reduz mais a velocidade de ninguém — só o respingo continua.</span></li>
             <li><span class="news-ico" aria-hidden="true">★</span><span><b>4 especialistas</b>Miguel (pistola), Yan (sniper), Diego (escopeta) e Rodrigo (AK-47). Desbloqueia eliminando com a arma de cada um.</span></li>
             <li><span class="news-ico" aria-hidden="true">%</span><span><b>Habilidade de especialista</b>Com a arma dele na mão: +5% de corrida, +5% de mira e recarga 5% mais rápida. Vale no multiplayer — aparece ★ no placar.</span></li>
             <li><span class="news-ico" aria-hidden="true">6</span><span><b>Nova arma: AK-47</b>Tecla 6 (as outras não mudaram). Rajada forte de pente 50. Segurar espalha as balas: rajada curta acerta mais!</span></li>
-            <li><span class="news-ico" aria-hidden="true">◎</span><span><b>Começa de metralhadora</b>Em todos os modos e ao renascer. E a granada agora marca o ponto de queda com um círculo com X no chão.</span></li>
           </ul>
-          <p class="news-old">Antes: bolinha da torre no topo, Alienígena desbloqueável, lobby multiplayer legível, só Praça e Piscina.</p>
+          <p class="news-old">Antes: começa de metralhadora, X no ponto de queda da granada, bolinha da torre no topo, Alienígena desbloqueável, só Praça e Piscina.</p>
         </div>
       </div>
 
@@ -4721,7 +4722,7 @@
           size:1, life:1, points:1.3 },
         { id:"piscina", name:"Piscina", short:"Piscina", tag:"mergulha ou mira",
           desc:"Piscina no meio, vestiários dos lados e trampolim.",
-          meta:["Água freia","Trampolim","Pontos +35%"],
+          meta:["Casas fechadas","Trampolim","Pontos +35%"],
           size:1, life:1, points:1.35 }
       ];
       /* rotacao das Ondas: alterna Praca e Piscina a cada onda */
@@ -4974,7 +4975,7 @@
       var PISCINA_SPAWN_POINTS = [[-15, -24], [15, 24], [15, -24], [-15, 24],
                                   [-15, -12], [15, 12], [15, 0], [-15, 0]];
       /* retangulo da agua em coordenadas do mundo (60x60);
-         null fora da Piscina — agua freia quem anda nela */
+         null fora da Piscina — so respingo, sem frear (V7.8) */
       var poolRect = null;
       function inPoolWater(x, z, feetY){
         return !!poolRect && feetY < 0.5 &&
@@ -9201,8 +9202,11 @@
              bancos e duchas), mezanino numa ponta com duchas
              embaixo e trampolim sobre a agua, deck aberto na
              outra ponta com espreguicadeiras e guarda-sois.
-             Agua azul-clara freia quem anda nela (inPoolWater)
-             com respingo leve. Spawns nos corredores/deck. */
+             Agua azul-clara so respinga (inPoolWater), sem
+             frear ninguem (V7.8). Spawns nos corredores/deck.
+             V7.8: cada vestiario vira tres ambientes com
+             paredes internas (porta + janela de vidro), e as
+             laterais do mezanino fecham com parede tambem. */
           var yellowMat2 = lambert({ color:0xf2d492 });
           var blueMat = lambert({ color:0x7fb8dd });
           var deepBlueMat = lambert({ color:0x2c6fb8 });
@@ -9355,16 +9359,42 @@
                     [{ at:0, w:2, kind:"door" }], whiteMat);
             wallRun("x", 9, cx, 9, 0, 3.4,
                     [{ at:0, w:2, kind:"door" }], whiteMat);
-            /* armarios no fundo, bancos no meio, duchas na
-               ponta norte de dentro */
+            /* V7.8 paredes internas: o salao aberto vira tres
+               ambientes (duchas / bancos / armarios), cada um
+               com a sua porta pra piscina. Divisoria azul-
+               clarinha pra ler como parede de dentro; porta
+               larga do lado da piscina + janela de vidro do
+               lado do fundo (luz e visao entre ambientes,
+               sem fechar a leitura). Colisao igual a parede
+               de fora: peitoril e verga incluidos no wallRun. */
+            [-3, 3].forEach(function(pz){
+              wallRun("x", pz, cx, 9, 0, 3.4,
+                      [{ at:-sx * 2.6, w:2.1, kind:"door" },
+                       { at:sx * 1.9, w:1.7, kind:"window" }],
+                      roofMat2);
+            });
+            /* plaquinhas sobre as portas internas, viradas
+               pro ambiente do meio: sabe onde esta entrando */
+            wallPlane(signTexture("DUCHAS", "#2c6fb8"), 2.7, 0.68,
+                      cx - sx * 2.6, 3.02, -2.79, 0);
+            wallPlane(signTexture("ARMÁRIOS", "#2c6fb8"), 2.7, 0.68,
+                      cx - sx * 2.6, 3.02, 2.79, Math.PI);
+            /* armarios no fundo, um banco em cada ambiente
+               (encostado no fundo, fora do caminho das
+               portas), duchas na ponta norte de dentro com
+               divisoria entre elas */
             [-5.5, 5.5].forEach(function(lz){
               addBox(sx * 20.55, lz, 1.3, 4.2, 2.2, lockerMat);
             });
-            [-3, 3].forEach(function(bz){
-              addBox(cx, bz, 0.85, 4, 0.55, woodMat);
+            [-6, 0, 6].forEach(function(bz){
+              addBox(sx * 18.75, bz, 0.85, 3.4, 0.55, woodMat);
             });
             [-2.4, 0, 2.4].forEach(function(dx){
               showerHead(cx + dx, -8.35);
+            });
+            [-1.2, 1.2].forEach(function(dx){
+              wallRun("z", cx + dx, -7.95, 1.9, 0, 2.15, [],
+                      lockerMat);
             });
             wallPlane(signTexture("VESTIÁRIO", "#2c6fb8"), 4.4, 1.1,
                       sx * 12.28, 2.9, 0, -sx * Math.PI / 2);
@@ -9392,6 +9422,16 @@
                   [{ at:-6, w:1.4, kind:"window" },
                    { at:6, w:1.4, kind:"window" }], whiteMat,
                   { sillH:1.3, winTop:2.1 });
+          /* V7.8 laterais do mezanino fechadas: parede ate a
+             laje com porta pro corredor e janela pras duchas
+             nao ficarem no escuro; a frente entre os pilares
+             continua sendo a entrada */
+          [-1, 1].forEach(function(sx2){
+            wallRun("z", sx2 * 8.85, -18.25, 6.5, 0, 2.35,
+                    [{ at:2.1, w:1.9, kind:"door" },
+                     { at:-1.9, w:1.5, kind:"window" }], whiteMat,
+                    { doorH:2.02, sillH:1.05, winTop:1.95 });
+          });
           [-6, -3, 0, 3, 6].forEach(function(dx){
             showerHead(dx, -20.7);
           });
@@ -12153,9 +12193,8 @@
         speed *= cw.moveMul || 1;   // metralhadora pesa: anda mais devagar
         if (specBonus(cw.id)) speed *= 1.05;   // V7.7 especialista: +5% corrida
         if (G && G.elapsed < (G.glueUntil || 0)) speed *= 0.45;   // cola do chefão
-        /* V7.1 agua da piscina freia quem anda nela */
-        if (player.onGround && inPoolWater(player.x, player.z, player.feetY))
-          speed *= 0.55;
+        /* V7.8 agua da piscina NAO freia mais: mesma
+           velocidade dentro e fora (respingo continua) */
         if (aimAmount > 0.05)
           speed *= 1 - aimAmount * (cw.zoomFov ? 0.58 : 0.32);
         var wishX = 0, wishZ = 0;
@@ -24623,15 +24662,15 @@
         }
         var accel = r.onGround ? 9 : 2.6;
         var blend = 1 - Math.exp(-accel * dt);
-        /* V7.1 agua da piscina freia o bot igual ao jogador,
-           com respingo leve de vez em quando */
-        var wMul = (r.onGround &&
-                    inPoolWater(r.x, r.z, r.feetY)) ? 0.6 : 1;
-        if (wMul < 1 && Math.hypot(r.vx, r.vz) > 1.5 &&
+        /* V7.8 agua da piscina NAO freia o bot (nem o
+           jogador): velocidade cheia, so o respingo leve
+           de vez em quando continua */
+        if (r.onGround && inPoolWater(r.x, r.z, r.feetY) &&
+            Math.hypot(r.vx, r.vz) > 1.5 &&
             Math.random() < dt * 2.2)
           spawnBurst(new THREE.Vector3(r.x, 0.4, r.z), 0x9fd4f2, 3);
-        r.vx += ((r.cmdX || 0) * wMul - r.vx) * blend;
-        r.vz += ((r.cmdZ || 0) * wMul - r.vz) * blend;
+        r.vx += ((r.cmdX || 0) - r.vx) * blend;
+        r.vz += ((r.cmdZ || 0) - r.vz) * blend;
         moveActor(r, r.vx * dt, r.vz * dt, 0.5, r.feetY);
         botPhysics(r, dt);
       }
