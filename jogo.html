@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V8.3";
+      window.CADERNO_VERSION = "V8.4";
     </script>
     <style>
       :root{
@@ -729,8 +729,15 @@
       }
       .timer-fill.low{background:repeating-linear-gradient(45deg,#ff7a6e 0 12px,var(--red) 12px 24px)}
       .game-meta{
-        display:flex;justify-content:space-between;gap:8px;margin-top:5px;
+        display:flex;justify-content:center;flex-wrap:wrap;gap:4px 6px;margin-top:5px;
         font-weight:800;font-size:.8rem;color:var(--ink);
+      }
+      /* V8.4: FPS colado no nome do mapa, sempre visivel no topo
+         (antes ficava no canto direito, atras da barra de armas) */
+      .game-meta .fps-counter{
+        background:var(--yellow);border:2px solid var(--ink);
+        border-radius:999px;padding:0 9px;font-size:.8rem;line-height:1.35;
+        box-shadow:2px 2px 0 var(--ink);transform:rotate(-.6deg);
       }
       .game-meta > span{
         background:rgba(255,253,241,.88);border:1.5px solid rgba(23,58,125,.65);
@@ -1099,7 +1106,7 @@
           bottom:calc(134px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
         }
       }
-      /* barra de armas: 6 rabiscos (V7.7 AK-47 no 6), atual em amarelo */
+      /* barra de armas: 7 rabiscos (V8.4 FN P90 no 7), atual em amarelo */
       .weapon-bar{
         position:absolute;z-index:7;pointer-events:auto;
         left:50%;transform:translateX(-50%);
@@ -1107,7 +1114,7 @@
         display:flex;gap:7px;align-items:stretch;
       }
       .weapon-btn{
-        width:62px;min-height:52px;padding:4px 2px 3px;
+        width:58px;min-height:52px;padding:4px 2px 3px;
         background:rgba(255,253,241,.92);border:2.5px solid var(--ink);
         border-radius:13px 5px 15px 6px;box-shadow:var(--shadow-sm);
         display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
@@ -1133,14 +1140,22 @@
         transform:translateY(-4px) rotate(-1.2deg);box-shadow:var(--shadow);
       }
       .weapon-btn:active{transform:translateY(-1px) scale(.96)}
+      /* V8.4: P90 bloqueada pros outros personagens (tarefa pendente) */
+      .weapon-btn.locked{filter:grayscale(.75);opacity:.6}
+      .weapon-btn .wlock{
+        position:absolute;top:-9px;right:-4px;background:#fff;
+        border:2px solid var(--ink);border-radius:999px;padding:0 5px;
+        font-family:var(--body);font-weight:900;font-size:.56rem;
+        line-height:1.5;transform:rotate(4deg);color:var(--red);
+      }
       #game.dead .weapon-bar{opacity:.35}
       @media(orientation:landscape) and (max-height:560px){
-        #game.touch .weapon-bar{left:calc(50% - 205px)}
-        .weapon-btn{width:48px;min-height:48px}
+        #game.touch .weapon-bar{left:calc(50% - 238px)}
+        .weapon-btn{width:44px;min-height:48px}
       }
       @media(max-width:760px){
-        #game.touch .weapon-bar{left:calc(50% - 128px);gap:4px}
-        .weapon-btn{width:40px;min-height:46px;font-size:.55rem}
+        #game.touch .weapon-bar{left:calc(50% - 150px);gap:4px}
+        .weapon-btn{width:36px;min-height:46px;font-size:.55rem}
         .weapon-btn .wname-full{display:none}
         .weapon-btn .wname-short{display:block;white-space:nowrap}
         .weapon-btn svg{width:28px;height:17px}
@@ -1149,8 +1164,8 @@
       /* celular deitado bem estreito: a barra de armas encolhe e
          anda pra esquerda pra não encostar na coluna granada/flash */
       @media(orientation:landscape) and (max-height:560px) and (max-width:640px){
-        #game.touch .weapon-bar{left:calc(50% - 152px);gap:4px}
-        .weapon-btn{width:37px;min-height:44px}
+        #game.touch .weapon-bar{left:calc(50% - 172px);gap:4px}
+        .weapon-btn{width:34px;min-height:44px}
       }
       /* luneta da sniper: círculo rabiscado com retículo */
       .scope-overlay{
@@ -1231,8 +1246,10 @@
         .versus-board{max-width:62vw}
         .versus-board.expanded{min-width:0;width:min(300px,84vw)}
         .vb-hp-track{width:32px}
-        .game-meta{font-size:.7rem;justify-content:center}
-        .game-meta .record-meta,.game-meta .arena-name{display:none}
+        .game-meta{font-size:.68rem;justify-content:center}
+        .game-meta .record-meta{display:none}
+        .game-meta > span{padding:0 6px}
+        .game-meta .fps-counter{font-size:.68rem;padding:0 7px}
         .game-meta #gameWave{white-space:nowrap}
         .pause-btn{min-width:48px;min-height:46px;padding:4px 8px}
         .fps-hint{display:none}
@@ -3751,6 +3768,7 @@
           "No versus, quem bater a meta de abates que o host escolheu vence na hora.",
           "Completa desafios pra desbloquear personagens novos no lobby!",
           "Especialistas ★: Miguel, Yan, Diego e Rodrigo ganham +5% com a arma deles!",
+          "Joalysson 🪂 entra de paraquedas 5s depois e a FN P90 é só dele — os outros desbloqueiam eliminando 40 com metralhadora ou AK-47!",
           "AK-47 nova na tecla 6: rajada forte de pente 50."
         ];
         var tipIdx = 0;
@@ -4075,7 +4093,7 @@
             </article>
 
             <article class="how-card wide">
-              <h3>6 armas rabiscadas</h3>
+              <h3>7 armas rabiscadas</h3>
               <div class="weapon-minis">
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5 L8.5 9.6 L8.5 13.4 L3.8 15.8 Q2.2 12.2 2.5 8.5 Z" fill="#e6c491"/><path d="M8.5 9 h13 v5 h-13 Z" fill="#fffdf1"/><path d="M11 9.6 l2.2 3.6 M16 9.6 l2.2 3.6" stroke-width="1.3" opacity=".45"/><path d="M11 9 V5.4 h8 V9" stroke="#d63a2f"/><path d="M21.5 9.8 h9 v3.8 h-9 Z" fill="#e6c491"/><circle cx="24" cy="11.7" r="1" fill="#173a7d" stroke="none"/><circle cx="27.4" cy="11.7" r="1" fill="#173a7d" stroke="none"/><path d="M30.5 10.4 L38 10.2 M30.5 12.6 L38 12.4" stroke-width="2.2"/><path d="M36.5 10.2 V6.2 M34.8 6.2 h3.4" stroke="#d63a2f"/><path d="M38 9.2 h4.4 v4.6 H38 Z" fill="#fffdf1"/><path d="M39.4 9.2 v4.6 M41.2 9.2 v4.6" stroke-width="1.4"/><path d="M14.5 14 q.6 4.8 3 7.6 l3.2-1.2 q-2-2.8-2.4-6.6 Z" fill="#e07b24"/><path d="M10 14 l-1.4 5 h3.8 l1.2-5 Z" fill="#dfe9f5"/><path d="M29 13.6 l-3.2 6.8 M31.4 13.6 l3.4 6.8"/><circle cx="25.6" cy="20.8" r="1.3" fill="#d63a2f" stroke="none"/><circle cx="35" cy="20.8" r="1.3" fill="#d63a2f" stroke="none"/></g></svg>
@@ -4107,8 +4125,13 @@
                   <h4><span class="w-num">6</span>AK-47</h4>
                   <p><b>Rajada forte</b>, pente de 50 e coice maior. <b>Segurar espalha as balas</b> e a mira abre — rajada curta, solta e recupera.</p>
                 </div>
+                <div class="weapon-mini">
+                  <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 h9 l2 2 h18 l3-2 h5 v7 h-6 l-1 3.4 q-3 1-4.6-1.6 L27 15 H19 l-1.4 3.6 q-3.4 1.4-5-1.8 L11 14 H3 Z" fill="#2b3440"/><path d="M14 8.6 h19 v2.8 H14 Z" fill="#f2b83b"/><path d="M16.5 8.6 v2.8 M20 8.6 v2.8 M23.5 8.6 v2.8 M27 8.6 v2.8 M30.5 8.6 v2.8" stroke="#b97a06" stroke-width="1.3"/><path d="M28 5.4 h9 M30 5.4 v3 M35 5.4 v3" stroke="#d63a2f"/><ellipse cx="16" cy="15.6" rx="2.6" ry="2.2" fill="#fffdf1"/><ellipse cx="27.5" cy="15.8" rx="2.4" ry="2" fill="#fffdf1"/><path d="M40 11.4 h3 M40 13.4 h3" stroke-width="2"/></g></svg>
+                  <h4><span class="w-num">7</span>FN P90 🔒</h4>
+                  <p><b>Arma do Joalysson</b>: pente de <b>50 em cima, horizontal</b>, cartuchos <b>5,7×28mm</b> aparecendo. Rajada rápida e coice leve. Outro personagem só usa depois de <b>eliminar 40 com metralhadora ou AK-47</b>.</p>
+                </div>
               </div>
-              <span class="how-small">Troca na barra embaixo (PC: Q volta pra última arma usada, roda do mouse troca, 1–6 direto) • ★ na barra = arma do seu especialista (+5%) • R recarrega (katana não precisa)</span>
+              <span class="how-small">Troca na barra embaixo (PC: Q volta pra última arma usada, roda do mouse troca, 1–7 direto) • ★ na barra = arma do seu especialista (+5%) • R recarrega (katana não precisa)</span>
             </article>
 
             <article class="how-card">
@@ -4160,6 +4183,9 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">🪂</span><span><b>Joalysson, o furtivo</b>Novo personagem desbloqueável (<b>eliminar 8 agachado</b>): entra <b>5s depois</b> do início, saltando de <b>paraquedas do aviãozinho de papel</b> com visão do alto do mapa. Passos silenciosos, nome some de longe — atirar quebra o furtivo.</span></li>
+            <li><span class="news-ico" aria-hidden="true">★</span><span><b>FN P90 exclusiva</b>Pente de <b>50 em cima, horizontal</b>, cartuchos <b>5,7×28mm</b> aparecendo (tecla <b>7</b>). Só o Joalysson tem: outro personagem desbloqueia <b>eliminando 40 com metralhadora ou AK-47</b>.</span></li>
+            <li><span class="news-ico" aria-hidden="true">%</span><span><b>FPS visível</b>O contador agora fica <b>do lado do nome do mapa</b>, no topo da tela.</span></li>
             <li><span class="news-ico" aria-hidden="true">✎</span><span><b>Gráficos novos</b><b>Oclusão ambiental</b> nos cantos, <b>céu HDRI</b> de caderno, <b>sombras suaves</b>, <b>desfoque de movimento</b> leve e <b>correção de cor</b>. Liga/desliga cada um em <b>Configurações → Gráficos</b>. No <b>Leve</b>, o pesado desliga pra não esquentar o celular.</span></li>
             <li><span class="news-ico" aria-hidden="true">👁</span><span><b>Sala pública, privada e observador</b>Crie sala <b>pública</b> (aparece na lista <b>Salas públicas</b> pra qualquer um entrar) ou <b>privada</b> (só com código, pros amigos). E dá pra entrar como <b>Observador</b>: voa pelo mapa, segue um jogador e não atira.</span></li>
             <li><span class="news-ico" aria-hidden="true">⌂</span><span><b>Local no navegador</b>Página <b>https</b> não pode procurar no Wi-Fi. Em <b>Local</b>, cola o <b>link/IP do anfitrião</b> e toca <b>Abrir</b>. No <b>APK</b>, a procura continua automática.</span></li>
@@ -4263,6 +4289,12 @@
             <input type="range" id="cfgAimSpeed-ak47" min="0" max="100" step="1" value="50"
                    aria-label="Velocidade da mira da AK-47 no celular, de 0 a 100" />
             <output class="sens-slider-value" id="cfgAimSpeedValue-ak47" for="cfgAimSpeed-ak47">50</output>
+          </div>
+          <div class="sens-weapon" data-weapon="p90">
+            <label for="cfgAimSpeed-p90"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 h9 l2 2 h18 l3-2 h5 v7 h-6 l-1 3.4 q-3 1-4.6-1.6 L27 15 H19 l-1.4 3.6 q-3.4 1.4-5-1.8 L11 14 H3 Z" fill="#2b3440"/><path d="M14 8.6 h19 v2.8 H14 Z" fill="#f2b83b"/><path d="M16.5 8.6 v2.8 M20 8.6 v2.8 M23.5 8.6 v2.8 M27 8.6 v2.8 M30.5 8.6 v2.8" stroke="#b97a06" stroke-width="1.3"/><path d="M28 5.4 h9 M30 5.4 v3 M35 5.4 v3" stroke="#d63a2f"/><ellipse cx="16" cy="15.6" rx="2.6" ry="2.2" fill="#fffdf1"/><ellipse cx="27.5" cy="15.8" rx="2.4" ry="2" fill="#fffdf1"/><path d="M40 11.4 h3 M40 13.4 h3" stroke-width="2"/></g></svg><span>FN P90<span class="in-hand">na mão</span></span></label>
+            <input type="range" id="cfgAimSpeed-p90" min="0" max="100" step="1" value="58"
+                   aria-label="Velocidade da mira da FN P90 no celular, de 0 a 100" />
+            <output class="sens-slider-value" id="cfgAimSpeedValue-p90" for="cfgAimSpeed-p90">58</output>
           </div>
           <div class="sens-weapon sens-mouse">
             <label for="cfgMouseSens"><span>Sensibilidade do mouse (PC)</span></label>
@@ -4375,6 +4407,7 @@
               </div>
               <div class="game-meta">
                 <span class="arena-name" id="gameArenaName"></span>
+                <span class="fps-counter" id="fpsCounter" hidden aria-hidden="true">-- FPS</span>
                 <span id="gameWave">Onda 1 de 3</span>
                 <span class="record-meta">Recorde: <span id="recordGame">0</span></span>
               </div>
@@ -4415,7 +4448,6 @@
           <div class="perf-chips">
             <div class="ping-chip" id="pingChip" hidden role="status"
                  aria-label="Ping da partida">ping —</div>
-            <div class="fps-counter" id="fpsCounter" hidden aria-hidden="true">-- FPS</div>
           </div>
           <div class="respawn-overlay" id="respawnOverlay" hidden role="status" aria-live="polite">
             <div class="fallen">Você caiu!</div>
@@ -4450,7 +4482,7 @@
           <div class="score-pops" id="scorePops" aria-live="polite"></div>
           <div class="wave-banner" id="waveBanner" hidden></div>
           <div class="lock-prompt" id="lockPrompt" hidden>Clique no mapa pra mirar com o mouse</div>
-          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta pra última arma, roda/1–6: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G/F: segure granada/flash, roda = distância, solte joga &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho, recarga 1s (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço: pulo duplo / impulso na parede &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
+          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta pra última arma, roda/1–7: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G/F: segure granada/flash, roda = distância, solte joga &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho, recarga 1s (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço: pulo duplo / impulso na parede &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
           <div class="fps-error" id="fpsError" hidden></div>
 
           <div class="touch-ui">
@@ -4555,7 +4587,7 @@
         <p class="verdict" id="pauseInfo"></p>
         <div class="pause-controls" aria-label="Controles do jogo">
           <span><b>Atirar</b> — clique / segure ATIRAR e arraste o dedo pra mirar atirando</span>
-          <span><b>Trocar de arma</b> — 1 metralhadora, 2 escopeta, 3 sniper, 4 pistola, 5 katana, 6 AK-47 (barra embaixo / roda do mouse); Q volta pra última arma usada. ★ = arma do especialista equipado (+5% corrida/mira/recarga)</span>
+          <span><b>Trocar de arma</b> — 1 metralhadora, 2 escopeta, 3 sniper, 4 pistola, 5 katana, 6 AK-47, 7 FN P90 do Joalysson 🔒 (barra embaixo / roda do mouse); Q volta pra última arma usada. ★ = arma do especialista equipado (+5% corrida/mira/recarga)</span>
           <span><b>Mirar (luneta)</b> — botão direito ou Shift / botão MIRA no celular</span>
           <span><b>Defesa da katana</b> — com a katana na mão, segure a MIRA: ela rebate bala que vem da frente de volta em quem atirou (precisão e dano reduzidos). De costas, não protege!</span>
           <span><b>Recarregar</b> — R / botão (cada arma tem seu pente)</span>
@@ -4605,6 +4637,12 @@
             <input type="range" id="aimSpeed-ak47" min="0" max="100" step="1" value="50"
                    aria-label="Velocidade da mira da AK-47 no celular, de 0 a 100" />
             <output class="sens-slider-value" id="aimSpeedValue-ak47" for="aimSpeed-ak47">50</output>
+          </div>
+          <div class="sens-weapon" data-weapon="p90">
+            <label for="aimSpeed-p90"><svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 h9 l2 2 h18 l3-2 h5 v7 h-6 l-1 3.4 q-3 1-4.6-1.6 L27 15 H19 l-1.4 3.6 q-3.4 1.4-5-1.8 L11 14 H3 Z" fill="#2b3440"/><path d="M14 8.6 h19 v2.8 H14 Z" fill="#f2b83b"/><path d="M16.5 8.6 v2.8 M20 8.6 v2.8 M23.5 8.6 v2.8 M27 8.6 v2.8 M30.5 8.6 v2.8" stroke="#b97a06" stroke-width="1.3"/><path d="M28 5.4 h9 M30 5.4 v3 M35 5.4 v3" stroke="#d63a2f"/><ellipse cx="16" cy="15.6" rx="2.6" ry="2.2" fill="#fffdf1"/><ellipse cx="27.5" cy="15.8" rx="2.4" ry="2" fill="#fffdf1"/><path d="M40 11.4 h3 M40 13.4 h3" stroke-width="2"/></g></svg><span>FN P90<span class="in-hand">na mão</span></span></label>
+            <input type="range" id="aimSpeed-p90" min="0" max="100" step="1" value="58"
+                   aria-label="Velocidade da mira da FN P90 no celular, de 0 a 100" />
+            <output class="sens-slider-value" id="aimSpeedValue-p90" for="aimSpeed-p90">58</output>
           </div>
           <div class="sens-weapon sens-mouse">
             <label for="mouseSens"><span>Sensibilidade do mouse (PC)</span></label>
@@ -5564,6 +5602,21 @@
           shirt:"#7a4a21", pants:"#22304d", shoe:"#141e30",
           skin:"#d99a68", accent:"#e07b24", hat:"#4a5d23",
           outfit:"uniforme", hair:"penteado", hairColor:"#241a12" },
+        /* V8.4 Joalysson: furtivo de verdade — entra 5s depois
+           do inicio, saltando de paraquedas do aviaozinho de
+           papel com visao do alto do mapa; passos silenciosos
+           (bot so percebe de perto, atirar quebra o furtivo),
+           nome pequeno que some de longe e a FN P90 exclusiva
+           como arma principal (+5% com ela). Pros outros
+           personagens a P90 fica bloqueada ate cumprir a
+           tarefa da arma (ver WEAPON_UNLOCKS). */
+        { id:"joalysson", name:"Joalysson", short:"Joalysson",
+          challenge:"Eliminar 8 agachado (furtivo)",
+          counter:"furtivoKills", goal:8, specWeapon:"p90",
+          ability:"Furtivo: entra de paraquedas 5s depois, passos silenciosos, nome some de longe • FN P90 exclusiva (+5%)",
+          shirt:"#1d3a3a", pants:"#142626", shoe:"#0e1a1a",
+          skin:"#c98a5a", accent:"#35c4b5", hat:"#142626",
+          outfit:"furtivo", hair:"curto", hairColor:"#141e30" },
         { id:"borracha", name:"Borracha Chefona", short:"Borracha",
           challenge:"Vencer a onda 3", counter:"ondasVencidas", goal:3,
           shirt:"#f6a8c1", pants:"#2c4f9e", shoe:"#173a7d",
@@ -5634,7 +5687,38 @@
       var CHAR_LOCAL_KEY = "cadernoDeBatalhaPersonagensV1";
       var charState = { equipped:"aluno", unlocked:{ aluno:true },
                         progress:{}, ts:0,
-                        pet:"", petUnlocked:{} };
+                        pet:"", petUnlocked:{}, weaponUnlocked:{} };
+      /* V8.4: arma desbloqueavel por tarefa. A FN P90 e do
+         Joalysson; outro personagem so usa depois de cumprir
+         a tarefa dela (progresso real, salvo igual personagem). */
+      var WEAPON_UNLOCKS = [
+        { id:"p90", weapon:true, name:"FN P90",
+          challenge:"Eliminar 40 com metralhadora ou AK-47",
+          counter:"autoKills", goal:40,
+          desc:"Pente de 50 em cima, horizontal • 5,7×28mm" }
+      ];
+      function weaponUnlockDef(id){
+        for (var i = 0; i < WEAPON_UNLOCKS.length; i++)
+          if (WEAPON_UNLOCKS[i].id === id) return WEAPON_UNLOCKS[i];
+        return null;
+      }
+      function weaponTaskDone(id){
+        var def = weaponUnlockDef(id);
+        if (!def) return true;
+        return !!charState.weaponUnlocked[id] ||
+               charProgressOf(def) >= def.goal;
+      }
+      /* pode usar a arma com o personagem equipado agora? */
+      function weaponUsable(id){
+        if (id !== "p90") return true;
+        if (charState.equipped === "joalysson" &&
+            charUnlockedReal(charDef("joalysson"))) return true;
+        return weaponTaskDone("p90");
+      }
+      function isJoalysson(){
+        return charState.equipped === "joalysson" &&
+               charUnlockedReal(charDef("joalysson"));
+      }
       /* V8.2: sem opcao de liberar personagem/mascote —
          desbloqueio so completando o desafio de cada um. */
       /* V7.9 mascotes desbloqueaveis: gato, cachorro e papagaio.
@@ -5684,7 +5768,7 @@
       }
       function charCounterGoal(counter){
         var goal = 0;
-        CHARACTERS.concat(MASCOTS).forEach(function(d){
+        CHARACTERS.concat(MASCOTS, WEAPON_UNLOCKS).forEach(function(d){
           if (d.counter === counter) goal = Math.max(goal, d.goal);
         });
         return goal;
@@ -5709,6 +5793,9 @@
           desbloqueados:CHARACTERS.filter(function(d){
             return charUnlockedReal(d);
           }).map(function(d){ return d.id; }),
+          armas:WEAPON_UNLOCKS.filter(function(d){
+            return weaponTaskDone(d.id);
+          }).map(function(d){ return d.id; }),
           progresso:Object.assign({}, charState.progress),
           atualizadoEm:charState.ts
         };
@@ -5731,9 +5818,12 @@
           var d = charToastQueue.shift();
           if (!d){ charToastTimer = null; return; }
           var el = $("charToast");
-          el.innerHTML = (d.pet ? "Novo mascote: " : "Novo personagem: ") +
+          el.innerHTML = (d.weapon ? "Nova arma: "
+              : d.pet ? "Novo mascote: " : "Novo personagem: ") +
             escapeHtml(d.name) + "!" +
-            "<small>" + (d.pet
+            "<small>" + (d.weapon
+              ? escapeHtml(d.desc) + " — agora qualquer personagem usa (tecla 7)"
+              : d.pet
               ? escapeHtml(d.desc) + " — escolhe em Personagem → Mascotes"
               : (d.ability ? escapeHtml(d.ability) + " — " : "") +
                 "Equipa ele no botão Personagem do lobby") + "</small>" +
@@ -5765,6 +5855,14 @@
               charProgressOf(d) >= d.goal){
             charState.petUnlocked[d.id] = true;
             newly.push(d);
+          }
+        });
+        WEAPON_UNLOCKS.forEach(function(d){
+          if (!charState.weaponUnlocked[d.id] &&
+              charProgressOf(d) >= d.goal){
+            charState.weaponUnlocked[d.id] = true;
+            newly.push(d);
+            if (typeof updateWeaponBar === "function") updateWeaponBar();
           }
         });
         if (announce) newly.forEach(showCharToast);
@@ -5819,7 +5917,7 @@
         if (!data || typeof data !== "object") return;
         var prog = data.progresso || data.progress || {};
         if (prog && typeof prog === "object"){
-          CHARACTERS.concat(MASCOTS).forEach(function(d){
+          CHARACTERS.concat(MASCOTS, WEAPON_UNLOCKS).forEach(function(d){
             if (!d.counter) return;
             var v = Math.floor(Number(prog[d.counter])) || 0;
             v = Math.max(0, Math.min(charCounterGoal(d.counter), v));
@@ -5830,6 +5928,10 @@
         var list = data.desbloqueados || data.unlocked || [];
         if (Array.isArray(list)) list.forEach(function(id){
           if (charDef(id).id === id) charState.unlocked[id] = true;
+        });
+        var weaponList = data.armas || data.weapons || [];
+        if (Array.isArray(weaponList)) weaponList.forEach(function(id){
+          if (weaponUnlockDef(id)) charState.weaponUnlocked[id] = true;
         });
         var petList = data.mascotes || data.pets || [];
         if (Array.isArray(petList)) petList.forEach(function(id){
@@ -5904,7 +6006,7 @@
         var outfit = def.outfit || "moletom";
         var hairC = def.hairColor || "#3a2a1c";
         var longSleeve = ["moletom","terno","casaco","manto","espacial",
-                          "ninja","tech","uniforme","social","alien","jaqueta"]
+                          "ninja","tech","uniforme","social","alien","jaqueta","furtivo"]
                           .indexOf(outfit) >= 0;
         var bareLegs = ["vestido","manto","esporte"].indexOf(outfit) >= 0;
         var behind = "", extra = "", hair = "", torsoDetail = "", facial = "";
@@ -5995,6 +6097,12 @@
             '<rect x="44.5" y="60" width="8" height="7" fill="' + def.shirt + '"/>' +
             '<path d="M40 51 l1.8 3.8 4.2.6 -3 2.9.7 4.1 -3.7-2 -3.7 2 .7-4.1 -3-2.9 4.2-.6 Z" fill="' +
             def.accent + '"/>';
+        } else if (outfit === "furtivo"){
+          /* colete tatico + alca do paraquedas no peito */
+          torsoDetail = '<rect x="28" y="48" width="24" height="18" rx="3" fill="#142626"/>' +
+            '<path d="M31 48 L49 66 M49 48 L31 66" stroke="' + def.accent + '" stroke-width="3.4"/>' +
+            '<rect x="36" y="54" width="8" height="6" rx="1.6" fill="#ffd93b"/>' +
+            '<rect x="25" y="66" width="30" height="4" fill="' + def.accent + '"/>';
         } else if (outfit === "social"){
           torsoDetail = '<path d="M40 46 v24" stroke="#fffdf1" stroke-width="3"/>' +
             '<circle cx="40" cy="52" r="1.8" fill="#fffdf1" stroke="none"/>' +
@@ -6085,6 +6193,14 @@
             '<rect x="22" y="18.5" width="36" height="4" rx="2" fill="' + def.hat + '"/>' +
             '<path d="M29 21 h22 q4 1.6 1 4 H28 q-3-2.4 1-4 Z" fill="' + def.hat + '"/>' +
             '<circle cx="40" cy="14" r="2.6" fill="' + def.accent + '"/>';
+          hair = "";
+        } else if (def.id === "joalysson"){
+          /* bone pra tras + mascara furtiva cobrindo a boca */
+          extra = '<path d="M23 20 q0-12 17-12 q17 0 17 12 Z" fill="' + def.hat + '"/>' +
+            '<rect x="22" y="18.5" width="36" height="4" rx="2" fill="' + def.hat + '"/>' +
+            '<path d="M23 19 h-11 q-3 1 0 3.4 h11 Z" fill="' + def.hat + '"/>' +
+            '<path d="M24 33 h32 l-2 11 h-28 Z" fill="#142626"/>' +
+            '<path d="M28 38.5 h24" stroke="' + def.accent + '" stroke-width="2.2"/>';
           hair = "";
         } else if (def.id === "alien"){
           /* antenas com bolinha brilhante + olhos grandes */
@@ -6307,7 +6423,8 @@
             (def.specWeapon
               ? '<span class="char-spec">★ ' +
                 escapeHtml({ pistol:"Pistola", sniper:"Sniper",
-                             shotgun:"Escopeta", ak47:"AK-47" }[def.specWeapon]) +
+                             shotgun:"Escopeta", ak47:"AK-47",
+                             p90:"FN P90" }[def.specWeapon]) +
                 " +5%</span>" : "") +
             '<span class="char-challenge">' +
               escapeHtml(def.challenge) + "</span>" +
@@ -6413,9 +6530,11 @@
          causam segue a mesma tabela por zona. */
       /* V7.4 ordem pedida: 1 metralhadora, 2 escopeta,
          3 sniper, 4 pistola, 5 katana. V7.7: a AK-47 entra
-         no 6, sem mudar a tecla de ninguém — vale pra barra,
-         teclas 1-6 e roda do mouse (tudo lê esta lista) */
-      var WEAPON_ORDER = ["mg", "shotgun", "sniper", "pistol", "katana", "ak47"];
+         no 6, sem mudar a tecla de ninguém. V8.4: a FN P90
+         do Joalysson entra no 7 (bloqueada pros outros ate
+         cumprir a tarefa) — vale pra barra, teclas 1-7 e
+         roda do mouse (tudo lê esta lista) */
+      var WEAPON_ORDER = ["mg", "shotgun", "sniper", "pistol", "katana", "ak47", "p90"];
       var WEAPONS = {
         pistol:  { id:"pistol", name:"Pistola", full:"Pistola rabiscada", key:"4", auto:true,
                    mag:12, reload:1200, interval:290, switchMs:300, pellets:1,
@@ -6464,6 +6583,20 @@
                    bulletSpeed:82, bulletLen:0.62,
                    fallStart:16, fallEnd:32, fallMin:0.6, moveMul:0.94,
                    botInterval:0.38, botRange:[6, 12], headChance:0.1 },
+        /* V8.4 FN P90 (a da foto do Diego): bullpup compacta,
+           pente de 50 HORIZONTAL em cima da arma (transparente,
+           cartuchos 5,7x28mm da FN Herstal aparecendo), duas
+           empunhaduras com furo pro polegar. Rajada rapida
+           (~15/s), coice leve, precisa da cintura e leve pra
+           correr — dano por tiro menor segura o equilibrio. */
+        p90:     { id:"p90", name:"FN P90", full:"FN P90 • 5,7×28mm", key:"7", auto:true,
+                   mag:50, reload:2200, interval:67, switchMs:320, pellets:1,
+                   hip:0.0045, move:0.008, air:0.014, crouch:0.002, aimSpread:0.003,
+                   zoomFov:0, recoil:0.3, shake:0.05, kick:0.0075, kickYaw:0.0024, recover:6.5,
+                   tracer:0x35c4b5, tracerW:0.014,
+                   bulletSpeed:86, bulletLen:0.5,
+                   fallStart:15, fallEnd:30, fallMin:0.5, moveMul:1.0,
+                   botInterval:0.12, botRange:[5, 10], headChance:0.09 },
         katana:  { id:"katana", name:"Katana", full:"Katana rabiscada", key:"5", auto:true,
                    melee:true, range:2.7,
                    mag:0, reload:0, interval:430, switchMs:260, pellets:1,
@@ -6489,6 +6622,10 @@
       /* V7.7 AK-47: cabeça 54 (2 tiros), tronco 18 (6 tiros),
          braço/perna 9 — forte, mas a cadência segura o DPS */
       var AK_DAMAGE = { head:54, torso:18, limb:9 };
+      /* V8.4 P90: 5,7x28mm — cabeca 36 (3 tiros), tronco 12
+         (9 tiros), braco/perna 6; a cadencia e o pente de 50
+         compensam, de longe o falloff derruba */
+      var P90_DAMAGE = { head:36, torso:12, limb:6 };
       /* katana: dano alto de perto (cabeça continua fatal) */
       var KATANA_DAMAGE = { head:100, torso:60, limb:35 };
       /* V4.6 defesa da katana: segurando a MIRA com ela na mão
@@ -6516,6 +6653,8 @@
           return MG_DAMAGE[zone] * weaponFalloff(weapon, dist || 0);
         if (weapon && weapon.id === "ak47")
           return AK_DAMAGE[zone] * weaponFalloff(weapon, dist || 0);
+        if (weapon && weapon.id === "p90")
+          return P90_DAMAGE[zone] * weaponFalloff(weapon, dist || 0);
         if (weapon && weapon.pellets > 1)
           return PELLET_DAMAGE[zone] * weaponFalloff(weapon, dist || 0);
         return ZONE_DAMAGE[zone];
@@ -6544,6 +6683,7 @@
         katana: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 15 Q27 6 41 3 Q29 12 16 18 Z" fill="#ffffff"/><path d="M20 12.4 l2.2 2.6 M26 9.8 l2.2 2.6 M32 7.2 l2.2 2.6" stroke-width="1.3" opacity=".45"/><path d="M13 15 L16 18" stroke="#f2b83b" stroke-width="3.4"/><path d="M12 16 L4 21" stroke="#d63a2f" stroke-width="4"/><path d="M9 14.5 l2 3 M6.5 16.5 l2 3" stroke-width="1.8"/></g></svg>',
         shotgun: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 L34 7 L42 9 L14 13 Z" fill="#fffdf1"/><path d="M12 9.9 l2.4 2 M19 9.2 l2.4 2 M26 8.5 l2.4 2" stroke-width="1.3" opacity=".45"/><path d="M4 15 L30 13 L38 15 L12 18 Z" fill="#eef3fb"/><path d="M13 15.2 l2.4 1.9 M20 14.6 l2.4 1.9" stroke-width="1.3" opacity=".45"/><path d="M34 7 l8 2 M30 13 l8 2" stroke="#d63a2f"/><path d="M10 18 l-3 4 h8"/></g></svg>',
         ak47: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8 L10 9.5 L10 13 L3.5 15.5 Q2 12 2 8 Z" fill="#e6c491"/><path d="M10 9 L24 8.6 L24 12.4 L10 13 Z" fill="#fffdf1"/><path d="M24 9.2 L33 9 L33 12 L24 12.2 Z" fill="#e07b24"/><path d="M33 10 L42 9.8 M33 11.6 L41 11.5" stroke-width="2"/><path d="M38.5 9.8 V5.5 M36.8 5.5 h3.4" stroke="#d63a2f"/><path d="M25 8.8 V6.4 h4" stroke="#d63a2f"/><path d="M17 12.6 q.6 5.4 3.4 8.6 l3.4-1.2 q-2.2-3.4-2.6-7.6 Z" fill="#d63a2f"/><path d="M12.5 13 l-1.6 5.4 h3.8 l1.4-5.2 Z" fill="#dfe9f5"/><path d="M13 10.4 l2.2 1.6 M18 10.2 l2.2 1.6" stroke-width="1.3" opacity=".45"/></g></svg>',
+        p90: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 h9 l2 2 h18 l3-2 h5 v7 h-6 l-1 3.4 q-3 1-4.6-1.6 L27 15 H19 l-1.4 3.6 q-3.4 1.4-5-1.8 L11 14 H3 Z" fill="#2b3440"/><path d="M14 8.6 h19 v2.8 H14 Z" fill="#f2b83b"/><path d="M16.5 8.6 v2.8 M20 8.6 v2.8 M23.5 8.6 v2.8 M27 8.6 v2.8 M30.5 8.6 v2.8" stroke="#b97a06" stroke-width="1.3"/><path d="M28 5.4 h9 M30 5.4 v3 M35 5.4 v3" stroke="#d63a2f"/><ellipse cx="16" cy="15.6" rx="2.6" ry="2.2" fill="#fffdf1"/><ellipse cx="27.5" cy="15.8" rx="2.4" ry="2" fill="#fffdf1"/><path d="M40 11.4 h3 M40 13.4 h3" stroke-width="2"/></g></svg>',
         grenade: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="14" r="8" fill="#e4f4e8"/><path d="M15 9 q5 3 10 0 M14.5 14 h11 M15 19 q5-3 10 0" stroke="#2e8b57"/><path d="M16.5 10.5 l2 3 M21 10.8 l2 3" stroke-width="1.3" opacity=".45"/><path d="M20 6 V3 M20 3 h6" stroke="#d63a2f"/><circle cx="29" cy="4" r="2.6" stroke="#d63a2f"/></g></svg>',
         flash: '<svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5 h9 l2 14 h-13 Z" fill="#fffdf1"/><path d="M19.5 12 l2.2 5 M24 12 l2.2 5" stroke-width="1.3" opacity=".45"/><path d="M17.5 10 h11" stroke="#f2b83b" stroke-width="3.4"/><path d="M22 2 V0 M31 4 l2-2 M14 4 l-2-2" stroke="#f2b83b"/></g></svg>'
       };
@@ -6555,6 +6695,7 @@
           return "pistol";
         if (id === "catana") return "katana";
         if (id === "ak-47" || id === "ak") return "ak47";
+        if (id === "fn-p90" || id === "fnp90") return "p90";
         return id;
       }
       function currentWeapon(){
@@ -6791,6 +6932,10 @@
                    thump:[165, 52, 0.17, 0.42],
                    mech:[[0.06, 2100, 0.11], [0.125, 1500, 0.09]],
                    echo:0.4 },
+        p90:     { crack:[0.03, 0.07], body:[5200, 1100, 0.07, 0.22],
+                   thump:[230, 95, 0.06, 0.13],
+                   mech:[[0.028, 3400, 0.04]],
+                   echo:0.06 },
         shotgun: { crack:[0.07, 0.2], body:[3200, 260, 0.34, 0.72],
                    thump:[135, 40, 0.3, 0.55],
                    mech:[[0.34, 1300, 0.13], [0.47, 1700, 0.11]],
@@ -6888,7 +7033,8 @@
           var base = weaponId === "shotgun" ? 0.72 :
                      weaponId === "sniper" ? 0.85 :
                      weaponId === "mg" ? 0.62 :
-                     weaponId === "ak47" ? 0.8 : 1;
+                     weaponId === "ak47" ? 0.8 :
+                     weaponId === "p90" ? 0.9 : 1;
           /* os cliques acompanham a duração real da recarga da
              arma (referência: pistola, 1200ms) */
           var k = Math.max(0.5, Math.min(3,
@@ -10426,6 +10572,15 @@
           [0.92, 0.04, 0.07, 0.24, -0.3, 0, -0.25],
           [1, -0.055, -0.14, -0.36, 0, 0, 0]
         ],
+        p90: [
+          [0, -0.05, -0.1, -0.3, 0, 0, 0],
+          [0.18, -0.06, 0.12, -0.18, -0.5, 0, 0.15],
+          [0.38, -0.1, 0.34, 0.05, -0.9, 0, 0.3],
+          [0.55, -0.12, 0.3, 0.18, -0.7, 0, 0.25],
+          [0.74, -0.06, 0.14, -0.1, -0.4, 0, 0.1],
+          [0.9, -0.05, -0.02, -0.26, -0.1, 0, 0],
+          [1, -0.05, -0.1, -0.3, 0, 0, 0]
+        ],
         shotgun: [
           [0, -0.04, -0.14, -0.34, 0, 0, 0],
           [0.14, -0.15, -0.38, 0.04, 0.7, 0, 0.4],
@@ -10499,7 +10654,8 @@
           var dropDist = cw.id === "pistol" ? 0.2 : 0.26;
           weaponMag.position.set(
             (weaponMag.userData.baseX || 0) - drop * 0.03,
-            (weaponMag.userData.baseY || 0) - drop * dropDist,
+            (weaponMag.userData.baseY || 0) +
+              (cw.id === "p90" ? drop * 0.24 : -drop * dropDist),
             (weaponMag.userData.baseZ || 0) + drop * 0.07);
           weaponMag.rotation.x =
             (weaponMag.userData.baseRotX || 0) + drop * 0.45;
@@ -10992,6 +11148,72 @@
         addArms("ak47", [0.015, -0.22, 0.28], [-0.055, -0.12, -0.3]);
         addMuzzle("ak47", 0, 0.02, -0.92);
 
+        /* --- 7: FN P90 (V8.4, igual a foto): bullpup compacta,
+           pente de 50 HORIZONTAL em cima, transparente com os
+           cartuchos 5,7x28mm dourados aparecendo, duas
+           empunhaduras com furo pro polegar, cano curtinho.
+           Duas maos: direita no cabo, esquerda no apoio. --- */
+        makeModel("p90");
+        var p90Body = wmat(0x2b3440, { emissiveIntensity:0.12 });
+        var p90Teal = wmat(0x35c4b5);
+        box(0.13, 0.2, 0.72, p90Body, 0, 0.0, 0.02);              // corpo bullpup
+        box(0.135, 0.16, 0.2, p90Body, 0, -0.01, 0.42);           // coronha traseira
+        box(0.14, 0.22, 0.05, darkW, 0, -0.01, 0.53);             // soleira
+        var p90Nose = box(0.12, 0.17, 0.16, p90Body, 0, 0.01, -0.4);
+        p90Nose.rotation.x = -0.12;                                // frente inclinada
+        cyl(0.03, 0.034, 0.16, darkW, 0, 0.03, -0.52);            // cano curto
+        cyl(0.042, 0.042, 0.07, p90Teal, 0, 0.03, -0.6);          // boca
+        /* trilho + mira traseira em cima, atras do pente */
+        box(0.05, 0.035, 0.3, darkW, 0, 0.19, 0.3);
+        [-0.02, 0.08, 0.18].forEach(function(z){
+          box(0.07, 0.03, 0.03, darkW, 0, 0.215, z + 0.18);
+        });
+        box(0.03, 0.08, 0.04, darkW, 0, 0.16, -0.44);             // mira da frente
+        ball(0.022, redW, 0, 0.21, -0.44);
+        /* PENTE HORIZONTAL EM CIMA: caixa transparente com a
+           fileira de cartuchos dourados (sai pra cima na recarga) */
+        var p90Mag = new THREE.Group();
+        var p90MagShell = new THREE.Mesh(
+          new THREE.BoxGeometry(0.095, 0.075, 0.54),
+          wmat(0xd8c9a3, { transparent:true, opacity:0.55 }));
+        p90MagShell.renderOrder = 20;
+        p90Mag.add(p90MagShell);
+        for (var ci = 0; ci < 11; ci++){
+          var cart = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.016, 0.016, 0.075, 8), goldW);
+          cart.rotation.x = Math.PI / 2;
+          cart.position.set(0, 0, -0.23 + ci * 0.046);
+          cart.renderOrder = 20;
+          p90Mag.add(cart);
+          var tip = new THREE.Mesh(
+            new THREE.ConeGeometry(0.013, 0.035, 8), orangeW);
+          tip.rotation.x = -Math.PI / 2;
+          tip.position.set(0, 0, -0.285 + ci * 0.046);
+          tip.renderOrder = 20;
+          p90Mag.add(tip);
+        }
+        p90Mag.position.set(0, 0.145, -0.08);
+        p90Mag.userData.baseX = 0; p90Mag.userData.baseY = 0.145;
+        p90Mag.userData.baseZ = -0.08; p90Mag.userData.baseRotX = 0;
+        model.add(p90Mag);
+        weaponMags.p90 = p90Mag;
+        /* duas empunhaduras com furo (polegar) igual a foto */
+        var p90Grip = box(0.09, 0.24, 0.13, p90Body, 0, -0.19, 0.16);
+        p90Grip.rotation.x = 0.32;
+        var p90Hole = part(new THREE.Mesh(
+          new THREE.TorusGeometry(0.075, 0.028, 8, 18), p90Body),
+          0, -0.16, 0.02);
+        p90Hole.rotation.y = Math.PI / 2;
+        var p90Front = box(0.09, 0.22, 0.12, p90Body, 0, -0.18, -0.3);
+        p90Front.rotation.x = -0.28;
+        var p90Hole2 = part(new THREE.Mesh(
+          new THREE.TorusGeometry(0.065, 0.026, 8, 18), p90Body),
+          0, -0.15, -0.17);
+        p90Hole2.rotation.y = Math.PI / 2;
+        box(0.1, 0.04, 0.3, p90Teal, 0, -0.115, 0.05);            // faixa furtiva
+        addArms("p90", [0.015, -0.2, 0.18], [-0.05, -0.18, -0.3]);
+        addMuzzle("p90", 0, 0.03, -0.66);
+
         /* --- 5: katana (V4.6 lâmina lisa em alta resolução,
            ver buildKatanaMesh) — as duas mãos seguram o cabo.
            O corte anima no loop (katanaSwingAt); segurar a MIRA
@@ -11059,7 +11281,7 @@
          pistola e escopeta mais altas. Ao trocar de arma vale automaticamente
          o valor dela. So pro arrasto de mira no celular; o mouse
          do computador nao muda. */
-      var aimSpeedByWeapon = { pistol:55, sniper:25, mg:45, shotgun:65, katana:70, ak47:50 };
+      var aimSpeedByWeapon = { pistol:55, sniper:25, mg:45, shotgun:65, katana:70, ak47:50, p90:58 };
       var mouseSens = 50;   // barra própria do mouse (PC), 0-100
       var lastWAt = 0, sprintHeld = false;   // toque duplo no W corre
       function aimSpeedFactor(){
@@ -12089,7 +12311,7 @@
         if (ev.code === "KeyR" && !ev.repeat) startReload();
         if (ev.code === "KeyQ" && !ev.repeat) swapToPreviousWeapon();
         if (ev.code === "KeyE" && !ev.repeat) tryGrapple();
-        if (!ev.repeat && ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6"].indexOf(ev.code) >= 0)
+        if (!ev.repeat && ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7"].indexOf(ev.code) >= 0)
           switchWeapon(WEAPON_ORDER[Number(ev.code.slice(5)) - 1]);
         if ((ev.code === "ShiftLeft" || ev.code === "ShiftRight") && playing()){
           if (!aiming && currentWeapon().zoomFov) SFX.scope();
@@ -12391,11 +12613,12 @@
           b.className = "weapon-btn";
           b.dataset.weapon = id;
           b.setAttribute("aria-label", "Trocar para " + w.full + " (tecla " + w.key + ")");
-          b.innerHTML = '<span class="wkey">' + w.key + "</span>" + WEAPON_ICONS[id] +
+          b.innerHTML = '<span class="wkey">' + w.key + "</span>" +
+            '<span class="wlock" hidden>🔒</span>' + WEAPON_ICONS[id] +
             '<span class="wname-full">' + w.name + '</span>' +
             '<span class="wname-short">' +
             ({ mg:"Metralh.", shotgun:"Escopeta", sniper:"Sniper",
-               pistol:"Pistola", katana:"Katana", ak47:"AK-47" }[id] || w.name) +
+               pistol:"Pistola", katana:"Katana", ak47:"AK-47", p90:"P90" }[id] || w.name) +
             '</span><span class="wammo"></span>';
           b.addEventListener("pointerdown", function(ev){
             ev.preventDefault(); ensureAudio();
@@ -12413,7 +12636,9 @@
             : WEAPONS[id].mag;
         });
         var barKey = (G ? G.weapon : "") + "|" + ammos.join(",") +
-                     "|" + charState.equipped;
+                     "|" + charState.equipped + "|" +
+                     (weaponUsable("p90") ? "p90ok"
+                       : "p90:" + charProgressOf(weaponUnlockDef("p90")));
         if (barKey === lastWeaponBarKey && bar.children.length)
           return;
         lastWeaponBarKey = barKey;
@@ -12422,16 +12647,41 @@
         WEAPON_ORDER.forEach(function(id, i){
           var b = bar.children[i];
           if (!b) return;
+          var lockedW = !weaponUsable(id);
           b.classList.toggle("active", !!G && G.weapon === id);
-          b.classList.toggle("spec", specBonus(id));
+          b.classList.toggle("spec", specBonus(id) && !lockedW);
+          b.classList.toggle("locked", lockedW);
+          var lockEl = b.querySelector(".wlock");
+          if (lockEl) lockEl.hidden = !lockedW;
           b.setAttribute("aria-pressed", G && G.weapon === id ? "true" : "false");
-          b.querySelector(".wammo").textContent = WEAPONS[id].melee
+          b.setAttribute("aria-label", lockedW
+            ? WEAPONS[id].full + " bloqueada — tarefa: " +
+              weaponUnlockDef(id).challenge + " (" +
+              charProgressOf(weaponUnlockDef(id)) + "/" +
+              weaponUnlockDef(id).goal + ")"
+            : "Trocar para " + WEAPONS[id].full +
+              " (tecla " + WEAPONS[id].key + ")");
+          b.querySelector(".wammo").textContent = lockedW
+            ? charProgressOf(weaponUnlockDef(id)) + "/" +
+              weaponUnlockDef(id).goal
+            : WEAPONS[id].melee
             ? "∞" : ammos[i] + "/" + WEAPONS[id].mag;
         });
       }
       function switchWeapon(id){
         if (G && G.spectator) return;
         if (!playing() || pauseMenuOpen() || G.deadUntil || !WEAPONS[id] || G.weapon === id) return;
+        if (dropActive()) return;   // V8.4: no paraquedas nao troca
+        /* V8.4: P90 e do Joalysson — outro personagem so depois
+           de cumprir a tarefa da arma */
+        if (!weaponUsable(id)){
+          var wd = weaponUnlockDef(id);
+          scorePop("🔒 " + WEAPONS[id].name + " bloqueada: " +
+                   wd.challenge.toLowerCase() + " (" +
+                   charProgressOf(wd) + "/" + wd.goal + ")", true);
+          try{ SFX.dry(); }catch(e){}
+          return;
+        }
         /* guarda o pente da arma atual; cada arma lembra o seu */
         if (G.weapons[G.weapon]) G.weapons[G.weapon].ammo = G.ammo;
         /* V4.4: lembra a última arma usada — o Q volta pra ela
@@ -12461,8 +12711,11 @@
       function cycleWeapon(dir){
         if (!G) return;
         var idx = WEAPON_ORDER.indexOf(G.weapon);
-        var next = WEAPON_ORDER[(idx + dir + WEAPON_ORDER.length) % WEAPON_ORDER.length];
-        switchWeapon(next);
+        for (var step = 1; step <= WEAPON_ORDER.length; step++){
+          var next = WEAPON_ORDER[(idx + dir * step +
+            WEAPON_ORDER.length * step) % WEAPON_ORDER.length];
+          if (weaponUsable(next)){ switchWeapon(next); return; }
+        }
       }
       /* V4.4 Q: volta pra última arma utilizada, alternando
          atual <-> anterior a cada aperto. Sem anterior ainda
@@ -12647,6 +12900,7 @@
       }
       function tryGrapple(){
         if (G && G.spectator) return;
+        if (dropActive()) return;   // V8.4 no paraquedas
         if (!playing() || pauseMenuOpen() || G.deadUntil) return;
         ensureAudio();
         if (grapple.phase === "pulling"){ releaseGrapple(5.4); return; }
@@ -13036,6 +13290,256 @@
         camera.rotation.x = player.pitch;
         camera.rotation.z = 0;
       }
+
+      /* ===== V8.4 JOALYSSON: entrada de paraquedas =====
+         So ele: a partida comeca, os outros ja estao no mapa e
+         ele vem no aviaozinho de papel com visao do alto.
+         Aos 5s ele salta, o paraquedas abre e ele guia a queda
+         (andar/joystick) ate pousar — telhado vale. No voo nao
+         atira, nao troca de arma e ninguem acerta ele. Pros
+         outros, ele aparece no aviao e depois descendo de
+         paraquedas (estado "drop" na rede; no servidor, a
+         altura + skin ja desenham o paraquedas). */
+      var DROP_WAIT_MS = 5000;
+      var DROP_HEIGHT = 16.5;
+      function dropActive(){
+        return !!(G && G.drop && G.drop.phase &&
+                  G.drop.phase !== "done");
+      }
+      function buildPaperPlane(scale){
+        var g = new THREE.Group();
+        var paper = lambert({ color:0xfffdf1, side:THREE.DoubleSide });
+        var shade = lambert({ color:0xc9d9ef, side:THREE.DoubleSide });
+        var teal = lambert({ color:0x35c4b5, side:THREE.DoubleSide });
+        /* fuselagem dobrada: cone achatado apontando pra frente */
+        var bodyP = new THREE.Mesh(
+          new THREE.ConeGeometry(0.55, 3.4, 4), paper);
+        bodyP.rotation.x = Math.PI / 2;
+        bodyP.rotation.y = Math.PI / 4;
+        bodyP.scale.set(1, 1, 0.42);
+        g.add(bodyP);
+        /* asas de papel dobradas pra cima */
+        [-1, 1].forEach(function(sd){
+          var wing = new THREE.Mesh(
+            new THREE.BoxGeometry(2.1, 0.045, 1.7), sd < 0 ? paper : shade);
+          wing.position.set(sd * 1.05, 0.22, -0.55);
+          wing.rotation.z = sd * 0.38;
+          wing.rotation.y = -sd * 0.32;
+          g.add(wing);
+          var tip = new THREE.Mesh(
+            new THREE.BoxGeometry(0.5, 0.05, 0.7), teal);
+          tip.position.set(sd * 2.0, 0.58, -1.05);
+          tip.rotation.z = sd * 0.38;
+          tip.rotation.y = -sd * 0.32;
+          g.add(tip);
+        });
+        var keel = new THREE.Mesh(
+          new THREE.BoxGeometry(0.05, 0.55, 1.5), shade);
+        keel.position.set(0, -0.3, -0.7);
+        g.add(keel);
+        g.scale.setScalar(scale || 1);
+        g.traverse(function(o){ o.frustumCulled = false; });
+        return g;
+      }
+      function buildChute(scale){
+        var g = new THREE.Group();
+        var canopy = new THREE.Mesh(
+          new THREE.SphereGeometry(1.25, 18, 10, 0, Math.PI * 2,
+                                   0, Math.PI * 0.52),
+          lambert({ color:0x35c4b5, side:THREE.DoubleSide }));
+        canopy.scale.set(1, 0.55, 1);
+        g.add(canopy);
+        var stripe = new THREE.Mesh(
+          new THREE.SphereGeometry(1.27, 18, 6, 0, Math.PI * 2,
+                                   Math.PI * 0.34, Math.PI * 0.18),
+          lambert({ color:0xfffdf1, side:THREE.DoubleSide }));
+        stripe.scale.set(1, 0.55, 1);
+        g.add(stripe);
+        var cordMat = new THREE.LineBasicMaterial({ color:0x173a7d });
+        [[-1.1, -0.5], [1.1, -0.5], [-1.1, 0.5], [1.1, 0.5],
+         [0, -1.15], [0, 1.15]].forEach(function(pt){
+          var geo = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(pt[0], -0.08, pt[1]),
+            new THREE.Vector3(pt[0] * 0.22, -1.55, pt[1] * 0.22)]);
+          g.add(new THREE.Line(geo, cordMat));
+        });
+        g.scale.setScalar(scale || 1);
+        g.traverse(function(o){ o.frustumCulled = false; });
+        return g;
+      }
+      function cleanupDropVisuals(){
+        if (!G || !G.drop) return;
+        var d = G.drop;
+        [d.plane, d.chuteFp].forEach(function(o){
+          if (o && o.parent) o.parent.remove(o);
+        });
+        d.plane = null; d.chuteFp = null;
+        if (weapon && !(G && G.spectator)) weapon.visible = true;
+      }
+      function startDropIfJoalysson(){
+        if (!G || G.spectator || !isJoalysson() || !scene) return;
+        /* entrou no meio da partida: entra normal, sem voo */
+        if (G.elapsed > 6000) return;
+        /* rota diagonal por cima do mapa, rumo ao centro */
+        var ang = rand(0, Math.PI * 2);
+        var dirX = Math.cos(ang), dirZ = Math.sin(ang);
+        var startX = -dirX * 29, startZ = -dirZ * 29;
+        var plane = buildPaperPlane(1);
+        plane.position.set(startX, DROP_HEIGHT + 0.4, startZ);
+        plane.rotation.y = Math.atan2(dirX, dirZ);
+        scene.add(plane);
+        G.drop = { phase:"wait", until:G.elapsed + DROP_WAIT_MS,
+                   dirX:dirX, dirZ:dirZ, plane:plane, chuteFp:null,
+                   lastSec:-1, chuteAt:0 };
+        player.x = startX; player.z = startZ;
+        player.feetY = DROP_HEIGHT; player.vy = 0;
+        player.vx = dirX * 7; player.vz = dirZ * 7;
+        player.yaw = Math.atan2(-dirX, -dirZ);
+        player.pitch = -0.42;
+        player.onGround = false;
+        G.invulnUntil = G.elapsed + DROP_WAIT_MS + 6000;
+        G.spawnProtectUntil = G.invulnUntil;
+        if (weapon) weapon.visible = false;
+        showMatchBanner("✈ Joalysson a caminho!<small>" +
+          "saltando de paraquedas em 5… olha o mapa lá de cima</small>", 0);
+      }
+      function updateDrop(dt, fwd, strafe){
+        var d = G.drop;
+        if (weapon) weapon.visible = false;
+        firing = false;
+        /* olhar arrastando (celular) igual ao jogador */
+        if (dt > 0 && (aimDrag.pendX !== 0 || aimDrag.pendY !== 0)){
+          var ak = 1 - Math.exp(-dt * 30);
+          var takeX = aimDrag.pendX * ak, takeY = aimDrag.pendY * ak;
+          aimDrag.pendX -= takeX; aimDrag.pendY -= takeY;
+          var asens = 0.0044 * aimSpeedFactor() * lookScale();
+          player.yaw -= takeX * asens;
+          player.pitch = clamp(player.pitch - takeY * asens, -1.12, 1.12);
+        }
+        if (d.phase === "wait"){
+          /* aviao cruza o ceu; camera atras/acima = visao do alto */
+          var speed = 7.2;
+          player.x += d.dirX * speed * dt;
+          player.z += d.dirZ * speed * dt;
+          player.feetY = DROP_HEIGHT +
+            Math.sin(G.elapsed / 420) * 0.35;
+          player.vx = d.dirX * speed; player.vz = d.dirZ * speed;
+          if (d.plane){
+            d.plane.position.set(player.x, player.feetY + 0.35, player.z);
+            d.plane.rotation.z = Math.sin(G.elapsed / 520) * 0.08;
+          }
+          var remain = Math.max(0, d.until - G.elapsed);
+          var sec = Math.ceil(remain / 1000);
+          if (sec !== d.lastSec){
+            d.lastSec = sec;
+            showMatchBanner("✈ Joalysson salta em " + sec + "…" +
+              "<small>visão do alto do mapa — escolhe onde pousar</small>", 0);
+            try{ SFX.tick(1); }catch(e){}
+          }
+          camera.position.set(player.x - d.dirX * 8.5,
+                              player.feetY + 5.2,
+                              player.z - d.dirZ * 8.5);
+          camera.lookAt(player.x + d.dirX * 16, 0,
+                        player.z + d.dirZ * 16);
+          if (remain <= 0){
+            d.phase = "fall";
+            d.chuteAt = G.elapsed + 650;
+            player.vy = -1.5;
+            player.pitch = -0.38;
+            /* paraquedas em 1a pessoa: copa + cordas no topo */
+            if (!d.chuteFp && camera){
+              d.chuteFp = buildChute(0.62);
+              d.chuteFp.position.set(0, 0.62, -0.55);
+              camera.add(d.chuteFp);
+            }
+            showMatchBanner("🪂 Saltou!<small>" +
+              "anda/joystick guia a queda — pousa onde quiser</small>", 2200);
+            try{ SFX.grappleLaunch(); }catch(e){}
+            sendVersusState(true);
+          }
+          return;
+        }
+        /* ----- descida de paraquedas ----- */
+        if (d.plane){
+          d.plane.position.x += d.dirX * 11 * dt;
+          d.plane.position.z += d.dirZ * 11 * dt;
+          d.plane.position.y += dt * 0.8;
+          if (Math.hypot(d.plane.position.x, d.plane.position.z) > 52){
+            scene.remove(d.plane); d.plane = null;
+          }
+        }
+        var chuteOpen = G.elapsed >= d.chuteAt;
+        if (d.chuteFp) d.chuteFp.visible = chuteOpen;
+        var mag = Math.hypot(fwd, strafe);
+        var wishX = 0, wishZ = 0;
+        if (mag > 0.01){
+          var nf = fwd / Math.max(1, mag), ns = strafe / Math.max(1, mag);
+          var sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
+          wishX = (-sin * nf + cos * ns) * 7.5;
+          wishZ = (-cos * nf - sin * ns) * 7.5;
+        }
+        var steerK = 1 - Math.exp(-dt * (chuteOpen ? 1.6 : 0.5));
+        player.vx += (wishX - player.vx) * steerK;
+        player.vz += (wishZ - player.vz) * steerK;
+        var vyTarget = chuteOpen ? -4.1 : -10;
+        player.vy += (vyTarget - player.vy) *
+                     (1 - Math.exp(-dt * (chuteOpen ? 3.2 : 1.4)));
+        player.x = clamp(player.x + player.vx * dt,
+                         -MAP_HALF + PLAYER_R, MAP_HALF - PLAYER_R);
+        player.z = clamp(player.z + player.vz * dt,
+                         -MAP_HALF + PLAYER_R, MAP_HALF - PLAYER_R);
+        player.feetY += player.vy * dt;
+        var ground = topAt(player.x, player.z);
+        if (player.feetY <= ground){
+          /* pousou: paraquedas some, arma na mao, furtivo valendo */
+          player.feetY = ground; player.vy = 0;
+          player.vx = 0; player.vz = 0;
+          player.onGround = true; player.jumpsUsed = 0;
+          d.phase = "done";
+          cleanupDropVisuals();
+          G.invulnUntil = G.elapsed + 900;
+          G.spawnProtectUntil = G.invulnUntil;
+          if (weapon) weapon.visible = true;
+          spawnBurst(new THREE.Vector3(player.x, ground + 0.4, player.z),
+                     0x35c4b5, 8);
+          showMatchBanner("🪂 Pousou!<small>" +
+            "furtivo ativo — passos silenciosos, nome some de longe</small>", 2400);
+          try{ SFX.respawn(); }catch(e){}
+          sendVersusState(true);
+          updateSpawnProtectionUi();
+        }
+        camera.position.set(player.x, player.feetY + EYE, player.z);
+        camera.rotation.y = player.yaw;
+        camera.rotation.x = player.pitch;
+        camera.rotation.z = clamp(-strafe * 0.05, -0.09, 0.09) *
+                            (reducedMotion ? 0 : 1);
+      }
+      /* aviao/paraquedas do Joalysson dos outros */
+      function syncRivalDropVisual(r){
+        if (!r || r.bot || !r.group) return;
+        var phase = r.dropPhase || 0;
+        if (!phase && r.skin === "joalysson" && !r.dead &&
+            r.feetY > 6 && G && G.elapsed < 16000) phase = 2;
+        if (phase === 1 && !r.dropPlane){
+          r.dropPlane = buildPaperPlane(0.9);
+          r.group.add(r.dropPlane);
+        }
+        if (phase === 2 && !r.dropChute){
+          r.dropChute = buildChute(1);
+          r.group.add(r.dropChute);
+        }
+        if (r.dropPlane){
+          r.dropPlane.visible = phase === 1 && !r.dead;
+          r.dropPlane.position.set(0, 0.3, 0);
+          r.dropPlane.rotation.y = r.faceYaw || 0;
+        }
+        if (r.dropChute){
+          r.dropChute.visible = phase === 2 && !r.dead;
+          r.dropChute.position.set(0, 3.1, 0);
+          r.dropChute.rotation.z = Math.sin((G ? G.elapsed : 0) / 480) * 0.07;
+        }
+      }
+
       function updatePlayer(dt){
         var fwd = 0, strafe = 0;
         if (keys.KeyW || keys.ArrowUp) fwd += 1;
@@ -13051,6 +13555,10 @@
         if (controlsSuspended()){ fwd = 0; strafe = 0; }
         if (G && G.spectator){
           updateSpectator(dt, fwd, strafe);
+          return;
+        }
+        if (dropActive()){
+          updateDrop(dt, fwd, strafe);
           return;
         }
         /* Mirar arrastando (celular): a câmera gira o quanto o
@@ -13140,7 +13648,7 @@
         var chScale = clamp(
           1.08 + chSpeed / 9 * 0.42 + (player.onGround ? 0 : 0.28) +
           (cw.id === "sniper" && aimAmount < 0.5 ? 0.55 : 0) +
-          ((cw.id === "mg" || cw.id === "ak47")
+          ((cw.id === "mg" || cw.id === "ak47" || cw.id === "p90")
             ? sprayHeat * (cw.id === "ak47" ? 0.85 : 0.7) : 0) -
           aimAmount * 0.52 - (player.crouch ? 0.14 : 0),
           0.52, 2.05);
@@ -14030,6 +14538,7 @@
       }
       function damagePlayer(amount, fromX, fromZ, attacker){
         if (!G || G.over || G.deadUntil || G.elapsed < G.invulnUntil) return;
+        if (dropActive()) return;   // V8.4 descendo: intocavel
         /* no servidor, dano em mim só chega pelo evento hit dele */
         if (G.versus && ROOM.viaServer) return;
         /* no versus com sala, dano em humano passa pelo host */
@@ -14238,7 +14747,8 @@
         sniper:  { flash:0.58, casing:1.15, shell:0xf2b83b, smoke:1 },
         mg:      { flash:0.36, casing:0.85, shell:0xf2b83b, smoke:0.45 },
         shotgun: { flash:0.68, casing:1.5,  shell:0xd63a2f, smoke:1 },
-        ak47:    { flash:0.46, casing:1.0,  shell:0xf2b83b, smoke:0.6 }
+        ak47:    { flash:0.46, casing:1.0,  shell:0xf2b83b, smoke:0.6 },
+        p90:     { flash:0.3,  casing:0.8,  shell:0xf2b83b, smoke:0.35 }
       };
       function spawnMuzzleFlashAt(pos, weaponId){
         if (!scene || qualityTier === 0 ||
@@ -14295,7 +14805,7 @@
          nem da mao livre. Sem rig (troca de skin), peito +
          um passo pra frente na direcao que ele encara. */
       var MUZZLE_Z = { pistol:0.5, sniper:0.98, mg:0.78,
-                       shotgun:0.7, katana:0.55, ak47:0.92 };
+                       shotgun:0.7, katana:0.55, ak47:0.92, p90:0.62 };
       function rivalMuzzleWorld(r, weaponId){
         var gun = r && r.char && r.char.guns
           ? r.char.guns[weaponId] : null;
@@ -14630,6 +15140,7 @@
       }
       function tryShoot(){
         if (G && G.spectator) return false;   // observador nao atira
+        if (dropActive()) return false;       // V8.4 no paraquedas
         if (!playing() || pauseMenuOpen() || G.reloading || G.deadUntil) return false;
         if (G.elapsed < (G.switchUntil || 0)) return false;
         var w = currentWeapon();
@@ -14648,6 +15159,7 @@
           return true;
         }
         lastShotAt = now;
+        if (isJoalysson()) G.stealthBrokenUntil = G.elapsed + 3000;
         G.ammo--;
         if (G.weapons[G.weapon]) G.weapons[G.weapon].ammo = G.ammo;
         updateAmmoHud(true);
@@ -14678,13 +15190,15 @@
         /* V7.7 armas contínuas: segurar espalha as balas e perde
            precisão aos poucos (AK abre mais); rajada curta e
            soltar o gatilho mantêm a mira fechada */
-        if (w.id === "mg" || w.id === "ak47"){
+        if (w.id === "mg" || w.id === "ak47" || w.id === "p90"){
           var sprayMax = w.id === "ak47"
             ? (aimK > 0.5 ? 0.034 : 0.06)
+            : w.id === "p90"
+            ? (aimK > 0.5 ? 0.018 : 0.034)
             : (aimK > 0.5 ? 0.024 : 0.045);
           spread += sprayHeat * sprayHeat * sprayMax;
           sprayHeat = Math.min(1, sprayHeat +
-            (w.id === "ak47" ? 0.13 : 0.07));
+            (w.id === "ak47" ? 0.13 : w.id === "p90" ? 0.055 : 0.07));
         }
         var shootables = [];
         (G.rivals || []).forEach(function(r){
@@ -15396,7 +15910,7 @@
         postPrevValid = false; blurK = 0;
         syncGfxUi();
       }
-      var showFps = false;
+      var showFps = true;   // V8.4: visivel ao lado do mapa
       var sunLight = null;        // sol da arena (sombra liga/desliga)
       var fpsEma = 60;            // FPS suavizado
       var frameMsEma = 1000 / 60; // tempo de quadro suavizado
@@ -15853,6 +16367,7 @@
       }
 
       function startGame(){
+        cleanupDropVisuals();
         matchGen++;
         resumeGen++;
         /* partida começando (inclusive pelo host, na tela de
@@ -15946,16 +16461,20 @@
           glueUntil:0, nextBoss:null, bossName:"", bossDesc:"", bossId:null, waveArenaIdx:0,
           rivals:[], versus:versus,
           spectator:!!(versus && ROOM.spectator),
+          drop:null, stealthBrokenUntil:0,
           specFollowId:null, specCamPos:null, specUpUntil:0,
           duration:versus ? VERSUS_MS : GAME_MS,
           board:{}, deaths:0, deadUntil:0, lastStateSent:0, lastBoardAt:0,
           arenaIdx:Math.max(0, ARENAS.indexOf(matchArena)), ending:false,
           hp:100, lastDamageAt:-1e9, regenerating:false,
-          ammo:WEAPONS.mg.mag, reloading:false, reloadStart:0, reloadEnd:0,
+          ammo:WEAPONS[isJoalysson() ? "p90" : "mg"].mag,
+          reloading:false, reloadStart:0, reloadEnd:0,
           grappleReadyAt:0, invulnUntil:0, spawnProtectUntil:0,
           grenades:6, flashes:2, throwReadyAt:0, blindUntil:0, blindPeak:0,
-          /* V7.7: começa de metralhadora em todos os modos */
-          weapon:"mg", weapons:freshWeaponState(), switchUntil:0,
+          /* V7.7: começa de metralhadora; V8.4 Joalysson comeca
+             com a FN P90 dele (arma principal) */
+          weapon:isJoalysson() ? "p90" : "mg",
+          weapons:freshWeaponState(), switchUntil:0,
           paused:false, over:false,
           arena:matchArena, mode:sel.mode, diff:DIFFS[sel.diff]
         };
@@ -16019,6 +16538,8 @@
         } else {
           showWave(1);
         }
+        /* V8.4: Joalysson entra 5s depois, de paraquedas */
+        startDropIfJoalysson();
         /* layout salvo de outra tela/tamanho não some com nada:
            corrige as posições pra dentro da tela (e grava a
            correção) antes de a partida valer — placar incluso */
@@ -16198,6 +16719,8 @@
 
       function endGame(reason){
         if (!G || G.over) return;
+        cleanupDropVisuals();
+        if (G.drop) G.drop.phase = "done";
         cancelRematchCountdown();
         if (hudEditing) closeHudEditor(false, true);
         hideMatchLoad(true);
@@ -16392,6 +16915,8 @@
         /* timers/callbacks da partida que acabou nao agem na
            proxima: geracao nova e inicio pendente cancelado */
         matchGen++;
+        cleanupDropVisuals();
+        if (G && G.drop) G.drop.phase = "done";
         startRequestGen++;
         startInFlight = false;
         resumeGen++;
@@ -18789,12 +19314,12 @@
          pra ela valer online; no P2P direto já vale. */
       var SRV_WEAPON = { pistol:"caneta", sniper:"sniper",
                          mg:"metralhadora", shotgun:"escopeta",
-                         katana:"katana", ak47:"ak47" };
+                         katana:"katana", ak47:"ak47", p90:"p90" };
       var CLI_WEAPON = { caneta:"pistol", pistola:"pistol", pen:"pistol",
                          sniper:"sniper",
                          metralhadora:"mg", escopeta:"shotgun",
                          katana:"katana", catana:"katana",
-                         ak47:"ak47", "ak-47":"ak47",
+                         ak47:"ak47", "ak-47":"ak47", p90:"p90",
                          granada:"grenade", flash:"flash" };
       var srvAttempt = null;
       var srvLastExplosion = null;
@@ -20323,7 +20848,7 @@
              Até o servidor aceitar, vale o dano que ele mandou. */
           var atkDist = Math.hypot(fromX - player.x, fromZ - player.z);
           if (katanaGuardingMe() && atkDist > 0.4 &&
-              ["pistol", "sniper", "mg", "shotgun", "ak47"].indexOf(weaponId) >= 0 &&
+              ["pistol", "sniper", "mg", "shotgun", "ak47", "p90"].indexOf(weaponId) >= 0 &&
               ((fromX - player.x) * -Math.sin(player.yaw) +
                (fromZ - player.z) * -Math.cos(player.yaw)) / atkDist >
                 KATANA_REFLECT.frontDot &&
@@ -23056,6 +23581,15 @@
           buildHair(true);
           buildCap("frente", hatMat);
           buildMustache();
+        } else if (def.id === "joalysson"){
+          buildHair(true);
+          buildCap("tras", darkMat);
+          /* mascara furtiva cobrindo boca/nariz */
+          var maskJ = markHead(rbox(0.5, 0.24, 0.1, 0.04, darkMat,
+                                    0, 1.56, 0.24, body, 1.03, false));
+          maskJ.rotation.x = 0.05;
+          box(0.44, 0.045, 0.03, lambert({ color:0x35c4b5 }),
+              0, 1.56, 0.3, body, false).userData.headPart = true;
         } else if (def.id === "alien"){
           /* sem cabelo: antenas com bolinha brilhante e olhos
              grandes de alienigena sobre o rosto rabiscado */
@@ -23079,9 +23613,23 @@
         } else {
           buildHair(false);
         }
+        if (def.id === "joalysson"){
+          /* colete tatico + alca do paraquedas + mochila atras */
+          rbox(0.56, 0.44, 0.4, 0.08, darkMat, 0, 1.2, 0, body, 1.04);
+          var strapA = box(0.09, 0.5, 0.03, lambert({ color:0x35c4b5 }),
+                           -0.12, 1.2, 0.21, body, false);
+          strapA.rotation.z = 0.5;
+          var strapB = box(0.09, 0.5, 0.03, lambert({ color:0x35c4b5 }),
+                           0.12, 1.2, 0.21, body, false);
+          strapB.rotation.z = -0.5;
+          ball(0.05, goldMat, 0, 1.18, 0.23, body);
+          rbox(0.44, 0.52, 0.2, 0.07, darkMat, 0, 1.18, -0.3, body, 1.05);
+          box(0.46, 0.08, 0.22, lambert({ color:0x35c4b5 }),
+              0, 1.42, -0.3, body, false);
+        }
         /* ----- braços blocados com ombro, cotovelo e mão ----- */
         var longSleeve = ["moletom","terno","casaco","manto","espacial",
-                          "ninja","tech","uniforme","social","alien","jaqueta"]
+                          "ninja","tech","uniforme","social","alien","jaqueta","furtivo"]
                           .indexOf(outfit) >= 0;
         var sleeveless = outfit === "esporte" || outfit === "vestido";
         function makeArm(side){
@@ -23275,6 +23823,33 @@
           akMag2.rotation.x = 0.4;
           gunPart(new THREE.BoxGeometry(0.09, 0.15, 0.32), woodMat2, 0, -0.05, -0.3, g, 1.08);
         });
+        makeGun("p90", function(g){
+          /* V8.4 FN P90 na mao dos outros: bullpup, pente
+             horizontal em cima com cartuchos dourados, dois
+             furos de empunhadura e cano curtinho */
+          gunPart(new THREE.BoxGeometry(0.12, 0.19, 0.68), inkMat2, 0, 0.0, 0.02, g, 1.07);
+          gunPart(new THREE.BoxGeometry(0.13, 0.15, 0.18), inkMat2, 0, -0.01, -0.38, g, 1.07);
+          var pmag = gunPart(new THREE.BoxGeometry(0.09, 0.07, 0.5),
+            lambert({ color:0xd8c9a3, transparent:true, opacity:0.6 }),
+            0, 0.14, 0.08, g);
+          for (var ci2 = 0; ci2 < 9; ci2++){
+            var cart2 = gunPart(new THREE.CylinderGeometry(0.015, 0.015, 0.07, 8),
+              goldMat, 0, 0.14, -0.12 + ci2 * 0.05, g);
+            cart2.rotation.x = Math.PI / 2;
+          }
+          gunPart(new THREE.BoxGeometry(0.05, 0.04, 0.26), inkMat2, 0, 0.18, -0.28, g);
+          var pb = gunPart(new THREE.CylinderGeometry(0.03, 0.034, 0.16, 10), gunShadeMat, 0, 0.03, 0.44, g, 1.1);
+          pb.rotation.x = Math.PI / 2;
+          var pmz = gunPart(new THREE.CylinderGeometry(0.042, 0.042, 0.07, 10),
+            lambert({ color:0x35c4b5 }), 0, 0.03, 0.54, g);
+          pmz.rotation.x = Math.PI / 2;
+          var pg1 = gunPart(new THREE.BoxGeometry(0.09, 0.23, 0.12), inkMat2, 0, -0.18, -0.14, g, 1.06);
+          pg1.rotation.x = -0.32;
+          var pg2 = gunPart(new THREE.BoxGeometry(0.09, 0.21, 0.11), inkMat2, 0, -0.17, 0.3, g, 1.06);
+          pg2.rotation.x = 0.28;
+          gunPart(new THREE.BoxGeometry(0.1, 0.04, 0.28),
+            lambert({ color:0x35c4b5 }), 0, -0.11, 0.05, g);
+        });
         makeGun("shotgun", function(g){
           [-0.05, 0.05].forEach(function(x){
             var b = gunPart(new THREE.CylinderGeometry(0.042, 0.05, 0.66, 12), gunShadeMat, x, 0.02, 0.26, g, 1.1);
@@ -23421,6 +23996,9 @@
         ak47:    { stance:0.54,
                    armRx:-0.46, armRy:-0.40, armRz:-0.45, elbowR:-1.0,
                    armLx:-0.98, armLy:0.28, armLz:0.38, elbowL:-0.09 },
+        p90:     { stance:0.5,
+                   armRx:-0.48, armRy:-0.38, armRz:-0.42, elbowR:-0.95,
+                   armLx:-0.9, armLy:0.3, armLz:0.36, elbowL:-0.12 },
         katana:  { stance:0.42,
                    armRx:-0.55, armRy:-0.24, armRz:-0.42, elbowR:-0.85,
                    armLx:-0.88, armLy:0.45, armLz:0.82, elbowL:-0.55 }
@@ -23844,6 +24422,21 @@
                              Math.tan(72 * Math.PI / 360));
         var factor = clamp(Math.pow(dist / 9, 0.62), 0.62, 2.35) *
                      clamp(fovK, 0.55, 1);
+        /* V8.4 furtivo: placa do Joalysson menor e apagando de
+           longe — so le o nome dele de perto */
+        if (r.skin === "joalysson" && !r.boss){
+          factor *= 0.55;
+          var fade = clamp(1.25 - dist / 20, 0, 1);
+          if (r.nameSp.material) r.nameSp.material.opacity = fade;
+          [r.barBg, r.barFg, r.barGhost].forEach(function(m){
+            if (m && m.material){
+              m.material.transparent = true;
+              m.material.opacity = fade;
+            }
+          });
+        } else if (r.nameSp.material && r.nameSp.material.opacity !== 1){
+          r.nameSp.material.opacity = 1;
+        }
         var local = factor / (r.baseScale || 1);
         r.plateFactor = factor;
         r.plateLocalFactor = local;
@@ -24713,7 +25306,7 @@
         if (!isFinite(r.faceYaw)) r.faceYaw = r.yaw + Math.PI;
         r.x = clamp(r.x, -MAP_HALF, MAP_HALF);
         r.z = clamp(r.z, -MAP_HALF, MAP_HALF);
-        r.feetY = clamp(r.feetY, 0, 17.5);
+        r.feetY = clamp(r.feetY, 0, 20);   // V8.4 voo do Joalysson
         if (r.group){
           if (!r.group.parent && scene) scene.add(r.group);
           r.group.visible = true;
@@ -26055,6 +26648,12 @@
             charAddProgress("akKills", 1);         // Rodrigo
           if (weaponId === "mg")
             charAddProgress("metraKills", 1);      // Gato Rabisco
+          /* V8.4 tarefas: Joalysson (agachado) e a P90 pros
+             outros (metralhadora/AK-47) */
+          if (player.crouchAmt > 0.5)
+            charAddProgress("furtivoKills", 1);
+          if (weaponId === "mg" || weaponId === "ak47")
+            charAddProgress("autoKills", 1);
           G.hits++;
           G.combo++;
           if (G.combo > G.maxCombo) G.maxCombo = G.combo;
@@ -26239,7 +26838,7 @@
         if (!G || G.over || !attacker || !attacker.id ||
             attacker.id === targetId) return false;
         var atkWeapon = normalizeWeaponId(attacker.weapon);
-        if (["pistol", "sniper", "mg", "shotgun", "ak47"].indexOf(atkWeapon) < 0)
+        if (["pistol", "sniper", "mg", "shotgun", "ak47", "p90"].indexOf(atkWeapon) < 0)
           return false;   // katana/granada/flash não se rebatem
         var def = null;
         if (targetId === ROOM.myId){
@@ -26327,6 +26926,10 @@
         dmg = Math.max(1, Math.round(dmg || 0));
         var target = G.board[targetId];
         if (!target || target.away) return;   // V4.8 vaga guardada
+        /* V8.4: descendo de paraquedas e intocavel (eu ou amigo) */
+        if (targetId === ROOM.myId && dropActive()) return;
+        var dropRival = rivalById(targetId);
+        if (dropRival && dropRival.dropPhase) return;
         /* V4.6: katana em guarda rebate a bala antes do dano */
         if (tryKatanaReflect(targetId, dmg, attacker, fromX, fromZ))
           return;
@@ -26681,7 +27284,7 @@
       function updateThrowPreview(){
         if (!throwHold){ hideThrowPreview(); return; }
         if (!playing() || pauseMenuOpen() || !G || G.deadUntil ||
-            G.over){
+            G.over || dropActive()){
           throwHold = null; hideThrowPreview(); return;
         }
         ensureThrowPreview();
@@ -26816,6 +27419,7 @@
           return;
         }
         if (kind === "grenade") G.grenades--; else G.flashes--;
+        if (isJoalysson()) G.stealthBrokenUntil = G.elapsed + 3000;
         G.throwReadyAt = G.elapsed + 550;
         updateThrowUi();
         /* V7.3: só a mira manda — sem velocidade do corpo, sem
@@ -27243,11 +27847,12 @@
         /* no servidor quem renasce não ganha proteção */
         G.spawnProtectUntil = ROOM.viaServer ? 0 : G.elapsed + SPAWN_PROTECT_MS;
         G.invulnUntil = G.spawnProtectUntil;
-        /* V7.7: renasce de metralhadora, pentes cheios */
-        G.weapon = "mg";
+        /* V7.7: renasce de metralhadora, pentes cheios;
+           V8.4 Joalysson renasce com a P90 dele */
+        G.weapon = isJoalysson() ? "p90" : "mg";
         G.prevWeapon = null;
         refillAllWeapons();
-        setWeaponModel("mg");
+        setWeaponModel(G.weapon);
         updateWeaponBar();
         G.grenades = 6; G.flashes = 2;
         G.blindUntil = 0;
@@ -27618,11 +28223,26 @@
           c.kind = kind; c.x = x; c.z = z; c.y = y; c.rival = rival;
           candN++;
         }
-        if (!G.deadUntil) cand("me", player.x, player.z, player.feetY + 1.15, null);
+        /* V8.4 furtivo: Joalysson (eu ou amigo) so vira alvo de
+           perto — agachado percebe a ~13m, em pe a ~19m; atirar
+           quebra o furtivo por 3s. No paraquedas, ninguem mira. */
+        if (!G.deadUntil && !dropActive()){
+          var meDist = Math.hypot(player.x - r.x, player.z - r.z);
+          var meRange = !isJoalysson() ? 1e9
+            : G.elapsed < (G.stealthBrokenUntil || 0) ? 1e9
+            : player.crouch ? 13 : 19;
+          if (meDist <= meRange)
+            cand("me", player.x, player.z, player.feetY + 1.15, null);
+        }
         G.rivals.forEach(function(o){
           if (o !== r && !o.dead && !o.boss &&
-              !(G.mode === "ondas" && !G.versus))
+              !(G.mode === "ondas" && !G.versus)){
+            if (o.skin === "joalysson" && !o.bot &&
+                G.elapsed >= (o.stealthBrokenUntil || 0) &&
+                Math.hypot(o.x - r.x, o.z - r.z) > 19) return;
+            if (o.dropPhase) return;   // descendo de paraquedas
             cand("rival", o.x, o.z, o.feetY + 1.05, o);
+          }
         });
         candidates.length = candN;
         var wandering = false;
@@ -28350,6 +28970,7 @@
       }
       function reconcileSelf(sx, sz){
         if (!G || G.over || G.deadUntil) return;
+        if (dropActive()) return;   // V8.4 voo manda na posicao
         if (grapple.phase) return;   // corda manda na posição
         var dx = sx - player.x, dz = sz - player.z;
         var d = Math.hypot(dx, dz);
@@ -28384,6 +29005,7 @@
           (player.crouch ? 1 : 0) + (katanaGuardingMe() ? 2 : 0) +
           (G.reloading ? 4 : 0) +
           "|" + G.weapon + "|" + equippedPetId() + "|" +
+          (dropActive() ? G.drop.phase : "") + "|" +
           (G.deadUntil ? 1 : 0) + "|" +
           (grapple.phase && grapple.point
             ? Math.round(grapple.point.x * 10) + "," +
@@ -28421,6 +29043,8 @@
                     wj:G.elapsed < player.wallKickUntil
                       ? player.wallKickSide : 0,
                     pet:equippedPetId(), mascote:equippedPetId(),
+                    drop:dropActive()
+                      ? (G.drop.phase === "wait" ? 1 : 2) : 0,
                     weapon:SRV_WEAPON[G.weapon] || "caneta" };
           /* skin so trafega quando muda */
           if (G.lastSkinSent !== charState.equipped){
@@ -28440,6 +29064,8 @@
                       hp:clampInt(G.hp, 0, 100, 0), dead:!!G.deadUntil,
                       prot:G.elapsed < G.spawnProtectUntil, weapon:G.weapon,
                       guard:katanaGuardingMe(),
+                      drop:dropActive()
+                        ? (G.drop.phase === "wait" ? 1 : 2) : 0,
                       reload:!!G.reloading,   // V6.8 mão na recarga
                       /* V7.0 perna do impulso na parede pros outros */
                       wj:G.elapsed < player.wallKickUntil
@@ -28602,7 +29228,7 @@
              (state sem x/z envenenava a posicao pra sempre) */
           if (!finNum(data.x, -36, 36) || !finNum(data.z, -36, 36) ||
               !finNum(data.hp, 0, 100) ||
-              (data.feetY != null && !finNum(data.feetY, -1, 20)) ||
+              (data.feetY != null && !finNum(data.feetY, -1, 30)) ||
               (data.yaw != null && !finNum(data.yaw, -1e6, 1e6)) ||
               (data.pitch != null && !finNum(data.pitch, -1.6, 1.6)) ||
               (data.grapple != null &&
@@ -28634,6 +29260,8 @@
                   data.yaw || 0, data.pitch || 0);
           r.crouch = !!data.crouch;
           r.slide = !!data.slide;   // V8.1 pose do deslize
+          r.dropPhase = (data.drop === 1 || data.drop === 2)
+            ? data.drop : 0;   // V8.4 aviao/paraquedas do Joalysson
           var stateHp = clampInt(data.hp, 0, 100, 0);
           if (!r.bot || !versusAuthority()){
             r.regenerating = !data.dead && stateHp > r.hp && stateHp < MAX_HP;
@@ -28777,6 +29405,8 @@
             else if (Math.abs(drift) > 60) G.elapsed += drift * 0.5;
           }
         } else if (data.t === "shot"){
+          var shooterR = rivalById(data.from);
+          if (shooterR) shooterR.stealthBrokenUntil = G.elapsed + 3000;
           if (G.over || data.from === ROOM.myId) return;
           if (!ROOM.fillBots && isBotEntry({ id:data.from })) return;
           if (!finNum(data.x, -40, 40) || !finNum(data.z, -40, 40) ||
@@ -29227,6 +29857,7 @@
             r.char.flashMats.forEach(function(m){ m.emissive.setHex(flashHex); });
           }
           syncRivalPet(r, dt);   /* V7.9 mascote do adversario */
+          syncRivalDropVisual(r);   /* V8.4 aviao/paraquedas */
         });
         syncMyPet(dt);           /* V7.9 meu mascote */
         sendVersusState(false);
@@ -29974,6 +30605,7 @@
                  sniper:aimSpeedByWeapon.sniper,
                  mg:aimSpeedByWeapon.mg, shotgun:aimSpeedByWeapon.shotgun,
                  katana:aimSpeedByWeapon.katana, ak47:aimSpeedByWeapon.ak47,
+                 p90:aimSpeedByWeapon.p90,
                  mouse:mouseSens },
           som:soundOn,
           musica:{ ligada:musicOn, volume:musicVolume },
@@ -30025,7 +30657,7 @@
               applyHudLayout(hudLayout);
             }
             if (d.sens && typeof d.sens === "object"){
-              ["pistol", "sniper", "mg", "shotgun", "katana", "ak47"].forEach(function(wid){
+              ["pistol", "sniper", "mg", "shotgun", "katana", "ak47", "p90"].forEach(function(wid){
                 /* sensibilidade da antiga caneta migra pra pistola */
                 var saved = wid === "pistol" &&
                             typeof d.sens.pistol !== "number"
