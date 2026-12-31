@@ -7,7 +7,8 @@ const WebSocket = require('ws');
 
 const PORT = 3459;
 const SKINS = ['aluno', 'borracha', 'lapis', 'robo', 'ninja', 'pirata',
-  'astronauta', 'mago', 'roboflash', 'atleta', 'gigante', 'alien'];
+  'astronauta', 'mago', 'roboflash', 'atleta', 'gigante', 'alien',
+  'miguel', 'yan', 'diego', 'rodrigo'];
 const server = spawn('node', ['server.js'], {
   cwd: __dirname + '/..',
   env: { ...process.env, PORT: String(PORT) },
@@ -50,7 +51,7 @@ const byName = (msg, name) => (msg.players || []).find(p => p.name === name);
     const a = client(), b = client(), c = client();
     await Promise.all([a.opened, b.opened, c.opened]);
 
-    a.send({ type: 'create', name: 'Diego', skin: 'alien', fillBots: true });
+    a.send({ type: 'create', name: 'Diego', skin: 'rodrigo', fillBots: true });
     const welcome = await a.waitLast('welcome', m => !!m.code);
     check('sala criada', /^[A-Z0-9]{4}$/.test(welcome.code));
 
@@ -60,8 +61,8 @@ const byName = (msg, name) => (msg.players || []).find(p => p.name === name);
     await c.waitLast('welcome', m => m.code === welcome.code);
 
     const room = await b.waitLast('room', m => m.players.length === 3);
-    check('B vê a skin do A na lista da sala (alien)',
-      byName(room, 'Diego').skin === 'alien');
+    check('B vê a skin do A na lista da sala (rodrigo)',
+      byName(room, 'Diego').skin === 'rodrigo');
     check('skin inválida vira aluno', byName(room, 'Amigo').skin === 'aluno');
     check('cliente antigo sem skin vira aluno', byName(room, 'Antigo').skin === 'aluno');
 
@@ -69,14 +70,14 @@ const byName = (msg, name) => (msg.players || []).find(p => p.name === name);
     const started = await b.waitLast('started', m => m.players.length === 8);
     check('started traz skin de todos (8 jogadores)',
       started.players.every(p => SKINS.includes(p.skin)));
-    check('started: A continua alien', byName(started, 'Diego').skin === 'alien');
+    check('started: A continua rodrigo', byName(started, 'Diego').skin === 'rodrigo');
     const bots = started.players.filter(p => p.bot);
     check('bots com skins desbloqueáveis variadas (sem repetir)',
       bots.length === 5 && bots.every(p => p.skin !== 'aluno') &&
       new Set(bots.map(p => p.skin)).size === bots.length);
 
     const snap = await b.waitLast('snapshot', m => m.players.length === 8);
-    check('snapshot: B vê A de alien', byName(snap, 'Diego').skin === 'alien');
+    check('snapshot: B vê A de rodrigo', byName(snap, 'Diego').skin === 'rodrigo');
 
     // Troca de personagem no meio da partida via state.
     const meA = byName(snap, 'Diego');
