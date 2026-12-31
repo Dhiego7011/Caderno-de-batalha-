@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.20.0'; // V8.0: vida só regenera parado
+const SERVER_VERSION = '1.21.0'; // V8.1: sala publica/privada + observador + discover
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -141,6 +141,40 @@ function petOf(msg) {
   if (typeof msg.pet === 'string') return msg.pet;
   if (typeof msg.mascote === 'string') return msg.mascote;
   return undefined;
+}
+
+// V8.1: sala publica aparece no discover; privada (padrao) so entra
+// com codigo/link. Observador nao ocupa vaga, nao tem corpo/dano e
+// nao conta no placar — fica fora de room.players, em room.spectators.
+const MAX_SPECTATORS = 16;
+function parseVisibility(msg, fallback) {
+  const raw = msg && (msg.visibility !== undefined ? msg.visibility : msg.visibilidade);
+  if (typeof raw !== 'string') return fallback || 'private';
+  const v = raw.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (v === 'public' || v === 'publica' || v === 'publico') return 'public';
+  if (v === 'private' || v === 'privada' || v === 'privado') return 'private';
+  return fallback || 'private';
+}
+function visibilityOf(room) { return room && room.visibility === 'public' ? 'public' : 'private'; }
+function spectatorsOf(room) {
+  if (!room.spectators) room.spectators = new Map();
+  return room.spectators;
+}
+function publicSpectator(p) { return { id: p.id, name: p.name, spectator: true }; }
+function spectatorFields(room) {
+  return { visibility: visibilityOf(room),
+    spectators: [...spectatorsOf(room).values()].map(publicSpectator) };
+}
+function publicRoomInfo(room) {
+  const host = room.players.get(room.hostId);
+  const humans = [...room.players.values()].filter(p => !p.bot).length;
+  return { code: room.code, host: host ? host.name : 'Host', hostId: room.hostId,
+    map: MAPS[room.mapIdx], mapId: MAP_IDS[room.mapIdx], mapIdx: room.mapIdx,
+    players: humans, playerCount: humans, max: MAX_PLAYERS,
+    spectators: spectatorsOf(room).size, phase: room.phase,
+    inMatch: room.phase === 'playing', fillBots: room.fillBots === true,
+    minutes: room.minutes ?? 10, killTarget: room.killTarget ?? GOAL_KILLS,
+    visibility: visibilityOf(room) };
 }
 
 // Pontos de surgimento: cantos/bordas clássicos + grade espalhada pelo
@@ -899,7 +933,7 @@ function newPlayer(ws, name, skin, pet) {
     // Só texto/número: nome em array aninhado milhares de níveis
     // estourava a pilha no toString() e prendia a conexão no join.
     name: sanitizeName(name),
-    bot: !ws,
+    bot: !ws, spectator: false,
     skin: sanitizeSkin(skin),
     pet: sanitizePet(pet),
     x: 0, y: 0, z: 0, yaw: 0, pitch: 0,
@@ -977,7 +1011,7 @@ function send(p, msg) {
 
 function broadcast(room, msg) {
   const data = JSON.stringify(msg);
-  for (const p of room.players.values()) {
+  for (const p of [...room.players.values(), ...spectatorsOf(room).values()]) {
     // Snapshot velho na fila só atrasa: pula pro próximo (fresco).
     if (msg.type === 'snapshot' && p.ws && p.ws.bufferedAmount > 64 * 1024) continue;
     wsSend(p.ws, data);
@@ -1041,7 +1075,7 @@ function mapFields(room){
 function roomState(room) {
   return {
     type: 'room', code: room.code, hostId: room.hostId, fillBots: room.fillBots===true, completarBots: room.fillBots===true,
-    phase: room.phase, ...mapFields(room),
+    phase: room.phase, ...mapFields(room), ...spectatorFields(room),
     players: [...room.players.values()].map(publicPlayer),
   };
 }
@@ -1054,7 +1088,8 @@ function welcomeMsg(room, player, reconnected) {
     hostId: room.hostId, phase: room.phase,
     skin: player.skin || 'aluno', pet: player.pet || '', mascote: player.pet || '',
     fillBots: room.fillBots===true, completarBots: room.fillBots===true,
-    ...mapFields(room),
+    spectator: player.spectator === true,
+    ...mapFields(room), ...spectatorFields(room),
     reconnectToken: player.reconnectToken,
     resumeToken: player.reconnectToken,
     reconnectGraceMs: RECONNECT_GRACE_MS,
@@ -1064,7 +1099,7 @@ function welcomeMsg(room, player, reconnected) {
 }
 function startedMsg(room, now) {
   return {
-    type: 'started', ...mapFields(room),
+    type: 'started', ...mapFields(room), ...spectatorFields(room),
     fillBots: room.fillBots===true, completarBots: room.fillBots===true,
     seconds: Math.max(0, Math.round((room.endsAt - now) / 1000)),
     players: [...room.players.values()].map(publicPlayer),
@@ -1085,9 +1120,18 @@ function migrateHost(room) {
 // Saída definitiva (vaga expirou ou 'leave' explícito): remove, bot
 // completa se ligado, host migra, sala sem humanos (nem vaga) some.
 function removePlayer(room, player, now) {
+  if (player.spectator) {
+    if (!spectatorsOf(room).delete(player.id)) return false;
+    broadcast(room, roomState(room));
+    return true;
+  }
   if (!room.players.delete(player.id)) return false;
   const humans = [...room.players.values()].filter(p => !p.bot);
-  if (humans.length === 0) { rooms.delete(room.code); return true; }
+  if (humans.length === 0) {
+    for (const sp of spectatorsOf(room).values())
+      if (sp.ws) { try { sp.ws.close(1001, 'A sala fechou.'); } catch {} }
+    rooms.delete(room.code); return true;
+  }
   if (room.phase === 'playing' && room.fillBots===true) fillWithBots(room);
   migrateHost(room);
   broadcast(room, { type: 'playerLeft', id: player.id, name: player.name });
@@ -1098,6 +1142,7 @@ function removePlayer(room, player, now) {
 // (placar/id/nome intactos), sai de jogo (alive=false, ninguém acerta
 // nem bot mira), host migra já e os outros são avisados.
 function dropPlayer(room, player, now) {
+  if (player.spectator) { removePlayer(room, player, now); return; }
   player.connected = false;
   player.ws = null;
   player.wasAliveOnDrop = player.alive === true;
@@ -1182,7 +1227,7 @@ function startMatch(room) {
     p.prevX = p.x; p.prevZ = p.z; p.lastMoveAt = 0;
   }
   broadcast(room, {
-    type: 'started', ...mapFields(room), fillBots: room.fillBots===true, completarBots: room.fillBots===true,
+    type: 'started', ...mapFields(room), ...spectatorFields(room), fillBots: room.fillBots===true, completarBots: room.fillBots===true,
     seconds: (room.minutes ?? 10) * 60, players: [...room.players.values()].map(publicPlayer),
   });
   broadcast(room, roomState(room));
@@ -1201,7 +1246,7 @@ function endMatch(room, winner) {
     type: 'matchEnd',
     winnerId: winner ? winner.id : (tied ? null : top.id),
     tie: !winner && tied,
-    scores, nextMap: MAPS[room.mapIdx], nextMapId: MAP_IDS[room.mapIdx], ...mapFields(room), rematchIn: REMATCH_SECONDS,
+    scores, nextMap: MAPS[room.mapIdx], nextMapId: MAP_IDS[room.mapIdx], ...mapFields(room), ...spectatorFields(room), rematchIn: REMATCH_SECONDS,
   });
   room.rematchAt = Date.now() + REMATCH_SECONDS * 1000;
 }
@@ -1418,7 +1463,7 @@ setInterval(() => {
 
     room.snapshotSeq = (room.snapshotSeq || 0) + 1;
     broadcast(room, {
-      type: 'snapshot', seq: room.snapshotSeq, serverTime: now, ...mapFields(room),
+      type: 'snapshot', seq: room.snapshotSeq, serverTime: now, ...mapFields(room), ...spectatorFields(room),
       timeLeft: Math.max(0, Math.round((room.endsAt - now) / 1000)),
       players: [...room.players.values()].map(publicPlayer),
     });
@@ -1529,8 +1574,9 @@ wss.on('connection', (ws, req) => {
           mapIdx: (chosenIdx!==null && chosenIdx>=0) ? chosenIdx : 0,
           mapChosen: chosenIdx!==null && chosenIdx>=0,
           minutes: 10, killTarget: GOAL_KILLS,
+          visibility: parseVisibility(msg, 'private'),
           endsAt: 0, rematchAt: 0,
-          players: new Map([[me.id, me]]), projectiles: new Set(),
+          players: new Map([[me.id, me]]), spectators: new Map(), projectiles: new Set(),
         };
         applyRules(room, msg);
         rooms.set(room.code, room);
@@ -1614,14 +1660,26 @@ wss.on('connection', (ws, req) => {
         }
         if (msg.type !== 'join')
           return fail('Falta o token de reconexão. Entre de novo pelo código.');
+        const asSpectator = msg.spectator === true || msg.observador === true;
         const humans = [...target.players.values()].filter(p => !p.bot);
-        if (humans.length >= MAX_PLAYERS) return fail('Sala cheia (8 pessoas).');
+        if (!asSpectator && humans.length >= MAX_PLAYERS) return fail('Sala cheia (8 pessoas).');
+        if (asSpectator && spectatorsOf(target).size >= MAX_SPECTATORS)
+          return fail('Muitos observadores nesta sala agora.');
         // Monta o jogador ANTES de marcar a sala como minha: se algo
         // aqui lançasse erro, a conexão ficava presa em "já está numa
         // sala" sem estar em sala nenhuma.
         const player = newPlayer(ws, msg.name, msg.skin || msg.personagem, petOf(msg));
         room = target;
         me = player;
+        if (asSpectator) {
+          me.spectator = true; me.alive = false; me.hp = 100;
+          spectatorsOf(room).set(me.id, me);
+          send(me, welcomeMsg(room, me, false));
+          if (room.phase === 'playing' || room.phase === 'ended')
+            send(me, startedMsg(room, now));
+          broadcast(room, roomState(room));
+          break;
+        }
         const s = pickSpawn(room, me);
         me.x = s.x; me.z = s.z;
         room.players.set(me.id, me);
@@ -1644,6 +1702,21 @@ wss.on('connection', (ws, req) => {
         break;
       }
 
+      case 'discover': case 'listRooms': case 'salasPublicas': case 'publicRooms': {
+        // So salas publicas: privada nunca aparece na procura.
+        const list = [...rooms.values()]
+          .filter(r => visibilityOf(r) === 'public')
+          .map(publicRoomInfo);
+        wsSend(ws, JSON.stringify({ type: 'rooms', rooms: list }));
+        break;
+      }
+      case 'setVisibility': case 'visibility': case 'visibilidade': {
+        if (!room || !me) return fail('Entre numa sala primeiro.');
+        if (room.hostId !== me.id) return fail('Só quem criou a sala pode mudar a visibilidade.');
+        room.visibility = parseVisibility(msg, visibilityOf(room));
+        broadcast(room, roomState(room));
+        break;
+      }
       case 'setFillBots': case 'bots': case 'fillBots': case 'config': {
         if (!room || !me) return fail('Entre numa sala primeiro.');
         if (room.hostId !== me.id) return fail('Só quem criou a sala pode mudar os bots.');
@@ -1681,7 +1754,7 @@ wss.on('connection', (ws, req) => {
       }
 
       case 'state': {
-        if (!room || !me || room.phase !== 'playing') return;
+        if (!room || !me || me.spectator || room.phase !== 'playing') return;
         // Troca de personagem é cosmética: vale mesmo morto (senão a
         // troca se perdia se o jogador morresse bem na hora).
         const rawSkinEarly = msg.skin || msg.personagem;
@@ -1738,7 +1811,7 @@ wss.on('connection', (ws, req) => {
       case 'shoot': {
         // O cliente informa quem acertou e em que zona; o servidor confere
         // cadência, distância e aplica o dano da tabela oficial.
-        if (!room || !me || room.phase !== 'playing' || !me.alive) return;
+        if (!room || !me || me.spectator || room.phase !== 'playing' || !me.alive) return;
         const w = weaponDef(msg.weapon);
         if (!w) return;
         const weaponName = canonicalWeapon(msg.weapon);
@@ -1786,7 +1859,7 @@ wss.on('connection', (ws, req) => {
       }
 
       case 'throw': {
-        if (!room || !me || room.phase !== 'playing' || !me.alive) return;
+        if (!room || !me || me.spectator || room.phase !== 'playing' || !me.alive) return;
         if (msg.kind !== 'grenade' && msg.kind !== 'flash') {
           return fail('Arremesso inválido.');
         }

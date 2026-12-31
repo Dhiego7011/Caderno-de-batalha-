@@ -12,7 +12,7 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V8.0";
+      window.CADERNO_VERSION = "V8.1";
     </script>
     <style>
       :root{
@@ -1988,7 +1988,7 @@
       .room-grid{
         flex:none;display:grid;gap:7px;
         grid-template-columns:1fr 1fr;
-        grid-template-areas:"name name" "create code" "create join";
+        grid-template-areas:"name name" "opts opts" "create code" "create join";
       }
       .room-grid .name-row{grid-area:name;max-width:none;margin:0}
       .room-grid .room-actions{display:contents}
@@ -2621,7 +2621,7 @@
       .room-panel{gap:clamp(8px,1.7dvh,15px)}
       .room-grid{
         grid-template-columns:minmax(0,1.2fr) minmax(0,.72fr) minmax(0,.88fr);
-        grid-template-areas:"name name name" "create code join";
+        grid-template-areas:"name name name" "opts opts opts" "create code join";
         gap:8px;
       }
       .room-grid #createRoomBtn{height:auto}
@@ -2847,11 +2847,13 @@
         grid-template-columns:repeat(12,minmax(0,1fr));
         column-gap:4px;
         grid-template-areas:"name name name name scan scan scan scan scan manual manual manual"
+                            "opts opts opts opts opts opts opts opts opts opts opts opts"
                             "create create create create code code code code join join join join";
       }
       /* avançado: IP + porta digitados na mão, fileira extra enxuta */
       #multiplayer.net-local.net-manual .room-grid{
         grid-template-areas:"name name name name scan scan scan scan scan manual manual manual"
+                            "opts opts opts opts opts opts opts opts opts opts opts opts"
                             "ip ip ip ip ip ip ip ip ip port port port"
                             "create create create create code code code code join join join join";
       }
@@ -3636,6 +3638,60 @@
           flex:1 1 auto;min-height:36px;font-size:.9rem;
         }
       }
+
+      /* ---------- V8.1: sala publica/privada + observador ---------- */
+      .room-opts{grid-area:opts;display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0}
+      .room-opts .mini-seg{display:flex;overflow:hidden;border:2.5px solid var(--ink);
+        border-radius:999px;background:#fff;box-shadow:2px 2px 0 var(--ink);flex:none}
+      .room-opts .mini-seg button{border:0;background:transparent;cursor:pointer;
+        font-family:var(--body);font-weight:800;font-size:.74rem;color:var(--ink-soft);
+        padding:4px 10px;min-height:30px;line-height:1.1;white-space:nowrap}
+      .room-opts .mini-seg button[aria-pressed="true"]{background:var(--yellow);color:var(--ink)}
+      .room-opts .mini-seg button:disabled{opacity:.45;cursor:default}
+      .room-opts #publicRoomsBtn{flex:1 1 auto;min-width:0;min-height:32px;
+        font-size:.8rem;padding:4px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #multiplayer.net-local .room-opts #publicRoomsBtn,
+      #multiplayer.net-local .room-opts #visSeg{display:none}
+      .public-card{max-width:min(560px,94vw)}
+      .public-list{display:flex;flex-direction:column;gap:8px;margin:10px 0;
+        max-height:52dvh;overflow-y:auto;padding-right:2px}
+      .public-room{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+        border:2.5px solid var(--ink);border-radius:12px 5px 14px 6px;
+        background:#fff;padding:8px 10px;box-shadow:3px 3px 0 var(--ink)}
+      .public-room .pr-info{flex:1 1 150px;min-width:0}
+      .public-room .pr-host{font-family:var(--hand);font-weight:700;font-size:1.02rem;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .public-room .pr-sub{font-size:.74rem;font-weight:800;color:var(--ink-soft)}
+      .public-room .room-btn{min-height:38px;font-size:.84rem;padding:5px 12px;flex:none}
+      .public-empty{font-weight:700;color:var(--ink-soft);line-height:1.45;margin:6px 0}
+      /* observador: barra de voo/seguir + some com arma/tiro */
+      .spec-bar{position:absolute;left:50%;transform:translateX(-50%);
+        bottom:calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+        z-index:30;display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:center;
+        max-width:96vw}
+      .spec-bar[hidden]{display:none}
+      .spec-chip{border:2.5px solid var(--ink);border-radius:999px;background:var(--yellow);
+        color:var(--ink);font-weight:900;font-size:.8rem;padding:6px 13px;box-shadow:3px 3px 0 var(--ink);
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+      .spec-bar .room-btn{min-height:38px;font-size:.84rem;padding:5px 13px}
+      #game.spectator .weapon-bar,#game.spectator .crosshair,
+      #game.spectator #fireBtn,#game.spectator .aim-btn,
+      #game.spectator .throw-btn,#game.spectator #reloadBtn,
+      #game.spectator .grapple-btn,#game.spectator #hudHealthBox,
+      #game.spectator .hud-ammo{display:none!important}
+      /* modo teste marcado */
+      .test-toggle{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0 2px}
+      .test-toggle .room-btn{min-height:38px;font-size:.86rem;padding:5px 14px}
+      .test-toggle .room-btn[aria-pressed="true"]{background:var(--yellow)}
+      .test-note{font-size:.78rem;font-weight:800;color:var(--red);line-height:1.35;flex:1 1 180px}
+      .test-chip{display:inline-block;border:2px solid var(--ink);border-radius:999px;
+        background:var(--red);color:#fff;font-weight:900;font-size:.66rem;
+        padding:1px 8px;margin-left:6px;vertical-align:middle;letter-spacing:.04em}
+      @media(orientation:landscape) and (max-height:640px){
+        .room-opts .mini-seg button{min-height:26px;font-size:.7rem;padding:3px 8px}
+        .room-opts #publicRoomsBtn{min-height:28px;font-size:.76rem}
+        .spec-bar{bottom:calc(52px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+      }
     </style>
   </head>
   <body class="booting">
@@ -3905,6 +3961,17 @@
                 <div class="room-row name-row">
                   <input id="playerName" type="text" maxlength="12" placeholder="Seu nome" aria-label="Seu nome na sala" autocomplete="off" />
                 </div>
+                <div class="room-opts" id="roomOpts">
+                  <div class="mini-seg" id="visSeg" role="group" aria-label="Tipo da sala que você criar">
+                    <button id="visPublicBtn" type="button" aria-pressed="false" title="Sala pública: aparece na lista pra qualquer um entrar">Pública</button>
+                    <button id="visPrivateBtn" type="button" aria-pressed="true" title="Sala privada: só entra quem tiver o código">Privada</button>
+                  </div>
+                  <div class="mini-seg" id="roleSeg" role="group" aria-label="Entrar como jogador ou observador">
+                    <button id="rolePlayerBtn" type="button" aria-pressed="true">Jogador</button>
+                    <button id="roleSpecBtn" type="button" aria-pressed="false" title="Observador: voa e segue um jogador, sem atirar">Observador</button>
+                  </div>
+                  <button class="room-btn ghost" id="publicRoomsBtn" type="button">Salas públicas ▸</button>
+                </div>
                 <div class="room-row scan-row" id="localScanRow" hidden>
                   <button class="room-btn ghost" id="scanLocalBtn" type="button">Procurar servidor local</button>
                 </div>
@@ -3989,7 +4056,7 @@
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="13" width="44" height="27" rx="5" fill="#fff" transform="rotate(-2 26 26)"/><circle cx="16" cy="27" r="7.5" fill="#fff9dd"/><circle cx="16" cy="27" r="3.2" fill="#173a7d" stroke="none"/><path d="M31 33 q6-9 12-10" stroke="#d63a2f" stroke-dasharray="1 4.5"/><path d="M38.5 20.5 L43.5 22.5 L41 27" stroke="#d63a2f"/></g></svg>
               <h3>Andar e mirar</h3>
               <p>Celular <b>deitado</b>: polegar esquerdo anda, direito arrasta pra mirar.</p>
-              <span class="how-small">Pular é duplo: 1º toque baixo, 2º no ar bem mais alto • PC: WASD + mouse, Espaço 2×</span>
+              <span class="how-small">Pular é duplo: 1º toque baixo, 2º no ar bem mais alto • <b>Correndo, agache pra deslizar</b> • PC: WASD + mouse, Espaço 2×, C/V desliza</span>
             </article>
 
             <article class="how-card">
@@ -4077,7 +4144,7 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="18" r="7" fill="#f2c49b"/><path d="M11 15 q6-6 12 0" stroke="#d63a2f" stroke-width="3.2"/><path d="M17 25 v12 M17 30 l-8 5 M17 37 l-6 10 M17 37 l7 9" stroke-width="3.2"/><circle cx="38" cy="18" r="7" fill="#f2c49b"/><path d="M32 15 q6-6 12 0" stroke="#2e8b57" stroke-width="3.2"/><path d="M38 25 v12 M38 30 l8-4 M38 37 l-6 10 M38 37 l7 9" stroke-width="3.2"/></g></svg>
               <h3>Multiplayer online</h3>
-              <p>Crie a sala e mande o <b>link ou código</b> — entra sozinho, <b>direto entre os aparelhos (P2P)</b>, ping baixo. Até <b>8 pessoas</b>, por padrão <b>só amigos, sem bots</b>; o host pode ligar bots e <b>escolhe mapa (Praça ou Piscina), tempo e meta</b>. Lobby <b>sem limite de espera</b>.</p>
+              <p><b>Privada</b>: só com <b>link/código</b>. <b>Pública</b>: aparece em <b>Salas públicas</b> pra qualquer um entrar. <b>👁 Observador</b> voa e segue um jogador, sem atirar e sem ocupar vaga. Direto entre os aparelhos (P2P), até <b>8 pessoas</b>, por padrão <b>só amigos, sem bots</b>. No <b>Local</b>, o jogo <b>procura o anfitrião sozinho</b> no Wi-Fi.</p>
               <span class="how-big">Bateu a meta de abates, venceu!</span>
               <span class="how-small">O host escolhe tempo (3–12 min) e meta (5–30) • caiu? ressurge rapidinho</span>
             </article>
@@ -4096,6 +4163,11 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">👁</span><span><b>Sala pública, privada e observador</b>Crie sala <b>pública</b> (aparece na lista <b>Salas públicas</b> pra qualquer um entrar) ou <b>privada</b> (só com código, pros amigos). E dá pra entrar como <b>Observador</b>: voa pelo mapa, segue um jogador e não atira.</span></li>
+            <li><span class="news-ico" aria-hidden="true">🧪</span><span><b>Modo teste</b>Em <b>Personagem</b>, o Modo teste libera todos os personagens e mascotes só pra testar neste aparelho — marcado na tela, sem salvar nem ir pra nuvem.</span></li>
+            <li><span class="news-ico" aria-hidden="true">≋</span><span><b>Deslizar correndo</b>Correndo em disparada, <b>agache</b> (botão ou C/V) pra deslizar pelo chão com impulso. Pule pra sair do deslize.</span></li>
+            <li><span class="news-ico" aria-hidden="true">♪</span><span><b>Sons de arma de verdade</b>Estampido, corpo e mecanismo de cada arma refeitos — de longe o tiro fica abafado, de perto bate forte.</span></li>
+            <li><span class="news-ico" aria-hidden="true">⌂</span><span><b>Casas mais altas, escadas certas</b>Escadas das casas da Piscina corrigidas (descer não é mais cair) e tetos de todas as casas mais altos. No <b>Local</b>, o jogo procura o anfitrião sozinho ao abrir.</span></li>
             <li><span class="news-ico" aria-hidden="true">✦</span><span><b>Papagaio no tamanho certo</b>Menor que a cabeça do personagem, pousa no ombro e <b>fecha as asas</b> quando para de voar.</span></li>
             <li><span class="news-ico" aria-hidden="true">★</span><span><b>Corrida de verdade</b>Correndo, a arma inclina levemente pra cima e balança com a passada. E a pistola agora vai com <b>as duas mãos</b> pra atirar.</span></li>
             <li><span class="news-ico" aria-hidden="true">≈</span><span><b>Armas refeitas</b>Metralhadora, pistola e sniper redesenhadas mais realistas — no caderno, na mão dos outros e nos ícones.</span></li>
@@ -4103,7 +4175,21 @@
             <li><span class="news-ico" aria-hidden="true">+</span><span><b>Vida só parado</b>A vida não regenera correndo nem andando — tem que parar pra se recuperar. Vale pros bots também!</span></li>
             <li><span class="news-ico" aria-hidden="true">6</span><span><b>AK-47</b>Tecla 6, pente de 50. Segurar o tiro espalha as balas: rajada curta acerta mais!</span></li>
           </ul>
-          <p class="news-old">Antes: 4 especialistas (Miguel/Yan/Diego/Rodrigo), casas da Piscina fechadas com paredes, água sem freio, começa de metralhadora, X no ponto de queda da granada, bolinha da torre no topo, Alienígena desbloqueável, só Praça e Piscina.</p>
+          <p class="news-old">Antes: papagaio menor que a cabeça e asas que fecham, corrida com arma inclinada, pistola com duas mãos, armas refeitas, mascotes, vida só parado, AK-47, 4 especialistas (Miguel/Yan/Diego/Rodrigo), casas da Piscina fechadas com paredes, água sem freio, começa de metralhadora, X no ponto de queda da granada, bolinha da torre no topo, Alienígena desbloqueável, só Praça e Piscina.</p>
+        </div>
+      </div>
+
+      <!-- Salas públicas: lista pra entrar sem código (V8.1) -->
+      <div class="overlay lobby-overlay" id="publicOverlay" hidden>
+        <div class="overlay-card public-card" role="dialog" aria-modal="true" aria-labelledby="publicTitle">
+          <button type="button" class="overlay-close" id="publicCloseBtn">✕ Fechar</button>
+          <div class="news-head">
+            <h2 id="publicTitle">Salas públicas</h2>
+            <button class="room-btn ghost" id="publicRefreshBtn" type="button">↻ Atualizar</button>
+          </div>
+          <p class="public-empty" id="publicStatus">Procurando salas abertas…</p>
+          <div class="public-list" id="publicList" role="list" aria-label="Salas públicas abertas"></div>
+          <p class="news-old">Sala <b>privada</b> não aparece aqui — só entra com o código/link do host. <b>Observar</b> entra voando, sem atirar.</p>
         </div>
       </div>
 
@@ -4126,6 +4212,10 @@
           <div class="char-head">
             <h2 id="charTitle">Personagens</h2>
             <p>Completa o desafio pra desbloquear. <b>Especialista ★</b>: com a arma dele na mão, +5% corrida, +5% mira e recarga 5% mais rápida. <b id="charCount"></b></p>
+            <div class="test-toggle">
+              <button class="room-btn ghost" id="testModeBtn" type="button" aria-pressed="false">🧪 Modo teste: desligado</button>
+              <span class="test-note" id="testModeNote" hidden>TESTE LOCAL: todos os personagens e mascotes liberados só pra testar neste aparelho — não salva, não vai pra nuvem e desliga ao entrar numa sala.</span>
+            </div>
           </div>
           <div class="char-grid" id="charGrid" role="group" aria-label="Personagens desbloqueáveis"></div>
           <div class="pet-head">
@@ -4346,6 +4436,11 @@
           <svg class="crosshair" id="crosshair" viewBox="0 0 44 44" aria-hidden="true"><g fill="none" stroke="#d63a2f" stroke-linecap="round"><circle cx="22" cy="22" r="8.6" stroke-width="1.6" stroke-dasharray="11 7" transform="rotate(-24 22 22)"/><path stroke-width="2.3" d="M22 2.6Q22.8 7.4 22 11.6M22 41.4Q21.2 36.6 22 32.4M2.6 22Q7.4 21.2 11.6 22M41.4 22Q36.6 22.8 32.4 22"/></g><circle class="ch-dot" cx="22" cy="22" r="1.8" fill="#d63a2f"/></svg>
           <div class="throw-chip" id="throwChip" hidden><span id="throwChipText">granada • cai a 0 m</span><span class="throw-bar"><i id="throwChipBar"></i></span></div>
           <div class="crouch-chip" id="crouchChip" hidden>agachado — mira firme</div>
+          <div class="spec-bar" id="specBar" hidden>
+            <span class="spec-chip" id="specChip">👁 OBSERVADOR</span>
+            <button class="room-btn" id="specFollowBtn" type="button">Seguir ▶</button>
+            <button class="room-btn ghost" id="specFreeBtn" type="button">Voo livre</button>
+          </div>
           <svg class="hitmarker" id="hitmarker" viewBox="0 0 34 34" aria-hidden="true"><g stroke="#173a7d" stroke-width="3.4" stroke-linecap="round"><path d="M5 5l7 7M29 5l-7 7M5 29l7-7M29 29l-7-7"/></g></svg>
           <div class="score-pops" id="scorePops" aria-live="polite"></div>
           <div class="wave-banner" id="waveBanner" hidden></div>
@@ -4925,8 +5020,18 @@
         /* V4.8 direto: token do convidado pro host guardar a
            vaga; guestTokens/awayTimers são do host */
         directToken:null, guestTokens:{}, awayTimers:{},
-        claimedHost:false
+        claimedHost:false,
+        /* V8.1 sala publica/privada + observador:
+           visibility "public"|"private" (host escolhe; publica
+           aparece na lista), spectator = EU entrei observando,
+           spectators = quem esta observando a minha sala,
+           publicPeer/publicSlot = anuncio na lista publica */
+        visibility:"private", spectator:false, spectators:[],
+        publicPeer:null, publicSlot:-1
       };
+      /* escolhas do lobby antes de criar/entrar (V8.1) */
+      var roomVisibility = "private";
+      var joinAsSpectator = false;
       /* V7.5: cor VIVA e unica por vaga, pra destacar no mapa
          de papel branco — jogador 1 amarelo, 2 azul, 3 vermelho,
          4 verde, 5 roxo, 6 laranja, 7 rosa, 8 ciano. Vale pro
@@ -5525,6 +5630,15 @@
       var charState = { equipped:"aluno", unlocked:{ aluno:true },
                         progress:{}, ts:0,
                         pet:"", petUnlocked:{} };
+      /* V8.1 MODO TESTE (so local, marcado na tela): libera
+         todos os personagens/mascotes pra testar mecanica e
+         habilidade NESTE aparelho. Nao salva desbloqueio, nao
+         vai pra nuvem (charSnapshot usa os desbloqueios REAIS
+         e o equipado real), nao conta progresso de desafio e
+         desliga sozinho ao criar/entrar numa sala — vantagem
+         de especialista em partida com amigos, nunca. */
+      var testMode = false;
+      var testRealEquipped = "aluno", testRealPet = "";
       /* V7.9 mascotes desbloqueaveis: gato, cachorro e papagaio.
          Mesmos contadores reais dos personagens; acompanham o
          jogador (papagaio voa no ombro), so visual — sem caixa
@@ -5548,9 +5662,12 @@
           if (MASCOTS[i].id === id) return MASCOTS[i];
         return null;
       }
-      function mascotUnlocked(def){
+      function mascotUnlockedReal(def){
         return !!def && (!!charState.petUnlocked[def.id] ||
                charProgressOf(def) >= def.goal);
+      }
+      function mascotUnlocked(def){
+        return testMode ? !!def : mascotUnlockedReal(def);
       }
       function equippedPetId(){
         var def = mascotDef(charState.pet);
@@ -5578,18 +5695,26 @@
         if (!def.counter) return def.goal;
         return Math.min(def.goal, charState.progress[def.counter] || 0);
       }
-      function charUnlocked(def){
+      function charUnlockedReal(def){
         return def.id === "aluno" || !!charState.unlocked[def.id] ||
                (def.goal > 0 && charProgressOf(def) >= def.goal);
       }
+      function charUnlocked(def){
+        return testMode ? true : charUnlockedReal(def);
+      }
       function charSnapshot(){
+        /* V8.1: snapshot (aparelho + nuvem) SEMPRE com o real,
+           mesmo com o modo teste ligado e outro equipado */
         return {
-          equipado:charState.equipped,
-          mascote:equippedPetId(),
-          mascotes:MASCOTS.filter(mascotUnlocked)
+          equipado:testMode ? testRealEquipped : charState.equipped,
+          mascote:testMode
+            ? (mascotUnlockedReal(mascotDef(testRealPet))
+               ? testRealPet : "")
+            : equippedPetId(),
+          mascotes:MASCOTS.filter(mascotUnlockedReal)
             .map(function(d){ return d.id; }),
           desbloqueados:CHARACTERS.filter(function(d){
-            return charUnlocked(d);
+            return charUnlockedReal(d);
           }).map(function(d){ return d.id; }),
           progresso:Object.assign({}, charState.progress),
           atualizadoEm:charState.ts
@@ -5649,13 +5774,16 @@
             newly.push(d);
           }
         });
-        if (announce) newly.forEach(showCharToast);
-        if (!charUnlocked(charDef(charState.equipped)))
-          charState.equipped = "aluno";
-        if (charState.pet && !equippedPetId()) charState.pet = "";
+        if (announce && !testMode) newly.forEach(showCharToast);
+        if (!testMode){
+          if (!charUnlockedReal(charDef(charState.equipped)))
+            charState.equipped = "aluno";
+          if (charState.pet && !equippedPetId()) charState.pet = "";
+        }
         return newly;
       }
       function charSetProgress(counter, value, announce){
+        if (testMode) return false;   // V8.1 teste nao farma desafio
         var goal = charCounterGoal(counter);
         if (!goal) return false;
         var v = Math.max(0, Math.min(goal, Math.floor(value) || 0));
@@ -5720,9 +5848,10 @@
         charCheckUnlocks(false);
         var ts = safeTs(data.atualizadoEm);
         var equipped = data.equipado || data.equipped;
+        if (testMode) applyEquipped = false;   // V8.1 teste manda na tela
         if (applyEquipped && typeof equipped === "string" &&
             charDef(equipped).id === equipped &&
-            charUnlocked(charDef(equipped)) &&
+            charUnlockedReal(charDef(equipped)) &&
             (forceEquipped || ts >= charState.ts)){
           charState.equipped = equipped;
         }
@@ -5731,7 +5860,7 @@
             (petEq === "" || mascotDef(petEq)) &&
             (forceEquipped || ts >= charState.ts)){
           charState.pet = petEq;
-          if (petEq && !mascotUnlocked(mascotDef(petEq)))
+          if (petEq && !mascotUnlockedReal(mascotDef(petEq)))
             charState.pet = "";
         }
         if (ts > charState.ts) charState.ts = ts;
@@ -5745,8 +5874,7 @@
         var def = charDef(id);
         if (!charUnlocked(def)) return false;
         charState.equipped = def.id;
-        charState.ts = Date.now();
-        charSave();
+        if (!testMode){ charState.ts = Date.now(); charSave(); }
         renderCharPanel();
         renderCharButton();
         applyEquippedToWeapon();
@@ -6033,9 +6161,53 @@
       function renderCharButton(){
         var def = charDef(charState.equipped);
         $("charBtnArt").innerHTML = charPreviewSvg(def);
-        $("charBtnName").textContent = def.name;
+        $("charBtnName").innerHTML = escapeHtml(def.name) +
+          (testMode ? '<span class="test-chip">🧪 TESTE</span>' : "");
         $("charBtn").setAttribute("aria-label",
-          "Personagem: " + def.name + " — tocar pra trocar");
+          "Personagem: " + def.name +
+          (testMode ? " (modo teste local)" : "") +
+          " — tocar pra trocar");
+      }
+      /* V8.1 liga/desliga o modo teste guardando o equipado
+         real; desligar restaura personagem/mascote de verdade */
+      function setTestMode(on, quiet){
+        on = !!on;
+        if (on === testMode){ syncTestModeUi(); return; }
+        if (on){
+          testRealEquipped = charState.equipped;
+          testRealPet = charState.pet;
+          testMode = true;
+        } else {
+          testMode = false;
+          charState.equipped =
+            charUnlockedReal(charDef(testRealEquipped))
+              ? testRealEquipped : "aluno";
+          charState.pet =
+            mascotUnlockedReal(mascotDef(testRealPet))
+              ? testRealPet : "";
+        }
+        syncTestModeUi();
+        renderCharPanel();
+        renderCharButton();
+        applyEquippedToWeapon();
+        if (!quiet && typeof SFX !== "undefined" && SFX.tick)
+          SFX.tick(on ? 2 : 1);
+      }
+      function syncTestModeUi(){
+        var b = $("testModeBtn");
+        if (!b) return;
+        b.setAttribute("aria-pressed", testMode ? "true" : "false");
+        b.textContent = testMode
+          ? "🧪 Modo teste: LIGADO (toque pra desligar)"
+          : "🧪 Modo teste: desligado";
+        $("testModeNote").hidden = !testMode;
+      }
+      /* sala (online/local) nunca com teste: desliga e avisa */
+      function testModeOffForRoom(){
+        if (!testMode) return;
+        setTestMode(false, true);
+        if (typeof roomNote === "function")
+          roomNote("🧪 <b>Modo teste desligado</b> — na sala vale só o personagem/mascote que você desbloqueou de verdade.");
       }
 
       /* V7.9 previa rabiscada de cada mascote pro painel */
@@ -6104,8 +6276,7 @@
       function mascotEquip(id){
         if (id && !mascotUnlocked(mascotDef(id))) return false;
         charState.pet = id || "";
-        charState.ts = Date.now();
-        charSave();
+        if (!testMode){ charState.ts = Date.now(); charSave(); }
         renderCharPanel();
         try{ if (typeof SFX !== "undefined" && SFX.tick) SFX.tick(2); }
         catch(e){}
@@ -6115,8 +6286,9 @@
         var grid = $("petGrid");
         if (!grid) return;
         var liberados = MASCOTS.filter(mascotUnlocked).length;
-        $("petCount").textContent =
-          liberados + " de " + MASCOTS.length + " liberados.";
+        $("petCount").textContent = testMode
+          ? "🧪 TESTE: todos liberados só pra testar."
+          : liberados + " de " + MASCOTS.length + " liberados.";
         grid.innerHTML = "";
         var cards = [{ id:"", name:"Nenhum", challenge:"Sem mascote",
                        desc:"Só você e sua arma", goal:0, counter:null }]
@@ -6167,8 +6339,9 @@
         var grid = $("charGrid");
         if (!grid || $("charOverlay").hidden) return;
         var liberados = CHARACTERS.filter(charUnlocked).length;
-        $("charCount").textContent =
-          liberados + " de " + CHARACTERS.length + " liberados.";
+        $("charCount").textContent = testMode
+          ? "🧪 TESTE LOCAL ligado."
+          : liberados + " de " + CHARACTERS.length + " liberados.";
         grid.innerHTML = "";
         CHARACTERS.forEach(function(def){
           var unlocked = charUnlocked(def);
@@ -6559,6 +6732,7 @@
                zerar, o SFX volta no contexto novo mas a música
                fica muda até recarregar a página */
             musicBus = null; menuBus = null; musicNoiseBuf = null;
+            if (typeof sfxBus !== "undefined"){ sfxBus = null; sfxNoiseBuf = null; }
             musicNextAt = 0; menuNextAt = 0;
           }
           if (window.__cadernoEarlyAudio &&
@@ -6590,33 +6764,150 @@
           osc.start(t0); osc.stop(t0 + dur + 0.02);
         }catch(e){}
       }
-      var SFX = {
-        shoot: function(weaponId){
-          if (weaponId === "katana"){
-            /* zunido do corte cortando o ar */
-            tone(2100, 0.16, "sawtooth", 0.035, 620);
-            tone(3200, 0.1, "triangle", 0.045, 1100, 0.02);
-          } else if (weaponId === "sniper"){
-            tone(180, 0.28, "sawtooth", 0.13, 45);
-            tone(2400, 0.06, "square", 0.06, 900);
-            tone(90, 0.34, "sine", 0.14, 40, 0.02);
-          } else if (weaponId === "mg"){
-            /* estalo curto e seco, 20x/s sem virar sirene */
-            tone(680 + Math.random() * 170, 0.045, "square", 0.03, 240);
-            tone(1650, 0.025, "triangle", 0.018, 820);
-          } else if (weaponId === "ak47"){
-            /* estalo grave e seco, 10x/s sem virar sirene */
-            tone(330 + Math.random() * 90, 0.09, "sawtooth", 0.07, 120);
-            tone(1250, 0.04, "square", 0.04, 520);
-            tone(95, 0.12, "sine", 0.07, 48, 0.01);
-          } else if (weaponId === "shotgun"){
-            tone(140, 0.24, "sawtooth", 0.14, 50);
-            tone(520, 0.14, "square", 0.07, 120);
-            tone(75, 0.3, "sine", 0.15, 38, 0.02);
-          } else {
-            tone(640, 0.09, "square", 0.05, 170);
-            tone(1500, 0.04, "triangle", 0.04, 700);
+
+      /* ===== V8.1 sons de arma realistas (sintetizados) =====
+         Tiro de verdade nao e um apito: e (1) o ESTALO
+         supersonico curtissimo, (2) o CORPO do estampido
+         (ruido filtrado varrendo de agudo pra grave), (3) o
+         BAQUE grave no peito, (4) o MECANISMO ciclando
+         (ferrolho/pump) logo depois e (5) o ECO curto do
+         ambiente nas armas grandes. Cada arma tem a sua
+         receita; distancia abafa (passa-baixa + volume), que
+         e como o ouvido ouve tiro longe. Tudo num barramento
+         com compressor: rajada de metralhadora nao estoura
+         nem vira sirene. Sem arquivo de audio: ruido branco
+         gerado na hora, igual a musica. */
+      var sfxBus = null, sfxNoiseBuf = null, sfxVoices = [];
+      function sfxEnsure(){
+        if (!audioCtx) return false;
+        if (sfxBus && sfxBus.context === audioCtx) return true;
+        try{
+          sfxBus = audioCtx.createGain();
+          sfxBus.gain.value = 0.9;
+          var comp = audioCtx.createDynamicsCompressor();
+          comp.threshold.value = -14; comp.knee.value = 18;
+          comp.ratio.value = 8; comp.attack.value = 0.002;
+          comp.release.value = 0.14;
+          sfxBus.connect(comp); comp.connect(audioCtx.destination);
+          var len = Math.floor(audioCtx.sampleRate * 1.2);
+          sfxNoiseBuf = audioCtx.createBuffer(1, len,
+                                              audioCtx.sampleRate);
+          var d = sfxNoiseBuf.getChannelData(0), last = 0;
+          for (var i = 0; i < len; i++){
+            var w = Math.random() * 2 - 1;
+            last = last * 0.28 + w * 0.72;   // leve rosa: corpo
+            d[i] = last * 1.35;
           }
+          sfxVoices = [];
+        }catch(e){ sfxBus = null; return false; }
+        return true;
+      }
+      function sfxNoise(t, dur, type, f0, f1, q, gain, dest){
+        var src = audioCtx.createBufferSource();
+        src.buffer = sfxNoiseBuf; src.loop = true;
+        var f = audioCtx.createBiquadFilter();
+        f.type = type; f.Q.value = q || 0.7;
+        f.frequency.setValueAtTime(Math.max(40, f0), t);
+        if (f1) f.frequency.exponentialRampToValueAtTime(
+          Math.max(40, f1), t + dur);
+        var g = audioCtx.createGain();
+        g.gain.setValueAtTime(gain, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(f); f.connect(g); g.connect(dest || sfxBus);
+        src.start(t, Math.random() * 0.8);
+        src.stop(t + dur + 0.03);
+      }
+      function sfxThump(t, f0, f1, dur, gain, dest){
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(f0, t);
+        o.frequency.exponentialRampToValueAtTime(Math.max(28, f1),
+                                                 t + dur);
+        g.gain.setValueAtTime(gain, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(dest || sfxBus);
+        o.start(t); o.stop(t + dur + 0.03);
+      }
+      /* clique mecanico seco (ferrolho, pente, pump) */
+      function sfxClick(t, freq, gain, dest){
+        sfxNoise(t, 0.028, "bandpass", freq, freq * 0.6, 2.2,
+                 gain, dest);
+        sfxThump(t, freq * 0.32, freq * 0.18, 0.035, gain * 0.5, dest);
+      }
+      var GUN_RECIPES = {
+        /* crack: estalo; body: [f0,f1,dur,gain]; thump:[f0,f1,dur,gain];
+           mech: [atraso, freq, gain]; echo: forca do eco */
+        pistol:  { crack:[0.05, 0.16], body:[5200, 700, 0.16, 0.5],
+                   thump:[190, 62, 0.13, 0.34],
+                   mech:[[0.055, 2600, 0.1], [0.11, 1900, 0.08]],
+                   echo:0.25 },
+        mg:      { crack:[0.035, 0.1], body:[4600, 800, 0.085, 0.34],
+                   thump:[210, 80, 0.08, 0.22],
+                   mech:[[0.032, 3000, 0.05]],
+                   echo:0.12 },
+        ak47:    { crack:[0.05, 0.17], body:[3800, 420, 0.2, 0.55],
+                   thump:[165, 52, 0.17, 0.42],
+                   mech:[[0.06, 2100, 0.11], [0.125, 1500, 0.09]],
+                   echo:0.4 },
+        shotgun: { crack:[0.07, 0.2], body:[3200, 260, 0.34, 0.72],
+                   thump:[135, 40, 0.3, 0.55],
+                   mech:[[0.34, 1300, 0.13], [0.47, 1700, 0.11]],
+                   echo:0.55 },
+        sniper:  { crack:[0.06, 0.22], body:[6000, 300, 0.42, 0.66],
+                   thump:[150, 36, 0.4, 0.52],
+                   mech:[[0.3, 2400, 0.1], [0.48, 1800, 0.12],
+                         [0.62, 2200, 0.09]],
+                   echo:0.8 }
+      };
+      function gunshot(weaponId, dist){
+        if (!audioCtx || !soundOn || !sfxEnsure()) return;
+        if (weaponId === "katana"){
+          /* corte no ar: ruido varrendo pra baixo, sem estampido */
+          var tk = audioCtx.currentTime;
+          var dk = clamp(1 - (dist || 0) / 26, 0.15, 1);
+          sfxNoise(tk, 0.18, "bandpass", 3400, 700, 1.6, 0.16 * dk);
+          sfxNoise(tk + 0.02, 0.12, "highpass", 5200, 2400, 0.7,
+                   0.05 * dk);
+          return;
+        }
+        var r = GUN_RECIPES[weaponId] || GUN_RECIPES.pistol;
+        var t = audioCtx.currentTime;
+        /* distancia: volume cai e o agudo some (abafado) */
+        var d = Math.max(0, dist || 0);
+        var vol = d <= 1 ? 1 : clamp(9 / (9 + d * 1.15), 0.08, 1);
+        var bright = clamp(1 - d / 34, 0.12, 1);
+        /* teto de vozes: rajada + turma atirando nao empilha
+           ate distorcer; excedente entra mais baixo */
+        sfxVoices = sfxVoices.filter(function(v){ return t - v < 0.25; });
+        var crowd = sfxVoices.length > 7
+          ? Math.max(0.35, 1 - (sfxVoices.length - 7) * 0.12) : 1;
+        sfxVoices.push(t);
+        var g = vol * crowd;
+        var jitter = 0.94 + Math.random() * 0.12;
+        /* 1) estalo supersonico */
+        sfxNoise(t, r.crack[0], "highpass", 2600 * bright + 500,
+                 null, 0.7, r.crack[1] * g * bright);
+        /* 2) corpo do estampido varrendo pra grave */
+        sfxNoise(t, r.body[2], "lowpass",
+                 r.body[0] * jitter * (0.25 + 0.75 * bright),
+                 r.body[1], 0.55, r.body[3] * g);
+        /* 3) baque no peito */
+        sfxThump(t, r.thump[0] * jitter, r.thump[1], r.thump[2],
+                 r.thump[3] * g);
+        /* 4) mecanismo ciclando (so de perto se ouve) */
+        if (d < 14) r.mech.forEach(function(m){
+          sfxClick(t + m[0], m[1] * jitter, m[2] * g);
+        });
+        /* 5) eco curto do ambiente nas armas grandes */
+        if (r.echo > 0.2 && d < 30){
+          var et = t + 0.13 + Math.random() * 0.05;
+          sfxNoise(et, r.body[2] * 1.5, "lowpass", 1100, 240, 0.5,
+                   r.body[3] * r.echo * 0.32 * g);
+        }
+      }
+      var SFX = {
+        shoot: function(weaponId, dist){
+          gunshot(normalizeWeaponId(weaponId), dist || 0);
         },
         headshot: function(){
           tone(1560, 0.1, "triangle", 0.13, 2340);
@@ -6638,7 +6929,19 @@
           tone(430, 0.1, "sine", 0.04, 760, 0.03); },
         doubleJump: function(){ tone(540, 0.13, "sine", 0.06, 940);
           tone(810, 0.12, "triangle", 0.05, 1350, 0.05); },
-        dry:   function(){ tone(1150, 0.045, "square", 0.055, 500); },
+        dry:   function(){
+          if (audioCtx && soundOn && sfxEnsure())
+            sfxClick(audioCtx.currentTime, 2800, 0.14);
+          else tone(1150, 0.045, "square", 0.055, 500);
+        },
+        /* V8.1 deslize: tecido/papel raspando no chao */
+        slide: function(){
+          if (!audioCtx || !soundOn || !sfxEnsure()) return;
+          var t = audioCtx.currentTime;
+          sfxNoise(t, 0.55, "bandpass", 900, 320, 0.9, 0.16);
+          sfxNoise(t + 0.03, 0.4, "highpass", 2400, 1100, 0.7, 0.045);
+          sfxThump(t, 120, 60, 0.18, 0.1);
+        },
         reload:function(weaponId, durationMs){
           var base = weaponId === "shotgun" ? 0.72 :
                      weaponId === "sniper" ? 0.85 :
@@ -6648,10 +6951,20 @@
              arma (referência: pistola, 1200ms) */
           var k = Math.max(0.5, Math.min(3,
                     (Number(durationMs) || 1200) / 1200));
-          tone(420 * base, 0.07, "square", 0.06, 240 * base);
-          tone(300 * base, 0.08, "square", 0.06, 180 * base, 0.38 * k);
-          tone(760 * base, 0.07, "square", 0.07, 420 * base, 0.82 * k);
-          tone(980 * base, 0.09, "triangle", 0.09, 1300 * base, 1.08 * k);
+          /* V8.1 cliques mecanicos de verdade: solta o pente,
+             encaixa o novo, ferrolho vai e volta */
+          if (audioCtx && soundOn && sfxEnsure()){
+            var t0 = audioCtx.currentTime;
+            sfxClick(t0, 2100 * base, 0.13);
+            sfxClick(t0 + 0.16 * k, 1300 * base, 0.1);
+            sfxClick(t0 + 0.52 * k, 1700 * base, 0.15);
+            sfxThump(t0 + 0.52 * k, 150, 80, 0.07, 0.12);
+            sfxClick(t0 + 0.86 * k, 2600 * base, 0.13);
+            sfxClick(t0 + 1.02 * k, 2000 * base, 0.16);
+          } else {
+            tone(420 * base, 0.07, "square", 0.06, 240 * base);
+            tone(760 * base, 0.07, "square", 0.07, 420 * base, 0.82 * k);
+          }
         },
         grappleLaunch: function(){ tone(500, 0.22, "sawtooth", 0.045, 1500); },
         grappleHit:    function(){ tone(1400, 0.09, "square", 0.07, 700); tone(2100, 0.06, "triangle", 0.05, 1500, 0.03); },
@@ -7907,6 +8220,8 @@
       var player = { x:0, z:17, feetY:0, vy:0, yaw:0, pitch:0, vx:0, vz:0, onGround:true,
                      bobPhase:0, bobAmt:0, crouch:false, crouchKey:false, crouchAmt:0, eyeCur:EYE,
                      deadLift:0, jumpsUsed:0,
+                     slideUntil:0, slideDirX:0, slideDirZ:0,
+                     slideReadyAt:0, slideStandAfter:false,
                      wallJumpKeys:{}, wallJumpCount:0,
                      wallKickUntil:0, wallKickSide:1 };
       var recoil = 0, shake = 0;
@@ -9278,48 +9593,54 @@
             visualBox(cx, cz, 6.5, 5.7, 0.025, accent, 0);
             /* frente pra praca e fundo da rua: porta larga no
                meio (atravessa a casa) + janela alta */
-            wallRun("z", innerX, cz, 6, 0, 3.55,
+            /* V8.1 pe-direito mais alto (3,55 -> 4,45): porta
+               e janela sobem junto, salao respira */
+            var houseOpts = { doorH:3.1, sillH:1.25, winTop:3.5 };
+            wallRun("z", innerX, cz, 6, 0, 4.45,
                     [{ at:0, w:2.2, kind:"door" },
-                     { at:-sz * 2.05, w:1.1, kind:"window" }], mat);
-            wallRun("z", outerX, cz, 6, 0, 3.55,
+                     { at:-sz * 2.05, w:1.1, kind:"window" }], mat, houseOpts);
+            wallRun("z", outerX, cz, 6, 0, 4.45,
                     [{ at:0, w:2.2, kind:"door" },
-                     { at:sz * 2.05, w:1.1, kind:"window" }], mat);
+                     { at:sz * 2.05, w:1.1, kind:"window" }], mat, houseOpts);
             /* lateral pro centro: outra porta larga + 2 janelas */
-            wallRun("x", centerZ, cx, 6.8, 0, 3.55,
+            wallRun("x", centerZ, cx, 6.8, 0, 4.45,
                     [{ at:0, w:2.2, kind:"door" },
                      { at:-2.35, w:1.3, kind:"window" },
-                     { at:2.35, w:1.3, kind:"window" }], mat);
+                     { at:2.35, w:1.3, kind:"window" }], mat, houseOpts);
             /* fundo: so janelas altas */
-            wallRun("x", backZ, cx, 6.8, 0, 3.55,
+            wallRun("x", backZ, cx, 6.8, 0, 4.45,
                     [{ at:-1.8, w:1.5, kind:"window" },
-                     { at:1.8, w:1.5, kind:"window" }], mat);
+                     { at:1.8, w:1.5, kind:"window" }], mat, houseOpts);
             /* salao vazio: so as vigas no teto — V6.1: sem
                reloginho nas casas, relogio so o da torre */
-            visualBox(cx, cz - 1.6, 6.4, 0.28, 0.3, woodMat, 3.25);
-            visualBox(cx, cz + 1.6, 6.4, 0.28, 0.3, woodMat, 3.25);
+            visualBox(cx, cz - 1.6, 6.4, 0.28, 0.3, woodMat, 4.12);
+            visualBox(cx, cz + 1.6, 6.4, 0.28, 0.3, woodMat, 4.12);
             /* marquise + placa na porta da praca */
             addBox(innerX - sx * 0.55, cz, 1.1, 2.9, 0.16, accent,
-                   { baseY:2.78, cast:false });
-            addCylinder(innerX - sx * 1.0, cz - 1.28, 0.11, 2.78, whiteMat);
-            addCylinder(innerX - sx * 1.0, cz + 1.28, 0.11, 2.78, whiteMat);
+                   { baseY:3.55, cast:false });
+            addCylinder(innerX - sx * 1.0, cz - 1.28, 0.11, 3.55, whiteMat);
+            addCylinder(innerX - sx * 1.0, cz + 1.28, 0.11, 3.55, whiteMat);
             wallPlane(signTexture("CASA", signColor), 2.0, 0.5,
-                      innerX - sx * 0.22, 3.18, cz, -sx * Math.PI / 2);
+                      innerX - sx * 0.22, 4.02, cz, -sx * Math.PI / 2);
             /* telhado plano jogavel: laje com colisao so por
                cima (bottom), parapeito com vao na escada */
-            addBox(cx, cz, 7.3, 6.5, 0.35, roofMat, { baseY:3.55 });
-            parapetRun("z", cx - 3.45, cz, 6.5, 3.9, 0.72, 0, 0, mat);
-            parapetRun("z", cx + 3.45, cz, 6.5, 3.9, 0.72, 0, 0, mat);
-            parapetRun("x", cz - sz * 3.05, cx, 7.3, 3.9, 0.72, 0, 0, mat);
-            parapetRun("x", cz + sz * 3.05, cx, 7.3, 3.9, 0.72,
-                       sx * 2.55, 1.8, mat);
-            /* escada externa pelo fundo, do lado de dentro
-               pro de fora, ate o telhado */
-            for (var i = 0; i < 7; i++){
-              var stepX = cx + sx * (-2.55 + i * 0.85);
-              var stepH = 0.52 * (i + 1);
-              addBox(stepX, cz + sz * 3.62, 0.85, 1.25, stepH,
+            addBox(cx, cz, 7.3, 6.5, 0.35, roofMat, { baseY:4.45 });
+            parapetRun("z", cx - 3.45, cz, 6.5, 4.8, 0.72, 0, 0, mat);
+            parapetRun("z", cx + 3.45, cz, 6.5, 4.8, 0.72, 0, 0, mat);
+            parapetRun("x", cz - sz * 3.05, cx, 7.3, 4.8, 0.72, 0, 0, mat);
+            parapetRun("x", cz + sz * 3.05, cx, 7.3, 4.8, 0.72,
+                       sx * 2.55, 1.9, mat);
+            /* V8.1 escada externa refeita pro teto novo: 8
+               degraus largos (1,55) de 0,6 de altura, pisada
+               funda sobreposta e ultimo degrau rente ao
+               telhado (4,8) — sobe e desce andando, sem
+               pular nem cair (descida suave no updatePlayer) */
+            for (var i = 0; i < 8; i++){
+              var stepX = cx + sx * (-3.4 + i * 0.85);
+              var stepH = 0.6 * (i + 1);
+              addBox(stepX, cz + sz * 3.72, 0.92, 1.55, stepH,
                      i % 2 ? whiteMat : accent);
-              visualBox(stepX, cz + sz * 4.15, 0.09, 0.09, 0.75,
+              visualBox(stepX, cz + sz * 4.38, 0.09, 0.09, 0.75,
                         inkMat, stepH);
             }
           }
@@ -9550,23 +9871,25 @@
           /* ----- vestiarios laterais entraveis ----- */
           [-1, 1].forEach(function(sx){
             var cx = sx * 17;
+            /* V8.1 pe-direito mais alto (3,4 -> 4,35) */
+            var lockOpts = { doorH:3.05, sillH:1.25, winTop:3.45 };
             /* parede pra piscina: 3 portas + janelas altas */
-            wallRun("z", sx * 12.5, 0, 18, 0, 3.4,
+            wallRun("z", sx * 12.5, 0, 18, 0, 4.35,
                     [{ at:-5.5, w:2.2, kind:"door" },
                      { at:0, w:2.2, kind:"door" },
                      { at:5.5, w:2.2, kind:"door" },
                      { at:-8, w:1.2, kind:"window" },
-                     { at:8, w:1.2, kind:"window" }], whiteMat);
+                     { at:8, w:1.2, kind:"window" }], whiteMat, lockOpts);
             /* parede do fundo: porta no meio + janelas */
-            wallRun("z", sx * 21.5, 0, 18, 0, 3.4,
+            wallRun("z", sx * 21.5, 0, 18, 0, 4.35,
                     [{ at:0, w:2.2, kind:"door" },
                      { at:-5.5, w:1.5, kind:"window" },
-                     { at:5.5, w:1.5, kind:"window" }], whiteMat);
+                     { at:5.5, w:1.5, kind:"window" }], whiteMat, lockOpts);
             /* pontas: porta no meio de cada uma */
-            wallRun("x", -9, cx, 9, 0, 3.4,
-                    [{ at:0, w:2, kind:"door" }], whiteMat);
-            wallRun("x", 9, cx, 9, 0, 3.4,
-                    [{ at:0, w:2, kind:"door" }], whiteMat);
+            wallRun("x", -9, cx, 9, 0, 4.35,
+                    [{ at:0, w:2, kind:"door" }], whiteMat, lockOpts);
+            wallRun("x", 9, cx, 9, 0, 4.35,
+                    [{ at:0, w:2, kind:"door" }], whiteMat, lockOpts);
             /* V7.8 paredes internas: o salao aberto vira tres
                ambientes (duchas / bancos / armarios), cada um
                com a sua porta pra piscina. Divisoria azul-
@@ -9576,17 +9899,17 @@
                sem fechar a leitura). Colisao igual a parede
                de fora: peitoril e verga incluidos no wallRun. */
             [-3, 3].forEach(function(pz){
-              wallRun("x", pz, cx, 9, 0, 3.4,
+              wallRun("x", pz, cx, 9, 0, 4.35,
                       [{ at:-sx * 2.6, w:2.1, kind:"door" },
                        { at:sx * 1.9, w:1.7, kind:"window" }],
-                      roofMat2);
+                      roofMat2, lockOpts);
             });
             /* plaquinhas sobre as portas internas, viradas
                pro ambiente do meio: sabe onde esta entrando */
             wallPlane(signTexture("DUCHAS", "#2c6fb8"), 2.7, 0.68,
-                      cx - sx * 2.6, 3.02, -2.79, 0);
+                      cx - sx * 2.6, 3.85, -2.79, 0);
             wallPlane(signTexture("ARMÁRIOS", "#2c6fb8"), 2.7, 0.68,
-                      cx - sx * 2.6, 3.02, 2.79, Math.PI);
+                      cx - sx * 2.6, 3.85, 2.79, Math.PI);
             /* armarios no fundo, um banco em cada ambiente
                (encostado no fundo, fora do caminho das
                portas), duchas na ponta norte de dentro com
@@ -9605,64 +9928,74 @@
                       lockerMat);
             });
             wallPlane(signTexture("VESTIÁRIO", "#2c6fb8"), 4.4, 1.1,
-                      sx * 12.28, 2.9, 0, -sx * Math.PI / 2);
-            /* telhado plano jogavel + escada externa sul */
-            addBox(cx, 0, 9.6, 18.6, 0.35, roofMat2, { baseY:3.4 });
-            parapetRun("z", cx - 4.65, 0, 18.6, 3.75, 0.7, 0, 0, whiteMat);
-            parapetRun("z", cx + 4.65, 0, 18.6, 3.75, 0.7, 0, 0, whiteMat);
-            parapetRun("x", -9.15, cx, 9.6, 3.75, 0.7, 0, 0, whiteMat);
-            parapetRun("x", 9.15, cx, 9.6, 3.75, 0.7, sx * 2.5, 2, whiteMat);
-            for (var si = 0; si < 7; si++){
-              addBox(sx * 19.5, 14.2 - si * 0.82, 1.7, 0.85,
-                     0.54 * (si + 1), si % 2 ? whiteMat : accentMat);
+                      sx * 12.28, 3.75, 0, -sx * Math.PI / 2);
+            /* telhado plano jogavel + V8.1 escada externa sul
+               REFEITA (era a bugada): 9 degraus largos (2,1)
+               de 0,52, pisada funda (0,98) sobreposta, comeco
+               mais longe no deck e ultimo degrau rente ao
+               telhado novo (4,7), alinhado com o vao do
+               parapeito — sobe e desce andando sem cair */
+            addBox(cx, 0, 9.6, 18.6, 0.35, roofMat2, { baseY:4.35 });
+            parapetRun("z", cx - 4.65, 0, 18.6, 4.7, 0.7, 0, 0, whiteMat);
+            parapetRun("z", cx + 4.65, 0, 18.6, 4.7, 0.7, 0, 0, whiteMat);
+            parapetRun("x", -9.15, cx, 9.6, 4.7, 0.7, 0, 0, whiteMat);
+            parapetRun("x", 9.15, cx, 9.6, 4.7, 0.7, sx * 2.5, 2.3, whiteMat);
+            for (var si = 0; si < 9; si++){
+              addBox(sx * 19.5, 15.9 - si * 0.82, 2.1, 0.98,
+                     0.522 * (si + 1), si % 2 ? whiteMat : accentMat);
+              visualBox(sx * 20.62, 15.9 - si * 0.82, 0.09, 0.09,
+                        0.75, inkMat, 0.522 * (si + 1));
             }
           });
 
           /* ----- mezanino na ponta norte: laje sobre pilares,
              duchas embaixo, escadas dos dois lados e
              trampolim sobre a agua ----- */
-          addBox(0, -18.25, 18, 6.5, 0.35, whiteMat, { baseY:2.35 });
+          /* V8.1 mezanino mais alto tambem (2,35 -> 3,15) */
+          addBox(0, -18.25, 18, 6.5, 0.35, whiteMat, { baseY:3.15 });
           [[-8.4, -15.4], [-4.2, -15.4], [4.2, -15.4], [8.4, -15.4]]
             .forEach(function(pp){
-              addBox(pp[0], pp[1], 0.7, 0.7, 2.35, whiteMat);
+              addBox(pp[0], pp[1], 0.7, 0.7, 3.15, whiteMat);
             });
-          wallRun("x", -21.3, 0, 18, 0, 2.35,
+          wallRun("x", -21.3, 0, 18, 0, 3.15,
                   [{ at:-6, w:1.4, kind:"window" },
                    { at:6, w:1.4, kind:"window" }], whiteMat,
-                  { sillH:1.3, winTop:2.1 });
+                  { sillH:1.4, winTop:2.6 });
           /* V7.8 laterais do mezanino fechadas: parede ate a
              laje com porta pro corredor e janela pras duchas
              nao ficarem no escuro; a frente entre os pilares
              continua sendo a entrada */
           [-1, 1].forEach(function(sx2){
-            wallRun("z", sx2 * 8.85, -18.25, 6.5, 0, 2.35,
+            wallRun("z", sx2 * 8.85, -18.25, 6.5, 0, 3.15,
                     [{ at:2.1, w:1.9, kind:"door" },
                      { at:-1.9, w:1.5, kind:"window" }], whiteMat,
-                    { doorH:2.02, sillH:1.05, winTop:1.95 });
+                    { doorH:2.65, sillH:1.2, winTop:2.5 });
           });
           [-6, -3, 0, 3, 6].forEach(function(dx){
             showerHead(dx, -20.7);
           });
+          /* V8.1 escadas do mezanino refeitas: 7 degraus de
+             0,5, pisada funda, topo rente a laje nova (3,5) */
           [-1, 1].forEach(function(sx){
-            for (var si = 0; si < 5; si++){
-              addBox(sx * 7.6, -12.0 - si * 0.75, 2.6, 0.8,
-                     0.54 * (si + 1), si % 2 ? whiteMat : accentMat);
+            for (var si = 0; si < 7; si++){
+              addBox(sx * 7.6, -10.5 - si * 0.75, 2.6, 0.92,
+                     0.5 * (si + 1), si % 2 ? whiteMat : accentMat);
             }
           });
-          parapetRun("x", -15.2, -3.7, 5, 2.7, 0.75, 0, 0, whiteMat);
-          parapetRun("x", -15.2, 3.7, 5, 2.7, 0.75, 0, 0, whiteMat);
-          parapetRun("z", -8.85, -18.25, 6.5, 2.7, 0.75, 0, 0, whiteMat);
-          parapetRun("z", 8.85, -18.25, 6.5, 2.7, 0.75, 0, 0, whiteMat);
-          parapetRun("x", -21.3, 0, 18, 2.7, 0.75, 0, 0, whiteMat);
+          parapetRun("x", -15.2, -3.7, 5, 3.5, 0.75, 0, 0, whiteMat);
+          parapetRun("x", -15.2, 3.7, 5, 3.5, 0.75, 0, 0, whiteMat);
+          parapetRun("z", -8.85, -18.25, 6.5, 3.5, 0.75, 0, 0, whiteMat);
+          parapetRun("z", 8.85, -18.25, 6.5, 3.5, 0.75, 0, 0, whiteMat);
+          parapetRun("x", -21.3, 0, 18, 3.5, 0.75, 0, 0, whiteMat);
           /* trampolim: prancha do mezanino ate sobre a agua */
-          addBox(0, -14.7, 1.3, 0.9, 3.05, whiteMat);
-          addBox(0, -12.4, 1.7, 5.6, 0.18, yellowMat2, { baseY:3.05 });
+          addBox(0, -14.7, 1.3, 0.9, 3.85, whiteMat);
+          addBox(0, -12.4, 1.7, 5.6, 0.18, yellowMat2, { baseY:3.85 });
           addCylinder(-2.6, -15.3, 0.09, 2.0, inkMat,
-                      { baseY:2.7, collide:false, cast:false });
+                      { baseY:3.5, collide:false, cast:false });
           addCylinder(2.6, -15.3, 0.09, 2.0, inkMat,
-                      { baseY:2.7, collide:false, cast:false });
+                      { baseY:3.5, collide:false, cast:false });
           wallPlane(signTexture("PISCINA", "#2c6fb8"), 5.6, 1.4,
-                    0, 4.9, -15.3, 0);
+                    0, 5.7, -15.3, 0);
 
           /* ----- deck sul: espreguicadeiras, guarda-sois e
              poucas caixas de cobertura ----- */
@@ -11755,6 +12088,8 @@
          pulo baixo e o 2º o alto, igual. Pousou, recarrega. */
       function doJump(){
         if (!playing() || pauseMenuOpen() || G.deadUntil) return;
+        if (G.spectator){ G.specUpUntil = G.elapsed + 450; return; }
+        if (slidingNow()) player.slideUntil = 0;   // pula pra sair do deslize
         if (grapple.phase === "pulling"){
           releaseGrapple(6.2);
           player.jumpsUsed = 1;   // soltou da corda: ainda tem o 2º pulo
@@ -11798,11 +12133,49 @@
         SFX.doubleJump();
       }
 
-      /* ----- agachar ----- */
+      /* ----- agachar + V8.1 deslizar correndo -----
+         Correndo em disparada (>=7,4) e agachando, o corpo
+         DESLIZA: impulso pra 13,2 decaindo em 0,68s, camera
+         baixa com inclinacao, arma deitada, poeira de papel
+         e som de raspagem. Da pra atirar deslizando e pular
+         pra sair; recarga de 1,1s entre deslizes. No toque
+         (agachar e liga/desliga) levanta sozinho no fim; no
+         PC, soltar a tecla levanta. Quem esta do outro lado
+         ve a pose inclinada (state.slide). */
+      function slidingNow(){
+        return !!(G && player.slideUntil &&
+                  G.elapsed < player.slideUntil && player.onGround);
+      }
       function setCrouch(on){
+        if (G && G.spectator){
+          /* observador: agachar = descer no voo livre */
+          player.crouch = !!on;
+          syncCrouchUi();
+          return;
+        }
         if (player.crouch === on) { syncCrouchUi(); return; }
         player.crouch = on;
-        if (on && playing()) SFX.crouch();
+        if (on && playing()){
+          var hs = Math.hypot(player.vx, player.vz);
+          if (player.onGround && hs >= 7.4 &&
+              aimAmount < 0.3 && !G.deadUntil &&
+              G.elapsed >= (player.slideReadyAt || 0) &&
+              grapple.phase !== "pulling"){
+            player.slideDirX = player.vx / hs;
+            player.slideDirZ = player.vz / hs;
+            player.slideUntil = G.elapsed + 680;
+            player.slideReadyAt = G.elapsed + 680 + 1100;
+            player.slideStandAfter = !!isTouch;
+            player.vx = player.slideDirX * 13.2;
+            player.vz = player.slideDirZ * 13.2;
+            SFX.slide();
+            if (scene && !reducedMotion)
+              spawnBurst(new THREE.Vector3(player.x,
+                player.feetY + 0.18, player.z), 0xe8dcc0, 7);
+            scorePop("deslizou!", false);
+          } else SFX.crouch();
+        }
+        if (!on) player.slideUntil = 0;
         syncCrouchUi();
       }
       function syncCrouchUi(){
@@ -11863,6 +12236,7 @@
         });
       }
       function switchWeapon(id){
+        if (G && G.spectator) return;
         if (!playing() || pauseMenuOpen() || G.deadUntil || !WEAPONS[id] || G.weapon === id) return;
         /* guarda o pente da arma atual; cada arma lembra o seu */
         if (G.weapons[G.weapon]) G.weapons[G.weapon].ammo = G.ammo;
@@ -11908,6 +12282,7 @@
           cycleWeapon(-1);
       }
       function startReload(){
+        if (G && G.spectator) return;
         var w = currentWeapon();
         if (w.melee) return;   // katana não recarrega
         if (!playing() || pauseMenuOpen() || G.deadUntil || G.reloading || G.ammo >= w.mag) return;
@@ -12077,6 +12452,7 @@
         }
       }
       function tryGrapple(){
+        if (G && G.spectator) return;
         if (!playing() || pauseMenuOpen() || G.deadUntil) return;
         ensureAudio();
         if (grapple.phase === "pulling"){ releaseGrapple(5.4); return; }
@@ -12368,6 +12744,104 @@
       function groundHeightAt(x, z){
         return groundHeightFor(x, z, player.feetY, player.onGround);
       }
+      /* ===== V8.1 OBSERVADOR: voa livre ou segue um jogador.
+         Sem corpo, sem arma, sem tiro: a camera e um olho
+         voando pelo mapa. Seguir = atras/acima do jogador,
+         olhando pra ele; Voo livre = WASD/joystick + arrastar
+         pra olhar, pular sobe, agachar desce. ===== */
+      function specAliveRivals(){
+        return (G && G.rivals || []).filter(function(r){ return !r.dead; });
+      }
+      function specFollowNext(){
+        if (!G || !G.spectator) return;
+        var list = G.rivals || [];
+        if (!list.length){ G.specFollowId = null; syncSpecBar(); return; }
+        var idx = -1;
+        list.forEach(function(r, i){ if (r.id === G.specFollowId) idx = i; });
+        for (var k = 1; k <= list.length; k++){
+          var cand = list[(idx + k) % list.length];
+          if (!cand.dead){ G.specFollowId = cand.id; break; }
+        }
+        syncSpecBar();
+        if (typeof SFX !== "undefined" && SFX.tick) SFX.tick(2);
+      }
+      function syncSpecBar(){
+        var bar = $("specBar");
+        if (!bar) return;
+        var on = !!(G && G.spectator && gameVisible() && !G.over);
+        bar.hidden = !on;
+        $("game").classList.toggle("spectator", !!(G && G.spectator));
+        if (!on) return;
+        var r = G.specFollowId ? rivalById(G.specFollowId) : null;
+        $("specChip").textContent = r
+          ? "👁 OBSERVADOR • seguindo " + r.name
+          : "👁 OBSERVADOR • voo livre";
+        $("specFollowBtn").textContent = r ? "Seguir outro ▶" : "Seguir ▶";
+      }
+      function updateSpectator(dt, fwd, strafe){
+        /* olhar arrastando (celular) igual ao jogador */
+        if (dt > 0 && (aimDrag.pendX !== 0 || aimDrag.pendY !== 0)){
+          var ak = 1 - Math.exp(-dt * 30);
+          var takeX = aimDrag.pendX * ak, takeY = aimDrag.pendY * ak;
+          aimDrag.pendX -= takeX; aimDrag.pendY -= takeY;
+          if (Math.abs(aimDrag.pendX) < 0.01) aimDrag.pendX = 0;
+          if (Math.abs(aimDrag.pendY) < 0.01) aimDrag.pendY = 0;
+          var asens = 0.0044 * aimSpeedFactor() * lookScale();
+          player.yaw -= takeX * asens;
+          player.pitch = clamp(player.pitch - takeY * asens, -1.25, 1.25);
+          if (G.specFollowId && (Math.abs(takeX) > 26 || Math.abs(takeY) > 26)){
+            G.specFollowId = null;   // arrastou forte: solta e voa
+            syncSpecBar();
+          }
+        }
+        if (weapon) weapon.visible = false;
+        firing = false;
+        var follow = G.specFollowId ? rivalById(G.specFollowId) : null;
+        if (follow && follow.dead){
+          var alive = specAliveRivals();
+          G.specFollowId = alive.length ? alive[0].id : null;
+          follow = G.specFollowId ? rivalById(G.specFollowId) : null;
+          syncSpecBar();
+        }
+        if (follow){
+          var fx = Math.sin(follow.faceYaw || 0);
+          var fz = Math.cos(follow.faceYaw || 0);
+          var want = new THREE.Vector3(
+            clamp(follow.x - fx * 5.4, -MAP_HALF - 4, MAP_HALF + 4),
+            follow.feetY + 3.0,
+            clamp(follow.z - fz * 5.4, -MAP_HALF - 4, MAP_HALF + 4));
+          if (!G.specCamPos) G.specCamPos = camera.position.clone();
+          G.specCamPos.lerp(want, Math.min(1, dt * 5.5));
+          camera.position.copy(G.specCamPos);
+          camera.lookAt(follow.x, follow.feetY + 1.35, follow.z);
+          player.x = follow.x; player.z = follow.z;
+          player.feetY = follow.feetY;
+          return;
+        }
+        G.specCamPos = null;
+        var mag = Math.hypot(fwd, strafe);
+        var speed = (sprintHeld || mag > 0.94) ? 21 : 13;
+        if (mag > 0.01 && dt > 0){
+          var nf = fwd / Math.max(1, mag), ns = strafe / Math.max(1, mag);
+          var sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
+          var cp = Math.cos(player.pitch), sp = Math.sin(player.pitch);
+          player.x += (-sin * cp * nf + cos * ns) * speed * dt;
+          player.z += (-cos * cp * nf - sin * ns) * speed * dt;
+          player.feetY += sp * nf * speed * dt;
+        }
+        var up = (keys.Space || G.elapsed < (G.specUpUntil || 0)) ? 1 : 0;
+        var down = (player.crouchKey || player.crouch) ? 1 : 0;
+        player.feetY += (up - down) * 9 * dt;
+        player.x = clamp(player.x, -MAP_HALF - 6, MAP_HALF + 6);
+        player.z = clamp(player.z, -MAP_HALF - 6, MAP_HALF + 6);
+        player.feetY = clamp(player.feetY, 0.4, 26);
+        player.vx = 0; player.vz = 0; player.vy = 0;
+        player.onGround = false;
+        camera.position.set(player.x, player.feetY + 1.2, player.z);
+        camera.rotation.y = player.yaw;
+        camera.rotation.x = player.pitch;
+        camera.rotation.z = 0;
+      }
       function updatePlayer(dt){
         var fwd = 0, strafe = 0;
         if (keys.KeyW || keys.ArrowUp) fwd += 1;
@@ -12381,6 +12855,10 @@
         /* morto, pausado (online o loop segue), na revanche ou
            no resultado: movimento zero, dedo segurado ou não */
         if (controlsSuspended()){ fwd = 0; strafe = 0; }
+        if (G && G.spectator){
+          updateSpectator(dt, fwd, strafe);
+          return;
+        }
         /* Mirar arrastando (celular): a câmera gira o quanto o
            polegar direito andou, numa sensibilidade só — a da barra
            0-100 da arma na mão (0 = ajuste fino bem lento, 50 =
@@ -12444,7 +12922,8 @@
         aimAmount += ((wantAim ? 1 : 0) - aimAmount) * Math.min(1, dt * 8);
         if (aimAmount < 0.001) aimAmount = 0;
         var cw = currentWeapon();
-        var targetFov = baseFov + ((cw.zoomFov || baseFov * 0.84) - baseFov) * aimAmount;
+        var targetFov = baseFov + ((cw.zoomFov || baseFov * 0.84) - baseFov) * aimAmount +
+          (slidingNow() && !reducedMotion ? 5 : 0);   // V8.1 deslize abre o FOV
         if (Math.abs(camera.fov - targetFov) > 0.01){
           camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 11);
           camera.updateProjectionMatrix();
@@ -12481,6 +12960,14 @@
         var sprint = !player.crouch && aimAmount < 0.3 &&
                      (Math.hypot(joyVec.x, joyVec.y) > 0.94 ||
                       (sprintHeld && (keys.KeyW || keys.ArrowUp)));
+        var slideK = slidingNow()
+          ? clamp((player.slideUntil - G.elapsed) / 680, 0, 1) : 0;
+        if (player.slideUntil && G.elapsed >= player.slideUntil){
+          player.slideUntil = 0;
+          if (player.slideStandAfter && player.crouch &&
+              !player.crouchKey) setCrouch(false);
+          player.slideStandAfter = false;
+        }
         var speed = player.crouch ? 3.4 : sprint ? 9.9 : 6.9;   // V7.3 ritmo mais vivo
         speed *= cw.moveMul || 1;   // metralhadora pesa: anda mais devagar
         if (specBonus(cw.id)) speed *= 1.05;   // V7.7 especialista: +5% corrida
@@ -12495,6 +12982,23 @@
           var sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
           wishX = (-sin * nf + cos * ns) * speed;
           wishZ = (-cos * nf - sin * ns) * speed;
+        }
+        if (slideK > 0){
+          /* deslize manda: direcao do impulso com curva leve
+             pro lado que o jogador aponta; velocidade decai
+             de 13,2 pra ~6,5 no fim dos 0,68s */
+          var slideSpeed = 6.5 + 6.7 * slideK;
+          var steerX = player.slideDirX, steerZ = player.slideDirZ;
+          if (mag > 0.01){
+            var wlen = Math.hypot(wishX, wishZ) || 1;
+            steerX += (wishX / wlen) * 0.38;
+            steerZ += (wishZ / wlen) * 0.38;
+            var slen = Math.hypot(steerX, steerZ) || 1;
+            steerX /= slen; steerZ /= slen;
+            player.slideDirX = steerX; player.slideDirZ = steerZ;
+          }
+          wishX = steerX * slideSpeed;
+          wishZ = steerZ * slideSpeed;
         }
         var pulling = grapple.phase === "pulling" && grapple.dest;
         var anchorArc = pulling && grapple.anchorArc;
@@ -12544,7 +13048,7 @@
           player.vy = pdy / pd * pullSpeed;
           player.onGround = false;
         } else {
-          var accel = player.onGround ? 14 : 2.1;   // V7.3: chão responde na hora, ar pesa
+          var accel = slideK > 0 ? 9 : player.onGround ? 14 : 2.1;   // V7.3: chão responde na hora, ar pesa
           player.vx += (wishX - player.vx) * Math.min(1, accel * dt);
           player.vz += (wishZ - player.vz) * Math.min(1, accel * dt);
         }
@@ -12579,6 +13083,20 @@
             resetGrapple(); updateGrappleUi(true);
             player.vy = 0; player.onGround = false;
           }
+        } else if (player.onGround && player.feetY > ground + 0.001 &&
+                   player.feetY - ground <= 0.92){
+          /* V8.1 DESCER escada/degrau: o pe acompanha o degrau
+             de baixo deslizando, sem virar queda a cada degrau
+             (era o bug das escadas das casas da Piscina: descer
+             era cair, pousar, cair de novo). So vira queda de
+             verdade acima de ~0,92 (borda de telhado/mezanino). */
+          player.feetY += (ground - player.feetY) *
+                          Math.min(1, dt * 18);
+          if (Math.abs(player.feetY - ground) < 0.02)
+            player.feetY = ground;
+          player.vy = 0; player.onGround = true;
+          player.jumpsUsed = 0;
+          if (player.wallJumpCount) resetWallJump();
         } else if (!player.onGround || player.feetY > ground + 0.001){
           /* V7.3: caindo, a gravidade aperta — pouso chega logo */
           player.vy = Math.max(-FALL_MAX,
@@ -12662,7 +13180,9 @@
         player.landDip = Math.max(0, (player.landDip || 0) - dt * 0.55);
         camera.position.set(player.x + shakeX,
           player.feetY + player.eyeCur + player.deadLift + bobY + shakeY -
-            (player.landDip || 0), player.z);
+            (player.landDip || 0) -
+            (slidingNow() ? 0.16 * clamp((player.slideUntil - G.elapsed) / 680, 0, 1) : 0),
+          player.z);
         /* V7.0 recuo: a mira sobe no tiro e volta sozinha pro
            lugar (decaimento exponencial na velocidade da arma);
            segurar a metralhadora mantém a subida enquanto atira */
@@ -12680,7 +13200,9 @@
         if (!reducedMotion && G && player.wallKickUntil > G.elapsed)
           wallRoll = Math.sin((1 - (player.wallKickUntil - G.elapsed) / 340) *
                      Math.PI) * 0.035 * (player.wallKickSide || 1);
-        camera.rotation.z = clamp(-strafe * 0.012, -0.02, 0.02) * (reducedMotion ? 0 : 1) + shakeRoll + wallRoll;
+        camera.rotation.z = clamp(-strafe * 0.012, -0.02, 0.02) * (reducedMotion ? 0 : 1) + shakeRoll + wallRoll +
+          (slidingNow() && !reducedMotion
+            ? 0.055 * clamp((player.slideUntil - G.elapsed) / 680, 0, 1) : 0);
         /* V7.5 camera de morte em 3a pessoa: atras e acima de
            quem abateu, olhando pra ele, acompanhando ele andar
            ate o respawn. Sem abatedor conhecido (snapshot),
@@ -12762,7 +13284,8 @@
             switchK * 0.7 + runK * (0.28 +
               Math.sin(player.bobPhase * 2) * 0.035);
           weapon.rotation.z = 0.02 + reloadK * 0.18 + switchK * 0.25 +
-            runK * (0.10 + Math.sin(player.bobPhase) * 0.07);
+            runK * (0.10 + Math.sin(player.bobPhase) * 0.07) +
+            (slidingNow() ? 0.38 * clamp((player.slideUntil - G.elapsed) / 680, 0, 1) : 0);
           weapon.rotation.y = 0.1 * (1 - aimAmount) - runK * 0.13;
           /* corte da katana: arco rápido de ~300ms cruzando a
              tela, alternando o lado a cada golpe; os braços vão
@@ -13912,6 +14435,7 @@
         return true;
       }
       function tryShoot(){
+        if (G && G.spectator) return false;   // observador nao atira
         if (!playing() || pauseMenuOpen() || G.reloading || G.deadUntil) return false;
         if (G.elapsed < (G.switchUntil || 0)) return false;
         var w = currentWeapon();
@@ -15022,6 +15546,8 @@
           bossSpawned:false, bossEnterAt:0, waveClearAt:0, nextBotSpawnAt:0,
           glueUntil:0, nextBoss:null, bossName:"", bossDesc:"", bossId:null, waveArenaIdx:0,
           rivals:[], versus:versus,
+          spectator:!!(versus && ROOM.spectator),
+          specFollowId:null, specCamPos:null, specUpUntil:0,
           duration:versus ? VERSUS_MS : GAME_MS,
           board:{}, deaths:0, deadUntil:0, lastStateSent:0, lastBoardAt:0,
           arenaIdx:Math.max(0, ARENAS.indexOf(matchArena)), ending:false,
@@ -15061,7 +15587,8 @@
         $("recordGame").textContent = fmt(best);
         $("lockPrompt").hidden = isTouch || locked;
         if (dragMode) $("lockPrompt").textContent = "Arraste pra olhar • clique pra atirar";
-        $("hudScoreLabel").textContent = versus ? "Você" : "Pontos";
+        $("hudScoreLabel").textContent = G.spectator ? "👁 Observador"
+          : versus ? "Você" : "Pontos";
         $("hudHitsLabel").textContent = versus ? "Líder" : "Eliminações";
         $("hudComboBox").style.display = versus ? "none" : "";
         collapseVersusBoard();
@@ -15076,10 +15603,20 @@
         updateGrappleUi(true);
         updateHud();
         if (versus){
-          $("gameWave").textContent = "Meta " + VERSUS_KILL_TARGET +
-            " eliminações • até " + fmtClock(VERSUS_MS / 1000);
+          $("gameWave").textContent = G.spectator
+            ? "👁 Observando • meta " + VERSUS_KILL_TARGET +
+              " eliminações • até " + fmtClock(VERSUS_MS / 1000)
+            : "Meta " + VERSUS_KILL_TARGET +
+              " eliminações • até " + fmtClock(VERSUS_MS / 1000);
           showVersusBanner();
           renderVersusBoard();
+          if (G.spectator){
+            if (weapon) weapon.visible = false;
+            var firstAlive = specAliveRivals()[0];
+            G.specFollowId = firstAlive ? firstAlive.id : null;
+            syncSpecBar();
+            showMatchBanner("👁 Você está observando<small>Seguir ▶ troca de jogador • Voo livre voa pelo mapa • sem atirar</small>", 3200);
+          }
         } else {
           showWave(1);
         }
@@ -15213,7 +15750,11 @@
           else scorePop("revanche do servidor já já…", false);
           return;
         }
-        if (G && G.versus && ROOM.code && !ROOM.isHost) backToLobby();
+        if (G && G.versus && ROOM.spectator && ROOM.code){
+          scorePop("👁 aguardando a revanche do host…", false);
+          backToLobby();
+        }
+        else if (G && G.versus && ROOM.code && !ROOM.isHost) backToLobby();
         else onPlayPressed();
       }
       function startRematchCountdown(){
@@ -15308,6 +15849,8 @@
         if (weapon) weapon.visible = true;
         collapseVersusBoard();
         $("versusBoard").hidden = true;
+        if ($("specBar")) $("specBar").hidden = true;
+        $("game").classList.remove("spectator");
         $("damageDirs").innerHTML = "";
         updateHud();
         /* fanfarra de guerra quando a música está ligada;
@@ -15661,6 +16204,13 @@
         } else if (ROOM.code && ROOM.waiting){
           versus.disabled = true;
           versus.textContent = "Conectando na sala…";
+        } else if (ROOM.spectator && G && G.versus && !G.over &&
+                   !gameVisible()){
+          versus.disabled = false;
+          versus.textContent = "▶ Voltar pra observação 👁";
+        } else if (ROOM.spectator && ROOM.code){
+          versus.disabled = true;
+          versus.textContent = "👁 Observador — aguardando o host começar…";
         } else if (ROOM.viaServer && ROOM.phase === "playing" &&
                    G && G.versus && !G.over){
           versus.disabled = false;
@@ -15769,6 +16319,20 @@
                 (ROOM.p2pRoute ? " (" + ROOM.p2pRoute + ")" : "") +
                 " • aguardando começar"));
         updateLocalUi();
+        syncRoomOptsUi();
+        var rosterSpan = document.querySelector(
+          "#multiplayer .roster-title span");
+        if (rosterSpan) rosterSpan.textContent =
+          "até 8, sem limite de espera" +
+          (ROOM.spectators.length
+            ? " • 👁 " + ROOM.spectators.length +
+              (ROOM.spectators.length === 1
+                ? " observando" : " observando")
+            : "") +
+          (ROOM.code && ROOM.isHost
+            ? (ROOM.visibility === "public"
+               ? " • sala pública" : " • sala privada")
+            : "");
         $("leaveRoomBtn").hidden = !ROOM.code && !ROOM.connecting;
         /* V3.7/V3.8: a escolha do anfitrião vale em todo
            caminho (servidor online, local e direto) e nasce
@@ -15977,6 +16541,7 @@
                         aguardando:lobbyWaiting() });
           if (ROOM.waiting && tick % 2 === 0)
             channelSend({ t:"hello", name:myName(), pet:equippedPetId(),
+                            spectator:!!ROOM.spectator,
                             token:ROOM.directToken });
           /* ping direto: 1s no lobby, 2s em partida no celular;
              heartbeat de 1s acima continua igual */
@@ -16050,6 +16615,7 @@
           channelSend({ t:"heartbeat", aguardando:true });
           if (ROOM.waiting)
             channelSend({ t:"hello", name:myName(), pet:equippedPetId(),
+                            spectator:!!ROOM.spectator,
                             token:ROOM.directToken });
         }
         if ($("lobby").hidden === false){
@@ -16066,6 +16632,8 @@
       }
       function broadcastRoster(){
         channelSend({ t:"roster", players:ROOM.players, ping:ROOM.ping,
+                      spectators:ROOM.spectators,
+                      visibility:ROOM.visibility,
                       hostId:ROOM.myId, fillBots:ROOM.fillBots,
                       /* V4.7 direto: mapa escolhido pelo host vai
                          no roster; convidado acende o chip dele */
@@ -16073,6 +16641,272 @@
                       minutes:versusMinutes(),
                       killTarget:VERSUS_KILL_TARGET,
                       inMatch:!!(G && G.versus && gameVisible() && !G.over) });
+      }
+      /* ===== V8.1 SALA PUBLICA x PRIVADA =====
+         Privada: so entra quem tem codigo/link (como sempre).
+         Publica: o host anuncia a sala num "quadro de avisos"
+         P2P — vagas fixas de sinalizacao (PeerJS) que qualquer
+         um consulta pra montar a lista Salas publicas, sem
+         servidor no meio e sem expor IP: o anuncio leva so
+         nome do host, mapa, vagas, regras e o codigo (que e
+         publico de proposito, e assim que entra). Sala cheia
+         ou em partida continua listada (da pra observar).
+         Protocolo do servidor dedicado/local (APK/Render):
+         create { visibility:"public"|"private" },
+         setVisibility { visibility } (host), discover ->
+         { rooms:[{code,host,map,mapId,players,max,phase,
+         visibility}] } so com as publicas; join
+         { spectator:true } -> welcome { spectator:true },
+         room { spectators:[{id,name}] }, started/snapshot
+         iguais pros observadores, que nao ocupam vaga, nao
+         tem corpo nem dano e nao contam no placar. */
+      var PUBLIC_SLOTS = 10;
+      var publicScanPeer = null, publicScanning = false;
+      var publicEntries = [];
+      function publicSlotId(i){
+        return "caderno-batalha-publica-" + i;
+      }
+      function publicRoomInfo(){
+        return { t:"public-info", code:ROOM.code, host:myName(),
+                 map:versusArena().name, mapId:versusMapId,
+                 players:ROOM.players.length, max:MAX_PLAYERS,
+                 spectators:ROOM.spectators.length,
+                 fillBots:!!ROOM.fillBots,
+                 minutes:versusMinutes(),
+                 killTarget:VERSUS_KILL_TARGET,
+                 inMatch:!!(G && G.versus && gameVisible() && !G.over) };
+      }
+      function stopPublicDirectory(){
+        if (ROOM.publicPeer){
+          try{ ROOM.publicPeer.destroy(); }catch(e){}
+          ROOM.publicPeer = null;
+        }
+        ROOM.publicSlot = -1;
+      }
+      function claimPublicSlot(tried){
+        if (!ROOM.code || !ROOM.isHost || ROOM.viaServer ||
+            ROOM.visibility !== "public" ||
+            typeof Peer === "undefined") return;
+        tried = tried || 0;
+        if (tried >= PUBLIC_SLOTS){
+          roomNote("Sala <b>pública</b> aberta, mas a lista está <b>cheia</b> agora — quem tiver o código entra igual.");
+          return;
+        }
+        var slot = (Math.floor(Math.random() * PUBLIC_SLOTS) + tried) %
+                   PUBLIC_SLOTS;
+        var peer;
+        try{ peer = new Peer(publicSlotId(slot), peerOptions()); }
+        catch(e){ return; }
+        ROOM.publicPeer = peer;
+        peer.on("open", function(){
+          if (ROOM.publicPeer !== peer) return;
+          ROOM.publicSlot = slot;
+          if ($("lobby").hidden === false) renderRoom();
+        });
+        peer.on("connection", function(conn){
+          conn.on("open", function(){
+            try{ conn.send(publicRoomInfo()); }catch(e){}
+          });
+          conn.on("data", function(data){
+            if (data && data.t === "public-info"){
+              try{ conn.send(publicRoomInfo()); }catch(e){}
+            }
+          });
+        });
+        peer.on("error", function(err){
+          if (ROOM.publicPeer !== peer) return;
+          var type = err && err.type;
+          try{ peer.destroy(); }catch(e){}
+          ROOM.publicPeer = null;
+          ROOM.publicSlot = -1;
+          if (type === "unavailable-id"){
+            claimPublicSlot(tried + 1);   // vaga ocupada: proxima
+          } else if (ROOM.code && ROOM.isHost &&
+                     ROOM.visibility === "public" && tried < 2){
+            setTimeout(function(){ claimPublicSlot(tried + 1); }, 2500);
+          }
+        });
+        peer.on("disconnected", function(){
+          if (ROOM.publicPeer === peer && ROOM.code &&
+              ROOM.visibility === "public"){
+            try{ peer.reconnect(); }catch(e){}
+          }
+        });
+      }
+      function setRoomVisibility(v, announce){
+        v = v === "public" ? "public" : "private";
+        roomVisibility = v;
+        if (ROOM.code && ROOM.isHost){
+          ROOM.visibility = v;
+          if (ROOM.viaServer)
+            srvSend({ type:"setVisibility", visibility:v });
+          else {
+            if (v === "public") claimPublicSlot(0);
+            else stopPublicDirectory();
+            broadcastRoster();
+          }
+          if (announce)
+            roomNote(v === "public"
+              ? "Sala <b>pública</b> — aparece na lista <b>Salas públicas</b> pra qualquer um entrar ou observar."
+              : "Sala <b>privada</b> — saiu da lista; só entra quem tiver o <b>código/link</b>.");
+        }
+        syncRoomOptsUi();
+        renderRoom();
+      }
+      function setJoinRole(spec){
+        joinAsSpectator = !!spec;
+        syncRoomOptsUi();
+        if (!ROOM.code)
+          roomNote(joinAsSpectator
+            ? "👁 <b>Observador</b>: entra na sala voando, segue um jogador e <b>não atira</b> — não ocupa vaga."
+            : "");
+      }
+      function syncRoomOptsUi(){
+        var vis = ROOM.code && ROOM.isHost
+          ? ROOM.visibility : roomVisibility;
+        $("visPublicBtn").setAttribute("aria-pressed",
+          vis === "public" ? "true" : "false");
+        $("visPrivateBtn").setAttribute("aria-pressed",
+          vis === "private" ? "true" : "false");
+        var guestInRoom = !!ROOM.code && !ROOM.isHost;
+        $("visPublicBtn").disabled = guestInRoom;
+        $("visPrivateBtn").disabled = guestInRoom;
+        var spec = ROOM.code ? ROOM.spectator : joinAsSpectator;
+        $("rolePlayerBtn").setAttribute("aria-pressed",
+          spec ? "false" : "true");
+        $("roleSpecBtn").setAttribute("aria-pressed",
+          spec ? "true" : "false");
+        $("rolePlayerBtn").disabled = !!ROOM.code;
+        $("roleSpecBtn").disabled = !!ROOM.code;
+      }
+      function renderPublicList(statusText){
+        var list = $("publicList");
+        if (!list) return;
+        $("publicStatus").textContent = statusText || "";
+        list.innerHTML = "";
+        if (!publicEntries.length){
+          list.innerHTML = '<p class="public-empty">Nenhuma sala pública aberta agora. Cria a sua como <b>Pública</b> e chama a turma — ou entra numa privada com o código.</p>';
+          return;
+        }
+        publicEntries.forEach(function(en){
+          var row = document.createElement("div");
+          row.className = "public-room";
+          row.setAttribute("role", "listitem");
+          var full = en.players >= en.max;
+          row.innerHTML =
+            '<div class="pr-info"><div class="pr-host">' +
+              escapeHtml(en.host) + '</div><div class="pr-sub">' +
+              escapeHtml(en.map) + " • " + en.players + "/" + en.max +
+              " jogadores" +
+              (en.spectators ? " • 👁 " + en.spectators : "") +
+              " • " + en.minutes + " min • meta " + en.killTarget +
+              (en.inMatch ? " • partida rolando" : " • aguardando") +
+              (en.fillBots ? " • com bots" : " • só amigos") +
+            "</div></div>";
+          var joinBtn = document.createElement("button");
+          joinBtn.type = "button";
+          joinBtn.className = "room-btn create-room";
+          joinBtn.textContent = full ? "Cheia" : "Entrar";
+          joinBtn.disabled = full;
+          joinBtn.addEventListener("click", function(){
+            joinPublicRoom(en.code, false);
+          });
+          var specBtn = document.createElement("button");
+          specBtn.type = "button";
+          specBtn.className = "room-btn ghost";
+          specBtn.textContent = "👁 Observar";
+          specBtn.addEventListener("click", function(){
+            joinPublicRoom(en.code, true);
+          });
+          row.appendChild(joinBtn);
+          row.appendChild(specBtn);
+          list.appendChild(row);
+        });
+      }
+      function joinPublicRoom(code, spectator){
+        if (!validRoomCode(code)) return;
+        closeLobbyPanel("publicOverlay");
+        setJoinRole(spectator);
+        if (netMode !== "internet") setNetMode("internet", true);
+        $("joinCode").value = code;
+        joinRoom();
+      }
+      function refreshPublicRooms(){
+        if (publicScanning) return;
+        if (typeof Peer === "undefined"){
+          renderPublicList("A lista pública não carregou — confere a internet.");
+          return;
+        }
+        publicScanning = true;
+        renderPublicList("Procurando salas abertas…");
+        var found = {}, peer = null, conns = [], done = false;
+        function finish(){
+          if (done) return;
+          done = true;
+          publicScanning = false;
+          conns.forEach(function(c){ try{ c.close(); }catch(e){} });
+          if (peer){ try{ peer.destroy(); }catch(e){} }
+          if (publicScanPeer === peer) publicScanPeer = null;
+          publicEntries = Object.keys(found).map(function(k){
+            return found[k];
+          }).filter(function(en){ return en.code !== ROOM.code; })
+            .sort(function(a, b){ return b.players - a.players; });
+          $("publicRoomsBtn").textContent = publicEntries.length
+            ? "Salas públicas (" + publicEntries.length + ") ▸"
+            : "Salas públicas ▸";
+          renderPublicList(publicEntries.length
+            ? publicEntries.length +
+              (publicEntries.length === 1 ? " sala aberta" : " salas abertas") +
+              " — toca Entrar ou Observar."
+            : "");
+        }
+        try{ peer = new Peer(undefined, peerOptions()); }
+        catch(e){ publicScanning = false;
+                  renderPublicList("Não consegui procurar salas agora."); return; }
+        publicScanPeer = peer;
+        var timer = setTimeout(finish, 3200);
+        peer.on("open", function(){
+          for (var i = 0; i < PUBLIC_SLOTS; i++){
+            (function(slot){
+              var conn;
+              try{
+                conn = peer.connect(publicSlotId(slot),
+                                    { reliable:true });
+              }catch(e){ return; }
+              conns.push(conn);
+              conn.on("open", function(){
+                try{ conn.send({ t:"public-info" }); }catch(e){}
+              });
+              conn.on("data", function(data){
+                if (!data || data.t !== "public-info" ||
+                    !validRoomCode(data.code)) return;
+                found[data.code] = {
+                  code:data.code,
+                  host:remoteName(data.host, "Host").slice(0, 12),
+                  map:arenaById(data.mapId) &&
+                      arenaById(data.mapId).id === data.mapId
+                    ? arenaById(data.mapId).name
+                    : (typeof data.map === "string"
+                       ? data.map.slice(0, 24) : "Praça do Relógio"),
+                  players:clampInt(data.players, 0, MAX_PLAYERS, 1),
+                  max:clampInt(data.max, 2, MAX_PLAYERS, MAX_PLAYERS),
+                  spectators:clampInt(data.spectators, 0, 99, 0),
+                  fillBots:!!data.fillBots,
+                  minutes:VERSUS_MINUTES_OPTS.indexOf(data.minutes) >= 0
+                    ? data.minutes : 10,
+                  killTarget:VERSUS_KILL_OPTS.indexOf(data.killTarget) >= 0
+                    ? data.killTarget : 20,
+                  inMatch:!!data.inMatch
+                };
+              });
+            })(i);
+          }
+          setTimeout(finish, 2600);
+        });
+        peer.on("error", function(){
+          clearTimeout(timer);
+          setTimeout(finish, 400);
+        });
       }
       function destroyPeer(){
         clearTimeout(ROOM.p2pWatchdog); ROOM.p2pWatchdog = null;
@@ -16086,6 +16920,10 @@
         ROOM.online = false;
       }
       function resetRoomState(){
+        stopPublicDirectory();
+        ROOM.visibility = "private";
+        ROOM.spectator = false;
+        ROOM.spectators = [];
         stopAutoReconnect();
         clearReconnectSession();
         ROOM.reconnectToken = null;
@@ -16269,6 +17107,7 @@
           inspectP2pRoute(conn);
           setTimeout(function(){ inspectP2pRoute(conn); }, 2500);
           if (isHostConn) channelSend({ t:"hello", name:myName(), pet:equippedPetId(),
+                            spectator:!!ROOM.spectator,
                             token:ROOM.directToken });
           renderRoom();
         });
@@ -16289,7 +17128,16 @@
           } else {
             var pid = conn._boundId || conn._playerId ||
               (conn.metadata && conn.metadata.id);
-            if (pid && ROOM.conns[pid] === conn) playerAway(pid);
+            if (pid && ROOM.conns[pid] === conn){
+              if (ROOM.spectators.some(function(sp){
+                    return sp.id === pid; })){
+                ROOM.spectators = ROOM.spectators.filter(function(sp){
+                  return sp.id !== pid;
+                });
+                delete ROOM.conns[pid];
+                broadcastRoster(); renderRoom();
+              } else playerAway(pid);
+            }
           }
         });
         conn.on("error", function(){
@@ -16879,11 +17727,19 @@
             try{ msg = JSON.parse(ev.data); }catch(e){ return; }
             if (!msg || typeof msg !== "object") return;
             var code = null;
-            if (validRoomCode(msg.code)) code = msg.code;
-            else if (Array.isArray(msg.rooms) && msg.rooms.length &&
-                     validRoomCode(msg.rooms[0] &&
-                                   msg.rooms[0].code))
-              code = msg.rooms[0].code;
+            /* V8.1 sala privada nao entra sozinha pela
+               procura: so codigo digitado/link */
+            if (validRoomCode(msg.code) &&
+                msg.visibility !== "private") code = msg.code;
+            else if (Array.isArray(msg.rooms)){
+              for (var ri = 0; ri < msg.rooms.length; ri++){
+                var rm = msg.rooms[ri];
+                if (rm && validRoomCode(rm.code) &&
+                    rm.visibility !== "private"){
+                  code = rm.code; break;
+                }
+              }
+            }
             if (code){ clearTimeout(timer); finish(code); }
             else if (msg.type === "error"){
               clearTimeout(timer); finish(null);
@@ -18076,6 +18932,7 @@
               ? { type:"create", name:myName(),
                   skin:charState.equipped, pet:equippedPetId(),
                   mascote:equippedPetId(), aguardarSemLimite:true,
+                  visibility:roomVisibility,
                   fillBots:ROOM.fillBots,
                   minutes:versusMinutes(),
                   killTarget:VERSUS_KILL_TARGET,
@@ -18090,6 +18947,7 @@
               : { type:"join", code:code, name:myName(),
                   skin:charState.equipped, pet:equippedPetId(),
                   mascote:equippedPetId(),
+                  spectator:!!joinAsSpectator,
                   aguardarSemLimite:true }));
           }catch(e){}
         };
@@ -18151,6 +19009,15 @@
                 ROOM.phase = msg.phase;
               ROOM.waiting = attempt.reconnect ? false
                 : action !== "create";
+              /* V8.1 observador no servidor: so vale se ELE
+                 confirmar; servidor antigo ignora a flag e a
+                 pessoa entrou como jogador (avisa na tela) */
+              ROOM.spectator = msg.spectator === true;
+              if (msg.visibility === "public" ||
+                  msg.visibility === "private")
+                ROOM.visibility = msg.visibility;
+              else if (action === "create")
+                ROOM.visibility = roomVisibility;
               if (!(attempt.reconnect && sameId &&
                     ROOM.players.length))
                 ROOM.players = [{ id:msg.id, name:myName(),
@@ -18497,11 +19364,28 @@
         var prevPhase = ROOM.phase;
         var prevIds = {};
         ROOM.players.forEach(function(p){ prevIds[p.id] = true; });
-        var humans = (Array.isArray(msg.players) ? msg.players : [])
+        var allHumans = (Array.isArray(msg.players) ? msg.players : [])
           .filter(function(p){
             return p && !isBotEntry(p) && typeof p.id === "string" && p.id &&
                    p.id.length <= 64;
+          });
+        /* V8.1 observadores do servidor nao ocupam vaga */
+        ROOM.spectators = allHumans
+          .filter(function(p){ return p.spectator === true; })
+          .concat(Array.isArray(msg.spectators) ? msg.spectators : [])
+          .filter(function(p){
+            return p && typeof p.id === "string" && p.id &&
+                   p.id.length <= 64;
           })
+          .slice(0, 24)
+          .map(function(p){
+            return { id:p.id, name:remoteName(p.name).slice(0, 12) };
+          });
+        if (msg.visibility === "public" ||
+            msg.visibility === "private")
+          ROOM.visibility = msg.visibility;
+        var humans = allHumans
+          .filter(function(p){ return p.spectator !== true; })
           .slice(0, MAX_PLAYERS);
         ROOM.players = humans.map(function(p){
           /* V4.8: disconnected = caiu, vaga guardada */
@@ -18844,6 +19728,7 @@
                   p.bot ? (p.yaw || 0) - Math.PI : (p.yaw || 0),
                   p.pitch || 0);
           r.crouch = !!p.crouch;
+          r.slide = !!p.slide;
           r.guard = !!p.guard;   // V4.6 defesa da katana (servidor)
           var wId = CLI_WEAPON[p.weapon];
           if (wId && wId !== r.weapon){
@@ -19057,10 +19942,11 @@
           w.tracer, w.tracerW, bulletOpts(w, false));
         }
         var now = performance.now();
-        if (Math.hypot(r.x - player.x, r.z - player.z) < 26 &&
+        var srvShotDist = Math.hypot(r.x - player.x, r.z - player.z);
+        if (srvShotDist < 34 &&
             now - (r.lastShotSfxAt || 0) > 90){
           r.lastShotSfxAt = now;
-          SFX.shoot(w.id);
+          SFX.shoot(w.id, srvShotDist);
         }
       }
       /* V4.6: rebate validado pelo servidor — visual pra todo
@@ -19251,6 +20137,7 @@
          de amigo desliga o meu servidor e procura o dele. */
       function createRoom(){
         ensureAudio();
+        testModeOffForRoom();
         cancelAutoJoin();   // V3.5: criar cancela a procura automática
         /* V6.6: já sou host de uma sala P2P aberta — tocar em
            Criar de novo NÃO recria a sala nem troca o código
@@ -19297,6 +20184,7 @@
       }
       function joinRoom(fromAuto){
         ensureAudio();
+        testModeOffForRoom();
         cancelAutoJoin();   // V3.5: entrar (auto ou no botão) não duplica
         var code = $("joinCode").value.trim().toUpperCase();
         if (!validRoomCode(code)){
@@ -19353,6 +20241,10 @@
       }
       function createRoomDirect(noteOverride, fixedCode, restoreFillBots){
         ensureAudio();
+        testModeOffForRoom();
+        ROOM.spectator = false;
+        ROOM.spectators = [];
+        ROOM.visibility = roomVisibility;
         var tried = ROOM.srvFallbackTried;
         if (ROOM.code) leaveRoom(true);
         ROOM.srvFallbackTried = tried;
@@ -19384,14 +20276,22 @@
         renderRoom();
         updateSummary();
         roomNote(noteOverride ||
-          ('Sala <b>P2P direta</b> • código <span class="red">' +
-           escapeHtml(code) + '</span> — manda o <b>link</b>. ' +
+          ('Sala <b>' + (ROOM.visibility === "public"
+             ? "pública" : "privada") + ' P2P direta</b> • código ' +
+           '<span class="red">' + escapeHtml(code) + '</span> — ' +
+           (ROOM.visibility === "public"
+             ? 'aparece na lista <b>Salas públicas</b>. '
+             : 'manda o <b>link</b> pros amigos. ') +
            'Registrando na sinalização… ' +
            '<b>Aguardando jogadores…</b>'));
         startHostPeer();
+        if (ROOM.visibility === "public") claimPublicSlot(0);
       }
       function joinRoomDirect(code, noteOverride, fixedToken){
         ensureAudio();
+        testModeOffForRoom();
+        ROOM.spectator = !!joinAsSpectator;
+        ROOM.spectators = [];
         code = String(code || "").trim().toUpperCase();
         if (!validRoomCode(code)){
           roomNote('Digite o código de <span class="red">4 letras/números</span> da sala pra entrar.');
@@ -19418,14 +20318,18 @@
         startRoomTimers();
         saveDirectSession();
         channelSend({ t:"hello", name:myName(), pet:equippedPetId(),
+                            spectator:!!ROOM.spectator,
                             token:ROOM.directToken });
         renderRoom();
         updateSummary();
         showRetry(false);
         hideDirectBtn();   // V6.5: sem botão de ponte
         roomNote(noteOverride ||
-          ('Entrando <b>P2P direto</b> na sala <span class="red">' +
-           escapeHtml(code) + '</span>… sem servidor no meio.'));
+          ((ROOM.spectator
+             ? 'Entrando como <b>👁 observador</b> na sala '
+             : 'Entrando <b>P2P direto</b> na sala ') +
+           '<span class="red">' + escapeHtml(code) +
+           '</span>… sem servidor no meio.'));
         /* watchdog de 16s + retry direto com motivo ficam no
            startGuestPeer/p2pGuestFailed — nada de ponte */
         startGuestPeer(code);
@@ -19749,6 +20653,7 @@
         } else {
           destroyPeer();
           channelSend({ t:"hello", name:myName(), pet:equippedPetId(),
+                        spectator:!!ROOM.spectator,
                         token:ROOM.directToken });
           startGuestPeer(ROOM.code);
         }
@@ -19805,7 +20710,8 @@
         r.lastStateAt = now;
         if (!prevAt || r.dead || data.dead) return;
         var dtSec = Math.min(1.25, Math.max(0, (now - prevAt) / 1000));
-        var maxSpeed = (data.grapple || r.grappleRemote) ? 26 : 11;
+        var maxSpeed = (data.grapple || r.grappleRemote) ? 26
+          : data.slide ? 15.5 : 11;   // V8.1 deslize e rapido mesmo
         var maxDist = maxSpeed * dtSec + 2;
         var dx = data.x - r.tx, dz = data.z - r.tz;
         var dist = Math.hypot(dx, dz);
@@ -19906,6 +20812,39 @@
         if (data.t === "hello"){
           if (!ROOM.isHost) return;
           if (conn){ ROOM.conns[data.from] = conn; conn._playerId = data.from; }
+          /* V8.1 observador: nao ocupa vaga, nao vira rival;
+             recebe roster/start/state igual a todo mundo */
+          var isPlayer = ROOM.players.some(function(pl){
+            return pl.id === data.from;
+          });
+          if (data.spectator && !isPlayer){
+            if (typeof data.token === "string" && data.token &&
+                data.token.length <= 64)
+              ROOM.guestTokens[data.from] = data.token;
+            var spec = null;
+            ROOM.spectators.forEach(function(sp){
+              if (sp.id === data.from) spec = sp;
+            });
+            if (!spec){
+              spec = { id:data.from,
+                       name:remoteName(data.name).slice(0, 12) };
+              ROOM.spectators.push(spec);
+              roomNote("👁 <b>" + escapeHtml(spec.name) +
+                "</b> entrou como <b>observador</b>.");
+              SFX.tick(2);
+            } else {
+              spec.name = remoteName(data.name, spec.name).slice(0, 12);
+            }
+            broadcastRoster();
+            renderRoom();
+            updateSummary();
+            if (inVersusMatch()) sendResumeTo(data.from);
+            return;
+          }
+          /* observador que volta como jogador sai da lista */
+          ROOM.spectators = ROOM.spectators.filter(function(sp){
+            return sp.id !== data.from;
+          });
           var existing = null;
           ROOM.players.forEach(function(pl){ if (pl.id === data.from) existing = pl; });
           /* V4.8: vaga guardada só volta com o token certo
@@ -19949,6 +20888,19 @@
         } else if (data.t === "roster"){
           if (ROOM.isHost) return;
           adoptFillBots(data.fillBots);
+          if (data.visibility === "public" ||
+              data.visibility === "private")
+            ROOM.visibility = data.visibility;
+          ROOM.spectators = (Array.isArray(data.spectators)
+            ? data.spectators.slice(0, 24) : [])
+            .filter(function(sp){
+              return sp && typeof sp.id === "string" && sp.id &&
+                     sp.id.length <= 64;
+            })
+            .map(function(sp){
+              return { id:sp.id,
+                       name:remoteName(sp.name).slice(0, 12) };
+            });
           adoptVersusMap(data.mapId, data.map);
           adoptVersusRules(data.minutes, data.killTarget);
           ROOM.players = stripBots((Array.isArray(data.players)
@@ -19997,7 +20949,11 @@
                      inVersusMatch()){
             showMatchBanner("Novo host — partida continua!", 2200);
           } else if (wasWaiting)
-            roomNote(data.inMatch
+            roomNote(ROOM.spectator
+              ? (data.inMatch
+                 ? "👁 Você está <b>observando</b> — entrando na partida pra assistir…"
+                 : "👁 Você entrou como <b>observador</b>! Quando o host começar, você voa e segue quem quiser.")
+              : data.inMatch
               ? "Você entrou <b>P2P direto</b>! Partida rolando — você entra na <b>próxima</b>."
               : "Você entrou <b>P2P direto</b>" +
                 (ROOM.p2pRoute
@@ -20018,10 +20974,26 @@
             if (!startDirectReconnect()) hostGone();
             return;
           }
-          if (ROOM.isHost) playerLeft(data.from);
-          else {
+          if (ROOM.isHost){
+            var wasSpec = ROOM.spectators.some(function(sp){
+              return sp.id === data.from;
+            });
+            if (wasSpec){
+              ROOM.spectators = ROOM.spectators.filter(function(sp){
+                return sp.id !== data.from;
+              });
+              if (ROOM.conns[data.from]){
+                try{ ROOM.conns[data.from].close(); }catch(e){}
+                delete ROOM.conns[data.from];
+              }
+              broadcastRoster(); renderRoom(); updateSummary();
+            } else playerLeft(data.from);
+          } else {
             ROOM.players = ROOM.players.filter(function(pl){
               return pl.id !== data.from;
+            });
+            ROOM.spectators = ROOM.spectators.filter(function(sp){
+              return sp.id !== data.from;
             });
             if (G && G.versus && gameVisible() && !G.over)
               botTakeover(data.from, null);
@@ -20078,7 +21050,7 @@
                          kills:clampInt(p.kills, 0, 999, 0),
                          deaths:clampInt(p.deaths, 0, 999, 0) };
               }));
-            if (resumeEntries.some(function(p){
+            if (ROOM.spectator || resumeEntries.some(function(p){
                   return p.id === ROOM.myId; })){
               ROOM.match = { players:resumeEntries,
                 arena:data.match.arena, fillBots:ROOM.fillBots,
@@ -20119,10 +21091,11 @@
               return { id:p.id, name:remoteName(p.name).slice(0, 12),
                        host:p.id === data.from, bot:isBotEntry(p) };
             }));
-          if (cleanEntries.length < 2){
+          if (cleanEntries.length < 2 && !ROOM.spectator){
             roomNote("O host começou <b>só com bots</b>, mas os bots estão <b>desligados</b> aqui — pede pra ele ligar o <b>Completar com bots</b> ou chamar mais um amigo.");
             return;
           }
+          if (!cleanEntries.length) return;
           var cleanArena = null, cleanArenaIdx = -1;
           ARENAS.forEach(function(a, i){
             if (a.id === data.match.arena){
@@ -20176,6 +21149,22 @@
         }
         if (ROOM.waiting){
           roomNote("Ainda conectando na sala… se ela não aparecer, confira o código ou toque em <b>Tentar conectar de novo</b>.");
+          return;
+        }
+        if (ROOM.spectator && ROOM.code && G && G.versus && !G.over){
+          /* volta pra tela da partida que esta observando */
+          $("lobby").hidden = true;
+          $("game").hidden = false;
+          $("pauseOverlay").hidden = true;
+          $("overOverlay").hidden = true;
+          if (isTouch) $("game").classList.add("touch");
+          window.scrollTo(0, 0);
+          resize(); startLoop(); syncSpecBar();
+          return;
+        }
+        if (ROOM.spectator && ROOM.code && !ROOM.isHost){
+          roomNote("👁 Você é <b>observador</b> — quando o host começar, a partida abre sozinha aqui pra você assistir.");
+          showRoomPanel(true);
           return;
         }
         if (ROOM.viaServer){
@@ -20503,6 +21492,7 @@
         ROOM.players.forEach(function(p){ if (p.id === ROOM.myId) p.name = myName(); });
         if (ROOM.isHost) broadcastRoster();
         else if (ROOM.code && !ROOM.waiting) channelSend({ t:"hello", name:myName(), pet:equippedPetId(),
+                            spectator:!!ROOM.spectator,
                             token:ROOM.directToken });
         renderRoom();
       });
@@ -20519,13 +21509,81 @@
           panel.classList.add("flash");
         }
       }
-      function openMultiplayer(){ showRoomPanel(true); }
+      function openMultiplayer(){
+        showRoomPanel(true);
+        /* V8.1 ao abrir o multiplayer: Internet atualiza a
+           lista de salas publicas; Local ja procura o
+           anfitriao sozinho (e hospeda no APK se nao achar) */
+        if (netMode === "local"){
+          if (!ROOM.code && !ROOM.connecting && !ROOM.localHost &&
+              !localScanning) setNetMode("local");
+        } else if (!ROOM.code && !publicScanning){
+          refreshPublicRooms();
+        }
+        syncRoomOptsUi();
+      }
+      /* V8.1 Local aberto sem sala: procura de novo a cada
+         15s (anfitriao ligou depois) — so com a tela do
+         multiplayer aberta, visivel e sem modo manual */
+      setInterval(function(){
+        if (document.hidden) return;
+        if (netMode !== "local" || menuMode !== "multiplayer") return;
+        if ($("lobby").hidden !== false) return;
+        if (ROOM.code || ROOM.connecting || ROOM.localHost ||
+            localScanning) return;
+        if ($("multiplayer").classList.contains("net-manual")) return;
+        if (validRoomCode($("joinCode").value.trim().toUpperCase()))
+          return;
+        setNetMode("local");
+      }, 15000);
       /* com compartilhar nativo o botão abre a folha do aparelho
          (WhatsApp etc.); sem ele, copia o texto */
       var HAS_SHARE = false;
       try{ HAS_SHARE = !!navigator.share; }catch(e){}
       var copyCodeLabel = HAS_SHARE ? "Compartilhar código" : "Copiar código";
       var copyInviteLabel = HAS_SHARE ? "Compartilhar link" : "Link da sala";
+      /* V8.1 fiação: publica/privada, jogador/observador,
+         lista publica, modo teste e barra do observador */
+      $("visPublicBtn").addEventListener("click", function(){
+        ensureAudio(); setRoomVisibility("public", true);
+      });
+      $("visPrivateBtn").addEventListener("click", function(){
+        ensureAudio(); setRoomVisibility("private", true);
+      });
+      $("rolePlayerBtn").addEventListener("click", function(){
+        ensureAudio(); setJoinRole(false);
+      });
+      $("roleSpecBtn").addEventListener("click", function(){
+        ensureAudio(); setJoinRole(true);
+      });
+      $("publicRoomsBtn").addEventListener("click", function(){
+        ensureAudio();
+        openLobbyPanel("publicOverlay", "publicRoomsBtn");
+        refreshPublicRooms();
+      });
+      $("publicCloseBtn").addEventListener("click", function(){
+        closeLobbyPanel("publicOverlay");
+      });
+      $("publicRefreshBtn").addEventListener("click", function(){
+        ensureAudio(); refreshPublicRooms();
+      });
+      $("testModeBtn").addEventListener("click", function(){
+        ensureAudio(); setTestMode(!testMode);
+      });
+      $("specFollowBtn").addEventListener("click", function(){
+        specFollowNext();
+      });
+      $("specFreeBtn").addEventListener("click", function(){
+        if (!G || !G.spectator) return;
+        G.specFollowId = null;
+        /* voo livre comeca de onde a camera esta */
+        if (camera){
+          player.x = camera.position.x;
+          player.z = camera.position.z;
+          player.feetY = Math.max(0.6, camera.position.y - 1.7);
+        }
+        syncSpecBar();
+      });
       $("copyCodeBtn").textContent = copyCodeLabel;
       $("copyInviteBtn").textContent = copyInviteLabel;
       $("copyCodeBtn").addEventListener("click", function(){
@@ -21957,6 +23015,15 @@
         var bodyZ = 0;
         var lean = pose.lean;
         var roll = pose.roll;
+        /* V8.1 deslizando: tronco deita pra tras, corpo baixa
+           e pernas esticam pra frente (pose de slide) */
+        if (r.slide && !r.boss){
+          if (r.slideAmt == null) r.slideAmt = 0;
+          r.slideAmt = Math.min(1, r.slideAmt + dt / 0.12);
+        } else if (r.slideAmt) {
+          r.slideAmt = Math.max(0, r.slideAmt - dt / 0.18);
+        }
+        var slideAmt = r.slideAmt || 0;
         var shoeLx = 0, shoeRx = 0;
         if (e > 0.001){
           var crouchBob = -0.36 + Math.abs(cs) * 0.02 * amp;
@@ -22027,6 +23094,17 @@
             pose.elbowL = pose.elbowL * (1 - e) + (-0.28) * e;
           pose.armLz = pose.armLz * (1 - e) + (-0.3) * e;
           pose.armRz = pose.armRz * (1 - e) + 0.02 * e;
+        }
+        if (slideAmt > 0.001){
+          var sk2 = slideAmt * slideAmt * (3 - 2 * slideAmt);
+          bodyY = bodyY * (1 - sk2) + (-0.52) * sk2;
+          bodyZ = bodyZ * (1 - sk2) + (-0.34) * sk2;
+          lean = lean * (1 - sk2) + (-0.62) * sk2;
+          pose.legLx = pose.legLx * (1 - sk2) + 1.25 * sk2;
+          pose.legRx = pose.legRx * (1 - sk2) + 1.05 * sk2;
+          pose.kneeL = pose.kneeL * (1 - sk2) + 0.12 * sk2;
+          pose.kneeR = pose.kneeR * (1 - sk2) + 0.3 * sk2;
+          pose.armLx = pose.armLx * (1 - sk2) + 0.55 * sk2;
         }
         /* V6.8 empunhadura/mira/recarga: arma longa e katana
            com as duas mãos na postura de atirador (GRIP_POSES),
@@ -23251,6 +24329,12 @@
         player.x = sp[0]; player.z = sp[1]; player.feetY = 0; player.vy = 0;
         player.yaw = Math.atan2(sp[0], sp[1]);
         player.pitch = -0.02;
+        if (G.spectator){
+          /* olho voando: nasce alto, olhando pro meio do mapa */
+          player.x = 0; player.z = 19; player.feetY = 8.5;
+          player.yaw = 0; player.pitch = -0.34;
+          player.vx = 0; player.vz = 0; player.onGround = false;
+        }
         /* caí numa partida do servidor já rolando: o relógio
            começa de onde ela está (o snapshot corrige o resto) */
         if (ROOM.matchElapsedMs){
@@ -25168,6 +26252,7 @@
         }
       }
       function beginThrowHold(kind, id, x, y){
+        if (G && G.spectator) return;
         if (!playing() || pauseMenuOpen() || !G || G.deadUntil) return;
         if (throwHold) return;
         var left = kind === "grenade" ? G.grenades : G.flashes;
@@ -26450,7 +27535,7 @@
           r.swingUntil = G.elapsed + 300;
           r.nextShot = G.elapsed + G.diff.botShotMs * bw.botInterval *
             rand(0.85, 1.25) / waveMul;
-          SFX.shoot(bw.id);
+          SFX.shoot(bw.id, dist);
           if (G.versus && ROOM.code)
             channelSend({ t:"shot", weapon:bw.id,
                           x:roundTo(r.x, 2),
@@ -26514,7 +27599,7 @@
           if (Math.hypot(player.vx, player.vz) > 7) chance *= 0.75;
           if (grapple.phase === "pulling") chance *= 0.5;
         }
-        SFX.shoot(bw.id);
+        SFX.shoot(bw.id, dist);
         if (!bw.melee) spawnMuzzleFlashAt(from, bw.id);
         if (G.versus && ROOM.code)
           channelSend({ t:"shot", weapon:bw.id,
@@ -26765,6 +27850,7 @@
       }
       function sendVersusState(force){
         if (!ROOM.code || !G || !G.versus) return;
+        if (G.spectator) return;   // observador nao tem corpo na rede
         /* V5.0: 20Hz (era ~15Hz) — posição mais fresca pros
            outros; parado/mirando parado, o delta abaixo cala */
         if (!force && G.elapsed - G.lastStateSent < 50) return;
@@ -26804,7 +27890,7 @@
                     vz:roundTo(player.vz * SRV_SCALE, 2),
                     yaw:roundTo(player.yaw, 3),
                     pitch:roundTo(player.pitch, 3),
-                    crouch:!!player.crouch,
+                    crouch:!!player.crouch, slide:slidingNow(),
                     /* V4.6 protocolo reflect: guard=true enquanto
                        seguro a MIRA com a katana — o servidor usa
                        isso (+weapon/yaw) pra validar o rebate */
@@ -26831,7 +27917,7 @@
                       yaw:roundTo(player.yaw, 3),
                       pitch:roundTo(player.pitch, 3),
                       vx:roundTo(player.vx, 2), vz:roundTo(player.vz, 2),
-                      crouch:!!player.crouch,
+                      crouch:!!player.crouch, slide:slidingNow(),
                       hp:clampInt(G.hp, 0, 100, 0), dead:!!G.deadUntil,
                       prot:G.elapsed < G.spawnProtectUntil, weapon:G.weapon,
                       guard:katanaGuardingMe(),
@@ -27028,6 +28114,7 @@
           netPush(r, data.x, data.z, data.feetY || 0,
                   data.yaw || 0, data.pitch || 0);
           r.crouch = !!data.crouch;
+          r.slide = !!data.slide;   // V8.1 pose do deslize
           var stateHp = clampInt(data.hp, 0, 100, 0);
           if (!r.bot || !versusAuthority()){
             r.regenerating = !data.dead && stateHp > r.hp && stateHp < MAX_HP;
@@ -27197,7 +28284,7 @@
               w.tracer, w.tracerW, bulletOpts(w, false));
           }
           var dShot = Math.hypot(data.x - player.x, data.z - player.z);
-          if (dShot < 26) SFX.shoot(w.id);
+          if (dShot < 34) SFX.shoot(w.id, dShot);
         } else if (data.t === "reflect"){
           /* V4.6: host decidiu o rebate — aqui é só o visual
              (faísca, rastro desviado, som); dano vem no damage */
@@ -29291,6 +30378,7 @@
       $("charBtn").addEventListener("click", function(){
         ensureAudio();
         openLobbyPanel("charOverlay", "charBtn");
+        syncTestModeUi();
         renderCharPanel();
       });
       $("charCloseBtn").addEventListener("click", function(){
@@ -29299,6 +30387,7 @@
       $("homeCharBtn").addEventListener("click", function(){
         ensureAudio();
         openLobbyPanel("charOverlay", "homeCharBtn");
+        syncTestModeUi();
         renderCharPanel();
       });
       $("newsBtn").addEventListener("click", function(){
