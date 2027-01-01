@@ -12,8 +12,13 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V9.2";
-      /* V9.2 Praca: predios de fundo fora do mapa, em fileiras
+      window.CADERNO_VERSION = "V9.3";
+      /* V9.3 TUDO CABE NA TELA: multiplayer em duas colunas em
+         qualquer paisagem (PC incluso, vagas nunca esmagadas),
+         versus com previa grande, configuracoes/como jogar/
+         personagens/pausa com abas, novidades curtas em grade —
+         nenhuma tela rola nem sobrepoe texto, tudo legivel.
+         V9.2 Praca: predios de fundo fora do mapa, em fileiras
          alinhadas com rua/calcada (nenhum invade muro/jogavel).
          Granada na mao: pavio de 3s com contagem visivel —
          segurou demais, explode na mao.
@@ -3840,6 +3845,1395 @@
         .room-opts #publicRoomsBtn{min-height:28px;font-size:.76rem}
         .spec-bar{bottom:calc(52px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
       }
+      /* ============================================================
+         V9.3 TUDO CABE NA TELA, TUDO LEGÍVEL
+         Regra da casa: nenhuma tela rola, nada fica por cima de
+         nada e nenhum texto é esmagado — no PC, no celular
+         deitado (APK) e no celular em pé. Onde o conteúdo era
+         maior que a tela (configurações, como jogar,
+         personagens, pausa), ele ganhou ABAS; o resto encolhe
+         junto com a altura (dvh) com pisos mínimos legíveis.
+         ============================================================ */
+
+      /* ---------- topo: título e crédito nunca cortam ---------- */
+      .lobby-head{min-width:0}
+      .lobby-brand{flex:0 1 auto;min-width:0}
+      .lobby-titlebox{min-width:0}
+      .lobby-head h1{font-size:clamp(1.12rem,1.6vw + .72rem,1.72rem)}
+      #lobby[data-screen="home"] .lobby-head h1{
+        font-size:clamp(1.34rem,2.2vw + .62rem,2.05rem);
+      }
+      .lobby-credit{overflow:visible;text-overflow:clip}
+      /* botões do topo com texto só quando sobra largura de verdade */
+      @media(max-width:1320px){
+        .head-btn .head-btn-text{display:none}
+        .head-btn{padding:6px 10px}
+      }
+      @media(max-width:640px){
+        .wrap{
+          padding-left:calc(34px + env(safe-area-inset-left,0px));
+          padding-right:calc(10px + env(safe-area-inset-right,0px));
+        }
+        .lobby-head{gap:4px}
+        .head-btn{min-height:38px;min-width:36px;padding:5px 8px}
+        .head-btn svg{width:19px;height:19px}
+        .menu-back{min-width:36px}
+        .lobby-credit{font-size:.8rem}
+        #lobby[data-screen="versus"] .lobby-credit,
+        #lobby[data-screen="multiplayer"] .lobby-credit{font-size:.8rem}
+      }
+
+      /* ---------- abas (config / como jogar / personagem / pausa) ---------- */
+      .fit-tabs{
+        display:flex;gap:6px;flex-wrap:nowrap;margin:0 0 10px;
+      }
+      .fit-tab{
+        flex:1 1 0;min-width:0;min-height:42px;padding:6px 8px;
+        background:#fff;border:2.5px solid var(--ink);
+        border-radius:12px 5px 14px 6px;box-shadow:2px 2px 0 var(--ink);
+        font-family:var(--hand);font-weight:700;font-size:1.02rem;
+        line-height:1.1;white-space:nowrap;overflow:hidden;
+        text-overflow:ellipsis;
+      }
+      .fit-tab[aria-selected="true"]{
+        background:var(--yellow);transform:translateY(-1px);
+        box-shadow:3px 3px 0 var(--ink);
+      }
+      .fit-panel[hidden]{display:none !important}
+      @media(orientation:landscape) and (max-height:560px){
+        .fit-tabs{margin-bottom:7px}
+        .fit-tab{min-height:36px;font-size:.94rem;padding:4px 6px}
+      }
+
+      /* ---------- painéis por cima: cabem inteiros ---------- */
+      .lobby-overlay{padding:10px}
+      .lobby-overlay .overlay-card{
+        max-height:calc(100dvh - 20px);
+        padding:14px 16px calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+      }
+      .lobby-overlay .overlay-close{
+        position:absolute;top:10px;right:12px;float:none;margin:0;
+        min-height:40px;padding:6px 14px;z-index:3;
+      }
+      .config-card h2,.char-head h2,.news-head h2,.how-head h2,
+      .rules-head h2{padding-right:118px}
+      @media(orientation:landscape) and (max-height:560px){
+        .lobby-overlay .overlay-card{padding:10px 14px 12px}
+        .lobby-overlay .overlay-close{min-height:36px;top:8px;right:10px}
+        .config-card h2,.char-head h2,.news-head h2,.how-head h2{
+          font-size:1.28rem;margin-bottom:6px;
+        }
+      }
+
+      /* ---------- MULTIPLAYER: duas colunas em TODA paisagem ----------
+         Antes as duas colunas só valiam com altura até 640px: no
+         PC (janela alta) voltava pra uma coluna e as 8 vagas
+         eram esmagadas umas sobre as outras. Agora vale sempre
+         que a tela está deitada, com tamanhos pela altura. */
+      @media(orientation:landscape) and (min-width:600px){
+        #lobby[data-screen="multiplayer"] .multiplayer-section{
+          gap:5px;padding:clamp(7px,1.4dvh,14px) clamp(11px,1.6vw,18px);
+          min-height:0;
+        }
+        #lobby[data-screen="multiplayer"] .panel-head h2{
+          font-size:clamp(1.12rem,3dvh,1.7rem);
+        }
+        #lobby[data-screen="multiplayer"] .room-panel{
+          display:grid;flex:1 1 auto;min-height:0;
+          grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);
+          grid-template-rows:auto auto auto minmax(0,1fr) auto auto;
+          grid-template-areas:
+            "room roster"
+            "status roster"
+            "map roster"
+            "rules roster"
+            "rules bots"
+            "rules start";
+          gap:clamp(4px,1dvh,10px) clamp(10px,1.6vw,18px);
+        }
+        #lobby[data-screen="multiplayer"] .room-grid{grid-area:room;gap:clamp(4px,1dvh,8px)}
+        #lobby[data-screen="multiplayer"] .room-status{grid-area:status}
+        #lobby[data-screen="multiplayer"] .mp-map-block{grid-area:map}
+        #lobby[data-screen="multiplayer"] .mp-rules-block{
+          grid-area:rules;align-self:start;
+        }
+        #lobby[data-screen="multiplayer"] .roster-block{
+          grid-area:roster;min-height:0;display:flex;
+          flex-direction:column;gap:5px;
+        }
+        #lobby[data-screen="multiplayer"] .room-btns{
+          grid-area:bots;margin-top:0;align-items:stretch;
+        }
+        #lobby[data-screen="multiplayer"] .versus-cta{
+          grid-area:start;margin-top:0;width:100%;
+          min-height:clamp(42px,6.6dvh,62px);
+          font-size:clamp(1rem,2.8dvh,1.35rem);
+          white-space:normal;line-height:1.12;
+        }
+        #lobby[data-screen="multiplayer"] .room-grid input,
+        #lobby[data-screen="multiplayer"] .room-grid .room-btn{
+          min-height:clamp(34px,5.4dvh,54px);
+          font-size:clamp(.94rem,2.4dvh,1.12rem);padding:5px 12px;
+        }
+        #lobby[data-screen="multiplayer"] .room-opts .mini-seg button{
+          min-height:clamp(26px,4dvh,34px);font-size:.78rem;
+        }
+        #lobby[data-screen="multiplayer"] .room-opts #publicRoomsBtn{
+          min-height:clamp(28px,4.2dvh,36px);font-size:.84rem;
+        }
+        #lobby[data-screen="multiplayer"] .room-note{
+          font-size:.82rem;line-height:1.3;
+          display:-webkit-box;-webkit-line-clamp:2;
+          -webkit-box-orient:vertical;overflow:hidden;
+        }
+        #lobby[data-screen="multiplayer"] .mp-map-head{
+          font-size:clamp(.88rem,2.2dvh,1.02rem);margin-bottom:4px;
+        }
+        #lobby[data-screen="multiplayer"] .mp-map-chip{
+          padding:3px 2px 2px;
+        }
+        #lobby[data-screen="multiplayer"] .mp-map-chip svg{
+          height:clamp(16px,4.2dvh,40px);
+        }
+        #lobby[data-screen="multiplayer"] .mp-map-chip .mp-map-name{
+          font-size:clamp(.78rem,2dvh,.95rem);
+        }
+        #lobby[data-screen="multiplayer"] .mp-aerial{
+          height:clamp(50px,12.5dvh,122px);margin-top:5px;
+        }
+        #lobby[data-screen="multiplayer"] .mp-rule-btn{
+          min-height:clamp(38px,5.8dvh,56px);padding:6px 12px;
+        }
+        #lobby[data-screen="multiplayer"] .mp-rule-btn .mp-rule-value{
+          font-size:clamp(1rem,2.6dvh,1.2rem);
+        }
+        /* as 8 vagas: grade 2x4 com piso de altura legível */
+        #lobby[data-screen="multiplayer"] .roster-title{
+          display:block;margin:0;flex:none;
+          font-size:clamp(.95rem,2.4dvh,1.1rem);line-height:1.15;
+        }
+        #lobby[data-screen="multiplayer"] .roster{
+          flex:1 1 auto;min-height:0;height:auto;display:grid;
+          grid-template-columns:repeat(2,minmax(0,1fr));
+          grid-template-rows:repeat(4,minmax(32px,1fr));
+          gap:clamp(4px,1dvh,9px);margin:0;
+        }
+        #lobby[data-screen="multiplayer"] .roster li{
+          min-height:32px;min-width:0;padding:4px 10px;gap:6px;
+          font-size:clamp(.82rem,2.1dvh,1rem);
+          border-radius:12px 5px 13px 6px;background:#fff;
+          overflow:hidden;
+        }
+        #lobby[data-screen="multiplayer"] .roster li.empty{
+          border-style:dashed;background:rgba(255,255,255,.55);
+        }
+        #lobby[data-screen="multiplayer"] .roster .dot{
+          width:12px;height:12px;flex:none;
+        }
+        #lobby[data-screen="multiplayer"] .roster .rname{
+          flex:1;min-width:0;white-space:nowrap;
+          overflow:hidden;text-overflow:ellipsis;
+        }
+        #lobby[data-screen="multiplayer"] .roster .tag{
+          display:inline;font-size:.64rem;margin-left:auto;flex:none;
+        }
+        #lobby[data-screen="multiplayer"] .roster .ping{
+          font-size:.7rem;flex:none;
+        }
+        #lobby[data-screen="multiplayer"] .room-btns .room-btn{
+          min-height:clamp(34px,5.2dvh,48px);font-size:.9rem;
+        }
+        #lobby[data-screen="multiplayer"] .room-btns #fillBotsBtn{
+          flex:1 1 auto;min-height:clamp(34px,5.2dvh,48px);
+          font-size:clamp(.88rem,2.2dvh,1rem);
+        }
+      }
+      /* paisagem bem baixa (celular deitado): aperta sem esmagar */
+      @media(orientation:landscape) and (max-height:480px){
+        #lobby[data-screen="multiplayer"] .mp-rules-hint{display:none}
+        #lobby[data-screen="multiplayer"] .mp-aerial{height:clamp(44px,13dvh,58px)}
+        #lobby[data-screen="multiplayer"] .roster li{min-height:30px}
+        #lobby[data-screen="multiplayer"] .roster{
+          grid-template-rows:repeat(4,minmax(30px,1fr));
+        }
+      }
+
+      /* ---------- MULTIPLAYER em pé: vagas com piso, resto compacto ---------- */
+      @media(orientation:portrait){
+        #lobby[data-screen="multiplayer"] .multiplayer-section{
+          gap:5px;padding:9px 11px 11px;min-height:0;
+        }
+        #lobby[data-screen="multiplayer"] .room-panel{
+          gap:clamp(4px,1dvh,9px);
+        }
+        #lobby[data-screen="multiplayer"] .room-grid{gap:5px}
+        #lobby[data-screen="multiplayer"] .room-grid input,
+        #lobby[data-screen="multiplayer"] .room-grid .room-btn{
+          min-height:clamp(36px,5dvh,50px);font-size:.98rem;padding:5px 10px;
+        }
+        #lobby[data-screen="multiplayer"] .room-grid #joinCode{
+          font-size:.95rem;letter-spacing:.14em;padding:4px 2px;
+        }
+        #lobby[data-screen="multiplayer"] .room-opts{gap:5px}
+        #lobby[data-screen="multiplayer"] .room-opts .mini-seg button{
+          min-height:28px;font-size:.72rem;padding:3px 8px;
+        }
+        #lobby[data-screen="multiplayer"] .room-opts #publicRoomsBtn{
+          min-height:30px;font-size:.78rem;padding:3px 8px;
+        }
+        #lobby[data-screen="multiplayer"] .mp-map-head{
+          font-size:.9rem;margin-bottom:3px;
+        }
+        #lobby[data-screen="multiplayer"] .mp-map-chip svg{
+          height:clamp(18px,3.4dvh,34px);
+        }
+        #lobby[data-screen="multiplayer"] .mp-map-chip .mp-map-name{
+          font-size:.84rem;
+        }
+        #lobby[data-screen="multiplayer"] .mp-aerial{
+          height:clamp(52px,9dvh,92px);margin-top:4px;
+        }
+        #lobby[data-screen="multiplayer"] .mp-aerial-text b{font-size:.9rem}
+        #lobby[data-screen="multiplayer"] .mp-aerial-text span{font-size:.68rem}
+        #lobby[data-screen="multiplayer"] .mp-rule-btn{
+          min-height:clamp(38px,5.4dvh,52px);padding:5px 10px;gap:6px;
+        }
+        #lobby[data-screen="multiplayer"] .mp-rule-btn .mp-rule-value{
+          font-size:1rem;padding:1px 8px;
+        }
+        #lobby[data-screen="multiplayer"] .mp-rules-hint{
+          font-size:.66rem;margin-top:2px;
+        }
+        #lobby[data-screen="multiplayer"] .roster-block{
+          flex:1 1 auto;min-height:0;display:flex;
+          flex-direction:column;gap:4px;
+        }
+        #lobby[data-screen="multiplayer"] .roster-title{
+          display:block;margin:0;flex:none;font-size:.95rem;line-height:1.15;
+        }
+        #lobby[data-screen="multiplayer"] .roster{
+          flex:1 1 auto;min-height:0;height:auto;display:grid;
+          grid-template-columns:repeat(2,minmax(0,1fr));
+          grid-template-rows:repeat(4,minmax(32px,1fr));
+          gap:6px;margin:0;
+        }
+        #lobby[data-screen="multiplayer"] .roster li{
+          min-height:32px;min-width:0;padding:4px 10px;gap:6px;
+          font-size:.88rem;border-radius:12px 5px 13px 6px;
+          background:#fff;overflow:hidden;
+        }
+        #lobby[data-screen="multiplayer"] .roster li.empty{
+          border-style:dashed;background:rgba(255,255,255,.55);
+        }
+        #lobby[data-screen="multiplayer"] .roster .rname{
+          flex:1;min-width:0;white-space:nowrap;
+          overflow:hidden;text-overflow:ellipsis;
+        }
+        #lobby[data-screen="multiplayer"] .roster .tag{
+          display:inline;font-size:.62rem;margin-left:auto;flex:none;
+        }
+        #lobby[data-screen="multiplayer"] .room-btns #fillBotsBtn{
+          min-height:36px;font-size:.9rem;
+        }
+        #lobby[data-screen="multiplayer"] .versus-cta{
+          min-height:clamp(44px,6.4dvh,58px);
+          font-size:clamp(.98rem,2.6dvh,1.2rem);
+          white-space:normal;line-height:1.12;
+        }
+      }
+      @media(orientation:portrait) and (max-height:720px){
+        #lobby[data-screen="multiplayer"] .mp-rules-hint{display:none}
+        #lobby[data-screen="multiplayer"] .mp-aerial{height:50px}
+        #lobby[data-screen="multiplayer"] .mp-aerial-text span{display:none}
+        #lobby[data-screen="multiplayer"] .roster li{min-height:30px}
+        #lobby[data-screen="multiplayer"] .roster{
+          grid-template-rows:repeat(4,minmax(30px,1fr));gap:5px;
+        }
+      }
+
+      /* ---------- VERSUS: prévia grande de verdade, botões cheios ---------- */
+      #lobby[data-screen="versus"] .seg-desc,
+      #lobby[data-screen="versus"] .cta-note,
+      #lobby[data-screen="versus"] .home-actions{display:none !important}
+      #lobby[data-screen="versus"] .play-row{width:100%}
+      #lobby[data-screen="versus"] .play-row .cta{
+        flex:1 1 auto;min-width:0;
+        min-height:clamp(48px,7.5dvh,64px);
+        font-size:clamp(1.15rem,3.2dvh,1.5rem);
+      }
+      #lobby[data-screen="versus"] .summary{
+        font-size:.84rem;line-height:1.3;
+        display:-webkit-box;-webkit-line-clamp:2;
+        -webkit-box-orient:vertical;overflow:hidden;
+      }
+      @media(orientation:landscape) and (min-width:700px){
+        #lobby[data-screen="versus"] .solo-section{
+          display:grid;gap:clamp(5px,1.2dvh,11px) clamp(10px,1.6vw,18px);
+          grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+          grid-template-rows:auto minmax(0,1fr) auto auto auto;
+          grid-template-areas:
+            "head head"
+            "preview map"
+            "preview diff"
+            "preview summary"
+            "preview play";
+          min-height:0;
+        }
+        #lobby[data-screen="versus"] .panel-head{grid-area:head}
+        #lobby[data-screen="versus"] .preview-strip{
+          grid-area:preview;min-height:0;height:100%;
+        }
+        #lobby[data-screen="versus"] .map-block{
+          grid-area:map;min-height:0;display:flex;flex-direction:column;
+        }
+        #lobby[data-screen="versus"] .arena-grid{
+          flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);
+        }
+        #lobby[data-screen="versus"] .arena-card{
+          min-height:0;flex-direction:column;align-items:center;
+          justify-content:center;text-align:center;gap:6px;
+          padding:8px;
+        }
+        #lobby[data-screen="versus"] .arena-card svg{
+          width:min(150px,80%);height:auto;max-height:62%;
+        }
+        #lobby[data-screen="versus"] .arena-card .name{
+          font-size:clamp(1rem,2.8dvh,1.3rem);white-space:normal;
+          line-height:1.12;
+        }
+        #lobby[data-screen="versus"] .diff-row{grid-area:diff}
+        #lobby[data-screen="versus"] .summary{grid-area:summary}
+        #lobby[data-screen="versus"] .play-row{grid-area:play}
+        #lobby[data-screen="versus"] #diffSeg button{
+          min-height:clamp(40px,6.4dvh,56px);
+          font-size:clamp(.98rem,2.6dvh,1.15rem);
+        }
+      }
+      @media(orientation:portrait){
+        #lobby[data-screen="versus"] .arena-card{
+          flex-direction:column;align-items:center;justify-content:center;
+          text-align:center;gap:4px;min-height:0;padding:7px 6px;
+        }
+        #lobby[data-screen="versus"] .arena-card svg{
+          width:min(96px,72%);height:auto;max-height:56px;
+        }
+        #lobby[data-screen="versus"] .arena-card .name{
+          font-size:1rem;white-space:normal;line-height:1.12;
+        }
+        #lobby[data-screen="versus"] .preview-strip{
+          flex:1 1 auto;min-height:150px;
+        }
+        #lobby[data-screen="versus"] .preview-strip .preview-scene{
+          flex:1 1 auto;min-height:0;
+        }
+      }
+
+      /* ---------- MENU em pé pequeno: prévia não colapsa ---------- */
+      @media(orientation:portrait) and (max-width:899px){
+        #lobby[data-screen="home"] .solo-section{
+          grid-template-rows:minmax(104px,1.12fr) minmax(88px,1.3fr) auto auto auto auto;
+        }
+        #lobby[data-screen="home"] .arena-card .name{
+          font-size:1.02rem;white-space:normal;line-height:1.12;
+        }
+        #lobby[data-screen="home"] .arena-card svg{
+          width:min(92px,74%);height:auto;max-height:58%;
+        }
+        #lobby[data-screen="home"] .mode-row button small{
+          display:block;font-size:.74rem;
+        }
+      }
+
+      /* ---------- CONFIGURAÇÕES com abas ---------- */
+      .lobby-overlay .config-card{width:min(820px,100%)}
+      .config-card .config-sub{display:none}
+      .config-card h2{font-size:1.5rem;margin:0 0 8px}
+      .cfg-panel .sens-sliders{margin:0}
+      .cfg-panel .config-actions{margin-top:10px}
+      .cfg-panel .music-volume{margin-top:10px}
+      .cfg-panel .quality-row{margin-top:0}
+      .cfg-panel .quality-row + .quality-row{margin-top:10px}
+      .cfg-panel .cloud-save{margin-top:0}
+      .sens-weapon input[type="range"]{height:36px}
+      @media(orientation:landscape) and (min-width:700px){
+        /* mira: 8 sliders em 2 colunas, tudo visível */
+        .cfg-panel .sens-sliders{
+          display:grid;grid-template-columns:1fr 1fr;
+          column-gap:18px;padding:8px 14px 6px;
+        }
+        .cfg-panel .sens-sliders-head{grid-column:1/-1}
+        .cfg-panel .sens-slider-ends{grid-column:1/-1}
+        .cfg-panel .sens-weapon{
+          grid-template-columns:104px minmax(0,1fr) 46px;gap:6px;
+          padding:0 4px;
+        }
+        .cfg-panel .sens-weapon label{font-size:.9rem}
+        .cfg-panel .sens-weapon label svg{width:26px}
+        .cfg-panel .config-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+        .cfg-panel .config-actions .btn{min-height:46px;font-size:1.02rem}
+        .cfg-panel .music-volume{padding:2px 14px}
+        /* qualidade + gráficos lado a lado */
+        .cfg-panel-gfx{
+          display:grid;grid-template-columns:1fr 1fr;gap:12px;
+          align-items:start;
+        }
+        .cfg-panel-gfx .quality-row + .quality-row{margin-top:0}
+        .cfg-panel .quality-btns{grid-template-columns:1fr 1fr}
+        .cfg-panel .gfx-btns{grid-template-columns:1fr 1fr}
+        .cfg-panel .quality-btns .btn,
+        .cfg-panel .gfx-btns .btn{min-height:44px;font-size:.96rem}
+        /* nuvem compacta em 2 colunas */
+        .cfg-panel .cloud-save{padding:12px 16px}
+        .cfg-panel .cloud-sub{margin-bottom:8px;font-size:.86rem}
+        .cfg-panel .cloud-google{
+          border-bottom:none;padding-bottom:0;margin:0;
+        }
+        .cfg-panel .cloud-load{
+          margin-top:0;padding-top:0;border-top:none;
+        }
+        .cfg-panel .cloud-warn{margin-top:8px}
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        .config-card h2{font-size:1.24rem;margin-bottom:5px}
+        .cfg-panel .sens-weapon input[type="range"]{height:30px}
+        .cfg-panel .sens-sliders-head{font-size:.94rem}
+        .cfg-panel .config-actions{margin-top:7px}
+        .cfg-panel .config-actions .btn{min-height:40px;font-size:.96rem}
+        .cfg-panel .music-volume{margin-top:7px}
+        .cfg-panel .music-volume input[type="range"]{height:30px}
+        .quality-head{font-size:.94rem;margin-bottom:6px}
+        .quality-head small{font-size:.76rem}
+        .cfg-panel .quality-btns .btn,
+        .cfg-panel .gfx-btns .btn{min-height:38px;font-size:.9rem}
+        .gfx-hint{font-size:.76rem;margin-top:6px}
+        .cfg-panel .cloud-save{padding:9px 13px}
+        .cfg-panel .cloud-save h3{font-size:1.08rem}
+        .cfg-panel .cloud-sub{font-size:.8rem;line-height:1.32}
+        .cfg-panel .cloud-save .btn{min-height:40px;font-size:.94rem}
+        .cloud-code{font-size:1.02rem;padding:6px 4px}
+        .cloud-load-input{font-size:.95rem;padding:6px 4px}
+        .cloud-status{font-size:.84rem;margin-top:6px}
+        .cloud-google-note{font-size:.8rem}
+      }
+      @media(orientation:portrait){
+        .lobby-overlay .config-card{width:min(560px,100%)}
+        .cfg-panel .sens-weapon{padding:0 4px}
+        .cfg-panel .sens-weapon input[type="range"]{height:34px}
+        .cfg-panel .config-actions .btn{min-height:48px}
+        .cfg-panel .quality-btns{grid-template-columns:1fr 1fr}
+        .cfg-panel .gfx-btns{grid-template-columns:1fr 1fr}
+        .cfg-panel .quality-btns .btn,
+        .cfg-panel .gfx-btns .btn{min-height:46px;font-size:.95rem}
+      }
+
+      /* ---------- PERSONAGENS / MASCOTES com abas, cards baixos ---------- */
+      .lobby-overlay .char-card-wrap{width:min(980px,100%)}
+      .char-head h2{font-size:1.5rem}
+      .char-head p,.pet-head p{margin-bottom:8px;font-size:.86rem}
+      .pet-head{margin:0 0 8px}
+      .pet-head h3{font-size:1.3rem}
+      .char-grid{gap:8px}
+      .char-card{
+        display:grid;text-align:left;align-items:center;
+        grid-template-columns:46px minmax(0,1fr) auto;
+        grid-template-areas:
+          "art name status"
+          "art challenge challenge"
+          "art bar bar";
+        column-gap:9px;row-gap:1px;padding:7px 10px;
+        transform:none;
+      }
+      .char-card:nth-child(odd),.char-card:nth-child(even){transform:none}
+      .char-card .char-art{
+        grid-area:art;width:46px;height:54px;align-self:center;
+      }
+      .pet-grid .char-art{width:46px;height:44px}
+      .char-card .char-name{
+        grid-area:name;font-size:1.02rem;line-height:1.1;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      }
+      .char-card .char-spec{
+        grid-area:name;justify-self:end;align-self:center;
+        font-size:.78rem;padding:1px 9px;white-space:nowrap;
+      }
+      .char-card .char-challenge{
+        grid-area:challenge;font-size:.8rem;line-height:1.28;
+        display:-webkit-box;-webkit-line-clamp:2;
+        -webkit-box-orient:vertical;overflow:hidden;
+      }
+      .char-card .char-ability{display:none}
+      .char-card .char-bar{
+        grid-area:bar;height:9px;margin-top:3px;
+      }
+      .char-card .char-status{
+        grid-area:status;margin:0;font-size:.86rem;white-space:nowrap;
+      }
+      @media(orientation:landscape) and (min-width:700px){
+        .char-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+        .pet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        .char-head h2{font-size:1.24rem}
+        .char-head p,.pet-head p{font-size:.8rem;margin-bottom:6px}
+        .char-grid{gap:6px}
+        .char-card{padding:5px 8px;grid-template-columns:38px minmax(0,1fr) auto}
+        .char-card .char-art{width:38px;height:45px}
+        .pet-grid .char-art{width:38px;height:36px}
+        .char-card .char-name{font-size:.94rem}
+        .char-card .char-challenge{font-size:.74rem;line-height:1.24}
+        .char-card .char-status{font-size:.8rem}
+        .char-card .char-spec{font-size:.7rem;padding:0 7px}
+      }
+      @media(orientation:portrait){
+        .char-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+        .char-card{grid-template-columns:40px minmax(0,1fr) auto;padding:6px 8px}
+        .char-card .char-art{width:40px;height:47px}
+        .pet-grid .char-art{width:40px;height:38px}
+        .char-card .char-name{font-size:.94rem}
+        .char-card .char-challenge{font-size:.76rem}
+        .char-card .char-spec{display:none}
+      }
+      @media(orientation:portrait) and (max-width:430px){
+        .char-grid{grid-template-columns:1fr 1fr;gap:6px}
+        .char-card{grid-template-columns:34px minmax(0,1fr) auto;column-gap:6px}
+        .char-card .char-art{width:34px;height:40px}
+        .pet-grid .char-art{width:34px;height:32px}
+        .char-card .char-name{font-size:.88rem}
+        .char-card .char-challenge{font-size:.72rem}
+        .char-card .char-status{font-size:.78rem}
+      }
+
+      /* ---------- NOVIDADES: grade curta, tudo visível ---------- */
+      .lobby-overlay .news-card{width:min(860px,100%)}
+      .news-head{margin-bottom:8px}
+      .news-head h2{font-size:1.5rem}
+      .news-list{gap:8px}
+      .news-list li{
+        padding:8px 12px;font-size:.92rem;line-height:1.34;
+        transform:none;align-items:flex-start;
+      }
+      .news-list li:nth-child(odd),.news-list li:nth-child(even){transform:none}
+      .news-list .news-ico{width:30px;height:30px;font-size:.95rem}
+      .news-list b{font-size:1.02rem}
+      .news-old{margin-top:9px;font-size:.8rem;line-height:1.38}
+      @media(orientation:landscape) and (min-width:700px){
+        .news-list{grid-template-columns:1fr 1fr}
+        .news-old{grid-column:1/-1}
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        .news-head h2{font-size:1.24rem}
+        .news-list{gap:6px}
+        .news-list li{padding:6px 10px;font-size:.84rem;line-height:1.3}
+        .news-list b{font-size:.94rem}
+        .news-list .news-ico{width:26px;height:26px;font-size:.85rem}
+        .news-old{font-size:.74rem;margin-top:7px}
+      }
+      @media(orientation:portrait){
+        .news-list li{font-size:.9rem}
+      }
+
+      /* ---------- COMO JOGAR com abas ---------- */
+      .lobby-overlay .how-card-wrap{width:min(980px,100%)}
+      .how-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+      .how-head h2{font-size:1.5rem;margin:0}
+      .how-head p{margin:0;font-weight:700;color:var(--ink-soft);font-size:.9rem}
+      .how-grid{gap:9px;margin-top:2px}
+      .how-card{padding:10px 13px 11px;transform:none}
+      .how-card:nth-child(odd),.how-card:nth-child(even){transform:none}
+      .how-card .how-ico{
+        width:36px;height:36px;float:left;margin:0 9px 2px 0;
+      }
+      .how-card h3{font-size:1.14rem;margin-bottom:3px}
+      .how-card p{font-size:.9rem;line-height:1.38}
+      .how-card .how-small{font-size:.78rem;line-height:1.36;margin-top:5px}
+      .how-card .zone-chips{display:flex;flex-direction:column;gap:4px}
+      .weapon-minis{gap:8px;margin-top:6px}
+      .weapon-mini{padding:8px 10px}
+      .legend{margin-top:10px;padding:9px 0 2px;gap:10px}
+      .legend figure{font-size:.82rem}
+      .legend svg{width:28px;height:28px}
+      @media(orientation:landscape) and (min-width:700px){
+        .how-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+        .how-card.wide{grid-column:1/-1}
+        .weapon-minis{grid-template-columns:repeat(4,minmax(0,1fr))}
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        .how-head h2{font-size:1.24rem}
+        .how-head p{font-size:.82rem}
+        .how-grid{gap:7px}
+        .how-card{padding:8px 11px 9px}
+        .how-card .how-ico{width:30px;height:30px}
+        .how-card h3{font-size:1.02rem}
+        .how-card p{font-size:.84rem;line-height:1.34}
+        .how-card .how-small{font-size:.74rem;line-height:1.32}
+        .weapon-mini{padding:6px 9px}
+        .legend{display:none}
+      }
+      @media(orientation:portrait){
+        .how-grid{grid-template-columns:1fr 1fr}
+        .how-card.wide{grid-column:1/-1}
+        .weapon-minis{grid-template-columns:1fr 1fr}
+        .how-card p{font-size:.86rem}
+        .legend{display:none}
+      }
+      @media(orientation:portrait) and (max-width:430px){
+        .how-card{padding:8px 10px 9px}
+        .how-card h3{font-size:1rem}
+        .how-card p{font-size:.82rem;line-height:1.34}
+        .how-card .how-small{font-size:.72rem}
+        .how-card .how-ico{width:28px;height:28px}
+      }
+
+      /* ---------- PAUSA com abas, ações sempre visíveis ---------- */
+      #pauseOverlay .overlay-card{
+        width:min(840px,100%);text-align:left;
+        padding:16px 18px calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        max-height:calc(100dvh - 24px);transform:none;
+      }
+      #pauseOverlay h2{font-size:1.6rem;text-align:center;margin:0}
+      #pauseOverlay .verdict{text-align:center;margin:4px 0 10px}
+      #pauseOverlay .pause-controls{
+        display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:7px;margin:0;padding:0;border:none;
+        font-size:.8rem;line-height:1.36;
+      }
+      #pauseOverlay .pause-controls span{
+        background:#fff;border:2px solid var(--ink);
+        border-radius:11px 5px 12px 6px;padding:6px 9px;
+      }
+      #pauseOverlay .pause-controls .full{grid-column:1/-1}
+      #pauseOverlay .sens-sliders{margin:0;transform:none}
+      #pauseOverlay .overlay-actions{
+        display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;
+      }
+      #pauseOverlay .overlay-actions .btn{
+        flex:1 1 140px;min-height:50px;font-size:1.05rem;padding:8px 10px;
+      }
+      @media(orientation:landscape) and (min-width:700px){
+        #pauseOverlay .sens-sliders{
+          display:grid;grid-template-columns:1fr 1fr;column-gap:18px;
+          padding:8px 14px 6px;
+        }
+        #pauseOverlay .sens-sliders-head,
+        #pauseOverlay .sens-slider-ends{grid-column:1/-1}
+        #pauseOverlay .sens-weapon{
+          grid-template-columns:104px minmax(0,1fr) 46px;gap:6px;padding:0 4px;
+        }
+        #pauseOverlay .sens-weapon label{font-size:.9rem}
+        #pauseOverlay .sens-weapon label svg{width:26px}
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        #pauseOverlay .overlay-card{padding:11px 15px 12px}
+        #pauseOverlay h2{font-size:1.3rem}
+        #pauseOverlay .verdict{font-size:.86rem;margin-bottom:7px}
+        #pauseOverlay .pause-controls{font-size:.74rem;gap:6px}
+        #pauseOverlay .pause-controls span{padding:5px 8px}
+        #pauseOverlay .sens-weapon input[type="range"]{height:30px}
+        #pauseOverlay .overlay-actions{margin-top:9px}
+        #pauseOverlay .overlay-actions .btn{min-height:44px;font-size:.98rem}
+      }
+      @media(orientation:portrait){
+        #pauseOverlay .pause-controls{grid-template-columns:1fr 1fr}
+        #pauseOverlay .sens-weapon input[type="range"]{height:34px}
+        #pauseOverlay .overlay-actions .btn{flex:1 1 42%}
+      }
+
+      /* ---------- RESULTADO: inteiro em qualquer tela ---------- */
+      #overOverlay .overlay-card{
+        width:min(620px,100%);transform:none;
+        max-height:calc(100dvh - 24px);
+      }
+      @media(orientation:portrait){
+        #overOverlay .overlay-card{padding:20px 18px 18px}
+        #overOverlay .result-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+        #overOverlay .result-grid .v{font-size:1.12rem}
+        #overOverlay .result-grid .k{font-size:.62rem}
+        #overOverlay .overlay-actions{display:flex;flex-wrap:wrap;gap:9px}
+        #overOverlay .overlay-actions .btn{flex:1 1 150px;min-height:52px}
+      }
+
+      /* ---------- salas públicas / regras: janela inteira ---------- */
+      .lobby-overlay .public-card{width:min(640px,100%)}
+      .public-list{max-height:min(46dvh,380px)}
+      .lobby-overlay .rules-card{width:min(520px,100%)}
+      @media(orientation:landscape) and (max-height:560px){
+        .rules-head h2{font-size:1.24rem}
+        .rules-option{padding:10px 6px;font-size:1.14rem}
+        .public-room{padding:6px 9px}
+        .public-room .room-btn{min-height:36px}
+      }
+      .char-card .char-name{max-width:calc(100% - 96px)}
+      @media(orientation:portrait){
+        .char-card .char-name{max-width:100%}
+      }
+      .weapon-mini svg{width:52px;height:29px}
+      .weapon-mini h4{font-size:1rem;margin:3px 0 2px}
+      .weapon-mini p{font-size:.82rem;line-height:1.34}
+      @media(orientation:landscape) and (max-height:560px){
+        .weapon-mini svg{width:44px;height:25px}
+        .weapon-mini h4{font-size:.94rem}
+        .weapon-mini p{font-size:.78rem;line-height:1.3}
+      }
+      .cfg-cloud-cols{
+        display:grid;grid-template-columns:1fr 1fr;column-gap:18px;
+        align-items:start;
+      }
+      .cfg-cloud-cols .cloud-load{margin-top:12px}
+      @media(orientation:portrait){
+        .cfg-cloud-cols{grid-template-columns:1fr}
+      }
+      /* V9.3 ajustes finos de altura (celular deitado) */
+      .news-list b{display:inline}
+      .news-list li > span > b:first-child{display:block}
+      @media(orientation:landscape) and (max-height:560px){
+        .char-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+        .pet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+        .char-card{padding:4px 7px;grid-template-columns:34px minmax(0,1fr) auto;column-gap:6px}
+        .char-card .char-art{width:34px;height:40px}
+        .pet-grid .char-art{width:34px;height:32px}
+        .char-card .char-name{font-size:.9rem;max-width:calc(100% - 78px)}
+        .char-card .char-challenge{font-size:.72rem;line-height:1.22}
+        .char-card .char-status{font-size:.76rem}
+        .char-card .char-bar{height:8px;margin-top:2px}
+        .how-card p{font-size:.82rem}
+        .how-card .how-small{font-size:.72rem}
+        #pauseOverlay .pause-controls{
+          grid-template-columns:repeat(4,minmax(0,1fr));font-size:.72rem;
+        }
+        .cfg-panel .cloud-sub{
+          display:-webkit-box;-webkit-line-clamp:2;
+          -webkit-box-orient:vertical;overflow:hidden;
+        }
+        .cloud-load{margin-top:8px}
+        .cloud-load-row{flex-wrap:nowrap}
+        .cloud-load-input{flex:1 1 auto;min-width:0}
+        .cloud-load .btn{flex:none}
+        .cloud-code-row{flex-wrap:nowrap}
+        .cloud-code{flex:1 1 auto;min-width:0}
+        .cloud-save .btn{flex:none}
+      }
+      @media(orientation:landscape) and (max-height:480px){
+        #lobby[data-screen="multiplayer"] .lobby-head h1,
+        #lobby[data-screen="versus"] .lobby-head h1{font-size:1.14rem}
+        #lobby[data-screen="multiplayer"] .lobby-credit,
+        #lobby[data-screen="versus"] .lobby-credit{font-size:.74rem}
+        #lobby[data-screen="multiplayer"] .head-btn,
+        #lobby[data-screen="versus"] .head-btn{min-height:34px}
+        #lobby[data-screen="multiplayer"] .room-grid input,
+        #lobby[data-screen="multiplayer"] .room-grid .room-btn{min-height:32px}
+        #lobby[data-screen="multiplayer"] .room-opts .mini-seg button{min-height:24px}
+        #lobby[data-screen="multiplayer"] .room-opts #publicRoomsBtn{min-height:26px}
+        #lobby[data-screen="multiplayer"] .mp-map-chip svg{height:14px}
+        #lobby[data-screen="multiplayer"] .mp-map-chip .mp-map-name{font-size:.74rem}
+        #lobby[data-screen="multiplayer"] .mp-aerial{height:46px}
+        #lobby[data-screen="multiplayer"] .mp-rule-btn{min-height:36px}
+        #lobby[data-screen="multiplayer"] .versus-cta{min-height:42px}
+        #lobby[data-screen="multiplayer"] .panel-head h2{font-size:1.08rem}
+      }
+      /* V9.3 ajustes finos 2: nomes inteiros, nada cortado embaixo */
+      .char-card{
+        grid-template-areas:
+          "art name name"
+          "art challenge status"
+          "art bar bar";
+      }
+      .char-card .char-name{max-width:100%}
+      .char-card:has(.char-spec) .char-name{max-width:calc(100% - 92px)}
+      .char-card .char-status{align-self:center;justify-self:end}
+      .char-head h2{margin-bottom:3px;line-height:1.08}
+      .char-head p{padding-right:112px}
+      .cfg-panel .sens-weapon,.pause-panel .sens-weapon{
+        grid-template-columns:118px minmax(0,1fr) 46px;
+      }
+      #pauseOverlay .sens-weapon{grid-template-columns:118px minmax(0,1fr) 46px}
+      #lobby[data-screen="versus"] .summary{text-align:left}
+      @media(orientation:landscape) and (min-height:641px){
+        #lobby[data-screen="multiplayer"] .mp-aerial{
+          height:clamp(90px,17dvh,168px);
+        }
+        #lobby[data-screen="multiplayer"] .mp-map-chip svg{
+          height:clamp(30px,5.6dvh,54px);
+        }
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        .char-card:has(.char-spec) .char-name{max-width:calc(100% - 82px)}
+        .char-head p{padding-right:104px}
+        .how-head p{display:none}
+        .how-card{padding:7px 10px 8px}
+        .how-card .how-ico{width:26px;height:26px}
+        .how-card h3{font-size:.98rem}
+        .how-card p{font-size:.8rem;line-height:1.32}
+        .how-card .how-small{font-size:.7rem;line-height:1.3;margin-top:4px}
+        .zone-chips{gap:3px}
+        .zone-chips span{font-size:.8rem;padding:2px 8px}
+        .zone-chips b{font-size:.98rem}
+        .news-old{font-size:.72rem}
+      }
+      @media(orientation:landscape) and (max-height:480px){
+        #lobby[data-screen="multiplayer"] .room-opts{flex-wrap:nowrap}
+        #lobby[data-screen="multiplayer"] .room-opts .mini-seg{flex:none}
+        #lobby[data-screen="multiplayer"] .room-opts .mini-seg button{
+          font-size:.68rem;padding:3px 6px;
+        }
+        #lobby[data-screen="multiplayer"] .room-opts #publicRoomsBtn{
+          font-size:.74rem;padding:3px 6px;min-width:0;
+        }
+        #lobby[data-screen="multiplayer"] .mp-aerial{height:42px}
+        #lobby[data-screen="multiplayer"] .mp-aerial-text span{display:none}
+        #lobby[data-screen="multiplayer"] .mp-aerial-text b{font-size:.84rem}
+        #lobby[data-screen="multiplayer"] .room-panel{gap:4px 10px}
+        #lobby[data-screen="multiplayer"] .roster li{min-height:28px}
+        #lobby[data-screen="multiplayer"] .roster{
+          grid-template-rows:repeat(4,minmax(28px,1fr));
+        }
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        .weapon-mini{padding:5px 8px}
+        .weapon-mini svg{width:38px;height:21px}
+        .weapon-mini h4{font-size:.9rem;margin:2px 0 1px}
+        .weapon-mini p{font-size:.76rem;line-height:1.28}
+        .how-card.wide{padding:8px 11px 9px}
+        #pauseOverlay h2{font-size:1.2rem}
+        #pauseOverlay .verdict{font-size:.8rem;margin-bottom:5px}
+        #pauseOverlay .pause-controls{font-size:.7rem;gap:5px;line-height:1.3}
+        #pauseOverlay .pause-controls span{padding:4px 7px}
+        #pauseOverlay .overlay-actions{margin-top:8px}
+        #pauseOverlay .overlay-actions .btn{min-height:40px;font-size:.94rem}
+      }
+      .char-card{
+        grid-template-areas:
+          "art name name"
+          "art challenge challenge"
+          "art bar status";
+      }
+      .char-card .char-status{align-self:center}
+      .char-head h2{margin-bottom:5px}
+      .char-head p{margin-top:2px}
+      @media(orientation:landscape) and (max-height:560px){
+        .char-head p{font-size:.76rem;margin-bottom:5px}
+        .char-grid{gap:5px}
+        .char-card{padding:3px 7px;row-gap:0}
+        .char-card .char-art{width:32px;height:38px}
+        .pet-grid .char-art{width:32px;height:30px}
+        .char-card .char-name{font-size:.88rem;line-height:1.08}
+        .char-card .char-challenge{font-size:.7rem;line-height:1.2}
+        .char-card .char-status{font-size:.74rem}
+        .char-card .char-bar{height:8px;margin-top:2px}
+      }
+      /* V9.3 ajustes finos 3: retrato sem truncar nem sobrepor */
+      @media(orientation:portrait){
+        .fit-tab{
+          font-size:.9rem;white-space:normal;line-height:1.08;
+          min-height:46px;padding:5px 5px;
+        }
+        .char-card:has(.char-spec) .char-name{max-width:100%}
+        .char-head p{padding-right:0;font-size:.84rem}
+        .char-grid{gap:6px}
+        .char-card{padding:5px 8px;grid-template-columns:36px minmax(0,1fr) auto}
+        .char-card .char-art{width:36px;height:42px}
+        .pet-grid .char-art{width:36px;height:34px}
+        .char-card .char-name{font-size:.92rem}
+        .char-card .char-challenge{font-size:.74rem;line-height:1.24}
+        .cfg-panel .config-actions{
+          grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
+        }
+        .cfg-panel .config-actions .btn{
+          min-height:46px;font-size:.9rem;padding:6px 4px;line-height:1.12;
+        }
+        .cfg-panel .sens-weapon{
+          grid-template-columns:104px minmax(0,1fr) 44px;gap:6px;
+        }
+        .cfg-panel .sens-weapon label{font-size:.88rem}
+        .cloud-code-row,.cloud-load-row{flex-wrap:nowrap}
+        .cloud-code,.cloud-load-input{flex:1 1 auto;min-width:0}
+        .cloud-save .btn{flex:none}
+        #lobby[data-screen="multiplayer"] .mp-aerial-text span{display:none}
+        #lobby[data-screen="multiplayer"] .mp-aerial-text b{
+          white-space:normal;line-height:1.08;font-size:.92rem;
+        }
+        #lobby[data-screen="multiplayer"] .versus-cta{
+          white-space:nowrap;text-overflow:ellipsis;
+          font-size:clamp(.9rem,4.6vw,1.12rem);
+        }
+        #pauseOverlay .stamp{display:none}
+        #pauseOverlay h2{font-size:1.34rem}
+        .how-card{padding:8px 11px 9px}
+        .weapon-mini svg{width:46px;height:26px}
+        .weapon-mini p{font-size:.8rem}
+      }
+      @media(orientation:portrait) and (max-width:430px){
+        .wrap{
+          padding-left:calc(30px + env(safe-area-inset-left,0px));
+          padding-right:calc(8px + env(safe-area-inset-right,0px));
+        }
+        .lobby-head{gap:3px}
+        .head-btn{min-height:36px;min-width:32px;padding:4px 6px}
+        .menu-back{min-width:32px}
+        .lobby-credit{font-size:.76rem}
+        #lobby[data-screen="versus"] .lobby-credit,
+        #lobby[data-screen="multiplayer"] .lobby-credit{font-size:.76rem}
+        #lobby[data-screen="multiplayer"] .mp-aerial-text{display:none}
+        #lobby[data-screen="multiplayer"] .room-grid #joinCode{
+          font-size:.88rem;letter-spacing:.08em;
+        }
+        #lobby[data-screen="multiplayer"] .mp-rule-btn{padding:5px 7px;gap:5px}
+        #lobby[data-screen="multiplayer"] .mp-rule-btn .mp-rule-label{font-size:.64rem}
+        #lobby[data-screen="multiplayer"] .mp-rule-btn .mp-rule-value{
+          font-size:.92rem;padding:1px 6px;
+        }
+      }
+      @media(orientation:portrait) and (max-height:720px){
+        #lobby[data-screen="multiplayer"] .multiplayer-section{
+          padding:8px 10px 9px;gap:4px;
+        }
+        #lobby[data-screen="multiplayer"] .panel-head h2{font-size:1.08rem}
+        #lobby[data-screen="multiplayer"] .room-panel{gap:4px}
+        #lobby[data-screen="multiplayer"] .room-grid input,
+        #lobby[data-screen="multiplayer"] .room-grid .room-btn{min-height:34px}
+        #lobby[data-screen="multiplayer"] .room-opts .mini-seg button{
+          min-height:25px;font-size:.7rem;padding:2px 7px;
+        }
+        #lobby[data-screen="multiplayer"] .room-opts #publicRoomsBtn{
+          min-height:27px;font-size:.76rem;
+        }
+        #lobby[data-screen="multiplayer"] .mp-map-head{font-size:.84rem}
+        #lobby[data-screen="multiplayer"] .mp-map-chip svg{height:14px}
+        #lobby[data-screen="multiplayer"] .mp-map-chip .mp-map-name{font-size:.78rem}
+        #lobby[data-screen="multiplayer"] .mp-aerial{height:44px}
+        #lobby[data-screen="multiplayer"] .mp-rule-btn{min-height:36px}
+        #lobby[data-screen="multiplayer"] .roster-title{font-size:.88rem}
+        #lobby[data-screen="multiplayer"] .roster{
+          grid-template-rows:repeat(4,minmax(28px,1fr));gap:5px;
+        }
+        #lobby[data-screen="multiplayer"] .roster li{
+          min-height:28px;font-size:.84rem;padding:3px 9px;
+        }
+        #lobby[data-screen="multiplayer"] .room-btns #fillBotsBtn{
+          min-height:33px;font-size:.86rem;
+        }
+        #lobby[data-screen="multiplayer"] .versus-cta{min-height:42px}
+      }
+      /* V9.3 ajustes finos 4: altura curta sem cortar botão */
+      .char-head p{padding-right:0}
+      #pauseOverlay .overlay-actions{
+        position:sticky;bottom:0;background:var(--paper);
+        padding:8px 0 2px;z-index:2;
+      }
+      .cfg-cloud-cols > *{min-width:0}
+      @media(orientation:portrait){
+        .cloud-code{font-size:1rem;letter-spacing:.08em}
+        .cloud-load-input{font-size:.95rem;letter-spacing:.06em}
+        .how-card p{font-size:.84rem}
+        .weapon-mini p{font-size:.78rem}
+        #pauseOverlay .pause-controls{font-size:.74rem;gap:6px}
+        .char-card .char-challenge{font-size:.72rem}
+      }
+      @media(orientation:portrait) and (max-width:430px){
+        .lobby-credit{font-size:.72rem}
+        #lobby[data-screen="versus"] .lobby-credit,
+        #lobby[data-screen="multiplayer"] .lobby-credit{font-size:.72rem}
+        #lobby[data-screen="multiplayer"] .versus-cta{
+          font-size:clamp(.86rem,4.2vw,1rem);
+        }
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        .char-head h2{font-size:1.18rem}
+        .char-head p{font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .fit-tab{min-height:34px}
+        .news-list li{font-size:.82rem;padding:6px 10px}
+      }
+      @media(orientation:landscape) and (max-height:480px){
+        /* menu inicial baixo: tudo encolhe junto */
+        #lobby[data-screen="home"] .lobby-head h1{font-size:1.42rem}
+        #lobby[data-screen="home"] .lobby-credit{font-size:.8rem}
+        #lobby[data-screen="home"] .head-btn{min-height:36px;min-width:38px}
+        #lobby[data-screen="home"] .solo-section{gap:5px 9px;padding:8px 11px}
+        #lobby[data-screen="home"] .preview-strip{padding:7px;gap:3px}
+        #lobby[data-screen="home"] .preview-text h3{
+          font-size:1.14rem;white-space:normal;line-height:1.05;
+        }
+        #lobby[data-screen="home"] .block-label{font-size:.98rem;margin-bottom:2px}
+        #lobby[data-screen="home"] .arena-card .name{font-size:.98rem}
+        #lobby[data-screen="home"] .mode-row button{
+          min-height:42px;font-size:1.14rem;padding:3px 5px;
+        }
+        #lobby[data-screen="home"] .mode-row button small{font-size:.7rem}
+        #lobby[data-screen="home"] #diffSeg button{min-height:36px;font-size:1rem}
+        #lobby[data-screen="home"] .play-row .cta{min-height:46px;font-size:1.28rem}
+        #lobby[data-screen="home"] .home-btn{min-height:40px;font-size:1.14rem}
+        #lobby[data-screen="home"] .home-actions{gap:5px}
+      }
+      @media(orientation:landscape) and (max-height:400px){
+        #lobby[data-screen="multiplayer"] .lobby-head h1,
+        #lobby[data-screen="versus"] .lobby-head h1{font-size:1.04rem}
+        #lobby[data-screen="multiplayer"] .lobby-credit,
+        #lobby[data-screen="versus"] .lobby-credit{font-size:.7rem}
+        #lobby[data-screen="multiplayer"] .head-btn,
+        #lobby[data-screen="versus"] .head-btn{min-height:32px}
+        #lobby[data-screen="multiplayer"] .multiplayer-section{padding:6px 10px 7px;gap:3px}
+        #lobby[data-screen="multiplayer"] .panel-head h2{font-size:1rem}
+        #lobby[data-screen="multiplayer"] .room-panel{gap:3px 10px}
+        #lobby[data-screen="multiplayer"] .room-grid{gap:3px}
+        #lobby[data-screen="multiplayer"] .room-grid input,
+        #lobby[data-screen="multiplayer"] .room-grid .room-btn{min-height:30px;font-size:.9rem}
+        #lobby[data-screen="multiplayer"] .room-opts .mini-seg button{min-height:22px}
+        #lobby[data-screen="multiplayer"] .room-opts #publicRoomsBtn{min-height:24px}
+        #lobby[data-screen="multiplayer"] .mp-map-head{font-size:.8rem;margin-bottom:2px}
+        #lobby[data-screen="multiplayer"] .mp-map-chip svg{height:11px}
+        #lobby[data-screen="multiplayer"] .mp-map-chip .mp-map-name{font-size:.7rem}
+        #lobby[data-screen="multiplayer"] .mp-aerial{height:36px;margin-top:3px}
+        #lobby[data-screen="multiplayer"] .mp-rule-btn{min-height:33px}
+        #lobby[data-screen="multiplayer"] .roster-title{font-size:.86rem}
+        #lobby[data-screen="multiplayer"] .room-btns .room-btn{min-height:31px}
+        #lobby[data-screen="multiplayer"] .room-btns #fillBotsBtn{min-height:31px}
+        #lobby[data-screen="multiplayer"] .versus-cta{min-height:39px;font-size:.96rem}
+        .config-card h2,.char-head h2,.news-head h2,.how-head h2{font-size:1.1rem}
+        .fit-tab{min-height:32px;font-size:.88rem}
+        .cfg-panel .sens-weapon input[type="range"],
+        .cfg-panel .music-volume input[type="range"],
+        #pauseOverlay .sens-weapon input[type="range"]{height:26px}
+        .cfg-panel .config-actions .btn{min-height:36px}
+        .news-old{display:none}
+        .news-list li{font-size:.78rem;padding:5px 9px;line-height:1.28}
+        .news-list b{font-size:.9rem}
+        .how-card p{font-size:.76rem}
+        .how-card .how-small{font-size:.68rem}
+        #pauseOverlay .pause-controls{font-size:.68rem}
+        #pauseOverlay .overlay-actions .btn{min-height:38px}
+      }
+      /* V9.3 ajustes finos 5: painéis inteiros no celular deitado */
+      @media(orientation:landscape) and (min-width:700px){
+        .how-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+        .how-card{grid-column:span 2}
+        .how-card:nth-child(5),.how-card:nth-child(7){grid-column:span 3}
+        .how-card.wide{grid-column:1/-1}
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        .lobby-overlay .overlay-card{padding:9px 13px 10px}
+        .char-card{padding:2px 7px}
+        .char-card .char-art{width:30px;height:36px}
+        .pet-grid .char-art{width:30px;height:28px}
+        .char-grid{gap:4px}
+        .how-grid{gap:6px}
+        .how-card{padding:6px 10px 7px}
+        .weapon-minis{gap:6px}
+        .news-list{gap:5px}
+        .cfg-panel .cloud-save{padding:8px 12px}
+        .cloud-google-note{display:none}
+        #pauseOverlay .overlay-card{padding:10px 14px 10px}
+        #pauseOverlay .pause-controls span{padding:3px 7px}
+      }
+      @media(orientation:portrait){
+        .how-card{padding:7px 10px 8px}
+        .how-card .how-ico{width:26px;height:26px}
+        .how-card h3{font-size:.98rem}
+        .how-card p{font-size:.8rem;line-height:1.34}
+        .how-card .how-small{font-size:.7rem;line-height:1.32}
+        .weapon-mini{padding:6px 8px}
+        .weapon-mini svg{width:40px;height:23px}
+        .weapon-mini h4{font-size:.92rem}
+        .weapon-mini p{font-size:.76rem;line-height:1.3}
+        #pauseOverlay .pause-controls{font-size:.72rem}
+        .char-grid{gap:5px}
+        .fit-tab{min-height:42px}
+        .cfg-panel .sens-weapon input[type="range"],
+        .cfg-panel .music-volume input[type="range"]{height:30px}
+        .cfg-panel .config-actions .btn{min-height:42px}
+        .cfg-panel .cloud-sub{
+          display:-webkit-box;-webkit-line-clamp:2;
+          -webkit-box-orient:vertical;overflow:hidden;
+        }
+      }
+      @media(orientation:portrait) and (max-width:430px){
+        .wrap{
+          padding-left:calc(26px + env(safe-area-inset-left,0px));
+          padding-right:calc(6px + env(safe-area-inset-right,0px));
+        }
+        .lobby-head{gap:2px}
+        .head-btn{min-width:30px;min-height:34px;padding:4px 5px}
+        .head-btn svg{width:17px;height:17px}
+        .menu-back{min-width:30px}
+        .lobby-credit{font-size:.7rem}
+        #lobby[data-screen="versus"] .lobby-credit,
+        #lobby[data-screen="multiplayer"] .lobby-credit{font-size:.7rem}
+        .cloud-google-note{display:none}
+        .cfg-panel .cloud-save{padding:10px 12px}
+        .cfg-panel .cloud-save .btn{min-height:42px}
+      }
+      /* V9.3 ajustes finos 6: última fileira dentro da tela */
+      @media(orientation:landscape) and (max-height:560px){
+        .fit-tabs{margin-bottom:6px}
+        .char-head p{font-size:.74rem;margin-bottom:4px}
+        .char-grid{gap:3px}
+        .char-card{padding:1px 7px}
+        .char-card .char-art{width:28px;height:34px}
+        .pet-grid .char-art{width:28px;height:26px}
+        .char-card .char-name{font-size:.86rem}
+        .char-card .char-challenge{font-size:.68rem;line-height:1.18}
+        .char-card .char-status{font-size:.72rem}
+        .char-card .char-bar{height:7px}
+        .char-card .char-spec{font-size:.66rem;padding:0 6px}
+        .weapon-mini{padding:4px 8px}
+        .weapon-mini svg{width:34px;height:19px}
+        .weapon-mini h4{font-size:.88rem}
+        .weapon-mini p{font-size:.74rem;line-height:1.26}
+        .how-card.wide{padding:7px 11px 8px}
+        .how-card .how-small{margin-top:4px}
+        .cfg-panel .cloud-save{padding:7px 12px}
+        #pauseOverlay .verdict{margin-bottom:4px}
+      }
+      @media(orientation:portrait){
+        .how-card p{font-size:.78rem}
+        .how-card .how-small{font-size:.68rem}
+        #pauseOverlay .pause-controls{font-size:.7rem;gap:5px}
+        #pauseOverlay .pause-controls span{padding:5px 8px}
+      }
+      @media(orientation:portrait) and (max-width:430px){
+        .lobby-credit{font-size:.68rem}
+        #lobby[data-screen="versus"] .lobby-credit,
+        #lobby[data-screen="multiplayer"] .lobby-credit{font-size:.68rem}
+      }
+      /* V9.3 sala aberta: código + começar cabem, nome inteiro */
+      #lobby[data-screen="multiplayer"] .room-btns #leaveRoomBtn,
+      #lobby[data-screen="multiplayer"] .room-btns #retryNetBtn,
+      #lobby[data-screen="multiplayer"] .room-btns #directNetBtn{
+        flex:none;white-space:nowrap;
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        #lobby[data-screen="multiplayer"] .roster .tag{display:none}
+        #lobby[data-screen="multiplayer"] .roster li{
+          padding:3px 8px;gap:5px;font-size:.86rem;
+        }
+        #lobby[data-screen="multiplayer"] .roster .ping{font-size:.66rem}
+        #lobby[data-screen="multiplayer"]:has(#roomCodeLine:not([hidden])) .room-note{
+          -webkit-line-clamp:1;font-size:.78rem;
+        }
+        #lobby[data-screen="multiplayer"]:has(#roomCodeLine:not([hidden])) .room-code{
+          font-size:.98rem;
+        }
+        #lobby[data-screen="multiplayer"]:has(#roomCodeLine:not([hidden])) .room-code-line .copy-code{
+          min-height:28px;font-size:.76rem;padding:3px 8px;
+        }
+        #lobby[data-screen="multiplayer"]:has(#roomCodeLine:not([hidden])) .mp-aerial{
+          height:38px;
+        }
+        #lobby[data-screen="multiplayer"]:has(#roomCodeLine:not([hidden])) .mp-map-chip svg{
+          height:11px;
+        }
+        #lobby[data-screen="multiplayer"]:has(#roomCodeLine:not([hidden])) .room-grid input,
+        #lobby[data-screen="multiplayer"]:has(#roomCodeLine:not([hidden])) .room-grid .room-btn{
+          min-height:31px;
+        }
+        #lobby[data-screen="multiplayer"] .room-btns #fillBotsBtn{
+          font-size:.84rem;padding-right:50px;
+        }
+        #lobby[data-screen="multiplayer"] .room-btns #leaveRoomBtn{
+          font-size:.84rem;padding:5px 10px;
+        }
+      }
+      @media(orientation:portrait) and (max-height:720px){
+        #lobby[data-screen="multiplayer"]:has(#roomCodeLine:not([hidden])) .room-note{
+          display:-webkit-box;-webkit-line-clamp:1;
+          -webkit-box-orient:vertical;overflow:hidden;font-size:.78rem;
+        }
+        #lobby[data-screen="multiplayer"]:has(#roomCodeLine:not([hidden])) .mp-aerial{
+          height:38px;
+        }
+        #lobby[data-screen="multiplayer"] .roster .tag{display:none}
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        #lobby[data-screen="multiplayer"]:has(#roomCodeLine:not([hidden])) .mp-aerial{
+          display:none;
+        }
+        #multiplayer.net-local #scanLocalBtn{
+          white-space:nowrap;font-size:.82rem;
+        }
+      }
+      @media(orientation:landscape) and (max-height:480px){
+        #multiplayer.net-local .mp-aerial{display:none}
+      }
+      @media(orientation:landscape) and (max-height:400px){
+        #lobby[data-screen="multiplayer"]:has(#roomCodeLine:not([hidden])) .mp-rule-btn{
+          min-height:32px;
+        }
+        #lobby[data-screen="multiplayer"]:has(#roomCodeLine:not([hidden])) .versus-cta{
+          min-height:37px;
+        }
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        .weapon-mini p{font-size:.72rem}
+        .weapon-mini svg{width:30px;height:17px}
+      }
+      @media(orientation:portrait){
+        .how-card{padding:6px 10px 7px}
+        .how-grid{gap:7px}
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        #pauseOverlay .verdict{font-size:.78rem;line-height:1.3;margin-bottom:3px}
+        #pauseOverlay .pause-controls{font-size:.68rem;gap:5px}
+        #pauseOverlay .pause-controls span{padding:3px 6px}
+        #pauseOverlay .fit-tabs{margin-bottom:5px}
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        .weapon-mini{padding:3px 8px}
+        .how-card.wide .how-small{margin-top:3px}
+      }
+      @media(orientation:portrait) and (max-width:430px){
+        .lobby-credit{font-size:.66rem}
+        #lobby[data-screen="versus"] .lobby-credit,
+        #lobby[data-screen="multiplayer"] .lobby-credit{font-size:.66rem}
+      }
+      /* câmera panorâmica precisa de altura pra ligar (>=30px de cena) */
+      @media(orientation:landscape) and (max-height:480px){
+        #lobby[data-screen="multiplayer"] .mp-aerial{height:52px}
+      }
+      @media(orientation:landscape) and (max-height:400px){
+        #lobby[data-screen="multiplayer"] .mp-aerial{height:46px}
+        #lobby[data-screen="multiplayer"] .mp-rule-btn{min-height:32px}
+        #lobby[data-screen="multiplayer"] .room-btns .room-btn{min-height:30px}
+        #lobby[data-screen="multiplayer"] .room-btns #fillBotsBtn{min-height:30px}
+      }
+      @media(orientation:portrait) and (max-height:720px){
+        #lobby[data-screen="multiplayer"] .mp-aerial{height:48px}
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        #lobby[data-screen="home"] .home-btn{line-height:1.05;padding:3px 10px}
+        #lobby[data-screen="home"] .home-btn small{
+          display:block;margin:0;font-size:.72rem;
+        }
+      }
+      /* V9.3 ajustes finos 7: 800x360 também cabe, título inteiro */
+      @media(max-width:1480px){
+        .head-btn .head-btn-text{display:none}
+        .head-btn{padding:6px 10px}
+      }
+      #lobby[data-screen="home"] .lobby-head h1{
+        font-size:clamp(1.34rem,2vw + .55rem,1.92rem);
+      }
+      @media(orientation:landscape) and (max-height:400px){
+        .lobby-overlay .overlay-card{padding:8px 12px 9px}
+        .fit-tabs{margin-bottom:5px}
+        .fit-tab{min-height:30px;font-size:.86rem}
+        /* personagens: 6 colunas, 3 fileiras */
+        .char-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+        .pet-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+        .char-card{grid-template-columns:26px minmax(0,1fr) auto;padding:2px 5px;column-gap:4px}
+        .char-card .char-art{width:26px;height:32px}
+        .pet-grid .char-art{width:26px;height:24px}
+        .char-card .char-name{font-size:.8rem}
+        .char-card:has(.char-spec) .char-name{max-width:100%}
+        .char-card .char-spec{display:none}
+        .char-card .char-challenge{
+          font-size:.64rem;line-height:1.16;
+          -webkit-line-clamp:3;
+        }
+        .char-card .char-status{font-size:.68rem}
+        .char-head p{display:none}
+        /* como jogar: básico em 5 colunas, armas em 7 */
+        .how-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+        .how-card{grid-column:span 1;padding:5px 7px 6px}
+        .how-card:nth-child(5),.how-card:nth-child(7){grid-column:span 1}
+        .how-card:nth-child(6),.how-card:nth-child(8),
+        .how-card:nth-child(9){grid-column:span 2}
+        .how-card:nth-child(9){grid-column:span 1}
+        .how-card.wide{grid-column:1/-1}
+        .how-card .how-ico{width:22px;height:22px;margin-right:5px}
+        .how-card h3{font-size:.88rem}
+        .how-card p{font-size:.72rem;line-height:1.28}
+        .how-card .how-small{font-size:.64rem;line-height:1.26}
+        .zone-chips span{font-size:.72rem;padding:1px 6px}
+        .zone-chips b{font-size:.88rem}
+        .weapon-minis{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+        .weapon-mini{padding:4px 6px}
+        .weapon-mini svg{width:30px;height:17px}
+        .weapon-mini h4{font-size:.8rem}
+        .weapon-mini p{font-size:.68rem;line-height:1.24}
+        /* configurações / novidades / pausa */
+        .cfg-panel .sens-sliders{padding:6px 10px 4px}
+        .cfg-panel .sens-sliders-head{font-size:.88rem}
+        .cfg-panel .config-actions{margin-top:6px}
+        .cfg-panel .config-actions .btn{min-height:34px;font-size:.92rem}
+        .cfg-panel .music-volume{margin-top:6px;padding:0 10px}
+        .quality-head{font-size:.88rem;margin-bottom:4px}
+        .quality-head small{font-size:.7rem}
+        .cfg-panel .quality-btns .btn,
+        .cfg-panel .gfx-btns .btn{min-height:34px;font-size:.86rem}
+        .cfg-panel .cloud-sub{display:none}
+        .cfg-panel .cloud-save h3{font-size:1rem}
+        .cloud-code,.cloud-load-input{padding:4px}
+        .cfg-panel .cloud-save .btn{min-height:36px}
+        .news-list li{font-size:.76rem;padding:4px 8px;line-height:1.26}
+        .news-list .news-ico{width:22px;height:22px;font-size:.78rem}
+        #pauseOverlay .verdict{
+          font-size:.74rem;white-space:nowrap;overflow:hidden;
+          text-overflow:ellipsis;
+        }
+        #pauseOverlay .pause-controls{font-size:.66rem;gap:4px}
+        #pauseOverlay .pause-controls span{padding:3px 6px}
+        #pauseOverlay .overlay-actions{margin-top:6px}
+        #pauseOverlay .overlay-actions .btn{min-height:36px;font-size:.9rem}
+      }
+      @media(orientation:landscape) and (max-height:400px){
+        .how-grid.pane-modos{grid-template-columns:repeat(3,minmax(0,1fr))}
+        .how-grid.pane-modos .how-card{grid-column:span 1}
+        .how-card p{font-size:.7rem}
+        .weapon-mini svg{width:26px;height:15px}
+        .weapon-mini h4{font-size:.76rem}
+        .weapon-mini p{
+          font-size:.66rem;display:-webkit-box;
+          -webkit-line-clamp:5;-webkit-box-orient:vertical;
+          overflow:hidden;
+        }
+        .how-card.wide .how-small{font-size:.62rem}
+        .news-list li{font-size:.74rem}
+        .news-antes{font-size:.68rem;margin-top:4px}
+        #pauseOverlay .overlay-stamp{display:none}
+        #pauseOverlay .overlay-title{font-size:1.15rem}
+        #pauseOverlay .pause-controls{line-height:1.25}
+        #pauseOverlay .sens-row{min-height:24px}
+        #pauseOverlay .sens-sliders-head{font-size:.86rem}
+      }
+      @media(orientation:landscape) and (max-height:400px){
+        .news-head h2{font-size:1.15rem}
+        .news-list li{padding:3px 7px}
+        #pauseOverlay .pause-controls{
+          grid-template-columns:repeat(5,minmax(0,1fr));
+        }
+        #pauseOverlay .sens-row{min-height:22px}
+        #pauseOverlay .sens-sliders{padding:5px 10px 3px}
+      }
+      @media(orientation:landscape) and (max-height:400px){
+        #pauseOverlay .pause-controls{
+          grid-template-columns:repeat(4,minmax(0,1fr));
+          font-size:.64rem;line-height:1.22;gap:3px;
+        }
+        #pauseOverlay .pause-controls span{padding:2px 5px}
+        #pauseOverlay .verdict{font-size:.7rem;margin-bottom:2px}
+        #pauseOverlay .overlay-actions .btn{min-height:34px}
+        #pauseOverlay .fit-tab{min-height:28px}
+        #pauseOverlay .sens-sliders-head{margin-bottom:2px}
+      }
+      @media(orientation:landscape) and (max-height:400px){
+        #pauseOverlay .overlay-card{padding-top:6px;padding-bottom:6px}
+        #pauseOverlay .overlay-title{margin-bottom:1px}
+      }
+      @media(max-width:1480px){
+        .head-btn .head-btn-text{display:inline}
+        .head-btn{padding:6px 11px;font-size:.94rem;gap:6px}
+      }
+      @media(max-width:1320px){
+        .head-btn .head-btn-text{display:none}
+        .head-btn{padding:6px 10px}
+      }
+      @media(orientation:portrait) and (max-width:460px){
+        .lobby-credit small{display:none}
+      }
+      @media(orientation:portrait){
+        .cloud-code{font-size:.94rem;letter-spacing:.02em}
+      }
+      #lobby[data-screen="home"] .lobby-head h1{
+        font-size:clamp(1.34rem,2vw + .5rem,1.86rem);
+      }
     </style>
   </head>
   <body class="booting">
@@ -4212,14 +5606,14 @@
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="13" width="44" height="27" rx="5" fill="#fff" transform="rotate(-2 26 26)"/><circle cx="16" cy="27" r="7.5" fill="#fff9dd"/><circle cx="16" cy="27" r="3.2" fill="#173a7d" stroke="none"/><path d="M31 33 q6-9 12-10" stroke="#d63a2f" stroke-dasharray="1 4.5"/><path d="M38.5 20.5 L43.5 22.5 L41 27" stroke="#d63a2f"/></g></svg>
               <h3>Andar e mirar</h3>
               <p>Celular <b>deitado</b>: polegar esquerdo anda, direito arrasta pra mirar.</p>
-              <span class="how-small">Pular é duplo: 1º toque baixo, 2º no ar bem mais alto • <b>Correndo, agache pra deslizar</b> • PC: WASD + mouse, Espaço 2×, C/V desliza</span>
+              <span class="how-small">Pulo duplo: 2º toque no ar voa alto • <b>correndo, agache pra deslizar</b> • PC: WASD + mouse, Espaço 2×, C/V desliza</span>
             </article>
 
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="27" r="15" fill="#d63a2f"/><circle cx="24" cy="27" r="8.5" stroke="#fff"/><path d="M24 15.5 v6 M24 32.5 v6 M12.5 27 h6 M29.5 27 h6" stroke="#ffd93b"/><circle cx="24" cy="27" r="2" fill="#fff" stroke="none"/><path d="M36 12 q8 2 9 10" stroke="#2e8b57"/><path d="M41 18.5 L45.5 22.5 L40.5 24.5" stroke="#2e8b57"/></g></svg>
               <h3>Atirar: segure e arraste</h3>
               <p><b>Segure ATIRAR e arraste o dedo</b> — mira atirando com um polegar só. Mira verde = no alvo.</p>
-              <span class="how-small">Botão MIRA centraliza (luneta na sniper) • PC: clique atira, botão direito mira</span>
+              <span class="how-small">MIRA centraliza (luneta na sniper) • PC: clique atira, botão direito mira</span>
             </article>
 
             <article class="how-card">
@@ -4230,7 +5624,7 @@
                 <span>Tronco <b>50</b></span>
                 <span>Braços e pernas <b>25</b></span>
               </div>
-              <span class="how-small">100 de vida pra todo mundo. Pistola tira menos (tronco 34). Sem dano por uns segundos, a vida volta.</span>
+              <span class="how-small">100 de vida. Pistola tira menos (tronco 34). Parado sem tomar dano, a vida volta.</span>
             </article>
 
             <article class="how-card wide">
@@ -4239,7 +5633,7 @@
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5 L8.5 9.6 L8.5 13.4 L3.8 15.8 Q2.2 12.2 2.5 8.5 Z" fill="#e6c491"/><path d="M8.5 9 h13 v5 h-13 Z" fill="#fffdf1"/><path d="M11 9.6 l2.2 3.6 M16 9.6 l2.2 3.6" stroke-width="1.3" opacity=".45"/><path d="M11 9 V5.4 h8 V9" stroke="#d63a2f"/><path d="M21.5 9.8 h9 v3.8 h-9 Z" fill="#e6c491"/><circle cx="24" cy="11.7" r="1" fill="#173a7d" stroke="none"/><circle cx="27.4" cy="11.7" r="1" fill="#173a7d" stroke="none"/><path d="M30.5 10.4 L38 10.2 M30.5 12.6 L38 12.4" stroke-width="2.2"/><path d="M36.5 10.2 V6.2 M34.8 6.2 h3.4" stroke="#d63a2f"/><path d="M38 9.2 h4.4 v4.6 H38 Z" fill="#fffdf1"/><path d="M39.4 9.2 v4.6 M41.2 9.2 v4.6" stroke-width="1.4"/><path d="M14.5 14 q.6 4.8 3 7.6 l3.2-1.2 q-2-2.8-2.4-6.6 Z" fill="#e07b24"/><path d="M10 14 l-1.4 5 h3.8 l1.2-5 Z" fill="#dfe9f5"/><path d="M29 13.6 l-3.2 6.8 M31.4 13.6 l3.4 6.8"/><circle cx="25.6" cy="20.8" r="1.3" fill="#d63a2f" stroke="none"/><circle cx="35" cy="20.8" r="1.3" fill="#d63a2f" stroke="none"/></g></svg>
                   <h4><span class="w-num">1</span>Metralhadora</h4>
-                  <p><b>20 tiros por segundo</b>, pente de 60. Pouco dano por tiro: é no volume! <b>Arma inicial</b> em todos os modos e ao renascer. Segurar espalha: rajada curta!</p>
+                  <p><b>20 tiros/s</b>, pente de 60. <b>Arma inicial</b> e ao renascer. Segurar espalha: rajada curta!</p>
                 </div>
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 L34 7 L42 9 L14 13 Z" fill="#fffdf1"/><path d="M12 9.9 l2.4 2 M19 9.2 l2.4 2 M26 8.5 l2.4 2" stroke-width="1.3" opacity=".45"/><path d="M4 15 L30 13 L38 15 L12 18 Z" fill="#eef3fb"/><path d="M13 15.2 l2.4 1.9 M20 14.6 l2.4 1.9" stroke-width="1.3" opacity=".45"/><path d="M34 7 l8 2 M30 13 l8 2" stroke="#d63a2f"/><path d="M10 18 l-3 4 h8"/></g></svg>
@@ -4254,58 +5648,58 @@
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6 h31 l5 1.6 -0.8 3.6 H17 l-1.2 2.6 H8 L6.8 11 H4 Z" fill="#fffdf1"/><path d="M7 6.4 l2 4 M10.5 6.4 l2 4 M30 6.4 l2 4" stroke-width="1.3" opacity=".5"/><path d="M20 6.2 h7 v3.4 h-7 Z" fill="#f2b83b" stroke-width="1.6"/><path d="M6 6 V3.6 M35.5 6 V3.6" stroke="#d63a2f"/><circle cx="40.6" cy="9" r="1.5" fill="#173a7d" stroke="none"/><path d="M12.5 14 L9.8 21.6 h7.4 l2.2-7.6 Z" fill="#e6c491"/><path d="M12.2 16.4 h6 M11.4 19 h6.2" stroke-width="1.3" opacity=".5"/><path d="M19.6 13.8 q5 .2 4.6 3.8" stroke="#f2b83b"/></g></svg>
                   <h4><span class="w-num">4</span>Pistola</h4>
-                  <p><b>Leve e rápida, mas de perto</b>: de longe a <b>precisão abre</b>, o dano cai e a bala nem chega. Pente de 12.</p>
+                  <p><b>Leve e rápida, mas de perto</b>: longe, a precisão abre e o dano cai. Pente de 12.</p>
                 </div>
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 15 Q27 6 41 3 Q29 12 16 18 Z" fill="#ffffff"/><path d="M20 12.4 l2.2 2.6 M26 9.8 l2.2 2.6 M32 7.2 l2.2 2.6" stroke-width="1.3" opacity=".45"/><path d="M13 15 L16 18" stroke="#f2b83b" stroke-width="3.4"/><path d="M12 16 L4 21" stroke="#d63a2f" stroke-width="4"/><path d="M9 14.5 l2 3 M6.5 16.5 l2 3" stroke-width="1.8"/></g></svg>
                   <h4><span class="w-num">5</span>Katana</h4>
-                  <p><b>Corte em arco</b> corpo a corpo, sem pente. <b>Segure a MIRA pra defender:</b> rebate bala da frente de volta em quem atirou, com precisão e dano menores!</p>
+                  <p><b>Corte em arco</b>, sem pente. <b>Segure a MIRA:</b> rebate bala da frente de volta em quem atirou!</p>
                 </div>
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8 L10 9.5 L10 13 L3.5 15.5 Q2 12 2 8 Z" fill="#e6c491"/><path d="M10 9 L24 8.6 L24 12.4 L10 13 Z" fill="#fffdf1"/><path d="M24 9.2 L33 9 L33 12 L24 12.2 Z" fill="#e07b24"/><path d="M33 10 L42 9.8 M33 11.6 L41 11.5" stroke-width="2"/><path d="M38.5 9.8 V5.5 M36.8 5.5 h3.4" stroke="#d63a2f"/><path d="M25 8.8 V6.4 h4" stroke="#d63a2f"/><path d="M17 12.6 q.6 5.4 3.4 8.6 l3.4-1.2 q-2.2-3.4-2.6-7.6 Z" fill="#d63a2f"/><path d="M12.5 13 l-1.6 5.4 h3.8 l1.4-5.2 Z" fill="#dfe9f5"/><path d="M13 10.4 l2.2 1.6 M18 10.2 l2.2 1.6" stroke-width="1.3" opacity=".45"/></g></svg>
                   <h4><span class="w-num">6</span>AK-47</h4>
-                  <p><b>Rajada forte</b>, pente de 50 e coice maior. <b>Segurar espalha as balas</b> e a mira abre — rajada curta, solta e recupera.</p>
+                  <p><b>Rajada forte</b>, pente de 50, coice maior. Segurar espalha: rajada curta!</p>
                 </div>
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 h9 l2 2 h18 l3-2 h5 v7 h-6 l-1 3.4 q-3 1-4.6-1.6 L27 15 H19 l-1.4 3.6 q-3.4 1.4-5-1.8 L11 14 H3 Z" fill="#2b3440"/><path d="M14 8.6 h19 v2.8 H14 Z" fill="#f2b83b"/><path d="M16.5 8.6 v2.8 M20 8.6 v2.8 M23.5 8.6 v2.8 M27 8.6 v2.8 M30.5 8.6 v2.8" stroke="#b97a06" stroke-width="1.3"/><path d="M28 5.4 h9 M30 5.4 v3 M35 5.4 v3" stroke="#d63a2f"/><ellipse cx="16" cy="15.6" rx="2.6" ry="2.2" fill="#fffdf1"/><ellipse cx="27.5" cy="15.8" rx="2.4" ry="2" fill="#fffdf1"/><path d="M40 11.4 h3 M40 13.4 h3" stroke-width="2"/></g></svg>
                   <h4><span class="w-num">7</span>FN P90 🔒</h4>
-                  <p><b>Arma do Joalysson</b>: pente de <b>50 em cima, horizontal</b>, cartuchos <b>5,7×28mm</b> aparecendo. Rajada rápida e coice leve. Outro personagem só usa depois de <b>eliminar 40 com metralhadora ou AK-47</b>.</p>
+                  <p><b>Arma do Joalysson</b>: pente de <b>50 em cima</b>, rajada rápida, coice leve. Outro personagem: <b>elimine 40</b> com metralhadora/AK-47.</p>
                 </div>
               </div>
-              <span class="how-small">Troca na barra embaixo (PC: Q volta pra última arma usada, roda do mouse troca, 1–7 direto) • ★ na barra = arma do seu especialista (+5%) • R recarrega (katana não precisa)</span>
+              <span class="how-small">Troca na barra embaixo (PC: Q última arma, roda troca, 1–7 direto) • ★ = arma do especialista (+5%) • R recarrega</span>
             </article>
 
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="34" r="12" fill="#e4f4e8"/><path d="M8.5 27 q9.5 5 19 0 M6.5 34 h23 M8.5 41 q9.5-5 19 0" stroke="#2e8b57"/><path d="M12 28 l3 5 M19 27.5 l3 5" stroke-width="1.6" opacity=".45"/><path d="M18 22 v-5 M18 17 h8" stroke="#d63a2f"/><circle cx="29" cy="17" r="3.4" stroke="#d63a2f"/><path d="M40 26 l2.2 5.4 5.8.6 -4.4 3.9 1.3 5.7 -5-3 -5 3.1 1.2-5.7 -4.4-3.8 5.8-.7 Z" fill="#ffd93b"/></g></svg>
               <h3>Granada e flash</h3>
-              <p><b>6 granadas + 2 flash</b> por vida. <b>Segure e arraste</b> no botão: <b>pra cima joga mais longe, pra baixo mais perto</b> — só a <b>linha vermelha fina curva</b> e o <b>círculo com X no chão</b> mostram onde ela cai. <b>Solte</b> pra jogar.</p>
-              <span class="how-small">💣 Segurar a <b>granada</b> acende o <b>pavio: 3s na mão</b>, com contagem na tela. Solta antes — segurou demais, <b>explode na mão</b>! PC: segure G/F, roda ajusta a distância. Vire de costas pra sua própria flash!</span>
+              <p><b>6 granadas + 2 flash</b> por vida. <b>Segure e arraste</b>: pra cima mais longe, pra baixo mais perto. A <b>linha vermelha</b> e o <b>X no chão</b> mostram onde cai. <b>Solte</b> pra jogar.</p>
+              <span class="how-small">Segurar acende o <b>pavio: 3s na mão</b>, com contagem. Segurou demais, <b>explode na mão</b>! PC: G/F. Vire de costas pra sua flash!</span>
             </article>
 
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="17" r="11" fill="#dff3e4"/><path d="M20 28 v15 M13 46 h14" stroke="#8a5a33" stroke-width="3.4"/><circle cx="38" cy="24" r="6" fill="#f2c49b"/><path d="M32.5 21 q5.5-5 11 0" stroke="#d63a2f" stroke-width="3.2"/><circle cx="36" cy="24" r="1.1" fill="#173a7d" stroke="none"/><circle cx="40.5" cy="24" r="1.1" fill="#173a7d" stroke="none"/><path d="M38 30 v9 M38 34 l9-3" stroke-width="3.2"/></g></svg>
               <h3>Bots se escondem</h3>
               <p>Eles usam <b>cobertura</b>, espreitam pra atirar e fogem de gancho quando apanham.</p>
-              <span class="how-small">Granada tira bot escondido do lugar. Faça igual: parede entre você e o tiro salva.</span>
+              <span class="how-small">Granada tira bot escondido. Parede entre você e o tiro salva.</span>
             </article>
 
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46 q16-3 22-17" stroke-dasharray="1 4.5"/><path d="M30 29 L42 10" stroke-width="3.2"/><path d="M42 10 q6.5 2 4.8 8.2 q-1.5 5.4-7.6 4.4" stroke="#d63a2f" stroke-width="3.2"/><circle cx="8" cy="46" r="3" fill="#173a7d" stroke="none"/><path d="M12 14 l1.6 3.6 3.9.5 -2.9 2.7 .8 3.8 -3.4-1.9 -3.4 2 .7-3.9 -2.9-2.6 3.9-.5 Z" fill="#ffd93b"/></g></svg>
               <h3>Gancho pra todo lado!</h3>
-              <p>Mire numa <b>parede, muro, teto ou estrutura</b> e voe até lá — no céu/ar ele não prende. Na <b>Praça</b>, mire na <b>bolinha dourada</b> bem no alto, no centro do topo da torre, pra pousar lá em cima. Acertou um <b>bot</b>? Ele é <b>puxado pra perto de você</b>, atordoado. Vem cá!</p>
-              <span class="how-small">PC: E lança o gancho (botão do meio do mouse também), recarga de 1s • C, V ou Ctrl agacha (mira firme) — cuidado: Ctrl+W fecha a aba, prefere o V</span>
+              <p>Mire em <b>parede, muro, teto ou estrutura</b> e voe até lá (no ar não prende). Na <b>Praça</b>, mire na <b>bolinha dourada</b> no topo da torre. Acertou um <b>bot</b>? Ele vem pra perto, atordoado!</p>
+              <span class="how-small">PC: E ou botão do meio, recarga de 1s • C/V/Ctrl agacha (prefere o V: Ctrl+W fecha a aba)</span>
             </article>
 
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="29" r="16" fill="#fff"/><path d="M26 29 V18 M26 29 l8 5" stroke="#d63a2f" stroke-width="3.2"/><path d="M19 6 h14 M26 6 v7" stroke-width="3.2"/><circle cx="26" cy="29" r="2.2" fill="#173a7d" stroke="none"/></g></svg>
               <h3>Ondas: chefão por último</h3>
-              <p><b>Sem relógio:</b> cada onda tem <b>20 inimigos</b> — 19 bots e, por último, um <b>chefão da papelaria</b>: Borracha, Lápis, Apontador, Régua, Tesoura, Cola, Grampeador e o Caderno Gigante. Bot eliminado <b>não volta</b> na onda — e a cada onda eles <b>evoluem</b>: <b>capacete</b> (onda 2), <b>colete</b> (3), <b>escudo no braço</b> (4) e <b>elite com visor e ombreiras</b> (5+), além de mais vida, dano e mira. <b>Você morreu? Volta pra mesma onda</b>, com os inimigos que faltam — nada de onda 1! Cada chefão maior, mais forte e jogando material escolar em você!</p>
+              <p><b>Sem relógio:</b> <b>20 inimigos</b> por onda, <b>chefão da papelaria</b> por último. Bot eliminado <b>não volta</b>. A cada onda eles <b>evoluem</b>: capacete (2), colete (3), escudo (4), elite (5+). <b>Morreu? Volta pra mesma onda!</b></p>
             </article>
 
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="18" r="7" fill="#f2c49b"/><path d="M11 15 q6-6 12 0" stroke="#d63a2f" stroke-width="3.2"/><path d="M17 25 v12 M17 30 l-8 5 M17 37 l-6 10 M17 37 l7 9" stroke-width="3.2"/><circle cx="38" cy="18" r="7" fill="#f2c49b"/><path d="M32 15 q6-6 12 0" stroke="#2e8b57" stroke-width="3.2"/><path d="M38 25 v12 M38 30 l8-4 M38 37 l-6 10 M38 37 l7 9" stroke-width="3.2"/></g></svg>
               <h3>Multiplayer online</h3>
-              <p><b>Privada</b>: só com <b>link/código</b>. <b>Pública</b>: aparece em <b>Salas públicas</b> pra qualquer um entrar. <b>👁 Observador</b> voa e segue um jogador, sem atirar e sem ocupar vaga. Direto entre os aparelhos (P2P), até <b>8 pessoas</b>, por padrão <b>só amigos, sem bots</b>. No <b>Local</b> do <b>APK</b>, o jogo <b>procura o anfitrião sozinho</b>; no navegador, cola o <b>link/IP dele</b> e toca <b>Abrir</b>.</p>
+              <p><b>Privada</b>: só com <b>link/código</b>. <b>Pública</b>: aparece em <b>Salas públicas</b>. <b>Observador</b> voa e segue, sem atirar. P2P direto, até <b>8 pessoas</b>, <b>só amigos</b> por padrão. <b>Local</b> no APK acha o anfitrião sozinho; no navegador, cola o <b>link/IP</b>.</p>
               <span class="how-big">Bateu a meta de abates, venceu!</span>
               <span class="how-small">O host escolhe tempo (3–12 min) e meta (5–30) • caiu? ressurge rapidinho</span>
             </article>
@@ -4324,36 +5718,14 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
-            <li><span class="news-ico" aria-hidden="true">💣</span><span><b>Granada com pavio na mão</b>Segurou a granada, ela aparece <b>na mão</b> e acende a <b>contagem de 3s</b> embaixo da mira. Solta pra jogar com o tempo que falta — <b>segurou demais, explode na mão</b>!</span></li>
-            <li><span class="news-ico" aria-hidden="true">⌂</span><span><b>Prédios da Praça no lugar</b>Os prédios de fundo saíram de dentro do mapa: agora ficam <b>fora do muro</b>, em fileiras <b>alinhadas com a rua e a calçada</b>.</span></li>
-            <li><span class="news-ico" aria-hidden="true">⌂</span><span><b>Casa da Piscina sem prender</b>As casas foram <b>afastadas do muro</b>: atrás delas agora passa um <b>corredor largo</b>. Portas e corredores internos mais largos, armários e bancos longe das paredes — e se encostar numa quina, o personagem <b>desliza pra fora</b> em vez de ficar preso.</span></li>
-            <li><span class="news-ico" aria-hidden="true">☠</span><span><b>Quem te eliminou, quantas vezes</b>Na tela de morte aparece <b>“Fulano te eliminou — 3ª vez”</b> e no <b>placar</b> cada jogador/bot mostra o selo vermelho <b>te eliminou N×</b> (vale solo, Ondas, versus e multiplayer).</span></li>
-            <li><span class="news-ico" aria-hidden="true">⌖</span><span><b>Câmera panorâmica no lobby</b>A vista aérea virou <b>voo de verdade</b>: a câmera <b>circula o mapa selecionado em 3D</b> no menu e no multiplayer — trocou o mapa, troca a cena. Leve no celular e <b>pausa sozinha</b> na partida e com painel aberto.</span></li>
-            <li><span class="news-ico" aria-hidden="true">%</span><span><b>FPS mais leve no celular</b>Auto reage em <b>meio segundo</b> quando o FPS cai: resolução, sombra, efeitos e IA dos bots aliviam antes de travar — mirando <b>60 FPS</b> sem esquentar. Confere o contador do lado do nome do mapa.</span></li>
-            <li><span class="news-ico" aria-hidden="true">%</span><span><b>60 FPS no celular</b>Auto novo e agressivo: resolução, sombra e efeitos se ajustam sozinhos em menos de 1s pra segurar <b>60 FPS</b> sem perder o visual.</span></li>
-            <li><span class="news-ico" aria-hidden="true">⛑</span><span><b>Ondas: bots evoluem</b>Capacete na onda 2, colete na 3, escudo na 4, elite na 5+ — e seguram dano de verdade. <b>Morreu, volta pra mesma onda</b> (nada de onda 1).</span></li>
-            <li><span class="news-ico" aria-hidden="true">◎</span><span><b>Pistola de perto + granada vermelha</b>Pistola com <b>menos alcance</b>: longe, precisão e dano caem. Linha da granada agora é <b>fina e vermelha</b>. E o jogo <b>não dá zoom</b> de pinça.</span></li>
-            <li><span class="news-ico" aria-hidden="true">🪂</span><span><b>SALTAR arrumado + voos rasantes</b>O botão <b>SALTAR</b> agora responde ao toque sempre depois dos 5s. E o aviãozinho voa do seu jeito: <b>joystick pra cima sobe, pra baixo mergulha rasante</b> ganhando velocidade pertinho dos telhados, <b>pros lados ele banca</b> na curva — arrastar a mira também sobe e mergulha.</span></li>
-            <li><span class="news-ico" aria-hidden="true">✈</span><span><b>Aviãozinho igual ao desenho</b>Papel branco, <b>contorno preto grosso</b>, dobras e as <b>3 linhas de velocidade</b> atrás. Pilotando é <b>só o avião na tela</b> (SALTAR + joystick): sem HUD e sem arma — o HUD volta ao saltar e o <b>mascote só aparece no solo</b>.</span></li>
-            <li><span class="news-ico" aria-hidden="true">🪂</span><span><b>Paraquedas de verdade</b>O Joalysson <b>pilota o aviãozinho de papel</b>: <b>joystick/WASD e arrastar a mira</b> direcionam pra <b>qualquer lugar do mapa</b> e o botão <b>SALTAR</b> (ou Espaço) pula quando você quiser, depois dos 5s. Descendo, as <b>duas mãos seguram as cordas</b> — puxa o lado pra onde quer ir.</span></li>
-            <li><span class="news-ico" aria-hidden="true">◠</span><span><b>Mira da granada limpa</b>Sem quadradinhos: só a <b>linha curva</b> e o <b>círculo com X no chão</b>. Segura e <b>arrasta pra cima/baixo</b> pra escolher a distância, solta pra jogar.</span></li>
-            <li><span class="news-ico" aria-hidden="true">★</span><span><b>Joalysson, o furtivo</b>Personagem desbloqueável (<b>eliminar 8 agachado</b>): entra <b>5s depois</b> do início, de <b>paraquedas do aviãozinho de papel</b> com visão do alto do mapa. Passos silenciosos, nome some de longe — atirar quebra o furtivo.</span></li>
-            <li><span class="news-ico" aria-hidden="true">★</span><span><b>FN P90 exclusiva</b>Pente de <b>50 em cima, horizontal</b>, cartuchos <b>5,7×28mm</b> aparecendo (tecla <b>7</b>). Só o Joalysson tem: outro personagem desbloqueia <b>eliminando 40 com metralhadora ou AK-47</b>.</span></li>
-            <li><span class="news-ico" aria-hidden="true">%</span><span><b>FPS visível</b>O contador agora fica <b>do lado do nome do mapa</b>, no topo da tela.</span></li>
-            <li><span class="news-ico" aria-hidden="true">✎</span><span><b>Gráficos novos</b><b>Oclusão ambiental</b> nos cantos, <b>céu HDRI</b> de caderno, <b>sombras suaves</b>, <b>desfoque de movimento</b> leve e <b>correção de cor</b>. Liga/desliga cada um em <b>Configurações → Gráficos</b>. No <b>Leve</b>, o pesado desliga pra não esquentar o celular.</span></li>
-            <li><span class="news-ico" aria-hidden="true">👁</span><span><b>Sala pública, privada e observador</b>Crie sala <b>pública</b> (aparece na lista <b>Salas públicas</b> pra qualquer um entrar) ou <b>privada</b> (só com código, pros amigos). E dá pra entrar como <b>Observador</b>: voa pelo mapa, segue um jogador e não atira.</span></li>
-            <li><span class="news-ico" aria-hidden="true">⌂</span><span><b>Local no navegador</b>Página <b>https</b> não pode procurar no Wi-Fi. Em <b>Local</b>, cola o <b>link/IP do anfitrião</b> e toca <b>Abrir</b>. No <b>APK</b>, a procura continua automática.</span></li>
-            <li><span class="news-ico" aria-hidden="true">★</span><span><b>Personagens por conquista</b>Retirei a opção de liberar personagens e mascotes: agora só desbloqueia completando o desafio de cada um.</span></li>
-            <li><span class="news-ico" aria-hidden="true">≋</span><span><b>Deslizar correndo</b>Correndo em disparada, <b>agache</b> (botão ou C/V) pra deslizar pelo chão com impulso. Pule pra sair do deslize.</span></li>
-            <li><span class="news-ico" aria-hidden="true">♪</span><span><b>Sons de arma de verdade</b>Estampido, corpo e mecanismo de cada arma refeitos — de longe o tiro fica abafado, de perto bate forte.</span></li>
-            <li><span class="news-ico" aria-hidden="true">⌂</span><span><b>Casas mais altas, escadas certas</b>Escadas das casas da Piscina corrigidas (descer não é mais cair) e tetos de todas as casas mais altos. No <b>Local</b> do APK, o jogo procura o anfitrião sozinho ao abrir.</span></li>
-            <li><span class="news-ico" aria-hidden="true">✦</span><span><b>Papagaio no tamanho certo</b>Menor que a cabeça do personagem, pousa no ombro e <b>fecha as asas</b> quando para de voar.</span></li>
-            <li><span class="news-ico" aria-hidden="true">★</span><span><b>Corrida de verdade</b>Correndo, a arma inclina levemente pra cima e balança com a passada. E a pistola agora vai com <b>as duas mãos</b> pra atirar.</span></li>
-            <li><span class="news-ico" aria-hidden="true">≈</span><span><b>Armas refeitas</b>Metralhadora, pistola e sniper redesenhadas mais realistas — no caderno, na mão dos outros e nos ícones.</span></li>
-            <li><span class="news-ico" aria-hidden="true">%</span><span><b>Mascotes desbloqueáveis</b>Gato, cachorro e papagaio te acompanham na partida. Escolhe em <b>Personagem → Mascotes</b> (ou nenhum).</span></li>
-            <li><span class="news-ico" aria-hidden="true">+</span><span><b>Vida só parado</b>A vida não regenera correndo nem andando — tem que parar pra se recuperar. Vale pros bots também!</span></li>
+            <li><span class="news-ico" aria-hidden="true">✎</span><span><b>Tudo cabe na tela</b>Menu, multiplayer, versus, personagem, configurações, novidades e como jogar agora cabem <b>inteiros, sem rolar</b> e sem nada por cima de nada — no PC e no celular. <b>Configurações</b> e <b>Como jogar</b> ganharam <b>abas</b>.</span></li>
+            <li><span class="news-ico" aria-hidden="true">💣</span><span><b>Granada com pavio na mão</b>Segurou, acende a <b>contagem de 3s</b> embaixo da mira. Solta pra jogar com o tempo que falta — <b>segurou demais, explode na mão</b>!</span></li>
+            <li><span class="news-ico" aria-hidden="true">⌂</span><span><b>Prédios da Praça no lugar</b>Os prédios de fundo ficam <b>fora do muro</b>, em fileiras <b>alinhadas com a rua e a calçada</b>.</span></li>
+            <li><span class="news-ico" aria-hidden="true">⌂</span><span><b>Casa da Piscina sem prender</b>Casas <b>afastadas do muro</b>, com <b>corredor largo</b> atrás. Encostou numa quina, o personagem <b>desliza pra fora</b>.</span></li>
+            <li><span class="news-ico" aria-hidden="true">☠</span><span><b>Quem te eliminou, quantas vezes</b>Na tela de morte: <b>“Fulano te eliminou — 3ª vez”</b>. No <b>placar</b>, selo vermelho <b>te eliminou N×</b>.</span></li>
+            <li><span class="news-ico" aria-hidden="true">⌖</span><span><b>Câmera panorâmica no lobby</b>A câmera <b>circula o mapa selecionado em 3D</b> no menu e no multiplayer. Leve e <b>pausa sozinha</b> na partida.</span></li>
           </ul>
-          <p class="news-old">Antes: papagaio menor que a cabeça e asas que fecham, corrida com arma inclinada, pistola com duas mãos, armas refeitas, mascotes, vida só parado, AK-47, 4 especialistas (Miguel/Yan/Diego/Rodrigo), casas da Piscina fechadas com paredes, água sem freio, começa de metralhadora, X no ponto de queda da granada, bolinha da torre no topo, Alienígena desbloqueável, só Praça e Piscina.</p>
+          <p class="news-old">Antes: FPS mirando 60, Ondas que evoluem, pistola de perto, SALTAR do Joalysson, mascotes, especialistas, só Praça e Piscina.</p>
         </div>
       </div>
 
@@ -4389,7 +5761,7 @@
           <button type="button" class="overlay-close" id="charCloseBtn">✕ Fechar</button>
           <div class="char-head">
             <h2 id="charTitle">Personagens</h2>
-            <p>Completa o desafio pra desbloquear. <b>Especialista ★</b>: com a arma dele na mão, +5% corrida, +5% mira e recarga 5% mais rápida. <b id="charCount"></b></p>
+            <p>Desbloqueia no desafio. <b>Especialista ★</b>: +5% corrida/mira/recarga com a arma dele. <b id="charCount"></b></p>
           </div>
           <div class="char-grid" id="charGrid" role="group" aria-label="Personagens desbloqueáveis"></div>
           <div class="pet-head">
@@ -4742,18 +6114,18 @@
         <h2 id="pauseTitle">Pausa pra apontar o lápis</h2>
         <p class="verdict" id="pauseInfo"></p>
         <div class="pause-controls" aria-label="Controles do jogo">
-          <span><b>Atirar</b> — clique / segure ATIRAR e arraste o dedo pra mirar atirando</span>
-          <span><b>Trocar de arma</b> — 1 metralhadora, 2 escopeta, 3 sniper, 4 pistola, 5 katana, 6 AK-47, 7 FN P90 do Joalysson 🔒 (barra embaixo / roda do mouse); Q volta pra última arma usada. ★ = arma do especialista equipado (+5% corrida/mira/recarga)</span>
-          <span><b>Mirar (luneta)</b> — botão direito ou Shift / botão MIRA no celular</span>
-          <span><b>Defesa da katana</b> — com a katana na mão, segure a MIRA: ela rebate bala que vem da frente de volta em quem atirou (precisão e dano reduzidos). De costas, não protege!</span>
-          <span><b>Recarregar</b> — R / botão (cada arma tem seu pente)</span>
-          <span><b>Granada / flash</b> — G / F (6 granadas e 2 flash por vida); flash cega quem olhar</span>
-          <span><b>Agachar</b> — segurar C ou V / botão</span>
-          <span><b>Gancho</b> — E ou botão do meio do mouse / GANCHO (recarga de 1s); prende em parede/muro/teto/estrutura, não no ar; acertou um bot, ele vem pra perto atordoado</span>
-          <span><b>Correr</b> — joystick de andar no fundo / no PC, toque duplo no W (Shift é mirar)</span>
-          <span><b>No celular</b> — esquerda anda, direita arrasta pra mirar; mira verde forte = acompanhando o alvo</span>
-          <span><b>Pular</b> — Espaço / botão; no ar, de novo = pulo duplo; encostado na parede/muro, pular = impulso pra cima e pra fora</span>
-          <span><b>Placar (versus)</b> — toque na faixa do canto / segure Tab no PC</span>
+          <span><b>Atirar</b> — clique / segure ATIRAR e arraste pra mirar</span>
+          <span><b>Armas</b> — 1 a 7 na barra/roda; Q última arma; ★ especialista +5%</span>
+          <span><b>Mirar</b> — botão direito ou Shift / botão MIRA</span>
+          <span><b>Katana</b> — segure a MIRA: rebate bala da frente de volta. De costas, não protege!</span>
+          <span><b>Recarregar</b> — R / botão</span>
+          <span><b>Granada / flash</b> — G / F (6 + 2 por vida)</span>
+          <span><b>Agachar</b> — C ou V / botão (correndo, desliza)</span>
+          <span><b>Gancho</b> — E / botão do meio / GANCHO. Prende em parede/muro/teto, não no ar</span>
+          <span><b>Correr</b> — joystick no fundo / PC: toque duplo no W</span>
+          <span><b>Celular</b> — esquerda anda, direita mira; verde forte = no alvo</span>
+          <span><b>Pular</b> — Espaço / botão; no ar, de novo = pulo duplo; na parede, impulso pra fora</span>
+          <span><b>Placar</b> — toque na faixa do canto / Tab no PC</span>
           <span class="full">Cabeça é FATAL; tronco 50 (pistola 34), braços e pernas 25 (pistola 17). Sem dano por uns segundos, a vida volta.</span>
         </div>
         <div class="sens-sliders" role="group" aria-label="Velocidade da mira por arma no celular">
@@ -33452,6 +34824,168 @@
       /* V9.0: camera panoramica do lobby nasce por ultimo,
          com tudo inicializado (mapa, graficos, telas) */
       lobbyCamInit();
+    </script>
+    <script>
+      /* ===== V9.3 ABAS: tudo cabe na tela, sem rolagem =====
+         Configurações, Como jogar, Personagens/Mascotes e Pausa
+         ganham abas: cada aba mostra só o seu pedaço, inteiro e
+         legível, em qualquer tamanho de tela. Só reorganiza o
+         que já existe (mesmos botões, mesmos ids). */
+      (function(){
+        function el(tag, cls, text){
+          var n = document.createElement(tag);
+          if (cls) n.className = cls;
+          if (text) n.textContent = text;
+          return n;
+        }
+        function makeTabs(labels, onPick){
+          var bar = el("div", "fit-tabs");
+          bar.setAttribute("role", "tablist");
+          var btns = labels.map(function(label, i){
+            var b = el("button", "fit-tab", label);
+            b.type = "button";
+            b.setAttribute("role", "tab");
+            b.setAttribute("aria-selected", i === 0 ? "true" : "false");
+            b.addEventListener("click", function(){
+              btns.forEach(function(x, j){
+                x.setAttribute("aria-selected", j === i ? "true" : "false");
+              });
+              onPick(i);
+            });
+            bar.appendChild(b);
+            return b;
+          });
+          return bar;
+        }
+        function panel(cls){
+          var p = el("div", "fit-panel" + (cls ? " " + cls : ""));
+          return p;
+        }
+        function showOnly(panels, i){
+          panels.forEach(function(p, j){ p.hidden = j !== i; });
+        }
+
+        /* ---- Configurações: Mira e som | Qualidade e gráficos | Nuvem ---- */
+        try {
+          var cfgCard = document.querySelector("#configOverlay .config-card");
+          if (cfgCard) {
+            var sens = cfgCard.querySelector(".sens-sliders");
+            var actions = cfgCard.querySelector(".config-actions");
+            var volume = cfgCard.querySelector(".music-volume");
+            var rows = cfgCard.querySelectorAll(".quality-row");
+            var cloud = cfgCard.querySelector(".cloud-save");
+            var p1 = panel("cfg-panel"), p2 = panel("cfg-panel cfg-panel-gfx"),
+                p3 = panel("cfg-panel");
+            [sens, actions, volume].forEach(function(n){ if (n) p1.appendChild(n); });
+            rows.forEach(function(n){ p2.appendChild(n); });
+            if (cloud) {
+              /* nuvem em duas colunas: Google | código + carregar */
+              var google = cloud.querySelector(".cloud-google");
+              var cols = el("div", "cfg-cloud-cols");
+              var right = el("div", "cfg-cloud-right");
+              [".cloud-code-label", ".cloud-code-row", ".cloud-status",
+               ".cloud-progress", ".cloud-load"].forEach(function(sel){
+                var n = cloud.querySelector(sel);
+                if (n) right.appendChild(n);
+              });
+              if (google) cols.appendChild(google);
+              cols.appendChild(right);
+              var sub = cloud.querySelector(".cloud-sub");
+              if (sub && sub.nextSibling) cloud.insertBefore(cols, sub.nextSibling);
+              else cloud.appendChild(cols);
+              p3.appendChild(cloud);
+            }
+            var panels = [p1, p2, p3];
+            var bar = makeTabs(
+              ["Mira e som", "Qualidade e gráficos", "Nuvem"],
+              function(i){ showOnly(panels, i); });
+            var title = cfgCard.querySelector("#configTitle");
+            if (title && title.nextSibling) cfgCard.insertBefore(bar, title.nextSibling);
+            else cfgCard.appendChild(bar);
+            panels.forEach(function(p){ cfgCard.appendChild(p); });
+            showOnly(panels, 0);
+          }
+        } catch (e) {}
+
+        /* ---- Como jogar: Básico | Armas | Modos ---- */
+        try {
+          var how = document.querySelector("#howOverlay .how");
+          if (how) {
+            var cards = Array.prototype.slice.call(
+              how.querySelectorAll(".how-grid .how-card"));
+            /* ordem: andar, atirar, dano, armas, granada, bots,
+               gancho, ondas, multiplayer */
+            var groups = [[0,1,2,4,6], [3], [5,7,8]];
+            var legend = how.querySelector(".legend");
+            var howGrid = how.querySelector(".how-grid");
+            var pickHow = function(i){
+              if (howGrid) howGrid.className =
+                "how-grid pane-" + ["basico","armas","modos"][i];
+              cards.forEach(function(card, j){
+                card.hidden = groups[i].indexOf(j) === -1;
+              });
+              if (legend) legend.hidden = i !== 0;
+            };
+            var howBar = makeTabs(["Básico", "Armas", "Modos"], pickHow);
+            var head = how.querySelector(".how-head");
+            if (head && head.nextSibling) how.insertBefore(howBar, head.nextSibling);
+            else how.insertBefore(howBar, how.firstChild);
+            pickHow(0);
+          }
+        } catch (e) {}
+
+        /* ---- Personagens | Mascotes ---- */
+        try {
+          var charCard = document.querySelector("#charOverlay .char-card-wrap");
+          if (charCard) {
+            var charHead = charCard.querySelector(".char-head");
+            var charTitle = charCard.querySelector("#charTitle");
+            var charDesc = charHead ? charHead.querySelector("p") : null;
+            var charGrid = charCard.querySelector("#charGrid");
+            var petHead = charCard.querySelector(".pet-head");
+            var petGrid = charCard.querySelector("#petGrid");
+            var pickChar = function(i){
+              if (charGrid) charGrid.hidden = i !== 0;
+              if (charDesc) charDesc.hidden = i !== 0;
+              if (petHead) petHead.hidden = i !== 1;
+              if (petGrid) petGrid.hidden = i !== 1;
+              if (charTitle) charTitle.textContent =
+                i === 0 ? "Personagens" : "Mascotes";
+            };
+            var charBar = makeTabs(["Personagens", "Mascotes"], pickChar);
+            if (charHead && charHead.nextSibling)
+              charCard.insertBefore(charBar, charHead.nextSibling);
+            else charCard.appendChild(charBar);
+            pickChar(0);
+          }
+        } catch (e) {}
+
+        /* ---- Pausa: Controles | Mira (ações sempre visíveis) ---- */
+        try {
+          var pauseCard = document.querySelector("#pauseOverlay .overlay-card");
+          if (pauseCard) {
+            var controls = pauseCard.querySelector(".pause-controls");
+            var pauseSens = pauseCard.querySelector(".sens-sliders");
+            var pp1 = panel(""), pp2 = panel("");
+            if (controls) pp1.appendChild(controls);
+            if (pauseSens) pp2.appendChild(pauseSens);
+            var pausePanels = [pp1, pp2];
+            var pauseBar = makeTabs(["Controles", "Mira"], function(i){
+              showOnly(pausePanels, i);
+            });
+            var verdict = pauseCard.querySelector("#pauseInfo");
+            var anchor = verdict && verdict.nextSibling
+              ? verdict.nextSibling : pauseCard.firstChild;
+            pauseCard.insertBefore(pauseBar, anchor);
+            var pauseActions = pauseCard.querySelector(".overlay-actions");
+            pausePanels.forEach(function(p){
+              if (pauseActions) pauseCard.insertBefore(p, pauseActions);
+              else pauseCard.appendChild(p);
+            });
+            showOnly(pausePanels, 0);
+          }
+        } catch (e) {}
+      })();
     </script>
   </body>
 </html>
