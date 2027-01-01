@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.34.0'; // V9.4: piscina meio cheia, agua nao cobre a arma
+const SERVER_VERSION = '1.35.0'; // V9.5: Dust A (3 mapas), pronto no lobby, reentrada na mesma partida
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -48,10 +48,11 @@ const REGEN_DELAY_MS = 3200;   // 3,2s sem dano (igual ao cliente V8.0)
 const REGEN_MAX_SPEED = 0.6;   // V8.0: acima disso (correndo/andando) não regenera
 const REGEN_STILL_MS = 300;    // precisa estar parado há 300ms (bot anda a cada 200ms)
 const REGEN_PER_SECOND = 20;   // 20 pontos por segundo
-// V7.5: so 2 mapas (mesma ordem/ids das ARENAS do cliente).
-const MAPS = ['Praça do Relógio', 'Piscina'];
-const MAP_IDS = ['relogio', 'piscina'];
-const MAP_ALIASES = { relogio:0, 'praca do relogio':0, 'torre do relogio':0, piscina:1 };
+// V9.5: 3 mapas (mesma ordem/ids das ARENAS do cliente).
+const MAPS = ['Praça do Relógio', 'Piscina', 'Dust II — Lado A'];
+const MAP_IDS = ['relogio', 'piscina', 'dust'];
+const MAP_ALIASES = { relogio:0, 'praca do relogio':0, 'torre do relogio':0, piscina:1,
+  dust:2, 'dust ii':2, 'dust ii lado a':2, 'dust ii - lado a':2, 'dust ii — lado a':2, 'dust a':2, 'lado a':2, dust2:2 };
 const MAP_BOUND = 45;          // mapas maiores: -45..45 nos eixos x/z
 const MAX_SPEED = 14;          // unidades/s (validação leve de movimento)
 // Tetos anti-DoS simples: sem eles, um script abre centenas de salas
@@ -948,7 +949,7 @@ function newPlayer(ws, name, skin, pet) {
     pet: sanitizePet(pet),
     x: 0, y: 0, z: 0, yaw: 0, pitch: 0,
     crouch: false, wj: 0, weapon: 'caneta',
-    hp: 100, alive: true, kills: 0, deaths: 0,
+    hp: 100, alive: true, kills: 0, deaths: 0, ready: false, // V9.5 PRONTO do lobby
     lastDamageAt: 0, lastShotAt: 0, respawnAt: 0, lastReflectAt: 0,
     moveCredit: 4, yCredit: 2, // baldes anti-teleporte (ciclo 2)
     grenades: 6, flashes: 2,
@@ -998,7 +999,7 @@ function publicPlayer(p) {
     crouch: p.crouch, wj: p.wj || 0, weapon: p.weapon,
     hp: Number.isFinite(p.hp) ? Math.max(0, Math.round(p.hp)) : 0,
     alive: p.alive,
-    kills: p.kills, deaths: p.deaths,
+    kills: p.kills, deaths: p.deaths, ready: p.ready === true,
     grenades: p.grenades, flashes: p.flashes,
     connected: p.bot || p.connected === true,
     // Campos só quando caiu (snapshot enxuto = menos bytes/ping).
@@ -1136,6 +1137,13 @@ function removePlayer(room, player, now) {
     return true;
   }
   if (!room.players.delete(player.id)) return false;
+  // V9.5 reentrada: saiu no meio (leave/vaga vencida) e volta pelo
+  // codigo na MESMA partida — placar guardado pelo nome ate a revanche.
+  if (!player.bot && (room.phase === 'playing' || room.phase === 'ended')) {
+    if (!room.departed) room.departed = new Map();
+    room.departed.set(player.name.toLowerCase(),
+      { kills: player.kills, deaths: player.deaths });
+  }
   const humans = [...room.players.values()].filter(p => !p.bot);
   if (humans.length === 0) {
     for (const sp of spectatorsOf(room).values())
@@ -1154,6 +1162,7 @@ function removePlayer(room, player, now) {
 function dropPlayer(room, player, now) {
   if (player.spectator) { removePlayer(room, player, now); return; }
   player.connected = false;
+  player.ready = false; // caiu no lobby: nao conta como pronto
   player.ws = null;
   player.wasAliveOnDrop = player.alive === true;
   player.alive = false;
@@ -1224,6 +1233,8 @@ function startMatch(room) {
   // o projétil congelava no fim e explodia no spawn da partida nova.
   room.projectiles.clear();
   room.phase = 'playing';
+  if (room.departed) room.departed.clear();
+  for (const p of room.players.values()) p.ready = false; // V9.5 pronto zera no start
   room.endsAt = Date.now() + (room.minutes ?? 10) * 60 * 1000;
   // Nasce espalhado: marca todos mortos e posiciona um a um no ponto
   // mais longe de quem já nasceu.
@@ -1245,6 +1256,7 @@ function startMatch(room) {
 
 function endMatch(room, winner) {
   room.phase = 'ended';
+  for (const p of room.players.values()) p.ready = false; // V9.5 pronto zera no fim
   room.projectiles.clear(); // nada em voo sobrevive ao fim da partida
   const scores = [...room.players.values()]
     .map(p => ({ id: p.id, name: p.name, kills: p.kills, deaths: p.deaths }))
@@ -1587,7 +1599,7 @@ wss.on('connection', (ws, req) => {
           minutes: 10, killTarget: GOAL_KILLS,
           visibility: parseVisibility(msg, 'private'),
           endsAt: 0, rematchAt: 0,
-          players: new Map([[me.id, me]]), spectators: new Map(), projectiles: new Set(),
+          players: new Map([[me.id, me]]), spectators: new Map(), projectiles: new Set(), departed: new Map(),
         };
         applyRules(room, msg);
         rooms.set(room.code, room);
@@ -1692,7 +1704,16 @@ wss.on('connection', (ws, req) => {
           break;
         }
         const s = pickSpawn(room, me);
-        me.x = s.x; me.z = s.z;
+        me.x = s.x; me.z = s.z; me.y = 0;
+        me.hp = 100; me.alive = true; me.ready = false;
+        // V9.5: entrou pelo codigo com partida rolando = entra NELA
+        // (welcome phase playing + started abaixo), com o placar de
+        // quem tinha saido dela com o mesmo nome.
+        if ((room.phase === 'playing' || room.phase === 'ended') && room.departed) {
+          const old = room.departed.get(me.name.toLowerCase());
+          if (old) { me.kills = old.kills; me.deaths = old.deaths;
+            room.departed.delete(me.name.toLowerCase()); }
+        }
         room.players.set(me.id, me);
         // Bots só completam até 8: entrou humano, um bot sai pra cada
         // um (total da partida continua no máximo 8).
@@ -1750,7 +1771,7 @@ wss.on('connection', (ws, req) => {
         if (!room || !me) return fail('Entre numa sala primeiro.');
         if (room.hostId !== me.id) return fail('Só quem criou a sala pode escolher o mapa.');
         if (room.phase === 'playing') return fail('Troque o mapa no lobby, antes de começar.');
-        if (!applyMapChoice(room, msg)) return fail('Mapa inválido. Escolha Praça do Relógio ou Piscina.');
+        if (!applyMapChoice(room, msg)) return fail('Mapa inválido. Escolha Praça do Relógio, Piscina ou Dust II — Lado A.');
         broadcast(room, roomState(room));
         break;
       }
@@ -1761,6 +1782,17 @@ wss.on('connection', (ws, req) => {
         room.fillBots = parseFillBots(msg, room.fillBots===true);
         applyMapChoice(room, msg); applyRules(room, msg);
         startMatch(room);
+        break;
+      }
+
+      case 'ready': case 'pronto': {
+        // V9.5 PRONTO/NAO PRONTO: guarda e ecoa players[].ready no
+        // room; todos prontos, o cliente conta 5s e o host da start.
+        if (!room || !me || me.spectator) return;
+        const v = msg.ready !== undefined ? msg.ready : msg.pronto;
+        if (typeof v !== 'boolean') return;
+        me.ready = v;
+        broadcast(room, roomState(room));
         break;
       }
 

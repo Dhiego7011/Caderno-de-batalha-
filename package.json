@@ -22,8 +22,9 @@
     "test:local-lobby": "node test/teste-local-lobby.js",
     "test:pet": "node test/teste-pet.js",
     "test:regen": "node test/teste-regen.js",
-    "test:publica": "node test/teste-publica.js"
+    "test:publica": "node test/teste-publica.js",
+    "test:v95": "node test/teste-v95.js"
   },
   "type": "commonjs",
-  "version": "1.34.0"
+  "version": "1.35.0"
 }
