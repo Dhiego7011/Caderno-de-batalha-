@@ -12,8 +12,11 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V9.3";
-      /* V9.3 TUDO CABE NA TELA: multiplayer em duas colunas em
+      window.CADERNO_VERSION = "V9.4";
+      /* V9.4 Piscina meio cheia: agua na cintura (0,82), borda
+         com capa acima da agua e arma levantada ao atravessar
+         (1a e 3a pessoa) — a agua nao cobre a arma.
+         V9.3 TUDO CABE NA TELA: multiplayer em duas colunas em
          qualquer paisagem (PC incluso, vagas nunca esmagadas),
          versus com previa grande, configuracoes/como jogar/
          personagens/pausa com abas, novidades curtas em grade —
@@ -5718,14 +5721,14 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">≈</span><span><b>Piscina meio cheia</b>A água agora fica <b>na cintura</b> e quem atravessa <b>levanta a arma</b> — a água <b>não cobre a arma</b>, nem na sua tela nem na dos outros.</span></li>
             <li><span class="news-ico" aria-hidden="true">✎</span><span><b>Tudo cabe na tela</b>Menu, multiplayer, versus, personagem, configurações, novidades e como jogar agora cabem <b>inteiros, sem rolar</b> e sem nada por cima de nada — no PC e no celular. <b>Configurações</b> e <b>Como jogar</b> ganharam <b>abas</b>.</span></li>
             <li><span class="news-ico" aria-hidden="true">💣</span><span><b>Granada com pavio na mão</b>Segurou, acende a <b>contagem de 3s</b> embaixo da mira. Solta pra jogar com o tempo que falta — <b>segurou demais, explode na mão</b>!</span></li>
             <li><span class="news-ico" aria-hidden="true">⌂</span><span><b>Prédios da Praça no lugar</b>Os prédios de fundo ficam <b>fora do muro</b>, em fileiras <b>alinhadas com a rua e a calçada</b>.</span></li>
             <li><span class="news-ico" aria-hidden="true">⌂</span><span><b>Casa da Piscina sem prender</b>Casas <b>afastadas do muro</b>, com <b>corredor largo</b> atrás. Encostou numa quina, o personagem <b>desliza pra fora</b>.</span></li>
             <li><span class="news-ico" aria-hidden="true">☠</span><span><b>Quem te eliminou, quantas vezes</b>Na tela de morte: <b>“Fulano te eliminou — 3ª vez”</b>. No <b>placar</b>, selo vermelho <b>te eliminou N×</b>.</span></li>
-            <li><span class="news-ico" aria-hidden="true">⌖</span><span><b>Câmera panorâmica no lobby</b>A câmera <b>circula o mapa selecionado em 3D</b> no menu e no multiplayer. Leve e <b>pausa sozinha</b> na partida.</span></li>
           </ul>
-          <p class="news-old">Antes: FPS mirando 60, Ondas que evoluem, pistola de perto, SALTAR do Joalysson, mascotes, especialistas, só Praça e Piscina.</p>
+          <p class="news-old">Antes: câmera panorâmica no lobby, FPS mirando 60, Ondas que evoluem, pistola de perto, SALTAR do Joalysson, mascotes, especialistas, só Praça e Piscina.</p>
         </div>
       </div>
 
@@ -6448,7 +6451,7 @@
           meta:["Casas abertas","Terraço","Pontos +30%"],
           size:1, life:1, points:1.3 },
         { id:"piscina", name:"Piscina", short:"Piscina", tag:"mergulha ou mira",
-          desc:"Piscina no meio, vestiários dos lados e trampolim.",
+          desc:"Piscina meio cheia no meio, água na cintura, vestiários e trampolim.",
           meta:["Casas fechadas","Trampolim","Pontos +35%"],
           size:1, life:1, points:1.35 }
       ];
@@ -6714,7 +6717,11 @@
       var PISCINA_SPAWN_POINTS = [[-12, -24], [12, 24], [12, -24], [-12, 24],
                                   [-12, -12], [12, 14], [12, 0], [-12, 0]];
       /* retangulo da agua em coordenadas do mundo (60x60);
-         null fora da Piscina — so respingo, sem frear (V7.8) */
+         null fora da Piscina — so respingo, sem frear (V7.8).
+         V9.4 piscina meio cheia: agua na cintura do personagem
+         (quadril em 0,84), abaixo da arma levantada ao
+         atravessar — vale pra respingo e pra pose de travessia */
+      var POOL_WATER_Y = 0.82;
       var poolRect = null;
       function inPoolWater(x, z, feetY){
         return !!poolRect && feetY < 0.5 &&
@@ -10028,6 +10035,7 @@
       var renderer = null, scene = null, camera = null;
       var weapon = null, muzzle = null, weaponBase = null, weaponMag = null;
       var weaponRunK = 0;   // V8.0 inclinacao de corrida da arma (suave)
+      var weaponWadeK = 0;  // V9.4 arma levantada na agua da piscina
       var weaponModels = {}, weaponMuzzles = {}, weaponMags = {};
       var weaponArmRigs = {}, weaponReloadParts = {};   // braços/mãos (V2.6)
       var colliders = [], suspendedColliders = [], solids = [],
@@ -10245,7 +10253,7 @@
           map:tex.blade, shininess:110, specular:0xeaf6ff,
           emissive:0x8fa8c8,
           emissiveIntensity:firstPerson ? 0.22 : 0.1,
-          depthTest:!firstPerson });
+          depthTest:!firstPerson, transparent:firstPerson });
         var shape = new THREE.Shape();
         shape.moveTo(0, -0.045);
         shape.quadraticCurveTo(0.45, -0.038, 0.78, 0.05);
@@ -10277,15 +10285,15 @@
               [0.75, 0.045], [0.9, 0.12], [0.978, 0.193]], 0.007,
              new THREE.MeshPhongMaterial({ color:0xffffff,
                emissive:0xbfd9f2, emissiveIntensity:0.55,
-               shininess:120, depthTest:!firstPerson }));
+               shininess:120, depthTest:!firstPerson, transparent:firstPerson }));
         tube([[0, 0.055], [0.35, 0.078], [0.65, 0.122],
               [0.85, 0.16], [0.978, 0.193]], 0.006,
              new THREE.MeshPhongMaterial({ color:0x173a7d,
                emissive:0x173a7d, emissiveIntensity:0.25,
-               depthTest:!firstPerson }));
+               depthTest:!firstPerson, transparent:firstPerson }));
         var goldMatK = new THREE.MeshPhongMaterial({ color:0xf2b83b,
           emissive:0x8a5f10, emissiveIntensity:0.35, shininess:90,
-          depthTest:!firstPerson });
+          depthTest:!firstPerson, transparent:firstPerson });
         var guard = new THREE.Mesh(
           new THREE.CylinderGeometry(0.088, 0.088, 0.03, 48), goldMatK);
         guard.rotation.x = Math.PI / 2;
@@ -10301,7 +10309,7 @@
           new THREE.CylinderGeometry(0.037, 0.041, 0.42, 40),
           new THREE.MeshPhongMaterial({ map:tex.wrap, shininess:35,
             emissive:0x9a8a7a, emissiveIntensity:0.18,
-            depthTest:!firstPerson }));
+            depthTest:!firstPerson, transparent:firstPerson }));
         handle.rotation.x = Math.PI / 2;
         handle.position.set(0, -0.005, 0.25);
         grp.add(handle);
@@ -11816,12 +11824,19 @@
             visualBox(x, z, 1.1, 1.1, 0.04, blueMat, 0);
           }
 
-          /* ----- piscina central: borda baixa (sobe andando),
-             fundo azul com raias e agua azul-clara ----- */
-          addBox(-6.2, 0, 0.6, 21, 0.5, whiteMat);
-          addBox(6.2, 0, 0.6, 21, 0.5, whiteMat);
-          addBox(0, -10.2, 13, 0.6, 0.5, whiteMat);
-          addBox(0, 10.2, 13, 0.6, 0.5, whiteMat);
+          /* ----- piscina central meio cheia (V9.4): agua na
+             cintura (POOL_WATER_Y), borda sobe andando (0,78 =
+             STEP_UP, colisor) com capa azul por cima (so
+             desenho, topo 0,92) segurando a agua sem travar a
+             entrada de ninguem — fundo azul com raias ----- */
+          addBox(-6.2, 0, 0.6, 21, 0.78, whiteMat);
+          addBox(6.2, 0, 0.6, 21, 0.78, whiteMat);
+          addBox(0, -10.2, 13, 0.6, 0.78, whiteMat);
+          addBox(0, 10.2, 13, 0.6, 0.78, whiteMat);
+          visualBox(-6.2, 0, 0.8, 21.2, 0.14, blueMat, 0.78);
+          visualBox(6.2, 0, 0.8, 21.2, 0.14, blueMat, 0.78);
+          visualBox(0, -10.2, 13.2, 0.8, 0.14, blueMat, 0.78);
+          visualBox(0, 10.2, 13.2, 0.8, 0.14, blueMat, 0.78);
           visualBox(0, 0, 11.8, 19.8, 0.04, blueMat, 0);
           [-3, 0, 3].forEach(function(lx){
             visualBox(lx, 0, 0.3, 18.4, 0.05, deepBlueMat, 0.04);
@@ -11846,20 +11861,21 @@
             lambert({ map:waterTex, transparent:true, opacity:0.9,
                       depthWrite:false }));
           water.rotation.x = -Math.PI / 2;
-          water.position.y = 0.34;
+          water.position.y = POOL_WATER_Y;
           water.renderOrder = 3;
           water.userData.noGrapple = true;   // agua nao segura gancho
           scene.add(water);
-          /* boias de raia flutuando (so desenho) */
+          /* boias de raia flutuando na agua da cintura (desenho) */
           [-1.5, 1.5].forEach(function(rx){
-            visualBox(rx, 0, 0.18, 18.8, 0.07, yellowMat2, 0.34);
+            visualBox(rx, 0, 0.18, 18.8, 0.07, yellowMat2,
+                      POOL_WATER_Y);
           });
           /* degraus submersos na ponta sul + escadinhas de metal */
           addBox(0, 9.25, 5, 1.3, 0.36, whiteMat);
           addBox(0, 8.35, 5, 0.7, 0.22, whiteMat);
           [[6.2, -5], [-6.2, 5]].forEach(function(lp){
             [-0.35, 0.35].forEach(function(off){
-              addCylinder(lp[0], lp[1] + off, 0.05, 1.1, inkMat,
+              addCylinder(lp[0], lp[1] + off, 0.05, 1.35, inkMat,
                           { collide:false, cast:false });
             });
             [0.35, 0.7, 1.02].forEach(function(ry){
@@ -12395,7 +12411,12 @@
         weaponArmRigs = {}; weaponReloadParts = {};
         var model = null;
         function wmat(color, extra){
-          var o = { color:color, emissive:color, emissiveIntensity:0.28, depthTest:false };
+          /* V9.4 transparent (opacidade 1) + renderOrder 20: a
+             arma desenha DEPOIS da agua translucida da piscina,
+             solida por cima — sem isso a agua tingia a arma na
+             tela mesmo com ela levantada fora da agua */
+          var o = { color:color, emissive:color, emissiveIntensity:0.28,
+                    depthTest:false, transparent:true };
           if (extra) for (var k in extra) o[k] = extra[k];
           return lambert(o);
         }
@@ -16026,13 +16047,13 @@
         if (inWaterNow && G){
           var wSpeed = Math.hypot(player.vx, player.vz);
           if (!player.wasInWater && player.vy <= 0 && wSpeed < 9){
-            spawnBurst(new THREE.Vector3(player.x, 0.42, player.z),
-                       0x9fd4f2, 9);
+            spawnBurst(new THREE.Vector3(player.x,
+                       POOL_WATER_Y + 0.06, player.z), 0x9fd4f2, 9);
             SFX.splash();
             player.splashAt = G.elapsed + 300;
           } else if (wSpeed > 1.3 && G.elapsed >= (player.splashAt || 0)){
-            spawnBurst(new THREE.Vector3(player.x, 0.4, player.z),
-                       0x9fd4f2, 4);
+            spawnBurst(new THREE.Vector3(player.x,
+                       POOL_WATER_Y + 0.05, player.z), 0x9fd4f2, 4);
             SFX.splash();
             player.splashAt = G.elapsed + 300;
           }
@@ -16139,6 +16160,12 @@
           weaponRunK += (runWant - weaponRunK) *
                         (1 - Math.exp(-dt * 7));
           var runK = weaponRunK;
+          /* V9.4 na agua da cintura a arma sobe um pouco e o
+             cano inclina pra cima (mirando, volta pra mira):
+             a agua nunca cobre a arma na 1a pessoa */
+          weaponWadeK += ((inWaterNow ? 1 : 0) - weaponWadeK) *
+                         (1 - Math.exp(-dt * 6));
+          var wadeK = weaponWadeK * (1 - aimAmount);
           var swayX = Math.sin(player.bobPhase) * 0.016 *
                       player.bobAmt * (1 + runK * 1.3);
           var swayY = Math.abs(Math.cos(player.bobPhase)) * 0.014 *
@@ -16163,14 +16190,14 @@
             adsY - swayY * (1 - aimAmount) + recoil * 0.03 +
               runK * (0.035 + Math.sin(player.bobPhase) * 0.018) +
               reloadK * 0.03 - switchK * 0.3 -
-              0.035 * crouchEase,
+              0.035 * crouchEase + wadeK * 0.075,
             weaponBase.z + recoil * 0.09 + reloadK * 0.05 + switchK * 0.08
           );
           /* inclinação menor que antes: quem trabalha é a mão */
           /* corrida: cano sobe ~16 graus, arma deita um pouco
              de lado e balanca no ritmo da passada */
           weapon.rotation.x = 0.05 + recoil * 0.16 + reloadK * 0.42 +
-            switchK * 0.7 + runK * (0.28 +
+            switchK * 0.7 + wadeK * 0.14 + runK * (0.28 +
               Math.sin(player.bobPhase * 2) * 0.035);
           weapon.rotation.z = 0.02 + reloadK * 0.18 + switchK * 0.25 +
             runK * (0.10 + Math.sin(player.bobPhase) * 0.07) +
@@ -26804,6 +26831,24 @@
           pose.armLy = grip.armLy;
           pose.armLz = grip.armLz;
           pose.elbowL = grip.elbowL;
+          /* V9.4 travessia da piscina: agua na cintura, arma
+             levantada acima dela (os dois bracos sobem juntos,
+             entra e sai suave). Agachado/deslizando o corpo
+             baixa, entao o levantamento compensa mais pra
+             ponta de baixo da arma (pente/cabo) nunca mergulhar */
+          var wadeWant = (!r.boss &&
+                          inPoolWater(r.x, r.z, r.feetY)) ? 1 : 0;
+          if (r.wadeAmt == null) r.wadeAmt = 0;
+          r.wadeAmt += (wadeWant - r.wadeAmt) *
+                       (1 - Math.exp(-dt * 6));
+          if (r.wadeAmt > 0.003){
+            var wadeK = r.wadeAmt *
+                        (1 + e * 0.85 + slideAmt * 0.6);
+            pose.armRx -= 0.55 * wadeK;
+            pose.armLx -= 0.5 * wadeK;
+            pose.elbowR += 0.2 * wadeK;
+            pose.elbowL += 0.15 * wadeK;
+          }
           /* recarregando: a esquerda sai do apoio, desce no
              pente/bomba, dá o tapa final e volta pro apoio */
           if (r.reloadAnimStart != null && r.reloadAnimDur > 0){
@@ -29985,7 +30030,12 @@
         group.add(sleeve);
         group.traverse(function(o){
           o.renderOrder = 21;
-          if (o.material) o.material.depthTest = false;
+          /* V9.4 igual a arma: desenha depois da agua da
+             piscina, sem a agua tingir a granada na mao */
+          if (o.material){
+            o.material.depthTest = false;
+            o.material.transparent = true;
+          }
         });
         group.visible = false;
         camera.add(group);
@@ -30911,7 +30961,8 @@
         if (r.onGround && inPoolWater(r.x, r.z, r.feetY) &&
             Math.hypot(r.vx, r.vz) > 1.5 &&
             Math.random() < dt * 2.2)
-          spawnBurst(new THREE.Vector3(r.x, 0.4, r.z), 0x9fd4f2, 3);
+          spawnBurst(new THREE.Vector3(r.x, POOL_WATER_Y + 0.05,
+                     r.z), 0x9fd4f2, 3);
         r.vx += ((r.cmdX || 0) - r.vx) * blend;
         r.vz += ((r.cmdZ || 0) - r.vz) * blend;
         moveActor(r, r.vx * dt, r.vz * dt, 0.5, r.feetY);
