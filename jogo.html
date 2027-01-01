@@ -12,8 +12,10 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V8.8";
-      /* V8.8 APK sem zoom: pinca, toque duplo e gesto do
+      window.CADERNO_VERSION = "V8.9";
+      /* V8.9 contador de quem te eliminou, vista aerea do
+         mapa selecionado e FPS testado/otimizado.
+         V8.8 APK sem zoom: pinca, toque duplo e gesto do
          navegador nao ampliam a pagina (nem no lobby) */
       ["gesturestart","gesturechange","gestureend"].forEach(function(t){
         document.addEventListener(t, function(e){ e.preventDefault(); },
@@ -654,6 +656,13 @@
       .versus-board .vb-goal{font-weight:800;font-size:.74rem;color:var(--ink-soft);margin:-1px 0 3px}
       .versus-board tr.leader td:first-child{color:var(--red)}
       .versus-board .crown{color:#b8860b;margin-right:2px}
+      /* V8.9 quantas vezes esse jogador/bot ja te eliminou */
+      .vb-against{
+        flex:none;font-size:.66rem;font-weight:900;line-height:1.25;
+        color:#fff;background:var(--red);border:1.8px solid var(--ink);
+        border-radius:999px;padding:0 6px;white-space:nowrap;
+      }
+      td .vb-against{margin-left:6px;font-size:.62rem}
       .vb-hp{display:inline-flex;align-items:center;gap:5px}
       .vb-hp-track{display:inline-block;width:40px;height:8px;border:1.8px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden;vertical-align:middle}
       .vb-hp-track i{display:block;height:100%;background:repeating-linear-gradient(45deg,#57b877 0 6px,var(--green) 6px 12px);transition:width .35s ease}
@@ -1639,7 +1648,7 @@
       }
       .match-load-tag{margin:0;font-weight:800;color:var(--ink-soft);font-size:1rem}
       .match-load-scene{
-        margin:14px auto 0;width:min(380px,88%);background:#fff;
+        margin:14px auto 0;width:min(320px,80%,44dvh);background:#fff;
         border:3px solid var(--ink);border-radius:16px 6px 18px 7px;
         box-shadow:var(--shadow);transform:rotate(.6deg);overflow:hidden;
       }
@@ -2980,6 +2989,44 @@
       }
       .mp-map-chip[aria-pressed="true"] .mp-map-check{display:grid}
       .mp-map-chip:disabled{cursor:default;opacity:.72}
+      /* V8.9 vista aerea do mapa selecionado no multiplayer:
+         planta de cima (mesma do menu), faixa compacta */
+      .mp-aerial{
+        display:flex;align-items:stretch;gap:9px;min-width:0;
+        height:clamp(52px,10.5dvh,78px);margin-top:5px;
+        background:#fff;border:2.5px solid var(--ink);
+        border-radius:13px 5px 15px 6px;box-shadow:2px 2px 0 var(--ink);
+        padding:4px 10px 4px 4px;overflow:hidden;
+      }
+      .mp-aerial-scene{
+        flex:none;width:auto;height:100%;aspect-ratio:1/1;max-width:34%;
+        border:2px dashed var(--ink-faint);border-radius:9px 4px 11px 5px;
+        background:var(--paper);overflow:hidden;
+      }
+      .mp-aerial-scene svg{width:100%;height:100%;display:block}
+      .mp-aerial-text{
+        min-width:0;display:flex;flex-direction:column;
+        justify-content:center;gap:1px;
+      }
+      .mp-aerial-text b{
+        font-family:var(--hand);font-size:.98rem;line-height:1.05;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      }
+      .mp-aerial-text span{
+        font-size:.72rem;font-weight:800;color:var(--ink-soft);
+        line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;
+        -webkit-box-orient:vertical;overflow:hidden;
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        .mp-aerial{height:44px;margin-top:3px;padding:3px 8px 3px 3px;gap:7px}
+        .mp-aerial-text b{font-size:.82rem}
+        .mp-aerial-text span{font-size:.62rem}
+      }
+      @media(orientation:portrait) and (max-width:899px){
+        .mp-aerial{height:58px;margin-top:3px}
+        .mp-aerial-text b{font-size:.86rem}
+        .mp-aerial-text span{font-size:.64rem}
+      }
       .mp-map-chip[aria-pressed="true"]:disabled{opacity:1}
       /* V7.5 tempo/meta do host: chips grandes e legiveis,
          escolhido amarelo; convidado ve aceso mas nao toca */
@@ -3493,7 +3540,7 @@
         #lobby[data-screen="home"] .head-btn{min-height:44px;min-width:46px}
         #lobby[data-screen="home"] .solo-section{
           grid-template-columns:minmax(0,1fr);
-          grid-template-rows:minmax(0,.8fr) minmax(0,1.95fr) auto auto auto auto;
+          grid-template-rows:minmax(0,1.18fr) minmax(0,1.42fr) auto auto auto auto;
         }
         #lobby[data-screen="home"] .credit-version{display:none}
         #lobby[data-screen="home"] .lobby-credit{margin-top:3px}
@@ -3977,7 +4024,7 @@
               <div class="arena-grid" id="arenaGrid" role="group" aria-label="Arenas"></div>
             </div>
             <div class="preview-strip" aria-live="polite">
-              <span class="stamp corner-stamp" id="previewStamp">Escolhida</span>
+              <span class="stamp corner-stamp" id="previewStamp">Vista aérea</span>
               <div class="preview-scene" id="previewScene"></div>
               <div class="preview-text">
                 <h3 id="previewName"></h3>
@@ -4077,6 +4124,13 @@
               <div class="mp-map-block">
                 <p class="mp-map-head">Mapa <span class="mp-map-chosen" id="mpMapChosen"></span><small id="mpMapHint">você escolhe</small></p>
                 <div class="mp-map-grid" id="mpMapGrid" role="group" aria-label="Mapa do multiplayer"></div>
+                <div class="mp-aerial" id="mpAerial" aria-live="polite">
+                  <div class="mp-aerial-scene" id="mpAerialScene"></div>
+                  <div class="mp-aerial-text">
+                    <b id="mpAerialName">Vista aérea</b>
+                    <span id="mpAerialTag">mapa selecionado, de cima</span>
+                  </div>
+                </div>
               </div>
               <div class="mp-rules-block">
                 <div class="mp-rules-row">
@@ -4235,6 +4289,9 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">☠</span><span><b>Quem te eliminou, quantas vezes</b>Na tela de morte aparece <b>“Fulano te eliminou — 3ª vez”</b> e no <b>placar</b> cada jogador/bot mostra o selo vermelho <b>te eliminou N×</b> (vale solo, Ondas, versus e multiplayer).</span></li>
+            <li><span class="news-ico" aria-hidden="true">⌖</span><span><b>Vista aérea do mapa</b>O mapa selecionado agora aparece <b>de cima, em planta</b> no menu e no multiplayer: torre e terraço no meio da Praça; água, vestiários e trampolim na Piscina — do jeitinho do mapa de verdade.</span></li>
+            <li><span class="news-ico" aria-hidden="true">%</span><span><b>FPS mais leve no celular</b>Auto reage em <b>meio segundo</b> quando o FPS cai: resolução, sombra, efeitos e IA dos bots aliviam antes de travar — mirando <b>60 FPS</b> sem esquentar. Confere o contador do lado do nome do mapa.</span></li>
             <li><span class="news-ico" aria-hidden="true">%</span><span><b>60 FPS no celular</b>Auto novo e agressivo: resolução, sombra e efeitos se ajustam sozinhos em menos de 1s pra segurar <b>60 FPS</b> sem perder o visual.</span></li>
             <li><span class="news-ico" aria-hidden="true">⛑</span><span><b>Ondas: bots evoluem</b>Capacete na onda 2, colete na 3, escudo na 4, elite na 5+ — e seguram dano de verdade. <b>Morreu, volta pra mesma onda</b> (nada de onda 1).</span></li>
             <li><span class="news-ico" aria-hidden="true">◎</span><span><b>Pistola de perto + granada vermelha</b>Pistola com <b>menos alcance</b>: longe, precisão e dano caem. Linha da granada agora é <b>fina e vermelha</b>. E o jogo <b>não dá zoom</b> de pinça.</span></li>
@@ -4789,6 +4846,12 @@
           '<g fill="none" stroke="' + INK + '" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">' +
           inner + "</g></svg>";
       }
+      /* V8.9 vista aerea: mapa quadrado, viewBox justo nele */
+      function svgWrapAerial(inner, label){
+        return '<svg viewBox="74 0 252 240" role="img" aria-label="' + label + '">' +
+          '<g fill="none" stroke="' + INK + '" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">' +
+          inner + "</g></svg>";
+      }
       var SCENES = {
         patio: svgWrap(
           '<circle cx="338" cy="44" r="24" fill="' + YEL + '"/>' +
@@ -4879,37 +4942,71 @@
           '<path d="M118 188 h82 v18 h-82 Z M216 188 h66 v18 h-66 Z M296 188 h58 v18 h-58 Z" fill="#cdeeda"/>' +
           '<path d="M16 222 h368" stroke-width="2.4"/>',
           "Desenho da planta da farmácia, com geladeiras, mesas, armários e dois pilares"),
-        relogio: svgWrap(
-          '<path d="M28 42 h344 v168 H28 Z" fill="#fffef6"/>' +
-          '<path d="M52 58 h72 v48 H52 Z M276 58 h72 v48 h-72 Z M52 158 h72 v48 H52 Z M276 158 h72 v48 h-72 Z" fill="#fff"/>' +
-          '<path d="M46 58 L88 38 L130 58 M270 58 L312 38 L354 58 M46 158 L88 138 L130 158 M270 158 L312 138 L354 158" stroke="' + RED + '" stroke-width="3.4"/>' +
-          '<path d="M80 106 v-24 h16 v24 M304 106 v-24 h16 v24 M80 206 v-24 h16 v24 M304 206 v-24 h16 v24" fill="#fff"/>' +
-          '<path d="M150 210 L162 104 h76 L250 210 Z" fill="rgba(255,217,59,.28)"/>' +
-          '<path d="M162 104 h76 M158 142 h84 M154 178 h92" stroke-width="2.6"/>' +
-          '<path d="M184 150 L188 62 h24 L216 150" fill="#fff"/>' +
-          '<path d="M180 62 L200 28 L220 62" fill="' + RED + '"/>' +
-          '<circle cx="200" cy="86" r="17" fill="#fff"/>' +
-          '<circle cx="200" cy="86" r="17" fill="none" stroke="' + RED + '" stroke-width="3.6"/>' +
-          '<path d="M200 86 L192 77 M200 86 L211 80" stroke-width="3.6"/>' +
-          '<path d="M193 150 v-20 h14 v20" fill="#fff"/>' +
-          '<path d="M176 210 h48 M184 196 h32" stroke="' + RED + '" stroke-width="3.4"/>' +
-          '<circle cx="42" cy="132" r="13" fill="rgba(46,139,87,.18)"/><circle cx="358" cy="132" r="13" fill="rgba(46,139,87,.18)"/>' +
-          '<path d="M16 226 h368" stroke-width="2.4"/>',
-          "Desenho da praça do relógio, com torre no meio do terraço e quatro casas abertas nos cantos"),
-        piscina: svgWrap(
-          '<path d="M24 30 h352 v180 H24 Z" fill="#fffef6"/>' +
-          '<path d="M52 58 h52 v124 H52 Z M296 58 h52 v124 h-52 Z" fill="#fff"/>' +
-          '<path d="M52 92 h52 M52 126 h52 M52 160 h52 M296 92 h52 M296 126 h52 M296 160 h52" stroke-width="2.4"/>' +
-          '<path d="M78 58 v124 M322 58 v124" stroke-width="2.2"/>' +
-          '<path d="M132 44 h136 v152 H132 Z" fill="#a8d8f2"/>' +
-          '<path d="M166 44 v152 M200 44 v152 M234 44 v152" stroke="#2c6fb8" stroke-width="2.6"/>' +
-          '<path d="M146 74 q8-7 16 0 q8 7 16 0 M214 120 q8-7 16 0 q8 7 16 0 M150 166 q8-7 16 0 q8 7 16 0" stroke="#fff" stroke-width="3"/>' +
-          '<path d="M120 30 h160 v14 H120 Z" fill="#fff"/>' +
-          '<path d="M188 44 h24 v34 h-24 Z" fill="' + YEL + '"/>' +
-          '<circle cx="200" cy="96" r="5" fill="' + RED + '"/>' +
-          '<path d="M104 196 h34 M262 196 h34" stroke-width="3"/>' +
-          '<path d="M16 226 h368" stroke-width="2.4"/>',
-          "Desenho da piscina, com água azul no meio, vestiários dos lados e trampolim"),
+        /* V8.9 VISTA AEREA de verdade (planta de cima, nas
+           proporcoes do buildMap): menu, cards, multiplayer
+           e carregamento mostram o mapa selecionado assim */
+        relogio: svgWrapAerial(
+          '<path d="M8 28 h56 M8 52 h40 M336 28 h56 M352 52 h40 M8 212 h56 M336 212 h56" stroke="rgba(92,144,224,.5)" stroke-width="2.2"/>' +
+          '<rect x="92" y="12" width="216" height="216" fill="#fffef6" stroke-width="4"/>' +
+          '<rect x="103" y="23" width="194" height="194" fill="none" stroke="rgba(92,144,224,.45)" stroke-width="2"/>' +
+          '<path d="M92 120 h216 M200 12 v216" stroke="rgba(92,144,224,.35)" stroke-width="2" stroke-dasharray="7 7"/>' +
+          /* 4 casas dos cantos (teto plano + salao + portas) */
+          '<g fill="#f3d9d4"><rect x="104.5" y="47.5" width="35.8" height="31.9"/><rect x="259.7" y="47.5" width="35.8" height="31.9"/><rect x="104.5" y="160.6" width="35.8" height="31.9"/><rect x="259.7" y="160.6" width="35.8" height="31.9"/></g>' +
+          '<g fill="#fff"><rect x="110" y="53" width="24.8" height="20.9"/><rect x="265.2" y="53" width="24.8" height="20.9"/><rect x="110" y="166.1" width="24.8" height="20.9"/><rect x="265.2" y="166.1" width="24.8" height="20.9"/></g>' +
+          '<path d="M134.8 63.4 h5.5 M259.7 63.4 h-5.5 M134.8 176.6 h5.5 M259.7 176.6 h-5.5 M122.4 79.4 v5.5 M277.6 79.4 v5.5 M122.4 160.6 v-5.5 M277.6 160.6 v-5.5" stroke="' + RED + '" stroke-width="3.4"/>' +
+          /* pergolas + coberturas baixas do anel */
+          '<g fill="rgba(255,217,59,.35)"><rect x="139.2" y="196.4" width="28.5" height="16"/><rect x="232.3" y="27.6" width="28.5" height="16"/></g>' +
+          '<path d="M146 196.4 v16 M153.4 196.4 v16 M160.8 196.4 v16 M239.7 27.6 v16 M247.1 27.6 v16 M254.5 27.6 v16" stroke-width="2"/>' +
+          '<rect x="145.6" y="82.4" width="3.7" height="18.7" fill="#fff"/><rect x="250.7" y="138.9" width="3.7" height="18.7" fill="#fff"/>' +
+          '<rect x="150.8" y="35.6" width="14.7" height="3.9" fill="#fff"/><rect x="234.5" y="200.5" width="14.7" height="3.9" fill="#fff"/>' +
+          /* arvores dos cantos */
+          '<g fill="rgba(46,139,87,.22)"><circle cx="108" cy="108" r="8"/><circle cx="292" cy="108" r="8"/><circle cx="108" cy="132" r="8"/><circle cx="292" cy="132" r="8"/></g>' +
+          /* terraco central + escadarias nos 4 lados */
+          '<rect x="169.1" y="66" width="61.8" height="108" fill="rgba(255,217,59,.30)" stroke-width="3.4"/>' +
+          '<path d="M185.8 174 v12 M214.2 174 v12 M185.8 186 h28.4 M185.8 66 v-12 M214.2 66 v-12 M185.8 54 h28.4 M169.1 108.7 h-12 M169.1 131.3 h-12 M157.1 108.7 v22.6 M230.9 108.7 v22.6 M242.9 108.7 v22.6" stroke-width="2.4"/>' +
+          '<path d="M176 78 h48 M176 162 h48" stroke="rgba(23,58,125,.4)" stroke-width="2"/>' +
+          /* torre EXATAMENTE no centro: base, relogio e bolinha dourada */
+          '<rect x="186.7" y="106.7" width="26.6" height="26.6" fill="#fff" stroke-width="3.4"/>' +
+          '<circle cx="200" cy="120" r="10.5" fill="#fff" stroke="' + RED + '" stroke-width="3.4"/>' +
+          '<path d="M200 120 L194 114 M200 120 L207 116" stroke-width="3"/>' +
+          '<circle cx="200" cy="120" r="3.4" fill="#e8a812" stroke-width="2"/>' +
+          /* nascimentos no anel + norte */
+          '<g fill="' + RED + '" stroke="none"><circle cx="113.6" cy="120" r="3"/><circle cx="286.4" cy="120" r="3"/><circle cx="200" cy="33.6" r="3"/><circle cx="200" cy="206.4" r="3"/></g>' +
+          '<path d="M322 34 v-14 M315 27 l7-9 7 9" stroke="' + RED + '" stroke-width="3.2"/>' +
+          '<text x="322" y="52" text-anchor="middle" font-size="15" font-weight="700" fill="' + INK + '" stroke="none">N</text>',
+          "Vista aérea da Praça do Relógio: terraço e torre bem no centro, quatro casas nos cantos, pergolas e ruas em volta"),
+        piscina: svgWrapAerial(
+          '<path d="M8 28 h56 M8 52 h40 M336 28 h56 M352 52 h40 M8 212 h56 M336 212 h56" stroke="rgba(92,144,224,.5)" stroke-width="2.2"/>' +
+          '<rect x="92" y="12" width="216" height="216" fill="#fffef6" stroke-width="4"/>' +
+          '<path d="M92 120 h216 M200 12 v216" stroke="rgba(92,144,224,.3)" stroke-width="2" stroke-dasharray="7 7"/>' +
+          /* vestiarios laterais (cx+-17) com paredes internas */
+          '<g fill="#f3d9d4"><rect x="92.9" y="74.3" width="47.1" height="91.4"/><rect x="260" y="74.3" width="47.1" height="91.4"/></g>' +
+          '<g fill="#fff"><rect x="98" y="79.4" width="36.9" height="25.6"/><rect x="98" y="107.2" width="36.9" height="25.6"/><rect x="98" y="135" width="36.9" height="25.6"/><rect x="265.1" y="79.4" width="36.9" height="25.6"/><rect x="265.1" y="107.2" width="36.9" height="25.6"/><rect x="265.1" y="135" width="36.9" height="25.6"/></g>' +
+          '<path d="M98 105 h36.9 M98 132.8 h36.9 M265.1 105 h36.9 M265.1 132.8 h36.9" stroke-width="2.6"/>' +
+          '<path d="M140 92.2 h5 M140 120 h5 M140 147.8 h5 M260 92.2 h-5 M260 120 h-5 M260 147.8 h-5" stroke="' + RED + '" stroke-width="3.4"/>' +
+          '<path d="M104 79.4 v81.2 M296 79.4 v81.2" stroke="rgba(23,58,125,.45)" stroke-width="2.2"/>' +
+          /* mezanino norte + trampolim sobre a agua */
+          '<rect x="155.8" y="14.5" width="88.4" height="31.9" fill="rgba(255,217,59,.35)" stroke-width="3.2"/>' +
+          '<path d="M162 22 h76 M162 30 h76 M162 38 h76" stroke="rgba(23,58,125,.35)" stroke-width="2"/>' +
+          '<rect x="195.8" y="40" width="8.4" height="34" fill="' + YEL + '" stroke-width="2.8"/>' +
+          '<circle cx="200" cy="78" r="3.2" fill="' + RED + '" stroke="none"/>' +
+          /* piscina central: borda, agua e raias */
+          '<rect x="168.1" y="68.5" width="63.8" height="103" fill="#fff" stroke-width="3.4"/>' +
+          '<rect x="171" y="71.4" width="58" height="97.2" fill="#a8d8f2" stroke="#2c6fb8" stroke-width="2.6"/>' +
+          '<path d="M185.5 71.4 v97.2 M200 71.4 v97.2 M214.5 71.4 v97.2" stroke="#2c6fb8" stroke-width="2.4"/>' +
+          '<path d="M176 96 q6-6 12 0 q6 6 12 0 M202 132 q6-6 12 0 q6 6 12 0 M176 152 q6-6 12 0 q6 6 12 0" stroke="#fff" stroke-width="2.8"/>' +
+          '<path d="M187.7 168.6 h24.6 M187.7 161 h24.6" stroke="#fff" stroke-width="3"/>' +
+          /* corredores: caixas + cadeira do salva-vidas */
+          '<g fill="#fff"><rect x="144" y="182" width="11" height="11"/><rect x="245" y="47" width="11" height="11"/><rect x="145.5" y="84" width="7.4" height="7.4"/><rect x="247.1" y="148.6" width="7.4" height="7.4"/></g>' +
+          '<rect x="246.4" y="133" width="8.4" height="8.4" fill="#f3d9d4"/>' +
+          /* deck sul: espreguicadeiras */
+          '<g fill="#fff"><rect x="158" y="196" width="9" height="20"/><rect x="176" y="196" width="9" height="20"/><rect x="215" y="196" width="9" height="20"/><rect x="233" y="196" width="9" height="20"/></g>' +
+          '<path d="M158 202 h9 M176 202 h9 M215 202 h9 M233 202 h9" stroke="' + RED + '" stroke-width="2.4"/>' +
+          /* nascimentos + norte */
+          '<g fill="' + RED + '" stroke="none"><circle cx="126.4" cy="33.6" r="3"/><circle cx="273.6" cy="206.4" r="3"/><circle cx="273.6" cy="33.6" r="3"/><circle cx="126.4" cy="206.4" r="3"/></g>' +
+          '<path d="M322 34 v-14 M315 27 l7-9 7 9" stroke="' + RED + '" stroke-width="3.2"/>' +
+          '<text x="322" y="52" text-anchor="middle" font-size="15" font-weight="700" fill="' + INK + '" stroke="none">N</text>',
+          "Vista aérea da Piscina: água com raias no centro, vestiários dos dois lados, mezanino e trampolim ao norte, deck ao sul"),
         telhado: svgWrap(
           '<path d="M322 30 a26 26 0 1 0 18 44 a32 32 0 1 1-18-44Z" fill="' + YEL + '"/>' +
           '<path d="M52 40 l2.5 6.5 7 .7 -5.3 4.7 1.5 6.9 -5.7-3.5 -5.6 3.6 1.3-7 -5.4-4.6 7-.8 Z" fill="#fff"/>' +
@@ -5448,6 +5545,16 @@
           c.disabled = !can;
         });
         $("mpMapChosen").textContent = chosen.name;
+        /* V8.9 vista aerea do selecionado: so repinta na troca */
+        var aerial = $("mpAerial");
+        if (aerial && aerial.dataset.arena !== chosen.id){
+          aerial.dataset.arena = chosen.id;
+          $("mpAerialScene").innerHTML = SCENES[chosen.id];
+          $("mpAerialName").textContent =
+            "Vista aérea • " + chosen.name;
+          $("mpAerialTag").textContent = chosen.tag +
+            " — planta de cima do mapa";
+        }
         $("mpMapHint").textContent =
           ROOM.code && !ROOM.isHost ? "host escolhe"
           : ROOM.viaServer && ROOM.phase === "playing" ? "troca no lobby"
@@ -8554,6 +8661,39 @@
         deathCam.weapon = weaponLabel(attacker && attacker.weapon);
         deathCam.zone = attacker ? attacker.zone : null;
         deathCam.pos = null; deathCam.target = null;
+      }
+      /* V8.9 quantas vezes CADA jogador/bot te eliminou nesta
+         partida: conta uma vez por morte (creditKill no versus/
+         multiplayer — host, P2P e servidor passam por ele — e
+         no ramo solo/ondas do damagePlayer). Chave = id do
+         rival (nome de reserva); zera a cada partida nova. */
+      function killedByKey(id, name){
+        if (id && id !== ROOM.myId) return "id:" + id;
+        if (name) return "nome:" + name;
+        return null;
+      }
+      function noteKilledBy(id, name){
+        if (!G) return 0;
+        if (!G.killedBy) G.killedBy = {};
+        var key = killedByKey(id, name);
+        if (!key) return 0;
+        var row = G.board && id ? G.board[id] : null;
+        var entry = G.killedBy[key] || (G.killedBy[key] = {
+          id:id || null, name:name || (row && row.name) || "Alguém",
+          count:0 });
+        if (name) entry.name = name;
+        entry.count++;
+        return entry.count;
+      }
+      function killedByCount(id, name){
+        if (!G || !G.killedBy) return 0;
+        var key = killedByKey(id, name);
+        var entry = key && G.killedBy[key];
+        return entry ? entry.count : 0;
+      }
+      function killedBySuffix(count){
+        return count > 0
+          ? " — " + count + "ª vez que te elimina" : "";
       }
       function clearDeathCam(){
         deathCam.rivalId = null; deathCam.name = "";
@@ -15036,6 +15176,8 @@
             var killerRow = attacker && attacker.id && G.board
               ? G.board[attacker.id] : null;
             if (killerRow) killerRow.kills++;
+            var soloKilledCount = noteKilledBy(
+              attacker && attacker.id, attacker && attacker.name);
             addKillFeed({
               killerName: attacker && attacker.name ? attacker.name : "Os bots",
               killerColor: killerRow ? PLAYER_COLORS[killerRow.colorIdx] : null,
@@ -15043,6 +15185,8 @@
               victimColor:PLAYER_COLORS[0],
               weapon: attacker ? attacker.weapon : null,
               zone: attacker ? attacker.zone : null,
+              suffix: soloKilledCount > 0
+                ? soloKilledCount + "× nesta partida" : "",
               mine:false, iDied:true
             });
             /* V7.5 solo/ondas: camera em quem abateu por um
@@ -15064,7 +15208,8 @@
             $("respawnBy").textContent = deathCam.name
               ? deathCam.name + " te eliminou" +
                 (deathCam.weapon ? " com a " + deathCam.weapon : "") +
-                (deathCam.zone === "head" ? " — NA CABEÇA!" : "")
+                (deathCam.zone === "head" ? " — NA CABEÇA!" : "") +
+                killedBySuffix(soloKilledCount)
               : "";
             lastRespawnShown = 0;
             updateRespawnUi();
@@ -16415,8 +16560,11 @@
       var frameMsEma = 1000 / 60; // tempo de quadro suavizado
       var fpsWindowAt = 0, fpsGoodWindows = 0, fpsCounterAt = 0;
       var fpsTierUpAt = 0;   // ultima subida de tier no Auto
-      var dynScale = 0.88;   // V8.8 resolução dinâmica do Auto no celular (começa leve, sobe se sobrar)
-      var postReduced = false; // V8.8 Auto apertado: sem passe de cor, só desfoque girando
+      var dynScale = 0.82;   // V8.9 resolução dinâmica do Auto no celular (começa leve, sobe se sobrar)
+      /* V8.9 Auto no celular ja nasce sem o passe de cor
+         (copia de tela cheia por quadro): ele so volta se
+         sobrar FPS de verdade por varios segundos */
+      var postReduced = thermalTouch();
       var dynGoodWindows = 0;
       function thermalTouch(){
         return !!(isTouch || coarsePointer());
@@ -16429,16 +16577,16 @@
                 : (touch ? 0.9 : 1);
         if (touch && qualityMode === "auto")
           cap *= dynScale;
-        return Math.max(0.58, Math.min(dpr, cap));
+        return Math.max(0.5, Math.min(dpr, cap));
       }
       function particleCap(){
         if (thermalTouch())
-          return qualityTier === 2 ? 110 : qualityTier === 1 ? 70 : 40;
+          return qualityTier === 2 ? 90 : qualityTier === 1 ? 56 : 34;
         return qualityTier === 2 ? 240 : qualityTier === 1 ? 140 : 70;
       }
       function tracerCap(){
         if (thermalTouch())
-          return qualityTier === 2 ? 26 : qualityTier === 1 ? 20 : 12;
+          return qualityTier === 2 ? 22 : qualityTier === 1 ? 16 : 10;
         return qualityTier === 2 ? 40 : qualityTier === 1 ? 26 : 14;
       }
       function musicLite(){
@@ -16451,7 +16599,7 @@
            continua la, so atualiza menos */
         if (!thermalTouch() || qualityTier === 0) return 1;
         if (qualityMode === "alta") return 2;
-        return postReduced || dynScale < 0.75 ? 4 : 3;
+        return postReduced || dynScale < 0.72 ? 5 : 3;
       }
       function applyQualityTier(tier){
         tier = Math.max(0, Math.min(2, tier));
@@ -16480,14 +16628,14 @@
         qualityMode = mode;
         fpsGoodWindows = 0; fpsWindowAt = 0; fpsTierUpAt = 0;
         dynGoodWindows = 0;
-        dynScale = thermalTouch() && mode === "auto" ? 0.88 : 1;
-        postReduced = false;
+        dynScale = thermalTouch() && mode === "auto" ? 0.82 : 1;
+        postReduced = thermalTouch() && mode === "auto";
         fpsEma = 60; frameMsEma = 1000 / 60;
         applyQualityTier(mode === "alta" ? 2 : mode === "leve" ? 0 : 1);
         syncQualityUi();
       }
       function applyDynScale(next){
-        next = Math.max(0.6, Math.min(1, next));
+        next = Math.max(0.52, Math.min(1, next));
         if (Math.abs(next - dynScale) < 0.015) return;
         dynScale = next;
         if (renderer){
@@ -16521,7 +16669,7 @@
           fpsEma += (1 / rawDt - fpsEma) * 0.05;
           frameMsEma += (rawDt * 1000 - frameMsEma) * 0.06;
         }
-        if (showFps && now - fpsCounterAt > 500){
+        if (showFps && now - fpsCounterAt > 400){
           fpsCounterAt = now;
           var fc = $("fpsCounter");
           if (fc && !fc.hidden)
@@ -16530,28 +16678,30 @@
         }
         if (qualityMode !== "auto" || !playing()) return;
         if (!fpsWindowAt){ fpsWindowAt = now; return; }
-        /* V8.8 Auto agressivo: janela curta (700ms), limiar
-           colado nos 60 e degraus maiores pra baixo —
-           resolucao primeiro, passe de cor fora, sombra
-           espacada, tier por ultimo. Subir segue lento. */
-        if (now - fpsWindowAt < 700) return;
+        /* V8.9 Auto testado e mais rapido: janela de 500ms,
+           limiar colado nos 60 (caiu de 56 ja alivia) e
+           degraus maiores pra baixo — resolucao primeiro,
+           passe de cor fora, sombra espacada, IA/particulas
+           leves, tier por ultimo. Subir segue bem lento
+           (8 janelas boas = 4s) pra nao oscilar nem esquentar. */
+        if (now - fpsWindowAt < 500) return;
         fpsWindowAt = now;
         var touch = thermalTouch();
-        var struggling = frameMsEma > 18.2 || fpsEma < 54;
-        var comfortable = frameMsEma < 16.9 && fpsEma > 58;
+        var struggling = frameMsEma > 17.9 || fpsEma < 56;
+        var comfortable = frameMsEma < 16.9 && fpsEma > 58.5;
         if (touch){
           if (struggling){
             dynGoodWindows = 0; fpsGoodWindows = 0;
             postReduced = true;
-            var drop = (fpsEma < 48 || frameMsEma > 21) ? 0.1 : 0.06;
-            if (dynScale > 0.61) applyDynScale(dynScale - drop);
+            var drop = (fpsEma < 48 || frameMsEma > 21) ? 0.12 : 0.07;
+            if (dynScale > 0.53) applyDynScale(dynScale - drop);
             else if (qualityTier > 0)
               applyQualityTier(qualityTier - 1);
           } else if (comfortable){
-            if (++dynGoodWindows >= 6){
+            if (++dynGoodWindows >= 8){
               dynGoodWindows = 0;
-              if (postReduced) postReduced = false;
-              else if (dynScale < 1) applyDynScale(dynScale + 0.03);
+              if (dynScale < 0.97) applyDynScale(dynScale + 0.025);
+              else if (postReduced) postReduced = false;
               else if (qualityTier < 1 &&
                        now - fpsTierUpAt >= 10000){
                 applyQualityTier(1);
@@ -16784,7 +16934,10 @@
           return false;
         }
         renderer = new THREE.WebGLRenderer({
-          antialias:true, alpha:false, stencil:false,
+          /* V8.9 sem MSAA no celular (custo fixo alto por
+             quadro; o contorno grosso do rabisco segura o
+             visual) — PC segue com antialias */
+          antialias:!thermalTouch(), alpha:false, stencil:false,
           powerPreference:thermalTouch() ? "default" : "high-performance"
         });
         renderer.setPixelRatio(qualityPixelRatio());
@@ -16978,6 +17131,7 @@
           specFollowId:null, specCamPos:null, specUpUntil:0,
           duration:versus ? VERSUS_MS : GAME_MS,
           board:{}, deaths:0, deadUntil:0, lastStateSent:0, lastBoardAt:0,
+          killedBy:{},   /* V8.9 vezes que cada um te eliminou */
           arenaIdx:Math.max(0, ARENAS.indexOf(matchArena)), ending:false,
           hp:100, lastDamageAt:-1e9, regenerating:false,
           ammo:WEAPONS[isJoalysson() ? "p90" : "mg"].mag,
@@ -17335,8 +17489,10 @@
                 : "O tempo de 10 minutos acabou e " + (winner ? winner.name : "alguém") +
                   " tinha mais eliminações. ") +
             "Placar final: " + ranking.map(function(row, i){
+              var against = killedByCount(row.id, row.name);
               return (i + 1) + "º " + row.name + " (" + row.kills + " eliminações, " +
-                row.deaths + " quedas)";
+                row.deaths + " quedas" +
+                (against ? ", te eliminou " + against + "×" : "") + ")";
             }).join(" • ") + ".";
           /* V6.9: a partida terminou e a revanche entra no
              próximo mapa da rotação (advanceVersusMapAfterMatch
@@ -17406,6 +17562,15 @@
                 G.score >= 300 ? "Bom trabalho! Mais uma partida e o recorde é seu." :
                 G.score >= 120 ? "Você sobreviveu, mas eles quase te pegaram. A mira está esquentando." :
                                  "Eles foram mais rápidos dessa vez. Respira, aponta o lápis e tenta de novo.";
+          var topKiller = null;
+          Object.keys(G.killedBy || {}).forEach(function(key){
+            var e = G.killedBy[key];
+            if (!topKiller || e.count > topKiller.count) topKiller = e;
+          });
+          if (topKiller)
+            $("overVerdict").textContent += " Quem mais te eliminou: " +
+              topKiller.name + " (" + topKiller.count +
+              (topKiller.count === 1 ? " vez" : " vezes") + ").";
         }
         cloudSaveNow();   // nuvem (V1.8): fim de partida salva
         var endGen = matchGen, endG = G;
@@ -27138,7 +27303,8 @@
                     myRow.colorIdx : "-");
         rows.slice(0, 3).forEach(function(row){
           sig += "|" + row.id + ":" + row.name + ":" + row.kills +
-                 ":" + row.colorIdx + ":" +
+                 ":" + row.colorIdx + ":x" +
+                 killedByCount(row.id, row.name) + ":" +
                  (row.id === ROOM.myId ? charState.equipped
                    : ((rivalById(row.id) || {}).skin || "")) + ":" +
                  (row.id === ROOM.myId ? equippedPetId()
@@ -27163,7 +27329,8 @@
             var ping = !row.bot
               ? clampInt(ROOM.ping[row.id], 0, 9999, 0) : 0;
             sig += "|" + row.id + ":" + row.name + ":" + row.kills +
-              "/" + row.deaths + ":" + row.colorIdx + ":" + hp +
+              "/" + row.deaths + ":" + row.colorIdx + ":x" +
+              killedByCount(row.id, row.name) + ":" + hp +
               (dead ? "d" + waitSec : "") + (regen ? "r" : "") +
               (row.away ? "away" : "") + ":" + ping;
             return { row:row, hp:hp, dead:dead, waitSec:waitSec,
@@ -27188,6 +27355,15 @@
             (pd ? '<span class="vb-pet">✦ ' + escapeHtml(pd.short) +
                   "</span>" : "");
         };
+        var againstBadge = function(row, full){
+          if (row.id === ROOM.myId) return "";
+          var n = killedByCount(row.id, row.name);
+          if (!n) return "";
+          return '<span class="vb-against" title="' +
+            escapeHtml(row.name) + " já te eliminou " + n +
+            (n === 1 ? " vez" : " vezes") + ' nesta partida">' +
+            (full ? "te eliminou " : "☠ ") + n + "×</span>";
+        };
         var miniRow = function(row, pos){
           var me = row.id === ROOM.myId;
           return '<div class="vb-row' + (pos === 1 ? " first" : "") +
@@ -27199,6 +27375,7 @@
               (pos === 1 && row.kills > 0
                 ? '<span class="crown">★</span>' : "") +
               escapeHtml(row.name) + (me ? " (você)" : "") + specTag(row) + "</span>" +
+            againstBadge(row, false) +
             '<span class="vb-kills">' + row.kills + "/" +
               VERSUS_KILL_TARGET + "</span></div>";
         };
@@ -27228,7 +27405,7 @@
             '<td><span class="dot" style="background:' + PLAYER_COLORS[row.colorIdx] + '"></span>' +
             (leader && row.id === leader.id && row.kills > 0 ? '<span class="crown">★</span>' : "") +
             escapeHtml(row.name) + (row.id === ROOM.myId ? " (você)" : "") +
-            specTag(row) +
+            specTag(row) + againstBadge(row, true) +
             (d.ping > 0
               ? ' <span class="ping' + (d.ping > 220 ? " bad" : "") + '">' +
                 d.ping + "ms</span>" : "") + "</td>" +
@@ -27297,6 +27474,9 @@
         if (victim) victim.deaths++;
         if (killer) killer.kills++;
         if (victimId === ROOM.myId) G.deaths++;
+        var myDeathCount = (victimId === ROOM.myId &&
+                            killerId !== ROOM.myId)
+          ? noteKilledBy(killerId, killer ? killer.name : null) : 0;
         var mineKill = killerId === ROOM.myId && victimId !== ROOM.myId;
         var killSuffix = "";
         if (mineKill){
@@ -27351,7 +27531,9 @@
           killerColor: killer ? PLAYER_COLORS[killer.colorIdx] : null,
           victimName: victim ? victim.name : "um rival",
           victimColor: victim ? PLAYER_COLORS[victim.colorIdx] : null,
-          weapon: weaponId, zone: zone, suffix: killSuffix,
+          weapon: weaponId, zone: zone,
+          suffix: myDeathCount > 0
+            ? myDeathCount + "× nesta partida" : killSuffix,
           mine: mineKill,
           iDied: victimId === ROOM.myId
         });
@@ -28498,10 +28680,16 @@
         $("waveBanner").hidden = true;
         clearTimeout(waveTimeout);
         $("game").classList.add("dead");
+        var deathCount = killedByCount(
+          attacker && attacker.id, deathCam.name) +
+          (!alreadyCredited && attacker &&
+           (attacker.id || deathCam.name) &&
+           attacker.id !== ROOM.myId ? 1 : 0);
         $("respawnBy").textContent = deathCam.name
           ? deathCam.name + " te eliminou" +
             (deathCam.weapon ? " com a " + deathCam.weapon : "") +
-            (deathCam.zone === "head" ? " — NA CABEÇA!" : "")
+            (deathCam.zone === "head" ? " — NA CABEÇA!" : "") +
+            killedBySuffix(deathCount)
           : "";
         lastRespawnShown = 0;
         updateRespawnUi();
@@ -30440,9 +30628,9 @@
                último comando — ritmo térmico sem tremida.
                O resto do acumulador fica pra média exata. */
             var aiEvery = thermalTouch()
-              ? (postReduced ? 1 / 14
+              ? (postReduced ? 1 / 12
                  : qualityTier === 2 ? 1 / 30
-                 : qualityTier === 1 ? 1 / 17 : 1 / 13)
+                 : qualityTier === 1 ? 1 / 15 : 1 / 12)
               : (qualityTier === 2 ? 0
                  : qualityTier === 1 ? 1 / 30 : 1 / 20);
             if (r.aiAcc == null) r.aiAcc = Math.random() * aiEvery;
