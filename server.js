@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.27.0'; // V8.7: botao SALTAR + voo rasante
+const SERVER_VERSION = '1.28.0'; // V8.8: pistola de perto (alcance 26) + granada vermelha + ondas
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -73,7 +73,7 @@ const HEARTBEAT_TIMEOUT_MS = Math.max(1, +process.env.HEARTBEAT_TIMEOUT_MS || 90
 
 // Dano por zona: cabeça / tronco / membros. minInterval = cadência máxima.
 const WEAPONS = {
-  caneta:      { head: 100, torso: 34, limb: 17, minIntervalMs: 260, range: 90 }, // 90 > diagonal do mapa (84,9)
+  caneta:      { head: 100, torso: 34, limb: 17, minIntervalMs: 260, range: 26, fallStart: 10, fallEnd: 22, fallMin: 0.32 }, // V8.8 pistola de perto: alem de 26 nao chega, dano cai de 10 a 22 ate 32%
   sniper:      { head: 100, torso: 50, limb: 25, minIntervalMs: 1100, range: 95, magazine: 10 },
   metralhadora:{ head: 20,  torso: 10, limb: 5,  minIntervalMs: 45, range: 65 }, // 20 tiros/s
   escopeta:    { head: 34,  torso: 20, limb: 10, minIntervalMs: 800, pellets: 6, range: 45 },
@@ -98,6 +98,15 @@ function weaponDef(name) {
   const canonical = canonicalWeapon(name);
   return (typeof canonical === 'string' &&
     Object.prototype.hasOwnProperty.call(WEAPONS, canonical)) ? WEAPONS[canonical] : null;
+}
+
+// V8.8: queda de dano com a distancia (espelho do cliente):
+// cheio ate fallStart, linear ate fallMin em fallEnd.
+function weaponFalloff(w, dist) {
+  if (!w || w.fallStart == null || !Number.isFinite(dist)) return 1;
+  if (dist <= w.fallStart) return 1;
+  if (dist >= w.fallEnd) return w.fallMin;
+  return 1 - (1 - w.fallMin) * (dist - w.fallStart) / (w.fallEnd - w.fallStart);
 }
 
 // Katana rebate bala: alvo de katana equipada OLHANDO pro atirador
@@ -1371,11 +1380,12 @@ function botThink(room, bot, now) {
   if (!blind && targetDist < 34 && now - bot.lastShotAt >= Math.max(w.minIntervalMs, 420)) {
     bot.lastShotAt = now;
     const accuracy = Math.max(0.12, 0.55 - targetDist / 70); // longe = erra mais
-    if (Math.random() < accuracy) {
+    if (targetDist <= w.range && Math.random() < accuracy) {
       const zone = Math.random() < 0.12 ? 'head' : (Math.random() < 0.65 ? 'torso' : 'limb');
       const pellets = bot.weapon === 'escopeta' ? 1 + Math.floor(Math.random() * 4) : 1;
-      if (!tryKatanaReflect(room, bot, target, bot.weapon, zone, w[zone] * pellets, targetDist)) {
-        applyDamage(room, bot, target, w[zone] * pellets, bot.weapon, zone);
+      const botDamage = Math.max(1, Math.round(w[zone] * pellets * weaponFalloff(w, targetDist)));
+      if (!tryKatanaReflect(room, bot, target, bot.weapon, zone, botDamage, targetDist)) {
+        applyDamage(room, bot, target, botDamage, bot.weapon, zone);
       }
     } else {
       broadcast(room, { type: 'shot', byId: bot.id, weapon: bot.weapon, hit: false });
@@ -1841,6 +1851,10 @@ wss.on('connection', (ws, req) => {
         }
         const zone = ['head', 'torso', 'limb'].includes(msg.zone) ? msg.zone : 'torso';
         let damage = w[zone];
+        if (weaponName === 'caneta') {
+          // V8.8: pistola longe perde forca (ate a cabeca nao e fatal)
+          damage = Math.max(1, Math.round(w[zone] * weaponFalloff(w, dist)));
+        }
         if (weaponName === 'escopeta') {
           const pellets = Math.max(1, Math.min(w.pellets, msg.pellets | 0 || 1));
           // Escopeta perde força com a distância.

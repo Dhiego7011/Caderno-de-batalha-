@@ -2,7 +2,7 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <title>Caderno de Batalha</title>
@@ -12,7 +12,22 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V8.7";
+      window.CADERNO_VERSION = "V8.8";
+      /* V8.8 APK sem zoom: pinca, toque duplo e gesto do
+         navegador nao ampliam a pagina (nem no lobby) */
+      ["gesturestart","gesturechange","gestureend"].forEach(function(t){
+        document.addEventListener(t, function(e){ e.preventDefault(); },
+          { passive:false });
+      });
+      document.addEventListener("touchmove", function(e){
+        if (e.touches && e.touches.length > 1) e.preventDefault();
+      }, { passive:false });
+      document.addEventListener("dblclick", function(e){
+        e.preventDefault();
+      }, { passive:false });
+      document.addEventListener("wheel", function(e){
+        if (e.ctrlKey) e.preventDefault();
+      }, { passive:false });
     </script>
     <style>
       :root{
@@ -33,6 +48,8 @@
         --body:ui-rounded,"Segoe UI",system-ui,-apple-system,sans-serif;
       }
       *{box-sizing:border-box}
+      /* V8.8 sem zoom de pinca/toque duplo (APK e navegador) */
+      html,body{touch-action:pan-x pan-y}
       html{scroll-behavior:smooth}
       body{
         margin:0;
@@ -4148,7 +4165,7 @@
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6 h31 l5 1.6 -0.8 3.6 H17 l-1.2 2.6 H8 L6.8 11 H4 Z" fill="#fffdf1"/><path d="M7 6.4 l2 4 M10.5 6.4 l2 4 M30 6.4 l2 4" stroke-width="1.3" opacity=".5"/><path d="M20 6.2 h7 v3.4 h-7 Z" fill="#f2b83b" stroke-width="1.6"/><path d="M6 6 V3.6 M35.5 6 V3.6" stroke="#d63a2f"/><circle cx="40.6" cy="9" r="1.5" fill="#173a7d" stroke="none"/><path d="M12.5 14 L9.8 21.6 h7.4 l2.2-7.6 Z" fill="#e6c491"/><path d="M12.2 16.4 h6 M11.4 19 h6.2" stroke-width="1.3" opacity=".5"/><path d="M19.6 13.8 q5 .2 4.6 3.8" stroke="#f2b83b"/></g></svg>
                   <h4><span class="w-num">4</span>Pistola</h4>
-                  <p><b>Leve e rápida</b>, dano menor e recuo leve, com as duas mãos no cabo. Pente de 12.</p>
+                  <p><b>Leve e rápida, mas de perto</b>: de longe a <b>precisão abre</b>, o dano cai e a bala nem chega. Pente de 12.</p>
                 </div>
                 <div class="weapon-mini">
                   <svg viewBox="0 0 44 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 15 Q27 6 41 3 Q29 12 16 18 Z" fill="#ffffff"/><path d="M20 12.4 l2.2 2.6 M26 9.8 l2.2 2.6 M32 7.2 l2.2 2.6" stroke-width="1.3" opacity=".45"/><path d="M13 15 L16 18" stroke="#f2b83b" stroke-width="3.4"/><path d="M12 16 L4 21" stroke="#d63a2f" stroke-width="4"/><path d="M9 14.5 l2 3 M6.5 16.5 l2 3" stroke-width="1.8"/></g></svg>
@@ -4172,7 +4189,7 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="34" r="12" fill="#e4f4e8"/><path d="M8.5 27 q9.5 5 19 0 M6.5 34 h23 M8.5 41 q9.5-5 19 0" stroke="#2e8b57"/><path d="M12 28 l3 5 M19 27.5 l3 5" stroke-width="1.6" opacity=".45"/><path d="M18 22 v-5 M18 17 h8" stroke="#d63a2f"/><circle cx="29" cy="17" r="3.4" stroke="#d63a2f"/><path d="M40 26 l2.2 5.4 5.8.6 -4.4 3.9 1.3 5.7 -5-3 -5 3.1 1.2-5.7 -4.4-3.8 5.8-.7 Z" fill="#ffd93b"/></g></svg>
               <h3>Granada e flash</h3>
-              <p><b>6 granadas + 2 flash</b> por vida. <b>Segure e arraste</b> no botão: <b>pra cima joga mais longe, pra baixo mais perto</b> — só a <b>linha azul curva</b> e o <b>círculo com X no chão</b> mostram onde ela cai — sem quadradinhos. <b>Solte</b> pra jogar.</p>
+              <p><b>6 granadas + 2 flash</b> por vida. <b>Segure e arraste</b> no botão: <b>pra cima joga mais longe, pra baixo mais perto</b> — só a <b>linha vermelha fina curva</b> e o <b>círculo com X no chão</b> mostram onde ela cai — sem quadradinhos. <b>Solte</b> pra jogar.</p>
               <span class="how-small">PC: segure G/F, mire com o mouse e gire a roda pra ajustar a distância, solte pra jogar — vire de costas pra sua própria flash!</span>
             </article>
 
@@ -4193,7 +4210,7 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="29" r="16" fill="#fff"/><path d="M26 29 V18 M26 29 l8 5" stroke="#d63a2f" stroke-width="3.2"/><path d="M19 6 h14 M26 6 v7" stroke-width="3.2"/><circle cx="26" cy="29" r="2.2" fill="#173a7d" stroke="none"/></g></svg>
               <h3>Ondas: chefão por último</h3>
-              <p><b>Sem relógio:</b> cada onda tem <b>20 inimigos</b> — 19 bots e, por último, um <b>chefão da papelaria</b>: Borracha, Lápis, Apontador, Régua, Tesoura, Cola, Grampeador e o Caderno Gigante. Bot eliminado <b>não volta</b> na onda — e a cada onda eles ficam <b>mais fortes</b>: mais vida, dano, velocidade, mira e esperteza. Cada chefão maior, mais forte e jogando material escolar em você!</p>
+              <p><b>Sem relógio:</b> cada onda tem <b>20 inimigos</b> — 19 bots e, por último, um <b>chefão da papelaria</b>: Borracha, Lápis, Apontador, Régua, Tesoura, Cola, Grampeador e o Caderno Gigante. Bot eliminado <b>não volta</b> na onda — e a cada onda eles <b>evoluem</b>: <b>capacete</b> (onda 2), <b>colete</b> (3), <b>escudo no braço</b> (4) e <b>elite com visor e ombreiras</b> (5+), além de mais vida, dano e mira. <b>Você morreu? Volta pra mesma onda</b>, com os inimigos que faltam — nada de onda 1! Cada chefão maior, mais forte e jogando material escolar em você!</p>
             </article>
 
             <article class="how-card">
@@ -4218,6 +4235,9 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">%</span><span><b>60 FPS no celular</b>Auto novo e agressivo: resolução, sombra e efeitos se ajustam sozinhos em menos de 1s pra segurar <b>60 FPS</b> sem perder o visual.</span></li>
+            <li><span class="news-ico" aria-hidden="true">⛑</span><span><b>Ondas: bots evoluem</b>Capacete na onda 2, colete na 3, escudo na 4, elite na 5+ — e seguram dano de verdade. <b>Morreu, volta pra mesma onda</b> (nada de onda 1).</span></li>
+            <li><span class="news-ico" aria-hidden="true">◎</span><span><b>Pistola de perto + granada vermelha</b>Pistola com <b>menos alcance</b>: longe, precisão e dano caem. Linha da granada agora é <b>fina e vermelha</b>. E o jogo <b>não dá zoom</b> de pinça.</span></li>
             <li><span class="news-ico" aria-hidden="true">🪂</span><span><b>SALTAR arrumado + voos rasantes</b>O botão <b>SALTAR</b> agora responde ao toque sempre depois dos 5s. E o aviãozinho voa do seu jeito: <b>joystick pra cima sobe, pra baixo mergulha rasante</b> ganhando velocidade pertinho dos telhados, <b>pros lados ele banca</b> na curva — arrastar a mira também sobe e mergulha.</span></li>
             <li><span class="news-ico" aria-hidden="true">✈</span><span><b>Aviãozinho igual ao desenho</b>Papel branco, <b>contorno preto grosso</b>, dobras e as <b>3 linhas de velocidade</b> atrás. Pilotando é <b>só o avião na tela</b> (SALTAR + joystick): sem HUD e sem arma — o HUD volta ao saltar e o <b>mascote só aparece no solo</b>.</span></li>
             <li><span class="news-ico" aria-hidden="true">🪂</span><span><b>Paraquedas de verdade</b>O Joalysson <b>pilota o aviãozinho de papel</b>: <b>joystick/WASD e arrastar a mira</b> direcionam pra <b>qualquer lugar do mapa</b> e o botão <b>SALTAR</b> (ou Espaço) pula quando você quiser, depois dos 5s. Descendo, as <b>duas mãos seguram as cordas</b> — puxa o lado pra onde quer ir.</span></li>
@@ -6577,14 +6597,18 @@
          roda do mouse (tudo lê esta lista) */
       var WEAPON_ORDER = ["mg", "shotgun", "sniper", "pistol", "katana", "ak47", "p90"];
       var WEAPONS = {
+        /* V8.8 pistola de PERTO: alcance maximo 26 (alem disso
+           a bala nao chega), dano cai a partir de 10 ate 32%
+           em 22 (cabeca de longe nao e mais fatal) e a
+           precisao abre com a distancia do alvo (tryShoot) */
         pistol:  { id:"pistol", name:"Pistola", full:"Pistola rabiscada", key:"4", auto:true,
                    mag:12, reload:1200, interval:290, switchMs:300, pellets:1,
-                   hip:0.0016, move:0.0038, air:0.01, crouch:0, aimSpread:0,
+                   hip:0.003, move:0.006, air:0.014, crouch:0.0012, aimSpread:0.0012,
                    zoomFov:0, recoil:0.55, shake:0.22, tracer:0xd98e00, tracerW:0.015,
                    kick:0.017, kickYaw:0.004, recover:9,
-                   bulletSpeed:68, bulletLen:0.6,
-                   fallStart:18, fallEnd:34, fallMin:0.55,
-                   botInterval:1, botRange:[5.5, 10.5], headChance:0.12 },
+                   bulletSpeed:68, bulletLen:0.6, maxRange:26,
+                   fallStart:10, fallEnd:22, fallMin:0.32,
+                   botInterval:1, botRange:[4.5, 8.5], headChance:0.12 },
         sniper:  { id:"sniper", name:"Sniper", full:"Sniper de precisão", key:"3", auto:false,
                    mag:10, reload:1900, interval:1450, switchMs:520, pellets:1,
                    hip:0.055, move:0.07, air:0.08, crouch:0.03, aimSpread:0,
@@ -6688,8 +6712,8 @@
       function damageForZone(weapon, zone, dist){
         if (weapon && weapon.melee) return KATANA_DAMAGE[zone];
         if (weapon && weapon.id === "pistol")
-          return zone === "head" ? PISTOL_DAMAGE.head
-            : PISTOL_DAMAGE[zone] * weaponFalloff(weapon, dist || 0);
+          /* V8.8: ate a cabeca perde forca de longe */
+          return PISTOL_DAMAGE[zone] * weaponFalloff(weapon, dist || 0);
         if (weapon && weapon.id === "mg")
           return MG_DAMAGE[zone] * weaponFalloff(weapon, dist || 0);
         if (weapon && weapon.id === "ak47")
@@ -11703,7 +11727,9 @@
         function consider(tx, tz, lowY, highY, radius, rival){
           var dx = tx - player.x, dz = tz - player.z;
           var horiz = Math.hypot(dx, dz);
-          if (horiz < 0.6 || horiz > 46) return;
+          var maxAssist = (typeof currentWeapon === "function" &&
+            currentWeapon().maxRange) || 46;
+          if (horiz < 0.6 || horiz > Math.min(46, maxAssist)) return;
           var pointY = clamp(eyeY + Math.tan(player.pitch) * horiz, lowY, highY);
           var dyaw = wrapAngle(Math.atan2(-dx, -dz) - player.yaw);
           var dpitch = Math.atan2(pointY - eyeY, horiz) - player.pitch;
@@ -15025,6 +15051,9 @@
                da camera acaba */
             startDeathCam(attacker);
             G.soloDeath = true;
+            /* V8.8 Ondas: morrer NAO volta pra onda 1 — volta
+               pra MESMA onda, com os inimigos que faltam */
+            G.waveDeath = G.mode === "ondas" && !G.versus;
             G.deadUntil = G.elapsed + RESPAWN_MS;
             suspendHeldControls();
             player.vx = 0; player.vz = 0;
@@ -15668,6 +15697,21 @@
           r.hitboxes.forEach(function(h){ h.scale.set(1.2, 1.08, 1.2); });
         });
         shootables = shootables.concat(solids);
+        /* V8.8 pistola: precisao cai com a distancia do que
+           esta na mira (10 = fechada, 24+ = bem aberta, mesmo
+           mirando) e a assistencia de toque afrouxa junto */
+        var pistolFarK = 0;
+        if (w.id === "pistol" && camera){
+          raycaster.setFromCamera({ x:0, y:0 }, camera);
+          raycaster.far = 90;
+          var aimHits = raycaster.intersectObjects(shootables, false);
+          var aimDist = aimHits.length ? aimHits[0].distance : w.maxRange;
+          pistolFarK = clamp((aimDist - 10) / 14, 0, 1);
+          spread += pistolFarK * pistolFarK *
+            (aimK > 0.5 ? 0.016 : 0.03);
+          corrX *= 1 - 0.65 * pistolFarK;
+          corrY *= 1 - 0.65 * pistolFarK;
+        }
         G.shots++;
         if (G.versus && ROOM.code && !ROOM.viaServer && camera){
           var nowShot = performance.now();
@@ -15693,10 +15737,11 @@
           raycaster.setFromCamera(
             { x:Math.cos(sa) * sr + corrX, y:Math.sin(sa) * sr + corrY },
             camera);
-          raycaster.far = 90;
+          raycaster.far = w.maxRange || 90;
           var hits = raycaster.intersectObjects(shootables, false);
           if (!hits.length){
-            spawnTracer(raycaster.ray.at(55, new THREE.Vector3()),
+            spawnTracer(raycaster.ray.at(w.maxRange || 55,
+                        new THREE.Vector3()),
                         w.tracer, w.tracerW, bulletOpts(w, false));
             continue;
           }
@@ -15814,7 +15859,7 @@
             "<small>" + WAVE_ENEMIES + " inimigos em " +
             escapeHtml(G.arena ? G.arena.name : "") + " — o chefão " +
             escapeHtml(G.bossName || "") + " é o último!" +
-            (w > 1 ? " Bots mais fortes!" : "") + "</small>";
+            (w > 1 ? " " + waveArmorLabel(w) : "") + "</small>";
           b.hidden = false;
           clearTimeout(waveTimeout);
           waveTimeout = setTimeout(function(){ b.hidden = true; }, 1600);
@@ -16182,7 +16227,7 @@
       var postPrevYaw = null, postPrevPitch = 0;
       var postPrevCamPos = null, blurK = 0;
       function shadowMapSizeForTier(){
-        return qualityTier === 2 ? (thermalTouch() ? 1024 : 2048)
+        return qualityTier === 2 ? (thermalTouch() ? 768 : 2048)
              : qualityTier === 1 ? (thermalTouch() ? 512 : 1024)
              : 512;
       }
@@ -16281,10 +16326,16 @@
         if (!postPrevCamPos) postPrevCamPos = new THREE.Vector3();
         postPrevCamPos.copy(camera.position);
         var blurOn = gfx.blur && !reducedMotion && !reduced;
+        /* V8.8 gargalo medido: o passe final copia a tela
+           inteira 1-2x por quadro. No Auto apertado a
+           correcao de cor sai (visual quase igual) e o
+           desfoque so acorda girando rapido */
+        var gradeOn = gfx.grade && !postReduced;
         var target = 0;
         if (blurOn){
           var ang = Math.sqrt(dyaw * dyaw + dpitch * dpitch);
-          var maxK = qualityTier === 2 ? 0.34 : 0.27;
+          var maxK = postReduced ? 0.16
+                   : qualityTier === 2 ? 0.34 : 0.27;
           target = clamp((ang - 0.012) * 2.6, 0, 1) * maxK +
             clamp((camSpeed - 8.5) / 9, 0, 1) * 0.10;
           target = Math.min(target, maxK);
@@ -16296,7 +16347,7 @@
         /* parado e sem correção de cor: nenhum passe, nenhuma
            cópia — o desfoque só acorda girando/correndo */
         var blurActive = blurOn && (target > 0 || blurK > 0.004);
-        if (!gfx.grade && !blurActive){
+        if (!gradeOn && !blurActive){
           postPrevValid = false;
           return;
         }
@@ -16305,7 +16356,7 @@
         postMat.uniforms.uVel.value.set(vx, vy);
         postMat.uniforms.uBlur.value =
           blurActive && postPrevValid ? blurK : 0;
-        postMat.uniforms.uGrade.value = gfx.grade ? 1 : 0;
+        postMat.uniforms.uGrade.value = gradeOn ? 1 : 0;
         renderer.copyFramebufferToTexture(postCurTex, postZero);
         renderer.autoClear = false;
         renderer.render(postScene, postCam);
@@ -16364,7 +16415,8 @@
       var frameMsEma = 1000 / 60; // tempo de quadro suavizado
       var fpsWindowAt = 0, fpsGoodWindows = 0, fpsCounterAt = 0;
       var fpsTierUpAt = 0;   // ultima subida de tier no Auto
-      var dynScale = 0.94;   // resolução dinâmica do Auto no celular
+      var dynScale = 0.88;   // V8.8 resolução dinâmica do Auto no celular (começa leve, sobe se sobrar)
+      var postReduced = false; // V8.8 Auto apertado: sem passe de cor, só desfoque girando
       var dynGoodWindows = 0;
       function thermalTouch(){
         return !!(isTouch || coarsePointer());
@@ -16372,20 +16424,21 @@
       function qualityPixelRatio(){
         var dpr = window.devicePixelRatio || 1;
         var touch = thermalTouch();
-        var cap = qualityTier === 2 ? (touch ? 1.35 : 1.8)
-                : qualityTier === 1 ? (touch ? 1.25 : 1.5) : 1;
+        var cap = qualityTier === 2 ? (touch ? 1.25 : 1.8)
+                : qualityTier === 1 ? (touch ? 1.12 : 1.5)
+                : (touch ? 0.9 : 1);
         if (touch && qualityMode === "auto")
           cap *= dynScale;
-        return Math.max(0.72, Math.min(dpr, cap));
+        return Math.max(0.58, Math.min(dpr, cap));
       }
       function particleCap(){
         if (thermalTouch())
-          return qualityTier === 2 ? 150 : qualityTier === 1 ? 90 : 45;
+          return qualityTier === 2 ? 110 : qualityTier === 1 ? 70 : 40;
         return qualityTier === 2 ? 240 : qualityTier === 1 ? 140 : 70;
       }
       function tracerCap(){
         if (thermalTouch())
-          return qualityTier === 2 ? 32 : qualityTier === 1 ? 24 : 14;
+          return qualityTier === 2 ? 26 : qualityTier === 1 ? 20 : 12;
         return qualityTier === 2 ? 40 : qualityTier === 1 ? 26 : 14;
       }
       function musicLite(){
@@ -16393,8 +16446,12 @@
           (thermalTouch() && qualityMode !== "alta");
       }
       function shadowRefreshEvery(){
-        return thermalTouch() && qualityMode !== "alta" &&
-          qualityTier > 0 ? 2 : 1;
+        /* V8.8 sombra a cada 3-4 quadros no Auto do celular:
+           o mapa 512 e o PCFSoft eram gargalo; a sombra
+           continua la, so atualiza menos */
+        if (!thermalTouch() || qualityTier === 0) return 1;
+        if (qualityMode === "alta") return 2;
+        return postReduced || dynScale < 0.75 ? 4 : 3;
       }
       function applyQualityTier(tier){
         tier = Math.max(0, Math.min(2, tier));
@@ -16423,13 +16480,14 @@
         qualityMode = mode;
         fpsGoodWindows = 0; fpsWindowAt = 0; fpsTierUpAt = 0;
         dynGoodWindows = 0;
-        dynScale = thermalTouch() && mode === "auto" ? 0.94 : 1;
+        dynScale = thermalTouch() && mode === "auto" ? 0.88 : 1;
+        postReduced = false;
         fpsEma = 60; frameMsEma = 1000 / 60;
         applyQualityTier(mode === "alta" ? 2 : mode === "leve" ? 0 : 1);
         syncQualityUi();
       }
       function applyDynScale(next){
-        next = Math.max(0.72, Math.min(1, next));
+        next = Math.max(0.6, Math.min(1, next));
         if (Math.abs(next - dynScale) < 0.015) return;
         dynScale = next;
         if (renderer){
@@ -16472,21 +16530,28 @@
         }
         if (qualityMode !== "auto" || !playing()) return;
         if (!fpsWindowAt){ fpsWindowAt = now; return; }
-        if (now - fpsWindowAt < 1200) return;
+        /* V8.8 Auto agressivo: janela curta (700ms), limiar
+           colado nos 60 e degraus maiores pra baixo —
+           resolucao primeiro, passe de cor fora, sombra
+           espacada, tier por ultimo. Subir segue lento. */
+        if (now - fpsWindowAt < 700) return;
         fpsWindowAt = now;
         var touch = thermalTouch();
-        var struggling = frameMsEma > 19.5 || fpsEma < 52;
-        var comfortable = frameMsEma < 17.4 && fpsEma > 57;
+        var struggling = frameMsEma > 18.2 || fpsEma < 54;
+        var comfortable = frameMsEma < 16.9 && fpsEma > 58;
         if (touch){
           if (struggling){
             dynGoodWindows = 0; fpsGoodWindows = 0;
-            if (dynScale > 0.73) applyDynScale(dynScale - 0.08);
-            else if (qualityTier > 0 && frameMsEma > 23)
+            postReduced = true;
+            var drop = (fpsEma < 48 || frameMsEma > 21) ? 0.1 : 0.06;
+            if (dynScale > 0.61) applyDynScale(dynScale - drop);
+            else if (qualityTier > 0)
               applyQualityTier(qualityTier - 1);
           } else if (comfortable){
-            if (++dynGoodWindows >= 5){
+            if (++dynGoodWindows >= 6){
               dynGoodWindows = 0;
-              if (dynScale < 1) applyDynScale(dynScale + 0.04);
+              if (postReduced) postReduced = false;
+              else if (dynScale < 1) applyDynScale(dynScale + 0.03);
               else if (qualityTier < 1 &&
                        now - fpsTierUpAt >= 10000){
                 applyQualityTier(1);
@@ -26661,6 +26726,120 @@
         w = w || G.wave || 1;
         return Math.min(2.2, 0.4 + (w - 1) * 0.22);    // 1:.4 5:1.28 9+:2.2
       }
+
+      /* ===== V8.8 bots das Ondas evoluem de verdade =====
+         Onda 2 capacete, 3 +colete, 4 +escudo no braco,
+         5+ elite (visor, ombreiras, joelheiras, faixa
+         dourada). Nao e so visual: cada peca segura dano
+         da zona dela (granada continua counter). Pecas
+         leves (geometria/material em cache, sem sombra)
+         pra nao pesar no celular. */
+      function waveArmorTier(w){
+        w = w || 1;
+        return w < 2 ? 0 : w === 2 ? 1 : w === 3 ? 2 : w === 4 ? 3 : 4;
+      }
+      function waveArmorLabel(w){
+        return ["", "bots de capacete!", "bots de capacete e colete!",
+          "bots com escudo no braço!",
+          "bots de elite: visor, ombreiras e escudo!"]
+          [waveArmorTier(w)] || "";
+      }
+      function applyWaveArmor(r, w){
+        var tier = waveArmorTier(w);
+        r.armorTier = tier;
+        if (!tier || !r.char) return;
+        var cache = applyWaveArmor._c || (applyWaveArmor._c = {
+          geo:{}, mat:{}
+        });
+        function geo(key, make){
+          return cache.geo[key] || (cache.geo[key] = make());
+        }
+        var accentHex = parseInt(
+          PLAYER_COLORS[((r.colorIdx % 8) + 8) % 8].slice(1), 16);
+        function mat(key, hex){
+          return cache.mat[key] ||
+            (cache.mat[key] = lambert({ color:hex }));
+        }
+        var steel = mat("steel", 0x46648c), dark = mat("dark", 0x1d2c47),
+            gold = mat("gold", 0xf2b83b),
+            accent = mat("acc" + r.colorIdx, accentHex);
+        function piece(g, m, x, y, z, parent, sx, sy, sz){
+          var mesh = new THREE.Mesh(g, m);
+          mesh.position.set(x, y, z);
+          if (sx) mesh.scale.set(sx, sy || 1, sz || 1);
+          mesh.castShadow = false;
+          mesh.frustumCulled = false;
+          parent.add(mesh);
+          return mesh;
+        }
+        var head = r.char.head, body = r.char.body;
+        /* capacete: cupula + aba + faixa na cor da vaga */
+        piece(geo("dome", function(){ return new THREE.SphereGeometry(
+            0.375, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.58); }),
+          steel, 0, 0.42, -0.01, head, 0.97, 0.8, 0.9);
+        piece(geo("brim", function(){ return new THREE.CylinderGeometry(
+            0.4, 0.41, 0.045, 16); }),
+          dark, 0, 0.4, -0.01, head, 1, 1, 0.92);
+        piece(geo("stripe", function(){ return new THREE.BoxGeometry(
+            0.11, 0.05, 0.52); }),
+          tier >= 4 ? gold : accent, 0, 0.68, -0.01, head);
+        if (tier >= 2){
+          /* colete: placa frente/costas com borda escura,
+             faixa na cor e bolsinhos */
+          var plate = geo("plate", function(){
+            return new THREE.BoxGeometry(0.56, 0.5, 0.07); });
+          var plateEdge = geo("plateEdge", function(){
+            return new THREE.BoxGeometry(0.62, 0.56, 0.045); });
+          [1, -1].forEach(function(sd){
+            piece(plateEdge, dark, 0, 1.18, sd * 0.185, body);
+            piece(plate, steel, 0, 1.18, sd * 0.21, body);
+          });
+          piece(geo("vestStripe", function(){
+            return new THREE.BoxGeometry(0.56, 0.09, 0.03); }),
+            accent, 0, 1.32, 0.25, body);
+          [-0.14, 0.14].forEach(function(x){
+            piece(geo("pouch", function(){
+              return new THREE.BoxGeometry(0.17, 0.14, 0.05); }),
+              dark, x, 1.02, 0.25, body);
+          });
+        }
+        if (tier >= 3 && r.char.elbowL){
+          /* escudo no antebraco esquerdo, com cruz da cor */
+          var shield = new THREE.Group();
+          shield.position.set(-0.17, -0.16, 0.08);
+          shield.rotation.y = 0.25;
+          r.char.elbowL.add(shield);
+          piece(geo("shieldEdge", function(){
+            return new THREE.BoxGeometry(0.44, 0.64, 0.045); }),
+            dark, 0, 0, 0, shield);
+          piece(geo("shieldFace", function(){
+            return new THREE.BoxGeometry(0.38, 0.58, 0.04); }),
+            steel, 0, 0, 0.035, shield);
+          piece(geo("shieldCrossV", function(){
+            return new THREE.BoxGeometry(0.09, 0.5, 0.025); }),
+            accent, 0, 0, 0.065, shield);
+          piece(geo("shieldCrossH", function(){
+            return new THREE.BoxGeometry(0.3, 0.09, 0.025); }),
+            accent, 0, 0.08, 0.065, shield);
+        }
+        if (tier >= 4){
+          /* elite: visor, ombreiras e joelheiras */
+          piece(geo("visor", function(){
+            return new THREE.BoxGeometry(0.52, 0.11, 0.05); }),
+            dark, 0, 0.33, 0.27, head);
+          [-1, 1].forEach(function(sd){
+            piece(geo("pad", function(){
+              return new THREE.SphereGeometry(0.16, 12, 8); }),
+              steel, sd * 0.4, 1.44, 0, body, 1.15, 0.75, 1.15);
+          });
+          [r.char.legL, r.char.legR].forEach(function(leg){
+            if (leg && leg.knee)
+              piece(geo("knee", function(){
+                return new THREE.BoxGeometry(0.2, 0.16, 0.05); }),
+                dark, 0, -0.04, 0.13, leg.knee);
+          });
+        }
+      }
       function spawnWaveBot(){
         G.botsToSpawn--;
         G.botSeq = (G.botSeq || 0) + 1;
@@ -26681,6 +26860,7 @@
         setCharacterWeapon(r.char, r.weapon);
         r.botAmmo = WEAPONS[r.weapon].mag;
         r.maxHp = waveBotHp(G.wave);
+        applyWaveArmor(r, G.wave);   // V8.8 capacete/colete/escudo
         r.hp = r.maxHp;
         r.displayHp = r.maxHp;
         r.prevPaintedHp = r.maxHp;
@@ -26795,7 +26975,7 @@
         $("matchLoadTag").textContent =
           (nextArena.tag ? nextArena.tag + " • " : "") +
           "Bots mais fortes nesta onda! Vida " + waveBotHp(w) +
-          ", dano e mira maiores.";
+          ", dano e mira maiores. " + waveArmorLabel(w);
         setMatchLoadStatus("Chefão da onda: " + info.name +
           " — o último dos " + WAVE_ENEMIES + "!");
         clearWaveRivals();
@@ -27538,6 +27718,20 @@
         r.flashUntil = G.elapsed + 140;
         showHitmarker(zone);
         SFX.botHit();
+        /* V8.8 armadura das Ondas segura dano da zona dela:
+           capacete na cabeca, colete no tronco, escudo/elite
+           espalha o resto (granada ignora: e o counter) */
+        if (r.armorTier){
+          var armorMul = zone === "head"
+            ? [1, 0.62, 0.58, 0.55, 0.45][r.armorTier]
+            : zone === "torso"
+            ? [1, 1, 0.78, 0.74, 0.66][r.armorTier]
+            : [1, 1, 1, 0.88, 0.8][r.armorTier];
+          if (armorMul < 1){
+            dmg *= armorMul;
+            spawnBurst(point, 0x9fd0ff, 4);
+          }
+        }
         dmg = Math.max(1, Math.round(dmg));
         damagePop(point, dmg, zone, w, !!r.boss, dmg >= r.hp);
         if (r.boss && zone === "head")
@@ -27718,10 +27912,10 @@
         }
         if (throwPreviewSegs || !scene) return;
         throwPreviewSegMat = new THREE.MeshBasicMaterial({
-          color:0x1463d8, transparent:true, opacity:0.95,
+          color:0xd63a2f, transparent:true, opacity:0.95,
           depthTest:false, depthWrite:false });
         throwPreviewSegs = [];
-        var segGeo = new THREE.CylinderGeometry(0.035, 0.035, 1, 7);
+        var segGeo = new THREE.CylinderGeometry(0.016, 0.016, 1, 6); // V8.8 linha fina
         for (var i = 0; i < 48; i++){
           var seg = new THREE.Mesh(segGeo, throwPreviewSegMat);
           seg.frustumCulled = false;
@@ -27733,16 +27927,16 @@
         /* ponto de queda: circulo com X deitado no chao,
            bem visivel contra o papel branco */
         throwPreviewMarkMat = new THREE.MeshBasicMaterial({
-          color:0x1463d8, transparent:true, opacity:0.95,
+          color:0xd63a2f, transparent:true, opacity:0.95,
           side:THREE.DoubleSide, depthWrite:false, depthTest:false });
         throwPreviewRing = new THREE.Group();
         var markRing = new THREE.Mesh(
-          new THREE.RingGeometry(0.52, 0.7, 32), throwPreviewMarkMat);
+          new THREE.RingGeometry(0.58, 0.68, 32), throwPreviewMarkMat);
         markRing.rotation.x = -Math.PI / 2;
         throwPreviewRing.add(markRing);
         [Math.PI / 4, -Math.PI / 4].forEach(function(ry){
           var bar = new THREE.Mesh(
-            new THREE.BoxGeometry(1.05, 0.02, 0.13),
+            new THREE.BoxGeometry(1.05, 0.02, 0.09),
             throwPreviewMarkMat);
           bar.rotation.y = ry;
           bar.position.y = 0.012;
@@ -27777,7 +27971,7 @@
         ensureThrowPreview();
         if (!throwPreviewSegs) return;
         var tv = throwVector(throwHold.power);
-        var color = throwHold.kind === "grenade" ? 0x1463d8 : 0xf2b83b;
+        var color = throwHold.kind === "grenade" ? 0xd63a2f : 0xf2b83b; // V8.8 granada vermelha
         throwPreviewSegMat.color.setHex(color);
         throwPreviewMarkMat.color.setHex(color);
         var px = tv.x, py = tv.y, pz = tv.z;
@@ -28259,7 +28453,8 @@
         }
         overlay.hidden = false;
         $("respawnCountLabel").textContent =
-          G.soloDeath ? "Resultado em" : "Ressurgindo em";
+          G.waveDeath ? "Voltando pra onda " + G.wave + " em"
+          : G.soloDeath ? "Resultado em" : "Ressurgindo em";
         var remain = Math.max(0, G.deadUntil - G.elapsed);
         var num = clamp(Math.ceil(remain / 1000), 1, 3);
         if (num !== lastRespawnShown){
@@ -29134,7 +29329,9 @@
         if (!blind && !wandering) botMaybeThrow(r, target, dist);
 
         /* tiro do bot: arma própria, pente/recarga, dano por zona */
-        if (blind || wandering || dist > 32 || G.elapsed < r.nextShot) return;
+        if (blind || wandering || dist > 32 ||
+            (bw.maxRange && dist > bw.maxRange) ||
+            G.elapsed < r.nextShot) return;
         if (r.aiState === "inCover" && r.coverPhase === "hide"){
           r.nextShot = G.elapsed + 280;
           return;
@@ -29224,6 +29421,9 @@
         if (bw.id === "shotgun") chance *= dist < 8 ? 1.25 : 0.55;
         if (bw.id === "mg") chance *= dist < 11 ? 0.42 : 0.26;   // rajada de 20/s: cada tiro acerta menos
         if (bw.id === "ak47") chance *= dist < 12 ? 0.72 : 0.5;  // rajada forte, mas espaçada
+        /* V8.8 pistola do bot tambem e de perto: longe, erra */
+        if (bw.id === "pistol")
+          chance *= dist < 9 ? 1 : dist < 14 ? 0.55 : 0.28;
         if (target.kind === "me"){
           if (player.crouch) chance *= 0.68;
           if (Math.hypot(player.vx, player.vz) > 7) chance *= 0.75;
@@ -29268,6 +29468,7 @@
             if (humanTarget && zone === "head")
               zoneDmg = bw.id === "mg" ? 12 :
                         bw.id === "ak47" ? 32 :
+                        bw.id === "pistol" ? 60 * weaponFalloff(bw, dist) :
                         bw.pellets > 1 ? 20 * weaponFalloff(bw, dist) : 60;
             totalDmg += zoneDmg;
             if (zone === "head") hitZone = "head";
@@ -30125,7 +30326,20 @@
         if (G.deadUntil && !G.over){
           if (!ROOM.code){
             if (G.elapsed >= G.deadUntil){
-              if (G.soloDeath) endGame("morte");
+              if (G.soloDeath && G.waveDeath){
+                /* V8.8 continua a onda atual: mesmo mapa, mesma
+                   onda, inimigos restantes e placar intactos;
+                   so o jogador renasce num canto protegido */
+                G.soloDeath = false; G.waveDeath = false;
+                clearProjectiles(); clearBossProjectiles();
+                respawnPlayer();
+                showMatchBanner("Onda " + G.wave + " continua!" +
+                  "<small>faltam " + waveRemaining() +
+                  " inimigos — nada de voltar pra onda 1</small>",
+                  1700);
+                lastWaveHudKey = ""; updateWaveHud();
+              }
+              else if (G.soloDeath) endGame("morte");
               else respawnPlayer();
             }
           } else if ((!ROOM.isHost || ROOM.viaServer) &&
@@ -30226,8 +30440,9 @@
                último comando — ritmo térmico sem tremida.
                O resto do acumulador fica pra média exata. */
             var aiEvery = thermalTouch()
-              ? (qualityTier === 2 ? 1 / 30
-                 : qualityTier === 1 ? 1 / 20 : 1 / 15)
+              ? (postReduced ? 1 / 14
+                 : qualityTier === 2 ? 1 / 30
+                 : qualityTier === 1 ? 1 / 17 : 1 / 13)
               : (qualityTier === 2 ? 0
                  : qualityTier === 1 ? 1 / 30 : 1 / 20);
             if (r.aiAcc == null) r.aiAcc = Math.random() * aiEvery;
@@ -30296,7 +30511,13 @@
           var pdx = r.x - player.x, pdz = r.z - player.z;
           var farRival = thermalTouch() && !r.boss &&
             pdx * pdx + pdz * pdz > 324;
-          animateCharacter(r, dt, r.speedCur, airborne, grappling);
+          /* V8.8 apertado: rival longe anima/mascote em
+             quadros alternados (dt dobrado, sem tremer) */
+          var liteFar = farRival && postReduced &&
+            (frameSeq + (r.colorIdx || 0)) % 2 === 1;
+          if (!liteFar)
+            animateCharacter(r, dt * (farRival && postReduced ? 2 : 1),
+                             r.speedCur, airborne, grappling);
           if (r.boss){
             /* braço do chefão: balança andando e levanta pra bater/jogar */
             if (G.elapsed < r.attackAnimUntil){
@@ -30347,7 +30568,8 @@
             r.flashHexShown = flashHex;
             r.char.flashMats.forEach(function(m){ m.emissive.setHex(flashHex); });
           }
-          syncRivalPet(r, dt);   /* V7.9 mascote do adversario */
+          if (!liteFar)
+            syncRivalPet(r, dt * (farRival && postReduced ? 2 : 1));
           syncRivalDropVisual(r);   /* V8.4 aviao/paraquedas */
         });
         syncMyPet(dt);           /* V7.9 meu mascote */
