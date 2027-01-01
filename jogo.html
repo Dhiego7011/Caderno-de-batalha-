@@ -12,8 +12,11 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V8.9";
-      /* V8.9 contador de quem te eliminou, vista aerea do
+      window.CADERNO_VERSION = "V9.0";
+      /* V9.0 lobby com camera panoramica 3D voando em volta
+         do mapa selecionado (menu e multiplayer), leve e
+         pausando sozinha fora do lobby.
+         V8.9 contador de quem te eliminou, vista aerea do
          mapa selecionado e FPS testado/otimizado.
          V8.8 APK sem zoom: pinca, toque duplo e gesto do
          navegador nao ampliam a pagina (nem no lobby) */
@@ -2989,24 +2992,32 @@
       }
       .mp-map-chip[aria-pressed="true"] .mp-map-check{display:grid}
       .mp-map-chip:disabled{cursor:default;opacity:.72}
-      /* V8.9 vista aerea do mapa selecionado no multiplayer:
-         planta de cima (mesma do menu), faixa compacta */
+      /* V9.0 camera panoramica do lobby: cena 3D do mapa
+         selecionado com a camera voando em volta (menu e
+         multiplayer). O desenho em planta fica de reserva
+         embaixo do canvas, se o 3D nao abrir. */
+      .preview-scene,.mp-aerial-scene{position:relative}
+      .lobby-cam-fallback{position:absolute;inset:0}
+      .lobby-cam-fallback svg{width:100%;height:100%;display:block}
+      .lobby-cam-canvas{
+        position:absolute;inset:0;width:100%;height:100%;
+        display:block;
+      }
       .mp-aerial{
         display:flex;align-items:stretch;gap:9px;min-width:0;
-        height:clamp(52px,10.5dvh,78px);margin-top:5px;
+        height:clamp(78px,14dvh,118px);margin-top:5px;
         background:#fff;border:2.5px solid var(--ink);
         border-radius:13px 5px 15px 6px;box-shadow:2px 2px 0 var(--ink);
         padding:4px 10px 4px 4px;overflow:hidden;
       }
       .mp-aerial-scene{
-        flex:none;width:auto;height:100%;aspect-ratio:1/1;max-width:34%;
+        flex:1 1 auto;width:auto;height:100%;min-width:0;
         border:2px dashed var(--ink-faint);border-radius:9px 4px 11px 5px;
         background:var(--paper);overflow:hidden;
       }
-      .mp-aerial-scene svg{width:100%;height:100%;display:block}
       .mp-aerial-text{
-        min-width:0;display:flex;flex-direction:column;
-        justify-content:center;gap:1px;
+        flex:0 1 32%;min-width:104px;display:flex;
+        flex-direction:column;justify-content:center;gap:1px;
       }
       .mp-aerial-text b{
         font-family:var(--hand);font-size:.98rem;line-height:1.05;
@@ -3018,12 +3029,14 @@
         -webkit-box-orient:vertical;overflow:hidden;
       }
       @media(orientation:landscape) and (max-height:560px){
-        .mp-aerial{height:44px;margin-top:3px;padding:3px 8px 3px 3px;gap:7px}
+        .mp-aerial{height:60px;margin-top:3px;padding:3px 8px 3px 3px;gap:7px}
+        .mp-aerial-text{min-width:92px}
         .mp-aerial-text b{font-size:.82rem}
         .mp-aerial-text span{font-size:.62rem}
       }
       @media(orientation:portrait) and (max-width:899px){
-        .mp-aerial{height:58px;margin-top:3px}
+        .mp-aerial{height:78px;margin-top:3px}
+        .mp-aerial-text{min-width:96px}
         .mp-aerial-text b{font-size:.86rem}
         .mp-aerial-text span{font-size:.64rem}
       }
@@ -4024,8 +4037,8 @@
               <div class="arena-grid" id="arenaGrid" role="group" aria-label="Arenas"></div>
             </div>
             <div class="preview-strip" aria-live="polite">
-              <span class="stamp corner-stamp" id="previewStamp">Vista aérea</span>
-              <div class="preview-scene" id="previewScene"></div>
+              <span class="stamp corner-stamp" id="previewStamp">Voando em volta</span>
+              <div class="preview-scene" id="previewScene"><div class="lobby-cam-fallback" id="previewFallback"></div></div>
               <div class="preview-text">
                 <h3 id="previewName"></h3>
                 <p id="previewDesc"></p>
@@ -4125,10 +4138,10 @@
                 <p class="mp-map-head">Mapa <span class="mp-map-chosen" id="mpMapChosen"></span><small id="mpMapHint">você escolhe</small></p>
                 <div class="mp-map-grid" id="mpMapGrid" role="group" aria-label="Mapa do multiplayer"></div>
                 <div class="mp-aerial" id="mpAerial" aria-live="polite">
-                  <div class="mp-aerial-scene" id="mpAerialScene"></div>
+                  <div class="mp-aerial-scene" id="mpAerialScene"><div class="lobby-cam-fallback" id="mpAerialFallback"></div></div>
                   <div class="mp-aerial-text">
-                    <b id="mpAerialName">Vista aérea</b>
-                    <span id="mpAerialTag">mapa selecionado, de cima</span>
+                    <b id="mpAerialName">Câmera panorâmica</b>
+                    <span id="mpAerialTag">voando em volta do mapa</span>
                   </div>
                 </div>
               </div>
@@ -4290,7 +4303,7 @@
           </div>
           <ul class="news-list">
             <li><span class="news-ico" aria-hidden="true">☠</span><span><b>Quem te eliminou, quantas vezes</b>Na tela de morte aparece <b>“Fulano te eliminou — 3ª vez”</b> e no <b>placar</b> cada jogador/bot mostra o selo vermelho <b>te eliminou N×</b> (vale solo, Ondas, versus e multiplayer).</span></li>
-            <li><span class="news-ico" aria-hidden="true">⌖</span><span><b>Vista aérea do mapa</b>O mapa selecionado agora aparece <b>de cima, em planta</b> no menu e no multiplayer: torre e terraço no meio da Praça; água, vestiários e trampolim na Piscina — do jeitinho do mapa de verdade.</span></li>
+            <li><span class="news-ico" aria-hidden="true">⌖</span><span><b>Câmera panorâmica no lobby</b>A vista aérea virou <b>voo de verdade</b>: a câmera <b>circula o mapa selecionado em 3D</b> no menu e no multiplayer — trocou o mapa, troca a cena. Leve no celular e <b>pausa sozinha</b> na partida e com painel aberto.</span></li>
             <li><span class="news-ico" aria-hidden="true">%</span><span><b>FPS mais leve no celular</b>Auto reage em <b>meio segundo</b> quando o FPS cai: resolução, sombra, efeitos e IA dos bots aliviam antes de travar — mirando <b>60 FPS</b> sem esquentar. Confere o contador do lado do nome do mapa.</span></li>
             <li><span class="news-ico" aria-hidden="true">%</span><span><b>60 FPS no celular</b>Auto novo e agressivo: resolução, sombra e efeitos se ajustam sozinhos em menos de 1s pra segurar <b>60 FPS</b> sem perder o visual.</span></li>
             <li><span class="news-ico" aria-hidden="true">⛑</span><span><b>Ondas: bots evoluem</b>Capacete na onda 2, colete na 3, escudo na 4, elite na 5+ — e seguram dano de verdade. <b>Morreu, volta pra mesma onda</b> (nada de onda 1).</span></li>
@@ -5545,16 +5558,18 @@
           c.disabled = !can;
         });
         $("mpMapChosen").textContent = chosen.name;
-        /* V8.9 vista aerea do selecionado: so repinta na troca */
+        /* V9.0 camera panoramica do selecionado: a cena 3D
+           troca junto (lobbyCamSync); a planta fica de
+           reserva embaixo do canvas */
         var aerial = $("mpAerial");
         if (aerial && aerial.dataset.arena !== chosen.id){
           aerial.dataset.arena = chosen.id;
-          $("mpAerialScene").innerHTML = SCENES[chosen.id];
-          $("mpAerialName").textContent =
-            "Vista aérea • " + chosen.name;
-          $("mpAerialTag").textContent = chosen.tag +
-            " — planta de cima do mapa";
+          $("mpAerialFallback").innerHTML = SCENES[chosen.id];
+          $("mpAerialName").textContent = chosen.name;
+          $("mpAerialTag").textContent =
+            "câmera panorâmica voando em volta";
         }
+        lobbyCamSync();
         $("mpMapHint").textContent =
           ROOM.code && !ROOM.isHost ? "host escolhe"
           : ROOM.viaServer && ROOM.phase === "playing" ? "troca no lobby"
@@ -5667,13 +5682,14 @@
         sel.arena = a;
         var cards = arenaGrid.querySelectorAll(".arena-card");
         cards.forEach(function(c){ c.setAttribute("aria-pressed", c.dataset.arena === a.id ? "true" : "false"); });
-        $("previewScene").innerHTML = SCENES[a.id];
+        $("previewFallback").innerHTML = SCENES[a.id];
         $("previewName").textContent = a.name;
         $("previewDesc").textContent = a.desc;
         $("previewMeta").innerHTML = a.meta.map(function(m, i){
           return '<span' + (i === a.meta.length - 1 ? ' class="hot"' : "") + ">" + m + "</span>";
         }).join("");
         updateSummary();
+        lobbyCamSync();   /* V9.0: trocou o mapa, troca a cena */
       }
 
       function wireSeg(id, key, data, descId){
@@ -16988,6 +17004,269 @@
         spawnMarkMats = [];
       }
 
+      /* ===== V9.0 camera panoramica do lobby =====
+         A vista aerea virou voo: a cena 3D de verdade do
+         mapa selecionado (o mesmo buildMap da partida) com
+         uma camera circulando o mapa, no menu/versus e no
+         multiplayer — trocou o mapa, troca a cena (as duas
+         cenas ficam em cache no lobby, troca instantanea).
+         Leve de proposito: renderer proprio sem sombra,
+         resolucao capada, ~30 quadros/s, e pausa sozinha
+         fora do lobby, com painel aberto ou aba escondida.
+         Antes da partida, teardown libera cena e contexto
+         pra nao pesar nem esquentar durante o jogo. Se o
+         WebGL nao abrir, fica o desenho em planta. */
+      var lobbyCamReady = false, lobbyCamFailed = false;
+      var lobbyRenderer = null, lobbyCam = null;
+      var lobbyScenes = {}, lobbySceneId = null;
+      var lobbyRaf = 0, lobbyLastDraw = 0, lobbyAngle = 0.7;
+      var lobbyBufW = 0, lobbyBufH = 0, lobbyFov = 0;
+      var lobbyOverlays = null;
+      /* partida versus viva atras do lobby (servidor/
+         espectador reentra nela): a previa nao monta nem
+         descarta a cena dela; libera quando a partida acaba */
+      var lobbyCamMatchEnded = true;
+      function lobbyCamContainer(){
+        return menuMode === "multiplayer"
+          ? $("mpAerialScene") : $("previewScene");
+      }
+      function lobbyCamWanted(){
+        return menuMode === "multiplayer"
+          ? versusArena() : sel.arena;
+      }
+      function lobbyCamBlocked(){
+        if (!lobbyCamReady || lobbyCamFailed) return true;
+        if (document.hidden || $("lobby").hidden) return true;
+        if (G && G.versus && !G.over && ROOM.code &&
+            !lobbyCamMatchEnded) return true;
+        if (lobbyOverlays)
+          for (var i = 0; i < lobbyOverlays.length; i++)
+            if (!lobbyOverlays[i].hidden) return true;
+        var box = lobbyCamContainer();
+        return !box || box.clientWidth < 40 ||
+               box.clientHeight < 30;
+      }
+      function lobbyCamStop(){
+        if (lobbyRaf) cancelAnimationFrame(lobbyRaf);
+        lobbyRaf = 0;
+      }
+      function lobbyCamEnsureRenderer(){
+        if (lobbyRenderer) return true;
+        if (typeof THREE === "undefined"){
+          lobbyCamFailed = true; return false;
+        }
+        try {
+          lobbyRenderer = new THREE.WebGLRenderer({
+            antialias:false, alpha:false, stencil:false,
+            powerPreference:"low-power"
+          });
+        } catch (e) {
+          lobbyCamFailed = true; return false;
+        }
+        lobbyRenderer.setPixelRatio(1);
+        lobbyRenderer.shadowMap.enabled = false;
+        lobbyRenderer.toneMapping = THREE.NoToneMapping;
+        lobbyRenderer.toneMappingExposure = 1;
+        var cv = lobbyRenderer.domElement;
+        cv.className = "lobby-cam-canvas";
+        cv.setAttribute("aria-hidden", "true");
+        cv.addEventListener("webglcontextlost", function(ev){
+          /* perda intencional do teardown (partida comecando)
+             nao e falha: o lobby remonta ao voltar */
+          if (!lobbyRenderer ||
+              lobbyRenderer.domElement !== cv) return;
+          ev.preventDefault();
+          lobbyCamStop();
+          lobbyCamFailed = true;
+          if (cv.parentNode) cv.parentNode.removeChild(cv);
+          lobbyRenderer = null;
+        });
+        lobbyCam = new THREE.PerspectiveCamera(55, 1, 0.5, 320);
+        lobbyBufW = 0; lobbyBufH = 0; lobbyFov = 0;
+        return true;
+      }
+      function lobbyCamIsCached(s){
+        for (var id in lobbyScenes)
+          if (lobbyScenes[id].scene === s) return true;
+        return false;
+      }
+      function lobbyCamBuild(arena){
+        if (lobbyScenes[arena.id]) return lobbyScenes[arena.id];
+        /* cena da partida anterior ainda viva: libera antes
+           de montar a previa (senao ela orfa sem dispose) */
+        if (scene && !lobbyCamIsCached(scene)) disposeScene();
+        try { buildMap(arena); }
+        catch (e) { lobbyCamFailed = true; return null; }
+        /* arma/camera do jogador nao entram no voo */
+        if (weapon) weapon.visible = false;
+        if (camera && scene) scene.remove(camera);
+        var entry = {
+          scene:scene, clouds:clouds.slice(),
+          skyHatch:skyHatchMesh, skyHdri:skyHdriMesh,
+          hemi:hemiLight, sun:sunLight, sky:currentSky,
+          aoMats:aoRoleMats, aoContacts:aoContactMeshes,
+          colliders:colliders, solids:solids,
+          grappleAnchors:grappleAnchors,
+          spawnMats:spawnMarkMats, skyline:skylineGroup
+        };
+        lobbyScenes[arena.id] = entry;
+        return entry;
+      }
+      function lobbyCamActivate(entry, id){
+        scene = entry.scene; clouds = entry.clouds;
+        skyHatchMesh = entry.skyHatch;
+        skyHdriMesh = entry.skyHdri;
+        hemiLight = entry.hemi; sunLight = entry.sun;
+        currentSky = entry.sky;
+        aoRoleMats = entry.aoMats;
+        aoContactMeshes = entry.aoContacts;
+        colliders = entry.colliders; solids = entry.solids;
+        grappleAnchors = entry.grappleAnchors;
+        spawnMarkMats = entry.spawnMats;
+        skylineGroup = entry.skyline;
+        lobbySceneId = id;
+        /* ceu/oclusao seguem os toggles atuais */
+        try { applyGfx(); } catch (e) {}
+      }
+      function lobbyCamResize(box){
+        var w = box.clientWidth, h = box.clientHeight;
+        if (!w || !h) return;
+        var scale = Math.min(1, 640 / w, 480 / h);
+        var bw = Math.max(2, Math.round(w * scale));
+        var bh = Math.max(2, Math.round(h * scale));
+        if (bw !== lobbyBufW || bh !== lobbyBufH){
+          lobbyBufW = bw; lobbyBufH = bh;
+          lobbyRenderer.setSize(bw, bh, false);
+        }
+        var aspect = w / h;
+        if (Math.abs(aspect - lobbyCam.aspect) > 0.001){
+          lobbyCam.aspect = aspect;
+          lobbyCam.updateProjectionMatrix();
+        }
+      }
+      function lobbyCamDraw(){
+        var entry = lobbyScenes[lobbySceneId];
+        if (!entry || !lobbyRenderer || !lobbyCam) return;
+        var a = lobbyCam.aspect || 1;
+        var fov = a < 0.75 ? 68 : a < 1.15 ? 60 :
+                  a < 1.8 ? 54 : a < 2.6 ? 48 : 44;
+        if (fov !== lobbyFov){
+          lobbyFov = fov; lobbyCam.fov = fov;
+          lobbyCam.updateProjectionMatrix();
+        }
+        /* voo circular lento, com respiro de raio/altura */
+        var radius = (a < 0.75 ? 57 : a < 1.15 ? 49 :
+                      a < 1.8 ? 44 : a < 2.6 ? 40 : 37) +
+                     Math.sin(lobbyAngle * 2.3) * 2.5;
+        var height = radius * (a < 2.6 ? 0.54 : 0.5) +
+                     Math.sin(lobbyAngle * 3.1) * 2.2;
+        lobbyCam.position.set(
+          Math.cos(lobbyAngle) * radius, height,
+          Math.sin(lobbyAngle) * radius);
+        /* olha um fio a frente do rumo: varredura panoramica */
+        lobbyCam.lookAt(-Math.sin(lobbyAngle) * 3.5, 2.4,
+                        Math.cos(lobbyAngle) * 3.5);
+        lobbyRenderer.render(entry.scene, lobbyCam);
+      }
+      function lobbyCamFrame(now){
+        lobbyRaf = 0;
+        if (lobbyCamBlocked()) return;   /* pausa: nao reagenda */
+        if (now - lobbyLastDraw >= 33){  /* ~30 quadros/s */
+          var dt = Math.min(0.1,
+            (now - lobbyLastDraw) / 1000);
+          lobbyLastDraw = now;
+          lobbyAngle += dt * 0.16;       /* volta em ~39s */
+          var entry = lobbyScenes[lobbySceneId];
+          if (entry) entry.clouds.forEach(function(c){
+            c.position.x += (c.userData.speed || 0.2) * dt;
+            if (c.position.x > 95) c.position.x = -95;
+          });
+          lobbyCamResize(lobbyCamContainer());
+          lobbyCamDraw();
+        }
+        lobbyRaf = requestAnimationFrame(lobbyCamFrame);
+      }
+      function lobbyCamSync(){
+        if (!lobbyCamReady || lobbyCamFailed) return;
+        if (lobbyCamBlocked()){ lobbyCamStop(); return; }
+        var arena = lobbyCamWanted();
+        var box = lobbyCamContainer();
+        if (!lobbyCamEnsureRenderer()) return;
+        var entry = lobbyCamBuild(arena);
+        if (!entry){ lobbyCamStop(); return; }
+        if (lobbySceneId !== arena.id)
+          lobbyCamActivate(entry, arena.id);
+        var cv = lobbyRenderer.domElement;
+        if (cv.parentNode !== box) box.appendChild(cv);
+        box.setAttribute("role", "img");
+        box.setAttribute("aria-label",
+          "Câmera panorâmica voando em volta do mapa " +
+          arena.name);
+        lobbyCamResize(box);
+        if (reducedMotion){ lobbyCamDraw(); return; }
+        if (!lobbyRaf){
+          lobbyLastDraw = 0;
+          lobbyRaf = requestAnimationFrame(lobbyCamFrame);
+        }
+      }
+      function lobbyCamDisposeScene(s){
+        if (!s) return;
+        s.traverse(function(obj){
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material){
+            var mats = Array.isArray(obj.material)
+              ? obj.material : [obj.material];
+            mats.forEach(function(m){
+              if (m.map && !(m.map.userData &&
+                             m.map.userData.shared))
+                m.map.dispose();
+              m.dispose();
+            });
+          }
+        });
+      }
+      /* partida comecando: libera as cenas da previa e o
+         contexto dela; o lobby remonta ao voltar */
+      function lobbyCamTeardown(){
+        lobbyCamStop();
+        var wasLobby = !!(scene && lobbyCamIsCached(scene));
+        for (var id in lobbyScenes)
+          lobbyCamDisposeScene(lobbyScenes[id].scene);
+        lobbyScenes = {}; lobbySceneId = null;
+        if (lobbyRenderer){
+          var oldRenderer = lobbyRenderer;
+          lobbyRenderer = null; lobbyCam = null;
+          var cv = oldRenderer.domElement;
+          if (cv.parentNode) cv.parentNode.removeChild(cv);
+          try { oldRenderer.dispose(); } catch (e) {}
+          try { oldRenderer.forceContextLoss(); }
+          catch (e) {}
+        }
+        lobbyBufW = 0; lobbyBufH = 0; lobbyFov = 0;
+        if (wasLobby){
+          scene = null; camera = null; weapon = null;
+          muzzle = null; weaponMag = null;
+          weaponModels = {}; weaponMuzzles = {};
+          weaponMags = {}; weaponArmRigs = {};
+          weaponReloadParts = {};
+          colliders = []; solids = []; clouds = [];
+          grappleAnchors = []; aoRoleMats = [];
+          aoContactMeshes = []; sunLight = null;
+          hemiLight = null; currentSky = null;
+          skyHatchMesh = null; skyHdriMesh = null;
+          spawnMarkMats = [];
+        }
+      }
+      function lobbyCamInit(){
+        lobbyOverlays =
+          document.querySelectorAll(".lobby-overlay");
+        lobbyCamReady = true;
+        window.addEventListener("resize", lobbyCamSync);
+        window.addEventListener("orientationchange",
+          function(){ setTimeout(lobbyCamSync, 60); });
+        lobbyCamSync();
+      }
+
       /* ----- fluxo da partida ----- */
       /* porta de entrada de Jogar / Recomeçar / Jogar de novo e da
          partida que o host/servidor abre: tentativa silenciosa de
@@ -16996,6 +17275,7 @@
          celular, só começa deitado. */
       function requestStart(){
         ensureAudio();
+        lobbyCamStop();   /* V9.0: voo do lobby pausa ja */
         if (startInFlight) return;
         startInFlight = true;
         var startToken = ++startRequestGen;
@@ -17096,6 +17376,8 @@
         /* projetil do chefao da partida anterior nao vaza pra
            esta invisivel e letal */
         clearBossProjectiles();
+        lobbyCamMatchEnded = false;
+        lobbyCamTeardown();   /* V9.0: previa nao pesa no jogo */
         disposeScene();
         buildMap(matchArena);
 
@@ -17392,6 +17674,7 @@
         if (hudEditing) closeHudEditor(false, true);
         hideMatchLoad(true);
         G.over = true;
+        lobbyCamMatchEnded = true;   /* V9.0: lobby pode voar */
         G.endBossAlive = (G.rivals || []).some(function(r){
           return r.boss && !r.dead;
         });
@@ -17657,7 +17940,7 @@
         $("overOverlay").hidden = true;
         $("game").hidden = true;
         $("lobby").hidden = false;
-        stopLoop();   // menu leve: sem loop 3D acordando no lobby
+        stopLoop();   // loop da partida para; o voo leve do lobby volta no showMenuScreen
         syncMatchClass();
         $("recordTop").textContent = fmt(best);
         if (sel.mode === "amigos" && (ROOM.code || ROOM.connecting)){
@@ -22857,7 +23140,8 @@
           roomNote("Ainda conectando na sala… se ela não aparecer, confira o código ou toque em <b>Tentar conectar de novo</b>.");
           return;
         }
-        if (ROOM.spectator && ROOM.code && G && G.versus && !G.over){
+        if (ROOM.spectator && ROOM.code && G && G.versus &&
+            !G.over && !lobbyCamMatchEnded){
           /* volta pra tela da partida que esta observando */
           $("lobby").hidden = true;
           $("game").hidden = false;
@@ -32435,12 +32719,14 @@
         if (card) card.scrollTop = 0;
         var close = $(id).querySelector(".overlay-close");
         if (close) close.focus({ preventScroll:true });
+        lobbyCamSync();   /* V9.0: painel aberto, voo pausa */
       }
       function closeLobbyPanel(id){
         $(id).hidden = true;
         if (lobbyPanelReturnFocus && $(lobbyPanelReturnFocus))
           $(lobbyPanelReturnFocus).focus({ preventScroll:true });
         lobbyPanelReturnFocus = null;
+        lobbyCamSync();   /* V9.0: fechou, voo volta */
       }
       $("charBtn").addEventListener("click", function(){
         ensureAudio();
@@ -32622,6 +32908,7 @@
           setVersusMap(sel.arena.id, false);
         if (mode === "multiplayer") renderRoom();
         updateSummary();
+        lobbyCamSync();   /* V9.0: voo segue a tela/mapa */
       }
       function startVersusBots(){
         /* já numa sala: versus é com a turma, na tela da sala */
@@ -32702,13 +32989,19 @@
         } else {
           if (gameVisible()) startLoop();
           if (musicOn) musicStart();
+          lobbyCamSync();   /* V9.0: voltou, voo do lobby volta */
         }
       });
       window.addEventListener("pagehide", function(){
         cancelRematchCountdown();
         stopLoop();
+        lobbyCamStop();
         musicBackgroundPause();
       });
+
+      /* V9.0: camera panoramica do lobby nasce por ultimo,
+         com tudo inicializado (mapa, graficos, telas) */
+      lobbyCamInit();
     </script>
   </body>
 </html>

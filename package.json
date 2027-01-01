@@ -25,5 +25,5 @@
     "test:publica": "node test/teste-publica.js"
   },
   "type": "commonjs",
-  "version": "1.29.0"
+  "version": "1.30.0"
 }
