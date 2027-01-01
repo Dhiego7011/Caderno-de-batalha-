@@ -12,8 +12,12 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V9.1";
-      /* V9.1 Piscina sem prender: casas afastadas do muro
+      window.CADERNO_VERSION = "V9.2";
+      /* V9.2 Praca: predios de fundo fora do mapa, em fileiras
+         alinhadas com rua/calcada (nenhum invade muro/jogavel).
+         Granada na mao: pavio de 3s com contagem visivel —
+         segurou demais, explode na mao.
+         V9.1 Piscina sem prender: casas afastadas do muro
          (corredor largo atras), portas/corredores internos
          mais largos, moveis longe das paredes e anti-preso
          deslizando na quina (jogador e bots).
@@ -1114,6 +1118,20 @@
         background:#1463d8;border-radius:99px;
       }
       .throw-chip.flash .throw-bar i{background:#f2b83b}
+      /* V9.2 pavio da granada na mao: contagem grande embaixo
+         da mira, barra esvaziando; ultimo segundo pulsa */
+      .throw-chip.cooking{
+        background:rgba(214,58,47,.95);color:#fff;
+        font-size:1.18rem;padding:5px 18px 8px;top:calc(50% + 42px);
+      }
+      .throw-chip.cooking .throw-bar{background:rgba(255,255,255,.35)}
+      .throw-chip.cooking .throw-bar i{background:#ffd93b}
+      .throw-chip.cooking.urgent{animation:cookPulse .24s ease-in-out infinite alternate}
+      .throw-btn.cooking{outline:3.5px solid var(--red);outline-offset:2px}
+      @keyframes cookPulse{from{transform:translateX(-50%) rotate(-1deg) scale(1)}to{transform:translateX(-50%) rotate(1deg) scale(1.13)}}
+      @media (prefers-reduced-motion:reduce){
+        .throw-chip.cooking.urgent{animation:none}
+      }
       .throw-btn.empty .count{background:#8a94ad}
       .throw-counts{font-size:.72rem;font-weight:800;color:var(--ink-soft);white-space:nowrap}
       .throw-counts b{color:var(--red);font-variant-numeric:tabular-nums}
@@ -4260,8 +4278,8 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="34" r="12" fill="#e4f4e8"/><path d="M8.5 27 q9.5 5 19 0 M6.5 34 h23 M8.5 41 q9.5-5 19 0" stroke="#2e8b57"/><path d="M12 28 l3 5 M19 27.5 l3 5" stroke-width="1.6" opacity=".45"/><path d="M18 22 v-5 M18 17 h8" stroke="#d63a2f"/><circle cx="29" cy="17" r="3.4" stroke="#d63a2f"/><path d="M40 26 l2.2 5.4 5.8.6 -4.4 3.9 1.3 5.7 -5-3 -5 3.1 1.2-5.7 -4.4-3.8 5.8-.7 Z" fill="#ffd93b"/></g></svg>
               <h3>Granada e flash</h3>
-              <p><b>6 granadas + 2 flash</b> por vida. <b>Segure e arraste</b> no botão: <b>pra cima joga mais longe, pra baixo mais perto</b> — só a <b>linha vermelha fina curva</b> e o <b>círculo com X no chão</b> mostram onde ela cai — sem quadradinhos. <b>Solte</b> pra jogar.</p>
-              <span class="how-small">PC: segure G/F, mire com o mouse e gire a roda pra ajustar a distância, solte pra jogar — vire de costas pra sua própria flash!</span>
+              <p><b>6 granadas + 2 flash</b> por vida. <b>Segure e arraste</b> no botão: <b>pra cima joga mais longe, pra baixo mais perto</b> — só a <b>linha vermelha fina curva</b> e o <b>círculo com X no chão</b> mostram onde ela cai. <b>Solte</b> pra jogar.</p>
+              <span class="how-small">💣 Segurar a <b>granada</b> acende o <b>pavio: 3s na mão</b>, com contagem na tela. Solta antes — segurou demais, <b>explode na mão</b>! PC: segure G/F, roda ajusta a distância. Vire de costas pra sua própria flash!</span>
             </article>
 
             <article class="how-card">
@@ -4306,6 +4324,8 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">💣</span><span><b>Granada com pavio na mão</b>Segurou a granada, ela aparece <b>na mão</b> e acende a <b>contagem de 3s</b> embaixo da mira. Solta pra jogar com o tempo que falta — <b>segurou demais, explode na mão</b>!</span></li>
+            <li><span class="news-ico" aria-hidden="true">⌂</span><span><b>Prédios da Praça no lugar</b>Os prédios de fundo saíram de dentro do mapa: agora ficam <b>fora do muro</b>, em fileiras <b>alinhadas com a rua e a calçada</b>.</span></li>
             <li><span class="news-ico" aria-hidden="true">⌂</span><span><b>Casa da Piscina sem prender</b>As casas foram <b>afastadas do muro</b>: atrás delas agora passa um <b>corredor largo</b>. Portas e corredores internos mais largos, armários e bancos longe das paredes — e se encostar numa quina, o personagem <b>desliza pra fora</b> em vez de ficar preso.</span></li>
             <li><span class="news-ico" aria-hidden="true">☠</span><span><b>Quem te eliminou, quantas vezes</b>Na tela de morte aparece <b>“Fulano te eliminou — 3ª vez”</b> e no <b>placar</b> cada jogador/bot mostra o selo vermelho <b>te eliminou N×</b> (vale solo, Ondas, versus e multiplayer).</span></li>
             <li><span class="news-ico" aria-hidden="true">⌖</span><span><b>Câmera panorâmica no lobby</b>A vista aérea virou <b>voo de verdade</b>: a câmera <b>circula o mapa selecionado em 3D</b> no menu e no multiplayer — trocou o mapa, troca a cena. Leve no celular e <b>pausa sozinha</b> na partida e com painel aberto.</span></li>
@@ -4618,7 +4638,7 @@
           <div class="score-pops" id="scorePops" aria-live="polite"></div>
           <div class="wave-banner" id="waveBanner" hidden></div>
           <div class="lock-prompt" id="lockPrompt" hidden>Clique no mapa pra mirar com o mouse</div>
-          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta pra última arma, roda/1–7: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G/F: segure granada/flash, roda = distância, solte joga &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho, recarga 1s (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço: pulo duplo / impulso na parede &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
+          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta pra última arma, roda/1–7: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G/F: segure granada/flash, roda = distância, solte joga (granada: pavio de 3s na mão!) &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho, recarga 1s (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço: pulo duplo / impulso na parede &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
           <div class="fps-error" id="fpsError" hidden></div>
 
           <div class="touch-ui">
@@ -4635,7 +4655,7 @@
             </button>
             <div class="touch-btns">
               <div class="touch-col">
-                <button class="act-btn throw-btn" id="grenadeBtn" type="button" aria-label="Granada: segure e arraste pra cima pra jogar mais longe ou pra baixo pra jogar mais perto, solte pra jogar">
+                <button class="act-btn throw-btn" id="grenadeBtn" type="button" aria-label="Granada: segure e arraste pra cima pra jogar mais longe ou pra baixo pra jogar mais perto, solte pra jogar. Segurar acende o pavio de 3 segundos: segurou demais, explode na mão">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="15" r="6.5" fill="#2e8b57"/><path d="M6.5 11.5 q4.5 2.6 9 0 M5.8 15 h10.4 M6.5 18.5 q4.5-2.6 9 0"/><path d="M11 8.5 V5 M11 5 h5" stroke="#d63a2f"/><circle cx="18.5" cy="5.5" r="2.4" stroke="#d63a2f"/></g></svg>
                   granada
                   <span class="count" id="grenadeCount">6</span>
@@ -9320,11 +9340,64 @@
         skylineGroup = new THREE.Group();
         if (!indoor){
         var skyMat = lambert({ map: skylineTexture(theme, night) });
+        if (arena.id === "relogio"){
+          /* V9.2 predios de fundo FORA do mapa e ALINHADOS com
+             a rua/calcada: 4 fileiras retas (sem giro de
+             losango, sem sorteio de angulo/distancia), 3 por
+             lado, todas as fachadas na MESMA linha — o fundo
+             da calcada da rua de fora (frente em 37 da planta;
+             o muro fica em 22..23,2, entao entre muro e
+             fachada so tem calcada + rua, nada invade o
+             jogavel). Os lotes param antes das ruas de
+             esquina (calcada em 29..37) e o corpo fica dentro
+             do quarteirao (37..46,5; proxima calcada em 51).
+             Base de calcada avanca so ate 36,2, rente a
+             fachada; laje de papel fecha o topo (de cima nao
+             aparece janela no telhado). */
+          var lotAt = [-18, 0, 18], lotW = [13, 14, 13],
+              lotDepth = 9.5, facadeAt = 37,
+              lotH = [[15, 19, 13], [17, 12, 18],
+                      [13, 20, 15], [18, 14, 16]],
+              roofSlabMat = lambert({ color:0xe8eef6 });
+          for (var side = 0; side < 4; side++){
+            for (var lot = 0; lot < 3; lot++){
+              var along = lotAt[lot],
+                  across = facadeAt + lotDepth / 2,
+                  pw = side < 2 ? lotW[lot] : lotDepth,
+                  pd = side < 2 ? lotDepth : lotW[lot],
+                  ph = lotH[side][lot],
+                  px2 = side === 0 ? along : side === 1 ? along
+                      : side === 2 ? across : -across,
+                  pz2 = side === 0 ? -across : side === 1 ? across
+                      : along;
+              var pb = new THREE.Mesh(
+                orientBoxGeometry(
+                  aoBoxGeometry(pw, ph, pd),
+                  px2, pz2, pw, pd, ph, skyMat),
+                orientedBoxMaterials(skyMat));
+              pb.position.set(px2, ph / 2 - 0.5, pz2);
+              addEdges(pb, 0.55);
+              skylineGroup.add(pb);
+              var pPlinth = new THREE.Mesh(
+                new THREE.BoxGeometry(pw + 1.6, 0.4, pd + 1.6),
+                lambert({ color:0xeef2f7 }));
+              pPlinth.position.set(px2, 0.14, pz2);
+              addEdges(pPlinth, 0.5);
+              skylineGroup.add(pPlinth);
+              var pRoof = new THREE.Mesh(
+                new THREE.BoxGeometry(pw + 0.4, 0.35, pd + 0.4),
+                roofSlabMat);
+              pRoof.position.set(px2, ph - 0.5 + 0.18, pz2);
+              addEdges(pRoof, 0.5);
+              skylineGroup.add(pRoof);
+            }
+          }
+        } else {
         for (var i = 0; i < 12; i++){
           var a = i / 12 * Math.PI * 2 + rand(-0.06, 0.06);
-          var dist = arena.id === "relogio" ? rand(34, 44) : rand(38, 50),
+          var dist = rand(38, 50),
               bw = rand(8, 14),
-              bh = arena.id === "relogio" ? rand(9, 20) : rand(7, 19);
+              bh = rand(7, 19);
           var bx = Math.cos(a) * dist, bz = Math.sin(a) * dist;
           var b = new THREE.Mesh(
             orientBoxGeometry(
@@ -9344,6 +9417,7 @@
           plinth.rotation.y = b.rotation.y;
           addEdges(plinth, 0.5);
           skylineGroup.add(plinth);
+        }
         }
         scene.add(skylineGroup);
 
@@ -12396,8 +12470,9 @@
       /* V7.6 granada/flash: segurar mostra o arco; ARRASTAR o
          dedo no botao mira a DISTANCIA (pra cima = mais longe,
          pra baixo = mais perto, pros lados gira a mira) e o
-         arco/anel acompanham na hora. Soltar joga; cancelar
-         nao joga. Mirar com o outro dedo continua valendo. */
+         arco/anel acompanham na hora. Soltar joga; cancelar a
+         flash nao joga, mas granada de pavio aceso (V9.2)
+         joga na mira. Mirar com o outro dedo continua valendo. */
       [["grenadeBtn", "grenade"], ["flashBtn", "flash"]]
       .forEach(function(pair){
         var btn = $(pair[0]), kind = pair[1];
@@ -17641,6 +17716,10 @@
       function pauseGame(){
         if (!G || G.over || G.ending || matchLoadHold || hudEditing) return;
         if (pauseMenuOpen()) return;   // ja esta no menu (online incluso)
+        /* V9.2 pavio aceso nao espera menu: joga a granada na
+           mira antes de pausar (flash so cancela) */
+        if (typeof cancelThrowHold === "function")
+          cancelThrowHold();
         resumeGen++;   // retomar assincrono velho nao fecha este menu
         /* partida online nao congela: o menu abre, mas o jogo (e o
            relogio do host) continua pros outros */
@@ -22121,9 +22200,15 @@
           id:"srv-th-" + msg.byId + "-" + Date.now(),
           kind:msg.kind, ownerId:msg.byId, ownerName:r.name,
           x:r.x + dirX * 0.6, y:r.feetY + 1.5, z:r.z + dirZ * 0.6,
-          vx:dirX * 16,
-          vy:dirY * 16 + 2.3 * clamp(1 - Math.abs(dirY), 0, 1),
-          vz:dirZ * 16,
+          vx:msg.hand ? 0 : dirX * 16,
+          vy:msg.hand ? 0
+            : dirY * 16 + 2.3 * clamp(1 - Math.abs(dirY), 0, 1),
+          vz:msg.hand ? 0 : dirZ * 16,
+          fuseMs:msg.kind === "grenade"
+            ? (msg.hand ? 1
+               : finNum(msg.fuseMs, 50, 2000)
+                 ? Math.round(msg.fuseMs) : undefined)
+            : undefined,
           visualOnly:true, serverVisual:true
         });
         if (Math.hypot(r.x - player.x, r.z - player.z) < 18)
@@ -28443,7 +28528,11 @@
           /* visual do servidor: voa aqui, mas quem explode é o
              evento explosion dele (posição e dano oficiais) */
           serverVisual:!!o.serverVisual,
-          fuseAt:G.elapsed + (o.kind === "grenade" ? 2000 : 1500),
+          /* V9.2 pavio cozinhado: quem segurou na mao manda o
+             tempo que falta (fuseMs); sem ele, o de sempre */
+          fuseAt:G.elapsed + (typeof o.fuseMs === "number"
+            ? clamp(o.fuseMs, 1, 3000)
+            : (o.kind === "grenade" ? 2000 : 1500)),
           bornAt:G.elapsed, lastBeepAt:0, spin:rand(4, 8)
         };
         projectiles.push(pr);
@@ -28461,6 +28550,10 @@
         }
       }
       function clearProjectiles(){
+        /* troca de mapa/partida: segurada nao vaza pra proxima
+           (a contagem de granadas volta junto no reset) */
+        if (typeof clearThrowHoldUi === "function")
+          clearThrowHoldUi();
         while (projectiles.length) removeProjectile(projectiles[0]);
         explosionFx.forEach(function(fx){
           if (scene) scene.remove(fx.mesh);
@@ -28471,7 +28564,89 @@
         clearSplats();
         explodedIds = {};   // B4: id explodido não vaza pra outra partida
       }
-      var throwHold = null;   // { kind, id, power, startY, lastX } segurando pra mirar a distancia
+      var throwHold = null;   // { kind, id, power, startY, lastX, fuseAt } segurando pra mirar
+      /* V9.2 pavio na mao: segurar a granada puxa o pino e
+         acende 3s de contagem visivel; soltou, ela voa com o
+         tempo que falta (no ar, no maximo os 2s de sempre);
+         segurou os 3s, explode na mao. Flash nao cozinha. */
+      var GRENADE_COOK_MS = 3000, GRENADE_AIR_FUSE_MS = 2000;
+      var handThrowMesh = null, handThrowKind = null;
+      function ensureHandThrowable(kind){
+        if (!camera) return null;
+        if (handThrowMesh && handThrowMesh.parent !== camera){
+          handThrowMesh = null; handThrowKind = null;
+        }
+        if (handThrowMesh && handThrowKind === kind)
+          return handThrowMesh;
+        if (handThrowMesh) camera.remove(handThrowMesh);
+        var group = new THREE.Group();
+        var held = makeProjectileMesh(kind);
+        held.scale.setScalar(kind === "grenade" ? 1.18 : 1.3);
+        held.position.y = 0.03;
+        group.add(held);
+        /* mao por baixo segurando + punho/manga saindo da tela */
+        var palm = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 11),
+          lambert({ color:0xf2c49b, emissive:0xf2c49b,
+                    emissiveIntensity:0.28, depthTest:false }));
+        palm.scale.set(0.14, 0.09, 0.15);
+        palm.position.set(0.01, -0.16, 0.03);
+        group.add(palm);
+        var thumb = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 9),
+          palm.material);
+        thumb.scale.set(0.05, 0.045, 0.1);
+        thumb.position.set(0.15, -0.05, -0.02);
+        thumb.rotation.y = -0.5;
+        group.add(thumb);
+        var cuff = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.105, 0.12, 0.16, 12),
+          lambert({ color:0xffd93b, emissive:0xffd93b,
+                    emissiveIntensity:0.28, depthTest:false }));
+        cuff.position.set(-0.13, -0.3, 0.08);
+        cuff.rotation.z = 0.65;
+        group.add(cuff);
+        var sleeve = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.12, 0.14, 0.42, 12),
+          lambert({ color:0x2c4f9e, emissive:0x2c4f9e,
+                    emissiveIntensity:0.28, depthTest:false }));
+        sleeve.position.set(-0.27, -0.46, 0.12);
+        sleeve.rotation.z = 0.65;
+        group.add(sleeve);
+        group.traverse(function(o){
+          o.renderOrder = 21;
+          if (o.material) o.material.depthTest = false;
+        });
+        group.visible = false;
+        camera.add(group);
+        handThrowMesh = group;
+        handThrowKind = kind;
+        return group;
+      }
+      function showHandThrowable(kind, urgent){
+        var group = ensureHandThrowable(kind);
+        if (!group) return;
+        var aspect = camera.aspect || 1.8;
+        var hx = aspect < 0.75 ? -0.21 : aspect < 1.15 ? -0.3 : -0.38;
+        var jitter = urgent
+          ? Math.sin(performance.now() / 28) * 0.009 : 0;
+        group.position.set(hx + jitter, -0.33, -0.78);
+        group.rotation.set(0.12, 0.35, -0.08);
+        var pulse = urgent
+          ? 1 + Math.sin(performance.now() / 70) * 0.07 : 1;
+        group.scale.setScalar(pulse);
+        group.visible = true;
+      }
+      function hideHandThrowable(){
+        if (handThrowMesh) handThrowMesh.visible = false;
+      }
+      function clearThrowHoldUi(){
+        throwHold = null;
+        hideHandThrowable();
+        hideThrowPreview();
+        ["grenadeBtn", "flashBtn"].forEach(function(id){
+          var btn = $(id);
+          if (btn) btn.classList.remove("held", "cooking");
+        });
+      }
       var throwPreviewSegs = null, throwPreviewSegMat = null,
           throwPreviewRing = null, throwPreviewMarkMat = null;
       var THROW_SPEED = 16;
@@ -28565,16 +28740,65 @@
         if (throwPreviewSegs)
           throwPreviewSegs.forEach(function(seg){ seg.visible = false; });
         if (throwPreviewRing) throwPreviewRing.visible = false;
+        hideHandThrowable();
         var chip = $("throwChip");
-        if (chip) chip.hidden = true;
+        if (chip){
+          chip.hidden = true;
+          chip.classList.remove("cooking", "urgent", "flash");
+        }
+      }
+      /* V9.2 contagem do pavio embaixo da mira: numero grande
+         + barra esvaziando + bipe acelerando no ultimo segundo */
+      function updateCookChip(remaining){
+        var chip = $("throwChip");
+        if (!chip || !throwHold) return;
+        chip.hidden = false;
+        chip.classList.add("cooking");
+        chip.classList.toggle("urgent", remaining <= 1000);
+        var tenth = Math.max(0, Math.ceil(remaining / 100));
+        if (throwHold.lastTenth !== tenth){
+          throwHold.lastTenth = tenth;
+          $("throwChipText").textContent = "💣 " +
+            (tenth / 10).toFixed(1).replace(".", ",") + "s" +
+            (remaining <= 1000 ? " — SOLTA!" : "");
+        }
+        $("throwChipBar").style.width =
+          clamp(remaining / GRENADE_COOK_MS * 100, 0, 100) + "%";
+        var beepEvery = remaining <= 1000 ? 240 : 500;
+        if (G.elapsed - (throwHold.lastBeepAt || 0) >= beepEvery){
+          throwHold.lastBeepAt = G.elapsed;
+          tone(remaining <= 1000 ? 1650 : 1250, 0.045,
+               "square", 0.035);
+        }
+        var btn = $("grenadeBtn");
+        if (btn) btn.classList.add("cooking");
       }
       var throwPreviewPts = [];
       function updateThrowPreview(){
         if (!throwHold){ hideThrowPreview(); return; }
-        if (!playing() || pauseMenuOpen() || !G || G.deadUntil ||
-            G.over || dropActive()){
-          throwHold = null; hideThrowPreview(); return;
+        if (!G || G.over || G.ending || G.spectator ||
+            dropActive()){
+          clearThrowHoldUi(); return;
         }
+        /* morreu segurando granada de pavio aceso: ela explode
+           na mao, no corpo — nao some com o dono */
+        if (G.deadUntil){
+          if (throwHold.kind === "grenade") explodeInHand();
+          else clearThrowHoldUi();
+          return;
+        }
+        /* pausa offline congela o relogio (e o pavio junto);
+           online o jogo continua, entao o pavio tambem */
+        if (!playing() ||
+            (pauseMenuOpen() && !(G.versus && ROOM.code))){
+          hideThrowPreview(); return;
+        }
+        var cookRemaining = throwHold.kind === "grenade"
+          ? throwHold.fuseAt - G.elapsed : Infinity;
+        if (cookRemaining <= 0){ explodeInHand(); return; }
+        if (throwHold.kind === "grenade")
+          updateCookChip(cookRemaining);
+        showHandThrowable(throwHold.kind, cookRemaining <= 1000);
         ensureThrowPreview();
         if (!throwPreviewSegs) return;
         var tv = throwVector(throwHold.power);
@@ -28585,10 +28809,15 @@
         var vx = tv.vx, vy = tv.vy, vz = tv.vz;
         var step = 0.045, radius = 0.17;
         throwPreviewPts.length = 0;
-        /* ate o estouro do pavio (granada 2s, flash 1,5s) ou
-           o primeiro impacto — o X marca onde ela cai/bate,
-           inclusive em parede, teto por baixo e telhado */
-        var maxSteps = throwHold.kind === "grenade" ? 44 : 33;
+        /* ate o estouro do pavio ou o primeiro impacto — o X
+           marca onde ela cai/bate (ou estoura no ar, se o
+           pavio cozinhado acabar antes), inclusive em parede,
+           teto por baixo e telhado. V9.2: granada segurada
+           simula so o tempo que falta pro estouro. */
+        var airFuseMs = throwHold.kind === "grenade"
+          ? Math.min(GRENADE_AIR_FUSE_MS, cookRemaining) : 1500;
+        var maxSteps = Math.max(2,
+          Math.ceil(airFuseMs / 1000 / step));
         for (var i = 0; i < maxSteps; i++){
           throwPreviewPts.push(px, py, pz);
           var prevX = px, prevY = py, prevZ = pz;
@@ -28659,13 +28888,17 @@
         var pulse = 1 + Math.sin(performance.now() / 110) * 0.12;
         throwPreviewRing.scale.set(pulse, 1, pulse);
         throwPreviewRing.visible = true;
-        /* sem chip/barrinha na mira: so a curva + X */
-        var chip = $("throwChip");
-        if (chip) chip.hidden = true;
+        /* flash: sem chip, so a curva + X. Granada: o chip e a
+           contagem do pavio (updateCookChip, acima) */
+        if (throwHold.kind !== "grenade"){
+          var chip = $("throwChip");
+          if (chip) chip.hidden = true;
+        }
       }
       function beginThrowHold(kind, id, x, y){
         if (G && G.spectator) return;
-        if (!playing() || pauseMenuOpen() || !G || G.deadUntil) return;
+        if (!playing() || pauseMenuOpen() || !G || G.deadUntil ||
+            dropActive()) return;
         if (throwHold) return;
         var left = kind === "grenade" ? G.grenades : G.flashes;
         if (left <= 0 || G.elapsed < (G.throwReadyAt || 0)){
@@ -28673,7 +28906,20 @@
           return;
         }
         throwHold = { kind:kind, id:id, power:1,
-                      startY:y || 0, lastX:x || 0 };
+                      startY:y || 0, lastX:x || 0,
+                      fuseAt:kind === "grenade"
+                        ? G.elapsed + GRENADE_COOK_MS : 0,
+                      lastBeepAt:G.elapsed, lastTenth:-1 };
+        if (kind === "grenade"){
+          /* V9.2 pino puxado: a granada ja sai do bolso e o
+             pavio acende agora — cancelar nao desarma */
+          G.grenades--;
+          if (isJoalysson())
+            G.stealthBrokenUntil = G.elapsed + 3000;
+          updateThrowUi();
+          ensureAudio();
+          tone(1900, 0.04, "square", 0.03);   // clique do pino
+        }
         var btn = $(kind === "grenade" ? "grenadeBtn" : "flashBtn");
         if (btn) btn.classList.add("held");
         updateThrowPreview();
@@ -28681,47 +28927,82 @@
       function releaseThrowHold(kind, id){
         if (!throwHold || throwHold.kind !== kind ||
             (id != null && throwHold.id !== id)) return;
+        if (kind === "grenade" &&
+            (G.deadUntil || G.elapsed >= throwHold.fuseAt)){
+          explodeInHand();   // soltou tarde demais / ja morreu
+          return;
+        }
         var power = throwHold.power || 1;
-        throwHold = null;
-        hideThrowPreview();
-        var btn = $(kind === "grenade" ? "grenadeBtn" : "flashBtn");
-        if (btn) btn.classList.remove("held");
-        throwThrowable(kind, power);   // mira + distancia do arraste
+        var fuseMs = kind === "grenade"
+          ? clamp(throwHold.fuseAt - G.elapsed, 50,
+                  GRENADE_AIR_FUSE_MS)
+          : undefined;
+        clearThrowHoldUi();
+        /* mira + distancia do arraste + pavio que falta */
+        throwThrowable(kind, power,
+          { alreadyCounted:kind === "grenade", fuseMs:fuseMs });
+      }
+      function explodeInHand(){
+        if (!throwHold || throwHold.kind !== "grenade") return;
+        clearThrowHoldUi();
+        throwThrowable("grenade", 1,
+          { alreadyCounted:true, inHand:true, fuseMs:1 });
       }
       function cancelThrowHold(){
         if (!throwHold) return;
-        var btn = $(throwHold.kind === "grenade"
-          ? "grenadeBtn" : "flashBtn");
-        if (btn) btn.classList.remove("held");
-        throwHold = null;
-        hideThrowPreview();
-      }
-      function throwThrowable(kind, power){
-        if (!playing() || pauseMenuOpen() || !G || G.deadUntil) return;
-        ensureAudio();
-        if (G.elapsed < (G.throwReadyAt || 0)) return;
-        var left = kind === "grenade" ? G.grenades : G.flashes;
-        if (left <= 0){
-          scorePop(kind === "grenade" ? "sem granadas!" : "sem flash!",
-                   true);
-          SFX.dry();
-          G.throwReadyAt = G.elapsed + 350;
+        /* V9.2 granada de pino puxado nao cancela: gesto do
+           sistema, blur ou pausa jogam ela na mira, com o
+           pavio que falta. Flash cancela como sempre. */
+        if (throwHold.kind === "grenade"){
+          releaseThrowHold("grenade", throwHold.id);
           return;
         }
-        if (kind === "grenade") G.grenades--; else G.flashes--;
-        if (isJoalysson()) G.stealthBrokenUntil = G.elapsed + 3000;
+        clearThrowHoldUi();
+      }
+      function throwThrowable(kind, power, opts){
+        opts = opts || {};
+        if (!G || G.over) return;
+        if (!playing() && !opts.inHand) return;
+        if (G.deadUntil && !opts.inHand) return;
+        /* granada ja contada (pino puxado) joga mesmo com o
+           menu de pausa online aberto — o jogo nao parou */
+        if (pauseMenuOpen() && !opts.alreadyCounted &&
+            !opts.inHand) return;
+        ensureAudio();
+        if (!opts.inHand &&
+            G.elapsed < (G.throwReadyAt || 0)) return;
+        if (!opts.alreadyCounted){
+          var left = kind === "grenade" ? G.grenades : G.flashes;
+          if (left <= 0){
+            scorePop(kind === "grenade" ? "sem granadas!"
+                                       : "sem flash!", true);
+            SFX.dry();
+            G.throwReadyAt = G.elapsed + 350;
+            return;
+          }
+          if (kind === "grenade") G.grenades--; else G.flashes--;
+          if (isJoalysson())
+            G.stealthBrokenUntil = G.elapsed + 3000;
+        }
         G.throwReadyAt = G.elapsed + 550;
         updateThrowUi();
         /* V7.3: só a mira manda — sem velocidade do corpo, sem
-           desvio: pra onde você aponta é pra onde ela vai */
+           desvio: pra onde você aponta é pra onde ela vai.
+           V9.2 inHand: velocidade zero, estoura na mao. */
         var tv = throwVector(power);
         var o = {
           id:ROOM.myId + ":th" + (++throwSeq),
           kind:kind, ownerId:ROOM.myId, ownerName:myName(),
-          x:tv.x, y:tv.y, z:tv.z, vx:tv.vx, vy:tv.vy, vz:tv.vz
+          x:tv.x, y:tv.y, z:tv.z,
+          vx:opts.inHand ? 0 : tv.vx,
+          vy:opts.inHand ? 0 : tv.vy,
+          vz:opts.inHand ? 0 : tv.vz,
+          fuseMs:opts.inHand ? 1 : opts.fuseMs
         };
-        SFX.throwIt();
-        scorePop(kind === "grenade" ? "granada!" : "flash!", false);
+        if (!opts.inHand) SFX.throwIt();
+        scorePop(opts.inHand ? "💣 explodiu na mão!"
+                 : kind === "grenade" ? "granada!" : "flash!",
+                 !!opts.inHand);
         if (G.versus && ROOM.viaServer){
           /* visual imediato aqui; o servidor simula o voo e a
              explosão (velocidade convertida pra escala dele) */
@@ -28729,6 +29010,11 @@
           o.serverVisual = true;
           spawnProjectile(o);
           srvSend({ type:"throw", kind:kind,
+                    /* V9.2 servidor honra o pavio que falta;
+                       hand = estourou na mao, sem voo */
+                    fuseMs:typeof o.fuseMs === "number"
+                      ? Math.round(o.fuseMs) : undefined,
+                    hand:!!opts.inHand,
                     vx:roundTo(o.vx * SRV_SCALE, 2),
                     vy:roundTo(o.vy * SRV_SCALE, 2),
                     vz:roundTo(o.vz * SRV_SCALE, 2),
@@ -28740,25 +29026,34 @@
         } else if (G.versus && ROOM.code && !ROOM.isHost){
           /* visual imediato aqui; o host simula o de verdade */
           o.visualOnly = true;
-          spawnProjectile(o);
+          var guestProj = spawnProjectile(o);
           channelSend({ t:"throwReq", id:o.id, kind:kind,
+                        fuseMs:typeof o.fuseMs === "number"
+                          ? Math.round(o.fuseMs) : undefined,
+                        hand:!!opts.inHand,
                         x:roundTo(o.x, 2), y:roundTo(o.y, 2),
                         z:roundTo(o.z, 2), vx:roundTo(o.vx, 2),
                         vy:roundTo(o.vy, 2), vz:roundTo(o.vz, 2),
                         dx:roundTo(tv.dir.x, 3), dy:roundTo(tv.dir.y, 3),
                         dz:roundTo(tv.dir.z, 3) });
+          /* na mao: visual estoura ja; o dano vem do host */
+          if (opts.inHand && guestProj)
+            detonateProjectile(guestProj);
         } else {
           if (G.versus && ROOM.code && AUTH[ROOM.myId]){
             if (kind === "grenade") AUTH[ROOM.myId].grenades = G.grenades;
             else AUTH[ROOM.myId].flashes = G.flashes;
           }
-          spawnProjectile(o);
+          var myProj = spawnProjectile(o);
           if (G.versus && ROOM.code)
             channelSend({ t:"throw", id:o.id, kind:kind,
+                          fuseMs:typeof o.fuseMs === "number"
+                            ? Math.round(o.fuseMs) : undefined,
                           ownerId:o.ownerId, ownerName:o.ownerName,
                           x:roundTo(o.x, 2), y:roundTo(o.y, 2),
                           z:roundTo(o.z, 2), vx:roundTo(o.vx, 2),
                           vy:roundTo(o.vy, 2), vz:roundTo(o.vz, 2) });
+          if (opts.inHand && myProj) detonateProjectile(myProj);
         }
       }
       function botMaybeThrow(r, target, dist){
@@ -30863,10 +31158,21 @@
             id:data.id, kind:data.kind, ownerId:data.from,
             ownerName:thrower ? thrower.name : "Amigo",
             x:data.x, y:data.y, z:data.z,
-            vx:data.vx, vy:data.vy, vz:data.vz
+            vx:data.vx, vy:data.vy, vz:data.vz,
+            /* V9.2 pavio cozinhado do convidado (validado);
+               hand forca estouro imediato na mao dele */
+            fuseMs:data.kind === "grenade"
+              ? (data.hand ? 1
+                 : finNum(data.fuseMs, 50, 2000)
+                   ? Math.round(data.fuseMs) : undefined)
+              : undefined
           };
+          if (data.hand && data.kind === "grenade"){
+            proj.vx = 0; proj.vy = 0; proj.vz = 0;
+          }
           spawnProjectile(proj);
           channelSend({ t:"throw", id:proj.id, kind:proj.kind,
+                        fuseMs:proj.fuseMs,
                         ownerId:proj.ownerId, ownerName:proj.ownerName,
                         x:roundTo(proj.x, 2), y:roundTo(proj.y, 2),
                         z:roundTo(proj.z, 2), vx:roundTo(proj.vx, 2),
@@ -30886,7 +31192,10 @@
           spawnProjectile({
             id:data.id, kind:data.kind, ownerId:data.ownerId,
             ownerName:data.ownerName, x:data.x, y:data.y, z:data.z,
-            vx:data.vx, vy:data.vy, vz:data.vz, visualOnly:true
+            vx:data.vx, vy:data.vy, vz:data.vz, visualOnly:true,
+            fuseMs:data.kind === "grenade" &&
+                   finNum(data.fuseMs, 1, 2000)
+              ? Math.round(data.fuseMs) : undefined
           });
         } else if (data.t === "explode"){
           if (!fromHost || ROOM.isHost) return;

@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.31.0'; // V9.1: casa piscina passagem afastada muro
+const SERVER_VERSION = '1.32.0'; // V9.2: predios fora do mapa + pavio granada na mao (fuseMs/hand)
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -1885,15 +1885,23 @@ wss.on('connection', (ws, req) => {
         // vy=0 é arremesso reto válido: só usa o padrão 6 quando o
         // campo falta ou não é número (com `+msg.vy || 6`, o 0 virava 6).
         const vyRaw = (msg.vy == null || msg.vy === '') ? 6 : +msg.vy;
+        // V9.2 pavio na mao: cliente manda fuseMs (tempo que falta,
+        // 50..2000) e hand=true se estourou na mao. Servidor honra
+        // com clamp; sem fuseMs vale o voo padrao de 2200ms.
+        const hand = kind === 'grenade' && msg.hand === true;
+        const fuseRaw = +msg.fuseMs;
+        const fuseMs = kind === 'grenade' && Number.isFinite(fuseRaw)
+          ? Math.max(hand ? 1 : 50, Math.min(2000, Math.round(fuseRaw))) : null;
         room.projectiles.add({
           kind, ownerId: me.id,
           x: me.x, y: 1.5, z: me.z,
-          vx: Math.max(-25, Math.min(25, +msg.vx || 0)),
-          vy: Math.max(-5, Math.min(24, Number.isFinite(vyRaw) ? vyRaw : 6)), // cliente manda até ~24
-          vz: Math.max(-25, Math.min(25, +msg.vz || 0)),
-          explodeAt: now + 2200,
+          vx: hand ? 0 : Math.max(-25, Math.min(25, +msg.vx || 0)),
+          vy: hand ? 0 : Math.max(-5, Math.min(24, Number.isFinite(vyRaw) ? vyRaw : 6)),
+          vz: hand ? 0 : Math.max(-25, Math.min(25, +msg.vz || 0)),
+          explodeAt: now + (fuseMs != null ? fuseMs : 2200),
         });
-        broadcast(room, { type: 'thrown', kind, byId: me.id });
+        broadcast(room, { type: 'thrown', kind, byId: me.id,
+          ...(fuseMs != null ? { fuseMs } : {}), ...(hand ? { hand: true } : {}) });
         break;
       }
 
