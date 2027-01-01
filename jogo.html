@@ -12,8 +12,12 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V9.0";
-      /* V9.0 lobby com camera panoramica 3D voando em volta
+      window.CADERNO_VERSION = "V9.1";
+      /* V9.1 Piscina sem prender: casas afastadas do muro
+         (corredor largo atras), portas/corredores internos
+         mais largos, moveis longe das paredes e anti-preso
+         deslizando na quina (jogador e bots).
+         V9.0 lobby com camera panoramica 3D voando em volta
          do mapa selecionado (menu e multiplayer), leve e
          pausando sozinha fora do lobby.
          V8.9 contador de quem te eliminou, vista aerea do
@@ -4302,6 +4306,7 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">⌂</span><span><b>Casa da Piscina sem prender</b>As casas foram <b>afastadas do muro</b>: atrás delas agora passa um <b>corredor largo</b>. Portas e corredores internos mais largos, armários e bancos longe das paredes — e se encostar numa quina, o personagem <b>desliza pra fora</b> em vez de ficar preso.</span></li>
             <li><span class="news-ico" aria-hidden="true">☠</span><span><b>Quem te eliminou, quantas vezes</b>Na tela de morte aparece <b>“Fulano te eliminou — 3ª vez”</b> e no <b>placar</b> cada jogador/bot mostra o selo vermelho <b>te eliminou N×</b> (vale solo, Ondas, versus e multiplayer).</span></li>
             <li><span class="news-ico" aria-hidden="true">⌖</span><span><b>Câmera panorâmica no lobby</b>A vista aérea virou <b>voo de verdade</b>: a câmera <b>circula o mapa selecionado em 3D</b> no menu e no multiplayer — trocou o mapa, troca a cena. Leve no celular e <b>pausa sozinha</b> na partida e com painel aberto.</span></li>
             <li><span class="news-ico" aria-hidden="true">%</span><span><b>FPS mais leve no celular</b>Auto reage em <b>meio segundo</b> quando o FPS cai: resolução, sombra, efeitos e IA dos bots aliviam antes de travar — mirando <b>60 FPS</b> sem esquentar. Confere o contador do lado do nome do mapa.</span></li>
@@ -4992,16 +4997,17 @@
           '<path d="M8 28 h56 M8 52 h40 M336 28 h56 M352 52 h40 M8 212 h56 M336 212 h56" stroke="rgba(92,144,224,.5)" stroke-width="2.2"/>' +
           '<rect x="92" y="12" width="216" height="216" fill="#fffef6" stroke-width="4"/>' +
           '<path d="M92 120 h216 M200 12 v216" stroke="rgba(92,144,224,.3)" stroke-width="2" stroke-dasharray="7 7"/>' +
-          /* vestiarios laterais (cx+-17) com paredes internas */
-          '<g fill="#f3d9d4"><rect x="92.9" y="74.3" width="47.1" height="91.4"/><rect x="260" y="74.3" width="47.1" height="91.4"/></g>' +
-          '<g fill="#fff"><rect x="98" y="79.4" width="36.9" height="25.6"/><rect x="98" y="107.2" width="36.9" height="25.6"/><rect x="98" y="135" width="36.9" height="25.6"/><rect x="265.1" y="79.4" width="36.9" height="25.6"/><rect x="265.1" y="107.2" width="36.9" height="25.6"/><rect x="265.1" y="135" width="36.9" height="25.6"/></g>' +
-          '<path d="M98 105 h36.9 M98 132.8 h36.9 M265.1 105 h36.9 M265.1 132.8 h36.9" stroke-width="2.6"/>' +
-          '<path d="M140 92.2 h5 M140 120 h5 M140 147.8 h5 M260 92.2 h-5 M260 120 h-5 M260 147.8 h-5" stroke="' + RED + '" stroke-width="3.4"/>' +
-          '<path d="M104 79.4 v81.2 M296 79.4 v81.2" stroke="rgba(23,58,125,.45)" stroke-width="2.2"/>' +
+          /* vestiarios laterais (V9.1 afastados do muro, com
+             corredor atras) com paredes internas */
+          '<g fill="#f3d9d4"><rect x="100" y="74.3" width="45.9" height="91.4"/><rect x="254.1" y="74.3" width="45.9" height="91.4"/></g>' +
+          '<g fill="#fff"><rect x="105.1" y="79.4" width="35.9" height="25.6"/><rect x="105.1" y="107.2" width="35.9" height="25.6"/><rect x="105.1" y="135" width="35.9" height="25.6"/><rect x="259.2" y="79.4" width="35.9" height="25.6"/><rect x="259.2" y="107.2" width="35.9" height="25.6"/><rect x="259.2" y="135" width="35.9" height="25.6"/></g>' +
+          '<path d="M105.1 105 h35.9 M105.1 132.8 h35.9 M259.2 105 h35.9 M259.2 132.8 h35.9" stroke-width="2.6"/>' +
+          '<path d="M145.9 92.2 h5 M145.9 120 h5 M145.9 147.8 h5 M254.1 92.2 h-5 M254.1 120 h-5 M254.1 147.8 h-5" stroke="' + RED + '" stroke-width="3.4"/>' +
+          '<path d="M108.9 79.4 v81.2 M291.1 79.4 v81.2" stroke="rgba(23,58,125,.45)" stroke-width="2.2"/>' +
           /* mezanino norte + trampolim sobre a agua */
-          '<rect x="155.8" y="14.5" width="88.4" height="31.9" fill="rgba(255,217,59,.35)" stroke-width="3.2"/>' +
-          '<path d="M162 22 h76 M162 30 h76 M162 38 h76" stroke="rgba(23,58,125,.35)" stroke-width="2"/>' +
-          '<rect x="195.8" y="40" width="8.4" height="34" fill="' + YEL + '" stroke-width="2.8"/>' +
+          '<rect x="155.8" y="17.6" width="88.4" height="31.9" fill="rgba(255,217,59,.35)" stroke-width="3.2"/>' +
+          '<path d="M162 25.1 h76 M162 33.1 h76 M162 41.1 h76" stroke="rgba(23,58,125,.35)" stroke-width="2"/>' +
+          '<rect x="195.8" y="43.2" width="8.4" height="34" fill="' + YEL + '" stroke-width="2.8"/>' +
           '<circle cx="200" cy="78" r="3.2" fill="' + RED + '" stroke="none"/>' +
           /* piscina central: borda, agua e raias */
           '<rect x="168.1" y="68.5" width="63.8" height="103" fill="#fff" stroke-width="3.4"/>' +
@@ -5010,16 +5016,16 @@
           '<path d="M176 96 q6-6 12 0 q6 6 12 0 M202 132 q6-6 12 0 q6 6 12 0 M176 152 q6-6 12 0 q6 6 12 0" stroke="#fff" stroke-width="2.8"/>' +
           '<path d="M187.7 168.6 h24.6 M187.7 161 h24.6" stroke="#fff" stroke-width="3"/>' +
           /* corredores: caixas + cadeira do salva-vidas */
-          '<g fill="#fff"><rect x="144" y="182" width="11" height="11"/><rect x="245" y="47" width="11" height="11"/><rect x="145.5" y="84" width="7.4" height="7.4"/><rect x="247.1" y="148.6" width="7.4" height="7.4"/></g>' +
-          '<rect x="246.4" y="133" width="8.4" height="8.4" fill="#f3d9d4"/>' +
+          '<g fill="#fff"><rect x="144" y="182" width="11" height="11"/><rect x="248" y="35" width="11" height="11"/><rect x="151.1" y="84.4" width="7.4" height="7.4"/><rect x="241.5" y="153.1" width="7.4" height="7.4"/></g>' +
+          '<rect x="241.4" y="133" width="8.4" height="8.4" fill="#f3d9d4"/>' +
           /* deck sul: espreguicadeiras */
           '<g fill="#fff"><rect x="158" y="196" width="9" height="20"/><rect x="176" y="196" width="9" height="20"/><rect x="215" y="196" width="9" height="20"/><rect x="233" y="196" width="9" height="20"/></g>' +
           '<path d="M158 202 h9 M176 202 h9 M215 202 h9 M233 202 h9" stroke="' + RED + '" stroke-width="2.4"/>' +
           /* nascimentos + norte */
-          '<g fill="' + RED + '" stroke="none"><circle cx="126.4" cy="33.6" r="3"/><circle cx="273.6" cy="206.4" r="3"/><circle cx="273.6" cy="33.6" r="3"/><circle cx="126.4" cy="206.4" r="3"/></g>' +
+          '<g fill="' + RED + '" stroke="none"><circle cx="156.8" cy="33.6" r="3"/><circle cx="243.2" cy="206.4" r="3"/><circle cx="243.2" cy="33.6" r="3"/><circle cx="156.8" cy="206.4" r="3"/></g>' +
           '<path d="M322 34 v-14 M315 27 l7-9 7 9" stroke="' + RED + '" stroke-width="3.2"/>' +
           '<text x="322" y="52" text-anchor="middle" font-size="15" font-weight="700" fill="' + INK + '" stroke="none">N</text>',
-          "Vista aérea da Piscina: água com raias no centro, vestiários dos dois lados, mezanino e trampolim ao norte, deck ao sul"),
+          "Vista aérea da Piscina: água com raias no centro, vestiários dos dois lados afastados do muro, mezanino e trampolim ao norte, deck ao sul"),
         telhado: svgWrap(
           '<path d="M322 30 a26 26 0 1 0 18 44 a32 32 0 1 1-18-44Z" fill="' + YEL + '"/>' +
           '<path d="M52 40 l2.5 6.5 7 .7 -5.3 4.7 1.5 6.9 -5.7-3.5 -5.6 3.6 1.3-7 -5.4-4.6 7-.8 Z" fill="#fff"/>' +
@@ -5311,8 +5317,10 @@
                                   [-18, -24], [18, 24], [18, -24], [-18, 24]];
       /* V7.1 Piscina: spawns nos corredores/deck (nunca na
          agua), simetricos em volta da piscina central */
-      var PISCINA_SPAWN_POINTS = [[-15, -24], [15, 24], [15, -24], [-15, 24],
-                                  [-15, -12], [15, 12], [15, 0], [-15, 0]];
+      /* V9.1: casas avancaram pra perto da piscina; spawns
+         acompanham o corredor novo (x ±12, livre da parede) */
+      var PISCINA_SPAWN_POINTS = [[-12, -24], [12, 24], [12, -24], [-12, 24],
+                                  [-12, -12], [12, 14], [12, 0], [-12, 0]];
       /* retangulo da agua em coordenadas do mundo (60x60);
          null fora da Piscina — so respingo, sem frear (V7.8) */
       var poolRect = null;
@@ -10413,28 +10421,38 @@
             });
           });
 
-          /* ----- vestiarios laterais entraveis ----- */
+          /* ----- vestiarios laterais entraveis -----
+             V9.1 AFASTADOS DO MURO: a casa inteira andou 1,3
+             pra perto da piscina (frente 12,5 -> 11,2, fundo
+             21,5 -> 20,2 na planta). Antes a porta dos fundos
+             abria numa fresta de 0,44m entre a parede e o
+             muro do mapa e o personagem ficava entalado la;
+             agora atras da casa passa um corredor de ~2,2m
+             de ponta a ponta, e o corredor da frente (parede
+             ate a borda da piscina) segue com ~6,2m. Portas
+             todas mais largas (2,6-2,8 na planta = 3,5-3,8m). */
           [-1, 1].forEach(function(sx){
-            var cx = sx * 17;
+            var cx = sx * 15.7;
             /* V8.1 pe-direito mais alto (3,4 -> 4,35) */
             var lockOpts = { doorH:3.05, sillH:1.25, winTop:3.45 };
-            /* parede pra piscina: 3 portas + janelas altas */
-            wallRun("z", sx * 12.5, 0, 18, 0, 4.35,
-                    [{ at:-5.5, w:2.2, kind:"door" },
-                     { at:0, w:2.2, kind:"door" },
-                     { at:5.5, w:2.2, kind:"door" },
-                     { at:-8, w:1.2, kind:"window" },
-                     { at:8, w:1.2, kind:"window" }], whiteMat, lockOpts);
-            /* parede do fundo: porta no meio + janelas */
-            wallRun("z", sx * 21.5, 0, 18, 0, 4.35,
-                    [{ at:0, w:2.2, kind:"door" },
+            /* parede pra piscina: 3 portas largas + janelas */
+            wallRun("z", sx * 11.2, 0, 18, 0, 4.35,
+                    [{ at:-5.5, w:2.6, kind:"door" },
+                     { at:0, w:2.6, kind:"door" },
+                     { at:5.5, w:2.6, kind:"door" },
+                     { at:-8.1, w:1.0, kind:"window" },
+                     { at:8.1, w:1.0, kind:"window" }], whiteMat, lockOpts);
+            /* parede do fundo: porta larga pro corredor de
+               tras + janelas */
+            wallRun("z", sx * 20.2, 0, 18, 0, 4.35,
+                    [{ at:0, w:2.8, kind:"door" },
                      { at:-5.5, w:1.5, kind:"window" },
                      { at:5.5, w:1.5, kind:"window" }], whiteMat, lockOpts);
-            /* pontas: porta no meio de cada uma */
+            /* pontas: porta larga no meio de cada uma */
             wallRun("x", -9, cx, 9, 0, 4.35,
-                    [{ at:0, w:2, kind:"door" }], whiteMat, lockOpts);
+                    [{ at:0, w:2.6, kind:"door" }], whiteMat, lockOpts);
             wallRun("x", 9, cx, 9, 0, 4.35,
-                    [{ at:0, w:2, kind:"door" }], whiteMat, lockOpts);
+                    [{ at:0, w:2.6, kind:"door" }], whiteMat, lockOpts);
             /* V7.8 paredes internas: o salao aberto vira tres
                ambientes (duchas / bancos / armarios), cada um
                com a sua porta pra piscina. Divisoria azul-
@@ -10443,37 +10461,44 @@
                lado do fundo (luz e visao entre ambientes,
                sem fechar a leitura). Colisao igual a parede
                de fora: peitoril e verga incluidos no wallRun. */
+            /* V9.1 porta interna bem larga (2,7) e janela
+               afastada dela: nada de fresta entre porta e
+               parede da frente */
             [-3, 3].forEach(function(pz){
               wallRun("x", pz, cx, 9, 0, 4.35,
-                      [{ at:-sx * 2.6, w:2.1, kind:"door" },
-                       { at:sx * 1.9, w:1.7, kind:"window" }],
+                      [{ at:-sx * 2.45, w:2.7, kind:"door" },
+                       { at:sx * 2.2, w:1.7, kind:"window" }],
                       roofMat2, lockOpts);
             });
             /* plaquinhas sobre as portas internas, viradas
                pro ambiente do meio: sabe onde esta entrando */
             wallPlane(signTexture("DUCHAS", "#2c6fb8"), 2.7, 0.68,
-                      cx - sx * 2.6, 3.85, -2.79, 0);
+                      cx - sx * 2.45, 3.85, -2.79, 0);
             wallPlane(signTexture("ARMÁRIOS", "#2c6fb8"), 2.7, 0.68,
-                      cx - sx * 2.6, 3.85, 2.79, Math.PI);
-            /* armarios no fundo, um banco em cada ambiente
-               (encostado no fundo, fora do caminho das
-               portas), duchas na ponta norte de dentro com
-               divisoria entre elas */
-            [-5.5, 5.5].forEach(function(lz){
-              addBox(sx * 20.55, lz, 1.3, 4.2, 2.2, lockerMat);
+                      cx - sx * 2.45, 3.85, 2.79, Math.PI);
+            /* V9.1 moveis AFASTADOS das paredes, sem fresta
+               que entala: armarios com corredor passavel
+               atras (0,93 na planta = 1,26m) e longe das
+               divisorias (0,93), bancos ilha no meio do
+               ambiente com ~1,9m livres ate os armarios.
+               Duchas na ponta norte com divisoria entre elas
+               (divisoria encosta na parede da ponta, sem
+               fresta atras; boca aberta larga pro ambiente) */
+            [-5.7, 5.7].forEach(function(lz){
+              addBox(sx * 18.55, lz, 1.1, 3.2, 2.2, lockerMat);
             });
             [-6, 0, 6].forEach(function(bz){
-              addBox(sx * 18.75, bz, 0.85, 3.4, 0.55, woodMat);
+              addBox(sx * 16.2, bz, 0.85, 3.0, 0.55, woodMat);
             });
-            [-2.4, 0, 2.4].forEach(function(dx){
+            [-2.7, 0, 2.7].forEach(function(dx){
               showerHead(cx + dx, -8.35);
             });
-            [-1.2, 1.2].forEach(function(dx){
-              wallRun("z", cx + dx, -7.95, 1.9, 0, 2.15, [],
+            [-1.35, 1.35].forEach(function(dx){
+              wallRun("z", cx + dx, -7.9, 1.85, 0, 2.15, [],
                       lockerMat);
             });
             wallPlane(signTexture("VESTIÁRIO", "#2c6fb8"), 4.4, 1.1,
-                      sx * 12.28, 3.75, 0, -sx * Math.PI / 2);
+                      sx * 10.98, 3.75, 0, -sx * Math.PI / 2);
             /* telhado plano jogavel + V8.1 escada externa sul
                REFEITA (era a bugada): 9 degraus largos (2,1)
                de 0,52, pisada funda (0,98) sobreposta, comeco
@@ -10484,11 +10509,15 @@
             parapetRun("z", cx - 4.65, 0, 18.6, 4.7, 0.7, 0, 0, whiteMat);
             parapetRun("z", cx + 4.65, 0, 18.6, 4.7, 0.7, 0, 0, whiteMat);
             parapetRun("x", -9.15, cx, 9.6, 4.7, 0.7, 0, 0, whiteMat);
-            parapetRun("x", 9.15, cx, 9.6, 4.7, 0.7, sx * 2.5, 2.3, whiteMat);
+            /* V9.1 escada afastada da porta sul: entre a
+               borda da porta e a lateral da escada passa um
+               corredor de 0,95 na planta (1,3m) — antes era
+               uma fresta que entalava quem saia virando */
+            parapetRun("x", 9.15, cx, 9.6, 4.7, 0.7, sx * 3.3, 2.4, whiteMat);
             for (var si = 0; si < 9; si++){
-              addBox(sx * 19.5, 15.9 - si * 0.82, 2.1, 0.98,
+              addBox(sx * 19.0, 15.9 - si * 0.82, 2.1, 0.98,
                      0.522 * (si + 1), si % 2 ? whiteMat : accentMat);
-              visualBox(sx * 20.62, 15.9 - si * 0.82, 0.09, 0.09,
+              visualBox(sx * 20.12, 15.9 - si * 0.82, 0.09, 0.09,
                         0.75, inkMat, 0.522 * (si + 1));
             }
           });
@@ -10496,51 +10525,55 @@
           /* ----- mezanino na ponta norte: laje sobre pilares,
              duchas embaixo, escadas dos dois lados e
              trampolim sobre a agua ----- */
-          /* V8.1 mezanino mais alto tambem (2,35 -> 3,15) */
-          addBox(0, -18.25, 18, 6.5, 0.35, whiteMat, { baseY:3.15 });
-          [[-8.4, -15.4], [-4.2, -15.4], [4.2, -15.4], [8.4, -15.4]]
+          /* V8.1 mezanino mais alto tambem (2,35 -> 3,15).
+             V9.1 mezanino afastado do muro norte (tudo +0,65
+             pra sul): atras da parede do fundo passa um
+             corredor de ~1,6m — cair la nao prende mais. */
+          addBox(0, -17.6, 18, 6.5, 0.35, whiteMat, { baseY:3.15 });
+          [[-8.4, -14.75], [-4.2, -14.75], [4.2, -14.75], [8.4, -14.75]]
             .forEach(function(pp){
               addBox(pp[0], pp[1], 0.7, 0.7, 3.15, whiteMat);
             });
-          wallRun("x", -21.3, 0, 18, 0, 3.15,
+          wallRun("x", -20.65, 0, 18, 0, 3.15,
                   [{ at:-6, w:1.4, kind:"window" },
                    { at:6, w:1.4, kind:"window" }], whiteMat,
                   { sillH:1.4, winTop:2.6 });
           /* V7.8 laterais do mezanino fechadas: parede ate a
              laje com porta pro corredor e janela pras duchas
              nao ficarem no escuro; a frente entre os pilares
-             continua sendo a entrada */
+             continua sendo a entrada. V9.1 porta lateral
+             larga (2,5) e fora do pilar da frente. */
           [-1, 1].forEach(function(sx2){
-            wallRun("z", sx2 * 8.85, -18.25, 6.5, 0, 3.15,
-                    [{ at:2.1, w:1.9, kind:"door" },
-                     { at:-1.9, w:1.5, kind:"window" }], whiteMat,
+            wallRun("z", sx2 * 8.85, -17.6, 6.5, 0, 3.15,
+                    [{ at:1.7, w:2.5, kind:"door" },
+                     { at:-2.0, w:1.5, kind:"window" }], whiteMat,
                     { doorH:2.65, sillH:1.2, winTop:2.5 });
           });
           [-6, -3, 0, 3, 6].forEach(function(dx){
-            showerHead(dx, -20.7);
+            showerHead(dx, -20.05);
           });
           /* V8.1 escadas do mezanino refeitas: 7 degraus de
              0,5, pisada funda, topo rente a laje nova (3,5) */
           [-1, 1].forEach(function(sx){
             for (var si = 0; si < 7; si++){
-              addBox(sx * 7.6, -10.5 - si * 0.75, 2.6, 0.92,
+              addBox(sx * 7.6, -9.85 - si * 0.75, 2.6, 0.92,
                      0.5 * (si + 1), si % 2 ? whiteMat : accentMat);
             }
           });
-          parapetRun("x", -15.2, -3.7, 5, 3.5, 0.75, 0, 0, whiteMat);
-          parapetRun("x", -15.2, 3.7, 5, 3.5, 0.75, 0, 0, whiteMat);
-          parapetRun("z", -8.85, -18.25, 6.5, 3.5, 0.75, 0, 0, whiteMat);
-          parapetRun("z", 8.85, -18.25, 6.5, 3.5, 0.75, 0, 0, whiteMat);
-          parapetRun("x", -21.3, 0, 18, 3.5, 0.75, 0, 0, whiteMat);
+          parapetRun("x", -14.55, -3.7, 5, 3.5, 0.75, 0, 0, whiteMat);
+          parapetRun("x", -14.55, 3.7, 5, 3.5, 0.75, 0, 0, whiteMat);
+          parapetRun("z", -8.85, -17.6, 6.5, 3.5, 0.75, 0, 0, whiteMat);
+          parapetRun("z", 8.85, -17.6, 6.5, 3.5, 0.75, 0, 0, whiteMat);
+          parapetRun("x", -20.65, 0, 18, 3.5, 0.75, 0, 0, whiteMat);
           /* trampolim: prancha do mezanino ate sobre a agua */
-          addBox(0, -14.7, 1.3, 0.9, 3.85, whiteMat);
-          addBox(0, -12.4, 1.7, 5.6, 0.18, yellowMat2, { baseY:3.85 });
-          addCylinder(-2.6, -15.3, 0.09, 2.0, inkMat,
+          addBox(0, -14.05, 1.3, 0.9, 3.85, whiteMat);
+          addBox(0, -11.75, 1.7, 5.6, 0.18, yellowMat2, { baseY:3.85 });
+          addCylinder(-2.6, -14.65, 0.09, 2.0, inkMat,
                       { baseY:3.5, collide:false, cast:false });
-          addCylinder(2.6, -15.3, 0.09, 2.0, inkMat,
+          addCylinder(2.6, -14.65, 0.09, 2.0, inkMat,
                       { baseY:3.5, collide:false, cast:false });
           wallPlane(signTexture("PISCINA", "#2c6fb8"), 5.6, 1.4,
-                    0, 5.7, -15.3, 0);
+                    0, 5.7, -14.65, 0);
 
           /* ----- deck sul: espreguicadeiras, guarda-sois e
              poucas caixas de cobertura ----- */
@@ -10560,23 +10593,27 @@
             scene.add(umb);
             solids.push(umb);
           });
+          /* V9.1 caixas afastadas da parede da casa e das
+             portas: corredor livre dos dois lados delas */
           crateStack(-10.5, 13.5);
-          crateStack(10.5, -13.2);
-          crate(-10.5, -6.5, 1.5);
-          crate(10.5, 7.5, 1.5);
+          crateStack(10.9, -16.2);
+          crate(-9.2, -6.5, 1.5);
+          crate(9.2, 7.5, 1.5);
           plantPot(-13.5, 17.5);
           plantPot(13.5, 17.5);
 
-          /* cadeira do salva-vidas no corredor leste */
-          addBox(10.3, 3.5, 1.7, 1.7, 0.25, whiteMat, { baseY:2.0 });
-          addBox(11.05, 3.5, 0.25, 1.7, 1.0, redMat, { baseY:2.25 });
-          [[9.65, 2.85], [9.65, 4.15], [10.95, 2.85], [10.95, 4.15]]
+          /* cadeira do salva-vidas no corredor leste
+             (V9.1 afastada da parede nova da casa: passa
+             atras dela e entre os degraus e a piscina) */
+          addBox(9.3, 3.5, 1.7, 1.7, 0.25, whiteMat, { baseY:2.0 });
+          addBox(10.1, 3.5, 0.25, 1.7, 1.0, redMat, { baseY:2.25 });
+          [[8.7, 2.85], [8.7, 4.15], [10.0, 2.85], [10.0, 4.15]]
             .forEach(function(lp){
               addCylinder(lp[0], lp[1], 0.09, 2.0, inkMat,
                           { collide:false, cast:false });
             });
           for (var li = 0; li < 3; li++){
-            addBox(8.55 + li * 0.55, 3.5, 0.55, 1.2,
+            addBox(7.6 + li * 0.55, 3.5, 0.55, 1.2,
                    0.67 * (li + 1), li % 2 ? whiteMat : accentMat);
           }
         }
@@ -14385,19 +14422,92 @@
           player.vz += (wishZ - player.vz) * Math.min(1, accel * dt);
         }
 
-        /* se por algum motivo estiver dentro de um bloco, o passo que
-           diminui a penetração vale — ninguém fica preso na parede */
-        var pen0 = penetrationAt(player.x, player.z, PLAYER_R, player.feetY);
-        function playerCan(nx, nz){
-          if (!collidesAt(nx, nz)) return true;
-          return pen0 > 0.001 &&
-            penetrationAt(nx, nz, PLAYER_R, player.feetY) < pen0 - 0.0005;
-        }
+        /* V9.1 ANTI-PRESO deslizando: o passo do quadro e
+           quebrado em pedacinhos de no maximo 0,16m (em FPS
+           baixo um passo so de 0,5m entalava na quina da
+           porta/casa) e cada pedacinho tenta inteiro, depois
+           eixo a eixo — encostou na parede, desliza ao longo
+           dela sem perder a velocidade do outro eixo. Se os
+           dois eixos travarem (quina), tenta desvios de
+           35/70 graus pros dois lados na direcao desejada.
+           E se por algum motivo estiver dentro de um bloco,
+           cada passo que diminui a penetracao vale, com um
+           empurraozinho pra fora na direcao mais livre —
+           ninguem fica preso na parede da casa. */
         if (!anchorArc){
-          var nx = clamp(player.x + player.vx * dt, -MAP_HALF + PLAYER_R, MAP_HALF - PLAYER_R);
-          if (playerCan(nx, player.z)) player.x = nx; else if (!pulling) player.vx = 0;
-          var nz = clamp(player.z + player.vz * dt, -MAP_HALF + PLAYER_R, MAP_HALF - PLAYER_R);
-          if (playerCan(player.x, nz)) player.z = nz; else if (!pulling) player.vz = 0;
+          var moveX = player.vx * dt, moveZ = player.vz * dt;
+          var moveLen = Math.hypot(moveX, moveZ);
+          var subSteps = Math.max(1, Math.ceil(moveLen / 0.16));
+          var stepX = moveX / subSteps, stepZ = moveZ / subSteps;
+          var blockedX = false, blockedZ = false;
+          for (var ms = 0; ms < subSteps; ms++){
+            var pen0 = penetrationAt(player.x, player.z, PLAYER_R, player.feetY);
+            var tryMove = function(tx, tz){
+              tx = clamp(tx, -MAP_HALF + PLAYER_R, MAP_HALF - PLAYER_R);
+              tz = clamp(tz, -MAP_HALF + PLAYER_R, MAP_HALF - PLAYER_R);
+              if (!collidesAt(tx, tz) ||
+                  (pen0 > 0.001 &&
+                   penetrationAt(tx, tz, PLAYER_R, player.feetY) < pen0 - 0.0005)){
+                player.x = tx; player.z = tz; return true;
+              }
+              return false;
+            };
+            if (tryMove(player.x + stepX, player.z + stepZ)) continue;
+            var movedX = stepX !== 0 && tryMove(player.x + stepX, player.z);
+            var movedZ = stepZ !== 0 && tryMove(player.x, player.z + stepZ);
+            if (!movedX && stepX !== 0) blockedX = true;
+            if (!movedZ && stepZ !== 0) blockedZ = true;
+            if (movedX || movedZ) continue;
+            /* quina: desvia a direcao desejada pros lados */
+            var slid = false;
+            if (moveLen > 0.001){
+              var baseAng = Math.atan2(stepZ, stepX);
+              var subLen = Math.hypot(stepX, stepZ);
+              var devs = [0.61, -0.61, 1.22, -1.22];
+              for (var dv = 0; dv < devs.length && !slid; dv++){
+                var da = baseAng + devs[dv];
+                slid = tryMove(player.x + Math.cos(da) * subLen,
+                               player.z + Math.sin(da) * subLen);
+              }
+            }
+            if (!slid && pen0 > 0.001){
+              /* dentro de bloco: empurra pra direcao onde a
+                 penetracao cai mais, um tiquinho por quadro */
+              var bestPen = pen0, bestDx = 0, bestDz = 0;
+              for (var pk = 0; pk < 8; pk++){
+                var pa = pk / 8 * Math.PI * 2;
+                var pdx = Math.cos(pa) * 0.09, pdz = Math.sin(pa) * 0.09;
+                var pPen = penetrationAt(
+                  clamp(player.x + pdx, -MAP_HALF + PLAYER_R, MAP_HALF - PLAYER_R),
+                  clamp(player.z + pdz, -MAP_HALF + PLAYER_R, MAP_HALF - PLAYER_R),
+                  PLAYER_R, player.feetY);
+                if (pPen < bestPen - 0.0005){
+                  bestPen = pPen; bestDx = pdx; bestDz = pdz;
+                }
+              }
+              if (bestDx || bestDz){
+                player.x = clamp(player.x + bestDx,
+                  -MAP_HALF + PLAYER_R, MAP_HALF - PLAYER_R);
+                player.z = clamp(player.z + bestDz,
+                  -MAP_HALF + PLAYER_R, MAP_HALF - PLAYER_R);
+              }
+            }
+          }
+          /* so zera o eixo que nao andou nada no quadro;
+             o outro continua deslizando na parede */
+          if (!pulling){
+            if (blockedX && Math.abs(player.vx) > 0 &&
+                penetrationAt(player.x + Math.sign(player.vx) * 0.13,
+                              player.z, PLAYER_R, player.feetY) > 0.001 &&
+                collidesAt(player.x + Math.sign(player.vx) * 0.13, player.z))
+              player.vx = 0;
+            if (blockedZ && Math.abs(player.vz) > 0 &&
+                penetrationAt(player.x,
+                              player.z + Math.sign(player.vz) * 0.13,
+                              PLAYER_R, player.feetY) > 0.001 &&
+                collidesAt(player.x, player.z + Math.sign(player.vz) * 0.13))
+              player.vz = 0;
+          }
         }
 
         var ground = groundHeightAt(player.x, player.z);
@@ -14712,7 +14822,10 @@
         return worst;
       }
       /* move tentando inteiro, depois eixo a eixo (desliza na parede).
-         Quem já está dentro de um bloco pode se mover pra fora. */
+         Quem já está dentro de um bloco pode se mover pra fora.
+         V9.1: travou nos dois eixos (quina de porta/casa), tenta
+         desvios de 35/70 graus pros dois lados; dentro de bloco
+         sem saida no passo, empurra pra direcao mais livre. */
       function moveActor(a, dx, dz, r, feetY){
         var ox = a.x, oz = a.z;
         var pen0 = penetrationAt(ox, oz, r, feetY);
@@ -14727,6 +14840,34 @@
         }
         if (!can(ox + dx, oz + dz) && !can(ox + dx, oz) && !can(ox, oz + dz)){
           a.x = ox; a.z = oz;
+          var len = Math.hypot(dx, dz);
+          var slid = false;
+          if (len > 0.001){
+            var baseAng = Math.atan2(dz, dx);
+            var devs = [0.61, -0.61, 1.22, -1.22];
+            for (var dv = 0; dv < devs.length && !slid; dv++){
+              var da = baseAng + devs[dv];
+              slid = can(ox + Math.cos(da) * len, oz + Math.sin(da) * len);
+              if (!slid){ a.x = ox; a.z = oz; }
+            }
+          }
+          if (!slid && pen0 > 0.001){
+            var bestPen = pen0, bestDx = 0, bestDz = 0;
+            for (var pk = 0; pk < 8; pk++){
+              var pa = pk / 8 * Math.PI * 2;
+              var pdx = Math.cos(pa) * 0.09, pdz = Math.sin(pa) * 0.09;
+              var pPen = penetrationAt(
+                clamp(ox + pdx, -MAP_HALF + r, MAP_HALF - r),
+                clamp(oz + pdz, -MAP_HALF + r, MAP_HALF - r), r, feetY);
+              if (pPen < bestPen - 0.0005){
+                bestPen = pPen; bestDx = pdx; bestDz = pdz;
+              }
+            }
+            if (bestDx || bestDz){
+              a.x = clamp(ox + bestDx, -MAP_HALF + r, MAP_HALF - r);
+              a.z = clamp(oz + bestDz, -MAP_HALF + r, MAP_HALF - r);
+            }
+          }
         }
         return Math.hypot(a.x - ox, a.z - oz);
       }
