@@ -25,8 +25,9 @@
     "test:publica": "node test/teste-publica.js",
     "test:v95": "node test/teste-v95.js",
     "test:v96": "node test/teste-v96.js",
-    "test:v102": "node test/teste-v102.js"
+    "test:v102": "node test/teste-v102.js",
+    "test:v103": "node test/teste-v103.js"
   },
   "type": "commonjs",
-  "version": "1.42.0"
+  "version": "1.43.0"
 }

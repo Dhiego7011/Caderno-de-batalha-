@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.42.0'; // V10.2 maletinha cura/adrenalina + cabeca agachada
+const SERVER_VERSION = '1.43.0'; // V10.3 chat/voz relay + drop raro 15%
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -94,12 +94,21 @@ const WEAPONS = {
 // aplicou: eco pra ele curaria dobrado).
 const KIT_HEAL = 40, KIT_RESPAWN_MS = 18000, KIT_DROP_LIFE_MS = 25000;
 const KIT_PICK_R = 2.6, KIT_MAX_DROPS = 8; // folga de latencia (cliente: 1,2)
+const KIT_DROP_CHANCE = 0.15; // V10.3 drop raro (igual cliente)
+// Mesmo sorteio deterministico do cliente (FNV-1a de id#mortes):
+// todo cliente via servidor e o servidor chegam no mesmo 15%.
+function kitDropRoll(victim) {
+  const key = String(victim.id) + '#' + victim.deaths;
+  let hash = 2166136261;
+  for (let i = 0; i < key.length; i++) { hash ^= key.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+  return ((hash >>> 0) % 1000) / 1000 < KIT_DROP_CHANCE;
+}
 const KIT_SPOTS = {
   relogio: [[-16,10],[16,-10],[-10,-16],[10,16]],
   piscina: [[-16,8],[16,-8],[0,21],[0,-21]],
   dust: [[0,12],[13,2],[-8,-4],[0,-14]],
   poseidon: [[0,20],[-14,14],[14,14],[0,-8]],
-  nuke: [[0,18],[-14,8],[14,4],[0,-8]],
+  nuke: [[0,18],[-14,8],[24,2],[0,-8]],
   aim: [[0,14],[0,-14],[-14,0],[14,0]],
 };
 function resetKits(room) {
@@ -110,6 +119,7 @@ function resetKits(room) {
 }
 function ensureKits(room) { if (!room.kits) resetKits(room); return room.kits; }
 function dropKit(room, victim) {
+  if (!kitDropRoll(victim)) return; // V10.3 raro: 15% das mortes
   const kits = ensureKits(room);
   const drops = [...kits.values()].filter(k => k.kind === 'drop');
   if (drops.length >= KIT_MAX_DROPS) {
@@ -2052,6 +2062,34 @@ wss.on('connection', (ws, req) => {
         });
         broadcast(room, { type: 'thrown', kind, byId: me.id,
           ...(fuseMs != null ? { fuseMs } : {}), ...(hand ? { hand: true } : {}) });
+        break;
+      }
+
+      case 'chat': case 'voiceState': case 'voiceSignal': {
+        // V10.3 chat + voz: servidor so repassa pros outros da sala
+        // (audio e WebRTC direto entre jogadores, nunca passa aqui).
+        // from/name oficiais do servidor: cliente nao finge ser outro.
+        if (!room || !me) return;
+        const others = [...room.players.values(), ...spectatorsOf(room).values()]
+          .filter(p => p !== me && !p.bot);
+        if (msg.type === 'chat') {
+          if (typeof msg.text !== 'string') return;
+          const text = msg.text.slice(0, 240).trim();
+          if (!text) return;
+          const data = JSON.stringify({ type: 'chat', from: me.id, name: me.name, text });
+          for (const p of others) wsSend(p.ws, data);
+        } else if (msg.type === 'voiceState') {
+          if (typeof msg.talking !== 'boolean') return;
+          const data = JSON.stringify({ type: 'voiceState', from: me.id, talking: msg.talking });
+          for (const p of others) wsSend(p.ws, data);
+        } else {
+          // Sinalizacao WebRTC (offer/answer/ICE): so pro destinatario
+          // da mesma sala, tamanho limitado pelo maxPayload (16KB).
+          if (typeof msg.to !== 'string' || !msg.data || typeof msg.data !== 'object') return;
+          const target = others.find(p => p.id === msg.to);
+          if (!target) return;
+          wsSend(target.ws, JSON.stringify({ type: 'voiceSignal', from: me.id, to: target.id, data: msg.data }));
+        }
         break;
       }
 
