@@ -12,8 +12,29 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V14.2";
-      /* V14.2 VOTACAO DO PROXIMO MAPA + FONTE UNICA +
+      window.CADERNO_VERSION = "V14.3";
+      /* V14.3 LOBBY MULTIPLAYER DO PRINT + ASAS DO
+         JOALYSSON (Diego: previa do mapa esticada, ja na
+         sala ainda aparecia Criar/Entrar, sem codigo/
+         convite, sem Iniciar/Pronto e vagas ocupando
+         metade da tela; asas proporcionais, fechadas
+         correndo/no chao, abrem pulando/no ar e fecham
+         ao pousar): ja na sala (codigo, conectando ou
+         anfitriao local abrindo) some Criar sala/codigo/
+         Entrar e fica a faixa da sala com codigo grande
+         + Copiar codigo + Copiar convite; Pronto/Sair/
+         bots e o botao de comecar (host) ou aguardar
+         (convidado) sempre dentro da tela; vagas viram
+         chips compactos com teto de altura, mapa em
+         fileira unica de 6 na paisagem e a previa
+         panoramica ganha proporcao fixa 2,7:1 (cena nao
+         estica mais de ponta a ponta). Asas menores
+         (envergadura ~1,6m, proporcional ao corpo),
+         dobradas nas costas no chao/correndo/agachado,
+         abrem suaves ao pular/ficar no ar/gancho/
+         aviao/paraquedas batendo, e fecham ao pousar;
+         previa e palco mostram fechadas.
+         V14.2 VOTACAO DO PROXIMO MAPA + FONTE UNICA +
          RESOLUCAO (Diego: "No multiplayer ao mudar de
          mapa, colocar votacao para escolher proximo mapa
          com contagem regressiva" + print dos personagens
@@ -6283,6 +6304,177 @@
         #petGrid .char-name{font-size:.82rem}
         #petGrid .char-status{font-size:.72rem}
       }
+
+      /* ===== V14.3 lobby multiplayer do print =====
+         Ja na sala: some Criar/codigo/Entrar, faixa da
+         sala com codigo + copiar convite, Pronto/Iniciar
+         sempre na tela, vagas compactas e previa do mapa
+         em proporcao panoramica fixa (2,7:1), sem esticar. */
+      #multiplayer.in-room #createRoomBtn,
+      #multiplayer.in-room #joinCode,
+      #multiplayer.in-room #joinRoomBtn{display:none !important}
+      #multiplayer.in-room .room-grid{
+        grid-template-areas:"name name name" "opts opts opts";
+      }
+      #multiplayer.net-local.in-room .room-grid{
+        grid-template-areas:
+          "name name name name scan scan scan scan scan manual manual manual"
+          "opts opts opts opts opts opts opts opts opts opts opts opts";
+      }
+      #multiplayer.net-local.net-manual.in-room .room-grid{
+        grid-template-areas:
+          "name name name name scan scan scan scan scan manual manual manual"
+          "opts opts opts opts opts opts opts opts opts opts opts opts"
+          "ip ip ip ip ip ip ip ip ip port port port";
+      }
+      /* faixa da sala: codigo grande + copiar codigo/convite */
+      #lobby[data-screen="multiplayer"] .room-code-line{
+        background:#fff;border:2.5px solid var(--ink);
+        border-radius:13px 5px 15px 6px;box-shadow:3px 3px 0 var(--ink);
+        padding:4px 6px 4px 11px;gap:7px;flex-wrap:wrap;
+      }
+      .room-code-label{
+        font-weight:900;font-size:.82rem;letter-spacing:.06em;
+        text-transform:uppercase;color:var(--ink-soft);flex:none;
+      }
+      #lobby[data-screen="multiplayer"] .room-code{
+        font-size:1.32rem;font-weight:900;letter-spacing:.22em;
+        padding:0 2px;color:var(--red);
+      }
+      #lobby[data-screen="multiplayer"] .room-code-line .copy-code{
+        min-height:36px;font-size:.86rem;padding:4px 12px;
+      }
+      #lobby[data-screen="multiplayer"] #copyInviteBtn{
+        background:var(--yellow);font-weight:900;
+      }
+      #lobby[data-screen="multiplayer"] #roomRole{flex:1 1 120px}
+      /* vagas compactas: chip com teto, nunca metade da tela */
+      #lobby[data-screen="multiplayer"] .roster{
+        flex:1 1 auto;min-height:0;height:auto;
+        grid-template-rows:repeat(4,minmax(28px,clamp(30px,5dvh,44px)));
+        align-content:start;
+      }
+      #lobby[data-screen="multiplayer"] .roster li{
+        min-height:28px;height:100%;width:100%;
+      }
+      /* previa panoramica: cena 2,7:1, texto ao lado */
+      #lobby[data-screen="multiplayer"] .mp-aerial{
+        height:clamp(54px,15dvh,108px);
+      }
+      #lobby[data-screen="multiplayer"] .mp-aerial-scene{
+        flex:none;height:100%;width:auto;aspect-ratio:2.7/1;
+        max-width:66%;
+      }
+      #lobby[data-screen="multiplayer"] .mp-aerial-text{
+        flex:1 1 auto;min-width:0;
+      }
+      /* na sala: Pronto + Sair numa fileira, bots inteiros
+         embaixo (nada espremido nem cortado) */
+      #multiplayer.in-room .room-btns{
+        display:grid;grid-template-columns:1fr 1fr;gap:6px;
+      }
+      #multiplayer.in-room .room-btns #fillBotsBtn{
+        grid-column:1/-1;order:3;
+      }
+      #multiplayer.in-room .room-btns #readyBtn,
+      #multiplayer.in-room .room-btns #leaveRoomBtn{
+        min-width:0;padding:5px 8px;
+      }
+      @media(orientation:landscape) and (min-width:600px){
+        #lobby[data-screen="multiplayer"] .room-panel{
+          grid-template-columns:minmax(0,1.24fr) minmax(0,.76fr);
+          grid-template-rows:auto auto minmax(0,1fr) auto auto;
+          grid-template-areas:
+            "room roster" "status roster" "map roster"
+            "rules bots" "rules start";
+        }
+        #lobby[data-screen="multiplayer"] .mp-map-block{
+          min-height:0;display:flex;flex-direction:column;
+        }
+        /* 6 mapas numa fileira so: sobra altura pra previa */
+        #lobby[data-screen="multiplayer"] .mp-map-grid{
+          grid-template-columns:repeat(6,minmax(0,1fr)) !important;gap:5px;
+        }
+        #lobby[data-screen="multiplayer"] .mp-map-chip svg{
+          height:clamp(14px,3.6dvh,30px);
+        }
+        #lobby[data-screen="multiplayer"] .mp-map-chip .mp-map-name{
+          font-size:clamp(.7rem,1.9dvh,.88rem);
+        }
+        #lobby[data-screen="multiplayer"] .mp-aerial{
+          flex:1 1 auto;min-height:48px;height:auto;max-height:112px;
+        }
+        #lobby[data-screen="multiplayer"] .mp-rules-block{
+          align-self:end;
+        }
+        #multiplayer.in-room .room-note{
+          -webkit-line-clamp:1;font-size:.8rem;
+        }
+        #lobby[data-screen="multiplayer"] .versus-cta{
+          min-height:clamp(40px,6.4dvh,58px);
+        }
+      }
+      @media(orientation:landscape) and (max-height:480px){
+        #lobby[data-screen="multiplayer"] .room-grid input,
+        #lobby[data-screen="multiplayer"] .room-grid .room-btn{
+          min-height:30px;font-size:.9rem;
+        }
+        #lobby[data-screen="multiplayer"] .mp-aerial{min-height:44px}
+        #lobby[data-screen="multiplayer"] .mp-map-chip svg{height:13px}
+        #lobby[data-screen="multiplayer"] .mp-rule-btn{min-height:34px}
+        #lobby[data-screen="multiplayer"] .versus-cta{
+          min-height:38px;font-size:.96rem;
+        }
+        #lobby[data-screen="multiplayer"] .roster li{font-size:.84rem}
+        #lobby[data-screen="multiplayer"] .room-code{font-size:1.12rem}
+        #lobby[data-screen="multiplayer"] .room-code-line .copy-code{
+          min-height:30px;font-size:.78rem;padding:3px 9px;
+        }
+      }
+      /* PC/paisagem alta: cresce junto, sem vazio no meio */
+      @media(orientation:landscape) and (min-height:700px){
+        #lobby[data-screen="multiplayer"] .roster{
+          grid-template-rows:repeat(4,minmax(44px,68px));
+        }
+        #lobby[data-screen="multiplayer"] .roster li{font-size:1.02rem}
+        #lobby[data-screen="multiplayer"] .mp-map-chip svg{height:44px}
+        #lobby[data-screen="multiplayer"] .mp-aerial{
+          max-height:min(230px,32dvh);
+        }
+        #lobby[data-screen="multiplayer"] .mp-aerial-scene{max-width:72%}
+        #lobby[data-screen="multiplayer"] .mp-aerial-text b{font-size:1.25rem}
+        #lobby[data-screen="multiplayer"] .mp-aerial-text span{font-size:.95rem}
+      }
+      @media(orientation:portrait){
+        #lobby[data-screen="multiplayer"] .mp-aerial{
+          height:clamp(52px,10dvh,84px);
+        }
+        #lobby[data-screen="multiplayer"] #roomRole{flex-basis:100%}
+        #lobby[data-screen="multiplayer"] .versus-cta{flex:none}
+        /* retrato na sala: tudo cabe, 8 vagas visiveis */
+        #multiplayer.in-room #publicRoomsBtn{display:none}
+        #multiplayer.in-room .room-note{
+          -webkit-line-clamp:1;font-size:.76rem;
+        }
+        #multiplayer.in-room #roomRole{display:none}
+        #multiplayer.in-room .mp-aerial{height:48px}
+        #multiplayer.in-room .mp-map-chip svg{height:14px}
+        #multiplayer.in-room .mp-rules-hint{display:none}
+        #lobby[data-screen="multiplayer"] .roster li.empty .tag{
+          display:none;
+        }
+        #lobby[data-screen="multiplayer"] .roster .tag{font-size:.6rem}
+        #lobby[data-screen="multiplayer"] .roster{
+          grid-template-rows:repeat(4,minmax(26px,30px));gap:4px;
+        }
+        /* faixa da sala numa fileira so no retrato */
+        #multiplayer.in-room .room-code-label{display:none}
+        #multiplayer.in-room .room-code-line{flex-wrap:nowrap;padding:4px 5px 4px 9px}
+        #multiplayer.in-room .room-code{font-size:1.08rem}
+        #multiplayer.in-room .room-code-line .copy-code{
+          min-height:32px;font-size:.76rem;padding:3px 8px;
+        }
+      }
     </style>
   </head>
   <body class="booting">
@@ -6591,9 +6783,10 @@
               <div class="room-status">
                 <p class="room-note" id="roomNote" aria-live="polite"></p>
                 <div class="room-code-line" id="roomCodeLine" hidden>
+                  <span class="room-code-label">Sala</span>
                   <span class="room-code" id="roomCode">----</span>
                   <button class="room-btn ghost copy-code" id="copyCodeBtn" type="button" hidden>Copiar código</button>
-                  <button class="room-btn copy-code" id="copyInviteBtn" type="button" hidden>Copiar link</button>
+                  <button class="room-btn copy-code" id="copyInviteBtn" type="button" hidden>Copiar convite</button>
                   <span id="roomRole"></span>
                 </div>
               </div>
@@ -6770,6 +6963,7 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">🪽</span><span><b>Lobby da sala arrumado + asas do Joalysson!</b>Já na sala somem <b>Criar/Entrar</b> e fica a faixa com o <b>código grande</b>, <b>Copiar código</b> e <b>Copiar convite</b>; <b>Pronto</b> e o botão de <b>começar</b> sempre na tela, <b>vagas compactas</b> e prévia do mapa <b>panorâmica sem esticar</b>. As asas do <b>Joalysson</b> ficaram <b>proporcionais ao corpo</b>: <b>fechadas</b> correndo e no chão, <b>abrem ao pular</b> e no ar, <b>fecham ao pousar</b>.</span></li>
             <li><span class="news-ico" aria-hidden="true">🗳️</span><span><b>Votação do próximo mapa!</b>Terminou a partida no <b>multiplayer</b>, todo mundo vota nos <b>6 mapas</b> com <b>contagem de 10 segundos</b> e votos ao vivo. Empate sorteia; sem voto, vale a rotação.</span></li>
             <li><span class="news-ico" aria-hidden="true">🔤</span><span><b>Fonte única e legível!</b>Saiu a letra misturada do jogo inteiro e os nomes <b>Miguel, Yan, Diego, Rodrigo, Joalysson, Rose e Robert</b> voltaram na <b>horizontal</b>, inteiros na tela.</span></li>
             <li><span class="news-ico" aria-hidden="true">📺</span><span><b>Resolução 720p e 1080p!</b>Nas <b>Configurações → Qualidade e gráficos</b>: <b>720p</b> mais leve, <b>1080p</b> mais nítido, ou <b>Automática</b> protegendo o FPS.</span></li>
@@ -8380,7 +8574,7 @@
           aerial.dataset.arena = chosen.id;
           $("mpAerialFallback").innerHTML = SCENES[chosen.id];
           $("mpAerialName").textContent = chosen.name;
-          $("mpAerialTag").textContent =
+          $("mpAerialTag").textContent = chosen.desc ||
             "câmera panorâmica voando em volta";
         }
         lobbyCamSync();
@@ -9145,10 +9339,10 @@
           /* V9.5 Joalysson anjo: asas de penas atras dos ombros
              (preview) + aureola dourada no extra da cabeca */
           behind +=
-            '<path d="M28 48 C15 44 5 34 2 18 C10 22 16 28 20 36 C13 35 7 38 3 43 C10 45 16 50 20 56 C14 56 9 60 7 66 C15 68 23 64 28 58 Z" fill="#eaf2ff"/>' +
-            '<path d="M52 48 C65 44 75 34 78 18 C70 22 64 28 60 36 C67 35 73 38 77 43 C70 45 64 50 60 56 C66 56 71 60 73 66 C65 68 57 64 52 58 Z" fill="#eaf2ff"/>' +
-            '<path d="M26 50 C17 46 10 39 6 29 M26 56 C19 54 13 57 10 62" stroke="#7fb2e5" stroke-width="2.4"/>' +
-            '<path d="M54 50 C63 46 70 39 74 29 M54 56 C61 54 67 57 70 62" stroke="#7fb2e5" stroke-width="2.4"/>';
+            '<path d="M27 46 C18 43 12 36 10 27 C16 31 20 36 22 42 C16 41 12 44 10 49 C15 50 19 53 22 57 C17 57 13 60 12 65 C18 66 24 62 27 57 Z" fill="#eaf2ff"/>' +
+            '<path d="M53 46 C62 43 68 36 70 27 C64 31 60 36 58 42 C64 41 68 44 70 49 C65 50 61 53 58 57 C63 57 67 60 68 65 C62 66 56 62 53 57 Z" fill="#eaf2ff"/>' +
+            '<path d="M25 49 C19 46 15 41 13 34 M25 55 C20 53 16 55 14 60" stroke="#7fb2e5" stroke-width="2.2"/>' +
+            '<path d="M55 49 C61 46 65 41 67 34 M55 55 C60 53 64 55 66 60" stroke="#7fb2e5" stroke-width="2.2"/>';
         /* cabelo blocado (some embaixo de chapéu/boné/capacete) */
         if (def.hair === "cacheado"){
           hair = [28,35,42,49].map(function(cx,i){
@@ -25759,7 +25953,7 @@
                 ? ((p.id === ROOM.myId ? myReady : p.ready)
                    ? '<span class="tag ready">✓ pronto</span>'
                    : '<span class="tag notready">' +
-                     (p.host ? "host • " : "") + "não pronto</span>")
+                     (p.host ? "host ✕" : "✕ não pronto") + "</span>")
                 : '<span class="tag">' + (p.host ? "host" :
                     p.id === ROOM.myId ? "você" : "na sala") +
                   "</span>") + "</li>";
@@ -25775,6 +25969,10 @@
         roster.innerHTML = html;
         /* anfitrião abrindo: a linha do código já aparece
            (código chega no welcome do loopback, rapidinho) */
+        /* V14.3 ja na sala (ou conectando/anfitriao abrindo):
+           Criar/codigo/Entrar somem, fica codigo + convite */
+        $("multiplayer").classList.toggle("in-room",
+          !!(ROOM.code || ROOM.connecting || ROOM.localHostStarting));
         $("roomCodeLine").hidden = !ROOM.code && !ROOM.localHostStarting;
         /* texto de reserva de outra sala (ou sem sala) não fica na tela */
         if (!ROOM.code || (copyFallbackCode && copyFallbackCode !== ROOM.code))
@@ -31957,7 +32155,7 @@
       var HAS_SHARE = false;
       try{ HAS_SHARE = !!navigator.share; }catch(e){}
       var copyCodeLabel = HAS_SHARE ? "Compartilhar código" : "Copiar código";
-      var copyInviteLabel = HAS_SHARE ? "Compartilhar link" : "Link da sala";
+      var copyInviteLabel = HAS_SHARE ? "Compartilhar convite" : "Copiar convite";
       /* V8.1 fiação: publica/privada, jogador/observador,
          lista publica e barra do observador */
       $("visPublicBtn").addEventListener("click", function(){
@@ -33218,42 +33416,44 @@
           rbox(0.44, 0.52, 0.2, 0.07, darkMat, 0, 1.18, -0.3, body, 1.05);
           box(0.46, 0.08, 0.22, lambert({ color:0x35c4b5 }),
               0, 1.42, -0.3, body, false);
-          /* V9.5 Joalysson anjo: asas de penas brancas atras dos
-             ombros (varridas pra tras, nunca na frente da mira)
-             + aureola dourada flutuando sobre a cabeca. Os pivos
-             ficam em body.userData pra animacao bater as asas no
-             voo/paraquedas (animateCharacter). Pivo em y=1.36 pra
-             nao ir pro grupo da cabeca (corte em 1.38). */
+          /* V14.3 Joalysson anjo: asas PROPORCIONAIS ao corpo
+             (envergadura aberta ~1,6m, altura do personagem
+             ~1,9m) atras dos ombros + aureola dourada. Nascem
+             FECHADAS dobradas nas costas (chao/correndo/palco);
+             animateCharacter abre no ar e fecha ao pousar.
+             Pivo em y=1.36 pra nao ir pro grupo da cabeca
+             (corte em 1.38). */
           var featherA = lambert({ color:0xfffdf1 });
           var featherB = lambert({ color:0xe3eefc });
           var wingPivots = [];
           [-1, 1].forEach(function(sd){
             var pivot = new THREE.Group();
-            pivot.position.set(sd * 0.16, 1.36, -0.38);
-            pivot.rotation.y = sd * 0.3;
-            pivot.rotation.z = sd * 0.15;
+            pivot.position.set(sd * 0.15, 1.36, -0.38);
+            pivot.rotation.y = sd * 1.02;   /* fechada: varrida pra tras */
+            pivot.rotation.z = -sd * 0.92;  /* fechada: ponta pra baixo */
+            pivot.scale.setScalar(0.94);
             body.add(pivot);
             /* penas primarias: leque pra fora e pra tras */
             for (var fi = 0; fi < 5; fi++){
-              var feather = ball(0.16, fi % 2 ? featherB : featherA,
-                sd * (0.2 + fi * 0.11), 0.3 - fi * 0.14,
-                -0.04 - fi * 0.035, pivot, 2.1, 0.52, 0.26);
+              var feather = ball(0.12, fi % 2 ? featherB : featherA,
+                sd * (0.14 + fi * 0.07), 0.24 - fi * 0.11,
+                -0.03 - fi * 0.028, pivot, 1.8, 0.5, 0.24);
               feather.rotation.z = sd * (0.62 - fi * 0.24);
               feather.rotation.y = -sd * 0.3;
               feather.castShadow = false;
             }
             /* fileira de cima, menor, sobreposta */
             for (var fj = 0; fj < 4; fj++){
-              var covert = ball(0.13, fj % 2 ? featherA : featherB,
-                sd * (0.16 + fj * 0.1), 0.34 - fj * 0.11,
-                0.02 - fj * 0.02, pivot, 1.8, 0.55, 0.3);
+              var covert = ball(0.105, fj % 2 ? featherA : featherB,
+                sd * (0.12 + fj * 0.065), 0.27 - fj * 0.09,
+                0.015 - fj * 0.016, pivot, 1.65, 0.52, 0.28);
               covert.rotation.z = sd * (0.55 - fj * 0.22);
               covert.rotation.y = -sd * 0.25;
               covert.castShadow = false;
             }
             /* ombreira de penas na base da asa */
-            var shoulderF = ball(0.17, featherA, sd * 0.08, 0.16,
-                                 0.02, pivot, 1.3, 0.9, 0.55);
+            var shoulderF = ball(0.14, featherA, sd * 0.07, 0.13,
+                                 0.02, pivot, 1.25, 0.85, 0.5);
             shoulderF.rotation.z = sd * 0.5;
             shoulderF.castShadow = false;
             wingPivots.push(pivot);
@@ -34048,26 +34248,38 @@
         ap(c.body.rotation, "z", roll);
         ap(c.body.rotation, "y", (r.stanceCur || 0) +
            sn * 0.07 * amp * (1 - e));
-        /* V9.5 asas de anjo do Joalysson: batem forte voando no
-           aviaozinho e no paraquedas, medio no ar (pulo/gancho),
-           suave correndo e quase paradas em pe. Atras dos
-           ombros e varridas pra tras: nao cobrem a mira de
-           ninguem (em 1a pessoa o proprio corpo nem aparece).
+        /* V14.3 asas do Joalysson: FECHADAS dobradas nas
+           costas no chao (parado, correndo, agachado,
+           deslizando e morto); ABREM suaves ao pular e
+           enquanto esta no ar (pulo, gancho, aviaozinho,
+           paraquedas) batendo; ao pousar fecham de novo.
+           Atras dos ombros: nao cobrem a mira de ninguem.
            Aureola flutua e balanca de leve sobre a cabeca. */
         if (c.angelWings){
-          var wingWant = (r.dropPhase === 1 || r.dropPhase === 2)
-            ? 0.55 : airborne ? 0.38 : amp > 0.15 ? 0.18 : 0.07;
+          var wingFlying = r.dropPhase === 1 || r.dropPhase === 2;
+          var wingOpenWant = (!r.dead &&
+            (wingFlying || airborne || grappling)) ? 1 : 0;
+          if (r.wingOpen == null) r.wingOpen = wingOpenWant;
+          /* abre rapido no pulo, fecha um fio mais devagar
+             no pouso, sem estalo em nenhum dos dois */
+          r.wingOpen += (wingOpenWant - r.wingOpen) *
+            (1 - Math.exp(-dt * (wingOpenWant > r.wingOpen ? 9 : 6)));
+          var wo = r.wingOpen * r.wingOpen *
+                   (3 - 2 * r.wingOpen);   /* smoothstep */
+          var wingWant = wingFlying ? 0.5 : airborne ? 0.34 : 0;
           if (r.wingAmp == null) r.wingAmp = wingWant;
           r.wingAmp += (wingWant - r.wingAmp) *
                        (1 - Math.exp(-dt * 5));
-          var flapSpeed = (r.dropPhase === 1 || r.dropPhase === 2)
-            ? 135 : 240;
+          var flapSpeed = wingFlying ? 135 : 240;
           var flap = Math.sin(G.elapsed / flapSpeed +
-                              (r.phase || 0)) * r.wingAmp;
-          c.angelWings[0].rotation.z = -(0.15 + flap);
-          c.angelWings[1].rotation.z = 0.15 + flap;
-          c.angelWings[0].rotation.y = -0.3 - flap * 0.22;
-          c.angelWings[1].rotation.y = 0.3 + flap * 0.22;
+                              (r.phase || 0)) * r.wingAmp * wo;
+          [-1, 1].forEach(function(sd, wi){
+            var pivot = c.angelWings[wi];
+            /* fechada z=-0,92/y=1,02 -> aberta z=0,15/y=0,3 */
+            pivot.rotation.z = sd * (-0.92 + 1.07 * wo + flap);
+            pivot.rotation.y = sd * (1.02 - 0.72 * wo + flap * 0.22);
+            pivot.scale.setScalar(0.94 + 0.06 * wo);
+          });
         }
         if (c.angelHalo){
           if (c.angelHalo.userData.baseY == null)
