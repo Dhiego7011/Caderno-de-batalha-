@@ -12,8 +12,25 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V12.1";
-      /* V12.1 SO RESPAWN DO SERVIDOR COM ALTURA (Nuke
+      window.CADERNO_VERSION = "V13.0";
+      /* V13.0 NOVO MAPA 7: 5A CROSS (Diego mandou o
+         BSP 5A_cross.bsp + modelos/som e pediu "Novo
+         mapa, consegue?"). Lidas SO as medidas do BSP
+         (workspace/5a-cross-medidas.md), nenhum asset,
+         textura, modelo ou som copiado: vila em cruz
+         recriada em rabisco original na escala
+         s=0,0165 (planta 57x61), rua central leste-
+         oeste larga, rua vertical, casas/galpoes de
+         telhado acessivel, 3 blocos altos de cobertura
+         na rua, 17 acessos (escadas/rampas nos pontos
+         das escadas de mao), caminhao, arvores,
+         arbustos e prateleira de galpao desenhados.
+         Nasce em metros e escala 0,94 em x/z pra caber
+         no limite de +-30 (igual Nuke). Entra no menu,
+         na rotacao das Ondas e do multiplayer (7
+         mapas); servidor/local/APK precisam validar
+         "cross". Outros 6 mapas intactos.
+         V12.1 SO RESPAWN DO SERVIDOR COM ALTURA (Nuke
          dois andares): srvRespawn passa a usar msg.y
          (altura do piso, sem escala — igual snapshot/C4)
          pro meu respawn e pro rival via applyRespawnEvent;
@@ -3953,16 +3970,16 @@
       #lobby[data-screen="versus"] .preview-text h3{font-size:clamp(1.2rem,3.2dvh,1.6rem)}
       #lobby[data-screen="versus"] .preview-text p{font-size:.86rem;-webkit-line-clamp:2}
       #lobby[data-screen="versus"] .arena-grid{
-        grid-template-columns:1fr 1fr;gap:7px;
+        grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
       }
       #lobby[data-screen="versus"] .arena-card{
         min-height:46px;padding:4px 8px;flex-direction:row;
         align-items:center;justify-content:flex-start;gap:8px;text-align:left;
       }
       #lobby[data-screen="versus"] .arena-card svg{
-        display:block;width:54px;height:34px;flex:none;
+        display:block;width:40px;height:26px;flex:none;
       }
-      #lobby[data-screen="versus"] .arena-card .name{font-size:.98rem;white-space:normal}
+      #lobby[data-screen="versus"] .arena-card .name{font-size:.88rem;white-space:normal}
       /* Multiplayer: vagas dos jogadores preenchem a tela */
       #lobby[data-screen="multiplayer"] .roster-title{
         display:block;margin:0 0 5px;font-family:var(--hand);
@@ -3990,7 +4007,7 @@
           grid-template-rows:repeat(2,minmax(0,1fr));
         }
         #lobby[data-screen="versus"] .arena-grid{
-          grid-template-columns:repeat(2,minmax(0,1fr));
+          grid-template-columns:repeat(3,minmax(0,1fr));
         }
         #lobby[data-screen="versus"] .arena-card{min-height:40px}
         #lobby[data-screen="versus"] .arena-card svg{width:42px;height:28px}
@@ -6472,6 +6489,7 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">✚</span><span><b>Mapa novo: 5A Cross!</b>Vila em <b>cruz</b> medida do arquivo que você mandou: <b>rua central larga</b> com blocos de cobertura, <b>casas e galpões</b> de <b>telhado acessível</b> por escada, <b>caminhão</b>, árvores e prateleira — tudo desenhado em rabisco. É o <b>7º mapa</b>: entra no menu, nas <b>Ondas</b> e na <b>rotação do multiplayer</b>.</span></li>
             <li><span class="news-ico" aria-hidden="true">☢️</span><span><b>Nuke reconstruído fiel, em dois andares!</b>Medido do mapa original: <b>A em cima, B embaixo</b>, <b>heaven estreito</b> sobre o hut da porta <b>squeaky</b>, <b>silo gigante</b> ao norte, <b>garagem/CT</b> a leste, <b>TR</b> a oeste, <b>rampa, secret e vents</b> ligando os andares e escadas de <b>1,5 m</b> sem corrimão central. Saíram os contêineres (no original não tem nenhum) — entraram as <b>caixas originais</b>. Só o Nuke mudou.</span></li>
             <li><span class="news-ico" aria-hidden="true">🛠️</span><span><b>FFA/Versus entrando de novo!</b>Corrigida a <b>tela creme</b> ao entrar no <b>Nuke FFA</b> — partida abre normal, com HUD e controles.</span></li>
             <li><span class="news-ico" aria-hidden="true">🪜</span><span><b>Nuke: escada do A + contêineres abertos!</b>Escada grande com <b>corrimão central visível</b>, laterais <b>finos</b>, <b>patamar curto</b> e subida <b>contínua</b>. <b>Todos os contêineres</b> com <b>portas abertas para fora</b> — folhas e dobradiças visíveis, entrada livre, um ou dois lados.</span></li>
@@ -7299,6 +7317,22 @@
           '<g fill="#2e7a4c"><rect x="196" y="116" width="9" height="6"/><rect x="144" y="114" width="9" height="6"/><rect x="248" y="114" width="9" height="6"/><rect x="196" y="68" width="9" height="6"/><rect x="196" y="164" width="9" height="6"/></g>' +
           '<g fill="' + RED + '" stroke="none"><circle cx="200" cy="34" r="3.4"/><circle cx="156" cy="34" r="3.4"/><circle cx="244" cy="34" r="3.4"/><circle cx="200" cy="206" r="3.4"/><circle cx="156" cy="206" r="3.4"/><circle cx="244" cy="206" r="3.4"/></g>',
           "Vista aérea do AIM Map: pátio murado de areia com caixas espelhadas no meio e nascimentos nas duas pontas"),
+        cross: svgWrapAerial(
+          '<rect x="100" y="8" width="200" height="224" fill="#f4f1e6" stroke-width="4"/>' +
+          '<rect x="100" y="102" width="200" height="36" fill="#9aa3ad"/>' +
+          '<path d="M104 120 h192" stroke="#fff" stroke-width="2.4" stroke-dasharray="9 8"/>' +
+          '<rect x="196" y="8" width="20" height="112" fill="#b9c0c9"/>' +
+          '<g fill="#ffffff"><rect x="108" y="18" width="38" height="34"/><rect x="154" y="30" width="34" height="28"/><rect x="238" y="16" width="42" height="34"/><rect x="106" y="66" width="34" height="24"/><rect x="244" y="64" width="36" height="24"/><rect x="106" y="146" width="38" height="34"/><rect x="242" y="148" width="38" height="36"/><rect x="182" y="186" width="38" height="34"/><rect x="112" y="192" width="34" height="28"/></g>' +
+          '<g fill="#2e7fc2"><rect x="108" y="18" width="38" height="7"/><rect x="238" y="16" width="42" height="7"/><rect x="106" y="146" width="38" height="7"/><rect x="182" y="186" width="38" height="7"/></g>' +
+          '<g fill="#c94a42"><rect x="154" y="30" width="34" height="7"/><rect x="242" y="148" width="38" height="7"/><rect x="112" y="192" width="34" height="7"/></g>' +
+          '<g fill="#e6c491"><rect x="196" y="108" width="32" height="9"/><rect x="234" y="108" width="32" height="9"/><rect x="208" y="124" width="32" height="9"/></g>' +
+          '<rect x="222" y="12" width="14" height="14" fill="#d7dce1"/>' +
+          '<g fill="#2eaa5e"><circle cx="188" cy="44" r="7"/><circle cx="128" cy="96" r="6"/><circle cx="168" cy="168" r="7"/></g>' +
+          '<rect x="150" y="212" width="26" height="11" rx="2" fill="#1e9bb8"/>' +
+          '<g fill="' + RED + '" stroke="none"><circle cx="206" cy="34" r="3.4"/><circle cx="176" cy="164" r="3.4"/><circle cx="116" cy="114" r="3.4"/><circle cx="288" cy="104" r="3.4"/></g>' +
+          '<path d="M322 34 v-14 M315 27 l7-9 7 9" stroke="' + RED + '" stroke-width="3.2"/>' +
+          '<text x="322" y="52" text-anchor="middle" font-size="15" font-weight="700" fill="' + INK + '" stroke="none">N</text>',
+          "Vista aérea do 5A Cross: vila em cruz com rua central larga leste-oeste, rua vertical, casas e galpões de telhado azul e vermelho, blocos de cobertura na rua, caminhão e árvores"),
         telhado: svgWrap(
           '<path d="M322 30 a26 26 0 1 0 18 44 a32 32 0 1 1-18-44Z" fill="' + YEL + '"/>' +
           '<path d="M52 40 l2.5 6.5 7 .7 -5.3 4.7 1.5 6.9 -5.7-3.5 -5.6 3.6 1.3-7 -5.4-4.6 7-.8 Z" fill="#fff"/>' +
@@ -7318,12 +7352,12 @@
           "Desenho do telhado à noite, com chaminé, antena e um gato")
       };
 
-      /* V10.1: SEIS mapas — Praca do Relogio, Piscina,
-         Dust II, Poseidon, Nuke FFA e AIM Map.
+      /* V13.0: SETE mapas — Praca do Relogio, Piscina,
+         Dust II, Poseidon, Nuke FFA, AIM Map e 5A Cross.
          Servidor/local/APK precisam validar "relogio",
-         "piscina", "dust", "poseidon", "nuke" e "aim" e
-         girar a revanche entre os seis; mapa antigo vindo
-         da rede e ignorado. */
+         "piscina", "dust", "poseidon", "nuke", "aim" e
+         "cross" e girar a revanche entre os sete; mapa
+         antigo vindo da rede e ignorado. */
       var ARENAS = [
         { id:"relogio", name:"Praça do Relógio", short:"Relógio", tag:"casas, terraço e torre",
           desc:"Praça aberta e casas que dá pra entrar.",
@@ -7348,11 +7382,15 @@
         { id:"aim", name:"AIM Map", short:"AIM Map", tag:"pátio murado e caixas no meio",
           desc:"Pátio murado de areia com caixas espelhadas no meio. Mira pura, sem esconderijo.",
           meta:["Caixas","Mira","Pontos +35%"],
-          size:1, life:1, points:1.35 }
+          size:1, life:1, points:1.35 },
+        { id:"cross", name:"5A Cross", short:"5A Cross", tag:"vila em cruz, rua e telhados",
+          desc:"Vila grande em cruz: rua central larga com blocos de cobertura, casas e galpões de telhado acessível, caminhão e árvores.",
+          meta:["Rua central","Telhados","Pontos +45%"],
+          size:1, life:1, points:1.45 }
       ];
-      /* rotacao das Ondas: gira os 6 mapas a cada onda */
+      /* rotacao das Ondas: gira os 7 mapas a cada onda */
       var WAVE_ARENA_IDS = ["relogio", "piscina", "dust",
-                            "poseidon", "nuke", "aim"];
+                            "poseidon", "nuke", "aim", "cross"];
       function arenaById(id){
         for (var i = 0; i < ARENAS.length; i++)
           if (ARENAS[i].id === id) return ARENAS[i];
@@ -7361,7 +7399,7 @@
 
       var MODES = {
         solo:  { name:"Solo",  desc:"Poucos bots, calma e mira — ideal pra treinar." },
-        ondas: { name:"Ondas", desc:"Sem tempo: 20 inimigos por onda, chefão da papelaria por último, girando os 6 mapas." },
+        ondas: { name:"Ondas", desc:"Sem tempo: 20 inimigos por onda, chefão da papelaria por último, girando os 7 mapas." },
         amigos:{ name:"Multiplayer", desc:"Até 8 pessoas. O host escolhe tempo e meta de abates. Terminou, gira pro próximo mapa." }
       };
       var DIFFS = {
@@ -7792,6 +7830,13 @@
       var AIM_SPAWN_POINTS = [[0, 25.9], [-10.9, 24.5],
         [10.9, 24.5], [-20.5, 19.1], [0, -25.9],
         [-10.9, -24.5], [10.9, -24.5], [20.5, -19.1]];
+      /* V13.0 5A Cross: 8 nascimentos no MUNDO (planta
+         em metros x0,94): base norte, base sul, pontas
+         da rua central e 2 telhados baixos (sp[2]=topo) */
+      var CROSS_SPAWN_POINTS = [[5.6, -22.6], [0.9, -25.4],
+        [-5.6, 13.2], [-2.8, 8.5], [-23.5, -1.9],
+        [24.4, -4.2], [-18.8, -18.8, 3.8],
+        [18.8, 13.2, 3.8]];
       /* V10.2 REGRA DA AGUA (Diego): sempre meio cheia, na
          CINTURA (0,82 acima do fundo), em todo mapa com agua —
          Piscina e Poseidon (canal da ponte + piscina do
@@ -9996,6 +10041,9 @@
         aim:        { sky:0xfffef8, fog:0xfffef8, ground:"#f0dfba", wall:"#e9d29f", accent:0x2e7a4c,
                       hemiSky:0xffffff, hemiGround:0xa9c2e4, hemi:1.05, sun:0xffffff, sunI:1.35, sunPos:[16,30,12],
                       skyline:"#e9d29f", cloud:"#ffffff" },
+        cross:      { sky:0xfffef8, fog:0xfffef8, ground:"#f4f1e6", wall:"#ffffff", accent:0x2e7a4c,
+                      hemiSky:0xffffff, hemiGround:0xa9c2e4, hemi:1.05, sun:0xffffff, sunI:1.35, sunPos:[16,30,12],
+                      skyline:"#ffffff", cloud:"#ffffff" },
         piscina:    { sky:0xfffef8, fog:0xfffef8, ground:"#fffef6", wall:"#fffef6", accent:0xcfe6f5,
                       hemiSky:0xffffff, hemiGround:0xa9c2e4, hemi:1.05, sun:0xffffff, sunI:1.35, sunPos:[16,30,12],
                       skyline:"#fffef6", cloud:"#ffffff" },
@@ -11010,7 +11058,8 @@
             ctx.strokeRect(gx(-21), gz(-21.5),
                            gx(21) - gx(-21), gz(21.5) - gz(-21.5));
           } else if (arenaId === "poseidon" ||
-                     arenaId === "nuke" || arenaId === "aim"){
+                     arenaId === "nuke" || arenaId === "aim" ||
+                     arenaId === "cross"){
             /* V10.1 chao de cada mapa novo (planta -24..24) */
             function mx(bx){ return (bx + 24) / 48 * w; }
             function mz(bz){ return (bz + 24) / 48 * h; }
@@ -11033,6 +11082,31 @@
               ctx.fillStyle = "#d9c9a3";
               ctx.fillRect(mx(-2.2), mz(3.4), mx(2.2) - mx(-2.2),
                            mz(7.6) - mz(3.4));
+            } else if (arenaId === "cross"){
+              /* V13.0 chao da vila: papel claro, rua
+                 central + rua vertical em cinza rabisco */
+              ctx.fillStyle = "#f4f1e6"; ctx.fillRect(0, 0, w, h);
+              ctx.fillStyle = "#e9e4d2";
+              ctx.fillRect(mx(-24), mz(-24), mx(24) - mx(-24),
+                           mz(24) - mz(-24));
+              ctx.strokeStyle = "rgba(120,130,110,.35)";
+              ctx.lineWidth = 2;
+              for (var cx2 = -24; cx2 <= 24; cx2 += 4){
+                ctx.beginPath(); ctx.moveTo(mx(cx2), mz(-24));
+                ctx.lineTo(mx(cx2), mz(24)); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(mx(-24), mz(cx2));
+                ctx.lineTo(mx(24), mz(cx2)); ctx.stroke();
+              }
+              ctx.fillStyle = "#9aa3ad";
+              ctx.fillRect(mx(-24), mz(-4.2), mx(24) - mx(-24),
+                           mz(4.2) - mz(-4.2));
+              ctx.fillRect(mx(3.4), mz(-24), mx(7.6) - mx(3.4),
+                           mz(4.2) - mz(-24));
+              ctx.strokeStyle = "rgba(255,255,255,.8)";
+              ctx.lineWidth = 3; ctx.setLineDash([16, 14]);
+              ctx.beginPath(); ctx.moveTo(mx(-24), mz(0));
+              ctx.lineTo(mx(24), mz(0)); ctx.stroke();
+              ctx.setLineDash([]);
             } else if (arenaId === "nuke"){
               ctx.fillStyle = "#dde3e9"; ctx.fillRect(0, 0, w, h);
               ctx.fillStyle = "#ccd4dd";
@@ -12379,6 +12453,7 @@
           : arena.id === "poseidon" ? POSEIDON_SPAWN_POINTS
           : arena.id === "nuke" ? NUKE_SPAWN_POINTS
           : arena.id === "aim" ? AIM_SPAWN_POINTS
+          : arena.id === "cross" ? CROSS_SPAWN_POINTS
           : SPAWN_POINTS;
         /* V7.1 agua da piscina (planta x ±5,9 / z ±9,9 ja
            esticada pra 60x60); fora dela, sem agua */
@@ -12475,7 +12550,8 @@
         floorLines.rotation.x = -Math.PI / 2;
         floorLines.position.y = 0.012;
         if (arena.id === "dust" || arena.id === "poseidon" ||
-            arena.id === "nuke" || arena.id === "aim")
+            arena.id === "nuke" || arena.id === "aim" ||
+            arena.id === "cross")
           floorLines.visible = false;
         floorLines.renderOrder = 2;
         scene.add(floorLines);
@@ -12493,6 +12569,8 @@
             ? lambert({ color:0xbfe6f2 })
             : arena.id === "nuke"
             ? lambert({ color:0xd7dde4 })
+            : arena.id === "cross"
+            ? lambert({ color:0xe9e4d2 })
             : lambert({ map: cityGroundTexture(night, arena.id) }));
         apron.rotation.x = -Math.PI / 2;
         apron.position.y = -0.06;
@@ -12506,7 +12584,8 @@
         var H = MAP_BLUEPRINT_HALF, wallH = indoor ? 5.6 :
           arena.id === "relogio" ? 2.35 : 3.4, t = 1.2;
         perimeterWallH = wallH;   // V7.0: impulso no muro sabe a altura dele
-        if (arena.id !== "dust" && arena.id !== "nuke"){
+        if (arena.id !== "dust" && arena.id !== "nuke" &&
+            arena.id !== "cross"){
           addBox(0, -H - t / 2, H * 2 + t * 2, t, wallH, wallMat, { collide:false });
           addBox(0,  H + t / 2, H * 2 + t * 2, t, wallH, wallMat, { collide:false });
           addBox(-H - t / 2, 0, t, H * 2, wallH, wallMat, { collide:false });
@@ -12572,7 +12651,8 @@
           }
         } else if (arena.id === "dust" ||
                    arena.id === "poseidon" ||
-                   arena.id === "nuke" || arena.id === "aim"){
+                   arena.id === "nuke" || arena.id === "aim" ||
+                   arena.id === "cross"){
           /* V9.7/V10.1: fora do mapa nao tem nada inventado
              — so a base e o ceu de papel */
         } else if (arena.id === "piscina"){
@@ -14788,7 +14868,8 @@
           palmD(14.2, 14.2, 0, 2.6);
         }
         else if (arena.id === "poseidon" ||
-                 arena.id === "nuke" || arena.id === "aim"){
+                 arena.id === "nuke" || arena.id === "aim" ||
+                 arena.id === "cross"){
           /* V10.1 tres mapas mata-mata do CS na MESMA planta
              (+-22, estica igual Praca/Piscina) e na mesma
              proporcao do personagem: porta ~2,4, caixa
@@ -16161,6 +16242,220 @@
             crateStackN(14.8, -3, MAIN, 2);
             crateN(15.5, 3.5, MAIN);
           }
+          else if (arena.id === "cross"){
+            /* V13.0 5A CROSS (medidas do BSP, s=0,0165,
+               planta 57x61 em metros, escala 0,94 no fim):
+               vila em cruz — rua central leste-oeste larga
+               (z -5,3..5,3) com os 3 blocos altos de
+               cobertura medidos (9,2x2,2x3,17), rua
+               vertical pra base norte, casas/galpoes
+               baixos de telhado acessivel em volta, base
+               norte (6,-24) e base sul (-6,14) como
+               patios de nascimento, caminhao/ arvores/
+               arbustos/prateleira recriados em rabisco
+               nas posicoes medidas. Os 17 pontos de
+               escada de mao viram 17 acessos de verdade:
+               9 escadas de telhado + 3 dos blocos + 1 do
+               bloco norte pelo fundo + torre norte +
+               rampa da prateleira + rampa da plataforma
+               sul + ponte telhado->torre. Papel branco,
+               cor so no basico (telhado/rua/verde),
+               poucos objetos projetando sombra: leve. */
+            var asphaltB = lambert({ color:0x9aa3ad });
+            var leafB = lambert({ color:0x3f9e57 });
+            var trunkB = lambert({ color:0x8a6a42 });
+            function rampC(x, z, dirX, dirZ, width, len, rise){
+              /* rampa de verdade: laje inclinada + colisor
+                 em degraus invisiveis (igual rampN) */
+              var slabLen = Math.hypot(len, rise);
+              var slab = new THREE.Mesh(
+                new THREE.BoxGeometry(dirX ? slabLen : width,
+                                      0.24,
+                                      dirZ ? slabLen : width),
+                concB);
+              if (dirX) slab.rotation.z = Math.atan2(rise, len) * dirX;
+              else slab.rotation.x = -Math.atan2(rise, len) * dirZ;
+              slab.position.set(x + dirX * len / 2, rise / 2 - 0.1,
+                                z + dirZ * len / 2);
+              slab.receiveShadow = true;
+              scene.add(slab); solids.push(slab);
+              var steps = Math.max(2, Math.ceil(len / 0.7));
+              for (var i = 0; i < steps; i++){
+                var c = (i + 0.5) / steps, top = rise * c;
+                var cx3 = x + dirX * len * c, cz3 = z + dirZ * len * c;
+                var hw = (dirX ? len / steps / 2 + 0.05 : width / 2);
+                var hd = (dirZ ? len / steps / 2 + 0.05 : width / 2);
+                colliders.push({ minX:cx3 - hw, maxX:cx3 + hw,
+                  minZ:cz3 - hd, maxZ:cz3 + hd,
+                  bottom:top - 0.6, top:top });
+              }
+            }
+            function treeC(x, z, sc){
+              addCylinder(x, z, 0.22 * sc, 2.2 * sc, trunkB,
+                          { seg:8, cast:false, contact:false });
+              addSphere(x, 3.1 * sc, z, 1.5 * sc, leafB,
+                        { cast:false, seg:10, scale:[1, 0.85, 1] });
+              addSphere(x + 0.9 * sc, 2.5 * sc, z + 0.4 * sc,
+                        1.0 * sc, leafB,
+                        { cast:false, seg:10, scale:[1, 0.85, 1] });
+              addSphere(x - 0.9 * sc, 2.6 * sc, z - 0.3 * sc,
+                        0.95 * sc, greenB,
+                        { cast:false, seg:10, scale:[1, 0.85, 1] });
+            }
+            function bushC(x, z, sc){
+              addSphere(x, 0.45 * sc, z, 0.8 * sc, leafB,
+                        { cast:false, seg:9, scale:[1.25, 0.6, 1] });
+              addSphere(x + 0.7 * sc, 0.38 * sc, z + 0.3 * sc,
+                        0.6 * sc, greenB,
+                        { cast:false, seg:9, scale:[1.2, 0.6, 1] });
+            }
+            /* perimetro proprio (planta 57x61, muro 3,6) */
+            blockB(-28.8, 28.8, -30.8, -30.2, 3.6, whiteB);
+            blockB(-28.8, 28.8, 30.2, 30.8, 3.6, whiteB);
+            blockB(-28.8, -28.2, -30.2, 30.2, 3.6, whiteB);
+            blockB(28.2, 28.8, -30.2, 30.2, 3.6, whiteB);
+            capB(-28.8, 28.8, -30.8, -30.2, 3.6, concB);
+            capB(-28.8, 28.8, 30.2, 30.8, 3.6, concB);
+            /* rua central + rua vertical (cruz) */
+            visB(0, 0, 56.4, 10.6, 0.05, asphaltB, 0);
+            visB(6.2, -12.8, 5.6, 35.2, 0.04, concB, 0);
+            visB(0, -5.55, 56.4, 0.5, 0.09, whiteB, 0);
+            visB(0, 5.55, 56.4, 0.5, 0.09, whiteB, 0);
+            for (var dx = -26; dx <= 26; dx += 4)
+              visB(dx, 0, 2, 0.28, 0.07, yellowB, 0);
+            for (var dz = -28; dz <= -8; dz += 4)
+              visB(6.2, dz, 0.28, 2, 0.06, yellowB, 0);
+            /* casas/galpoes entraveis, telhado acessivel */
+            shellB(-26, -15, -25, -15, 3.8, whiteB, 0,
+                   "S", -20.5, deepBlueB);
+            capB(-26, -15, -25, -15, 3.8, blueB);
+            shellB(-12, -2, -19, -11, 3.4, whiteB, 0,
+                   "S", -7, greenB);
+            capB(-12, -2, -19, -11, 3.4, redB);
+            shellB(15, 26, -26, -16, 4.0, whiteB, 0,
+                   "S", 20.5, deepBlueB);
+            capB(15, 26, -26, -16, 4.0, blueB);
+            shellB(-27, -17, -13, -6.8, 3.4, whiteB, 0,
+                   "E", -9.9, greenB);
+            capB(-27, -17, -13, -6.8, 3.4, blueB);
+            shellB(17, 27, -14, -6.8, 3.6, whiteB, 0,
+                   "W", -10.4, deepBlueB);
+            capB(17, 27, -14, -6.8, 3.6, greenB);
+            shellB(-27, -16, 7, 17, 4.2, whiteB, 0,
+                   "E", 12, deepBlueB);
+            capB(-27, -16, 7, 17, 4.2, blueB);
+            shellB(15, 26, 8, 19, 3.8, whiteB, 0,
+                   "W", 13.5, greenB);
+            capB(15, 26, 8, 19, 3.8, redB);
+            shellB(1, 12, 17, 27, 3.6, whiteB, 0,
+                   "N", 6.5, deepBlueB);
+            capB(1, 12, 17, 27, 3.6, blueB);
+            shellB(-25, -15, 20, 28, 3.4, whiteB, 0,
+                   "N", -20, greenB);
+            capB(-25, -15, 20, 28, 3.4, redB);
+            /* torre norte alta (nivel alto medido) + ponte
+               do telhado da casa nordeste */
+            blockB(10, 14, -29, -25, 5.2, concB);
+            capB(10, 14, -29, -25, 5.2, darkB);
+            boxB(14.5, -27, 1.4, 2, 0.18, concB, 4.0,
+                 { cast:true });
+            crateB(11, -27.8, 5.2, 1.05);
+            /* 3 blocos altos de cobertura da rua (medidos
+               560x136x192u = 9,2x2,2x3,17) */
+            blockB(3.8, 13.1, -3.2, -1.0, 3.17, crateMat);
+            blockB(14.4, 23.6, -3.2, -1.0, 3.17, crateMat);
+            blockB(7, 16.2, 0.9, 3.3, 3.17, crateMat);
+            capB(3.8, 13.1, -3.2, -1.0, 3.17, concB);
+            capB(14.4, 23.6, -3.2, -1.0, 3.17, concB);
+            capB(7, 16.2, 0.9, 3.3, 3.17, concB);
+            crateB(5.2, -2.1, 3.17, 1.05);
+            barrelB(11.8, -2.1, contBlueB, 3.17);
+            crateB(22.2, -2.1, 3.17, 1.05);
+            barrelB(15.6, -2.1, redB, 3.17);
+            crateB(8.4, 2.1, 3.17, 1.05);
+            barrelB(14.8, 2.1, yellowB, 3.17);
+            /* plataforma baixa sul da rua + prateleira de
+               galpao sobre cobertura baixa oeste (medida) */
+            blockB(2, 20, 5.8, 7.0, 0.55, concB);
+            blockB(-16, -10, 1.5, 5.0, 1.1, concB);
+            (function(){
+              var sx = -13, sz = 3.25;
+              [[-1.6, -0.8], [1.6, -0.8], [-1.6, 0.8], [1.6, 0.8]]
+                .forEach(function(pp){
+                  boxB(sx + pp[0], sz + pp[1], 0.14, 0.14, 2.2,
+                       darkB, 1.1, { cast:false });
+                });
+              [1.35, 2.05, 2.75].forEach(function(sy, si){
+                boxB(sx, sz, 3.5, 1.8, 0.12, metalB, sy,
+                     { cast:false });
+                crateB(sx - 1.1, sz, sy + 0.12, 0.8);
+                if (si < 2) crateB(sx + 1.05, sz, sy + 0.12, 0.8);
+              });
+            })();
+            /* conteineres (portas abertas pra fora, V11.4) */
+            containerB(-23, 2.8, 7, 2.6, contBlueB, 0, "both");
+            containerB(23, 3.6, 7, 2.6, redB, 0, "one");
+            containerB(-6, -26.5, 7, 2.6, yellowB, 0, "both");
+            containerB(20, 24, 7, 2.6, contBlueB, 0, "one");
+            /* caminhao rabisco (sudoeste, perto da base
+               sul): bau, cabine, rodas e farois */
+            (function(){
+              var tx = -7, tz = 26.4;
+              boxB(tx - 1.2, tz, 4.6, 2.3, 2.2, whiteB, 0.75,
+                   { cast:true, edges:true });
+              boxB(tx + 2.6, tz, 1.9, 2.15, 1.5, contBlueB, 0.7,
+                   { cast:true, edges:true });
+              visB(tx + 3.35, tz, 0.35, 1.9, 0.75, darkB, 1.45);
+              visB(tx - 3.55, tz, 0.12, 2.0, 1.9, deepBlueB, 0.9);
+              [[-2.6, -1.05], [-2.6, 1.05], [2.5, -1.05],
+               [2.5, 1.05]].forEach(function(wp){
+                boxB(tx + wp[0], tz + wp[1], 0.95, 0.4, 0.95,
+                     darkB, 0, { cast:false });
+              });
+              visB(tx + 3.6, tz - 0.7, 0.1, 0.35, 0.3, yellowB, 0.85);
+              visB(tx + 3.6, tz + 0.7, 0.1, 0.35, 0.3, yellowB, 0.85);
+            })();
+            /* arvores e arbustos nas posicoes medidas */
+            treeC(7.4, -15.5, 1.15);   /* base norte */
+            treeC(-23.2, -6.2, 1.0);   /* oeste */
+            treeC(-9.5, 18.5, 1.1);    /* base sul */
+            treeC(24.5, -22.5, 0.95);
+            bushC(12.7, -3.9, 1.1);
+            bushC(-1.5, 6.4, 1.0);
+            bushC(13.5, 22.5, 1.15);
+            bushC(-14.5, -22.5, 1.0);
+            /* coberturas baixas: caixas, barris, muretas */
+            crateB(-4, -3.5, 0, 1.15); crateB(-4, -3.5, 1.06, 1.0);
+            crateB(25.5, -5.8, 0, 1.15);
+            crateB(-25.5, 6.2, 0, 1.15);
+            crateB(0.5, 12.5, 0, 1.15); crateB(1.7, 12.5, 0, 1.0);
+            crateB(6, -20, 0, 1.05);
+            barrelB(-8.5, -6.2, contBlueB, 0);
+            barrelB(12.8, 6.4, redB, 0.55);
+            barrelB(-13.5, 9.5, yellowB, 0);
+            barrelB(24, 14.5, contBlueB, 0);
+            boxB(-10, 0.5, 3.6, 0.7, 1.1, concB, 0, { cast:true });
+            boxB(18, 13, 0.7, 3.6, 1.1, concB, 0, { cast:true });
+            boxB(-2, -14.5, 0.7, 3.6, 1.1, concB, 0, { cast:true });
+            /* 17 acessos (escadas de mao do original) */
+            stairB(-9.5, -22.5, -1, 0, 1.4, 3.8, 0);  /* telhado NW */
+            stairB(-7, -6.0, 0, -1, 1.4, 3.4, 0);     /* telhado N-mid */
+            stairB(9.5, -21, 1, 0, 1.4, 4.0, 0);      /* telhado NE */
+            stairB(-11.5, -9.9, -1, 0, 1.4, 3.4, 0);  /* telhado W */
+            stairB(11.5, -10.4, 1, 0, 1.4, 3.6, 0);   /* telhado E */
+            stairB(-10.5, 12, -1, 0, 1.4, 4.2, 0);    /* galpao SW */
+            stairB(18.5, 2.8, 0, 1, 1.4, 3.8, 0);     /* telhado SE */
+            stairB(-4.5, 22, 1, 0, 1.4, 3.6, 0);      /* telhado S-mid */
+            stairB(-9.5, 24, -1, 0, 1.4, 3.4, 0);     /* telhado SW */
+            stairB(-1.5, -2.1, 1, 0, 1.4, 3.17, 0);   /* bloco rua 1 */
+            stairB(11, -8.5, 0, 1, 1.4, 3.17, 0);     /* bloco 1 fundo */
+            stairB(27, -2.1, -1, 0, 1.4, 3.17, 0);    /* bloco rua 2 */
+            stairB(19, 2.1, -1, 0, 1.4, 3.17, 0);     /* bloco rua 3 */
+            stairB(12, -19.5, 0, -1, 1.6, 5.2, 0);    /* torre norte */
+            rampC(-19.2, 3.25, 1, 0, 2.0, 3.2, 1.1);  /* prateleira */
+            rampC(0.2, 6.4, 1, 0, 1.8, 1.8, 0.55);   /* plataforma sul */
+            /* 17o acesso: ponte telhado NE -> torre (acima) */
+          }
           else { /* aim */
             /* AIM MAP (patio murado de areia): so o muro com
                arcos, as caixas espelhadas no meio e as
@@ -16286,9 +16581,12 @@
            o video, distancias curtas, A/B proximos). */
         /* V12.0: Nuke nasce em metros (61,8x34,4) e
            escala 0,96 em x/z pra caber no limite de +-30
-           do mundo; alturas (desniveis medidos) intactas */
+           do mundo; alturas (desniveis medidos) intactas.
+           V13.0: 5A Cross igual — planta 57x61 em metros
+           (s=0,0165 do BSP), escala 0,94 em x/z */
         var arenaScale = arena.id === "dust" ? 0.88
-          : arena.id === "nuke" ? 0.96 : MAP_SCALE;
+          : arena.id === "nuke" ? 0.96
+          : arena.id === "cross" ? 0.94 : MAP_SCALE;
         var mapGroup = new THREE.Group();
         mapGroup.scale.set(arenaScale, 1, arenaScale);
         scene.children.slice().forEach(function(ch){
@@ -22138,7 +22436,8 @@
         dust:[[0,12],[13,2],[-8,-4],[0,-14]],
         poseidon:[[0,20],[-14,14],[14,14],[0,-8]],
         nuke:[[3.8,-1,3.34],[5.8,4.8,0],[-3.8,9.6,3.34],[25,3.4,3.95]],
-        aim:[[0,14],[0,-14],[-14,0],[14,0]]
+        aim:[[0,14],[0,-14],[-14,0],[14,0]],
+        cross:[[0,0],[5.6,-19.7],[-4.7,16.9],[15,0]]
       };
       var kits = [], kitSeq = 0, kitMats = null, kitGlowTex = null;
       /* V10.7 maletinhas SO nas Ondas: fora delas (solo 45s,
@@ -27118,10 +27417,11 @@
          (o carregamento mostra o nome dele).
          Direto (sem servidor): roster { map, mapId } do host,
          start.match.arena e matchEnd { nextArenaIdx, map, mapId }.
-         V10.1: SEIS MAPAS — "relogio", "piscina", "dust",
-         "poseidon", "nuke" e "aim". Servidor online
-         (Render), servidor local e ponte nativa do APK
-         precisam validar SO esses seis mapIds e girar a
+         V13.0: SETE MAPAS — "relogio", "piscina", "dust",
+         "poseidon", "nuke", "aim" e "cross". Servidor
+         online (Render), servidor local e ponte nativa
+         do APK precisam validar SO esses sete mapIds e
+         girar a
          revanche entre eles; qualquer outro mapa (patio, sala,
          cantina, biblioteca, quadra, corredor, farmacia,
          telhado) saiu do jogo e o cliente ignora se vier da

@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.57.0'; // V12.1 respawn com altura
+const SERVER_VERSION = '1.58.0'; // V13.0 mapa 7: 5A Cross
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -51,12 +51,13 @@ const REGEN_PER_SECOND = 16;   // V9.6: gradual, 16 pontos por segundo
 const GRENADE_RADIUS = 5.2;    // V9.6: igual ao cliente
 const GRENADE_DMG_MAX = 50;    // V9.6: metade da vida, no maximo
 const C4_RADIUS = 6.5, C4_DMG_MAX = 85; // V10.6 igual cliente
-// V10.1: 6 mapas (mesma ordem/ids das ARENAS do cliente).
-const MAPS = ['Praça do Relógio', 'Piscina', 'Dust II — Lado A', 'Poseidon', 'Nuke FFA', 'AIM Map'];
-const MAP_IDS = ['relogio', 'piscina', 'dust', 'poseidon', 'nuke', 'aim'];
+// V13.0: 7 mapas (mesma ordem/ids das ARENAS do cliente).
+const MAPS = ['Praça do Relógio', 'Piscina', 'Dust II — Lado A', 'Poseidon', 'Nuke FFA', 'AIM Map', '5A Cross'];
+const MAP_IDS = ['relogio', 'piscina', 'dust', 'poseidon', 'nuke', 'aim', 'cross'];
 const MAP_ALIASES = { relogio:0, 'praca do relogio':0, 'torre do relogio':0, piscina:1,
   dust:2, 'dust ii':2, 'dust ii lado a':2, 'dust ii - lado a':2, 'dust ii — lado a':2, 'dust a':2, 'lado a':2, dust2:2,
-  poseidon:3, nuke:4, 'nuke ffa':4, aim:5, 'aim map':5, aim_map:5 };
+  poseidon:3, nuke:4, 'nuke ffa':4, aim:5, 'aim map':5, aim_map:5,
+  cross:6, '5a cross':6, '5a_cross':6, '5across':6 };
 const MAP_BOUND = 45;          // mapas maiores: -45..45 nos eixos x/z
 const MAX_SPEED = 14;          // unidades/s (validação leve de movimento)
 // Tetos anti-DoS simples: sem eles, um script abre centenas de salas
@@ -111,6 +112,7 @@ const KIT_SPOTS = {
   poseidon: [[0,20],[-14,14],[14,14],[0,-8]],
   nuke: [[0,18],[-14,8],[24,2],[0,-8]],
   aim: [[0,14],[0,-14],[-14,0],[14,0]],
+  cross: [[0,0],[5.6,-19.7],[-4.7,16.9],[15,0]],
 };
 function resetKits(room) {
   // V10.7 maletinha SO nas Ondas (modo local do cliente):
@@ -272,6 +274,13 @@ const NUKE_SPAWNS = [
   [-20.3,1.5,3.34],[23.0,-4.6,3.95],[-7.7,-11.5,3.34],
   [4.3,-0.5,3.34],[-5.8,8.6,3.34],[2.9,2.4,0],
   [22.6,1.4,3.95],[0,13.9,3.34],
+].map(([x,z,y]) => ({ x: x*30/22, z: z*30/22, y }));
+// V13.0 5A Cross: mesmos 8 pontos do cliente [x,z,altura]
+// (base norte, base sul, pontas da rua central, 2 telhados
+// baixos y=3,8), x/z na escala do servidor (30/22), y direto.
+const CROSS_SPAWNS = [
+  [5.6,-22.6,0],[0.9,-25.4,0],[-5.6,13.2,0],[-2.8,8.5,0],
+  [-23.5,-1.9,0],[24.4,-4.2,0],[-18.8,-18.8,3.8],[18.8,13.2,3.8],
 ].map(([x,z,y]) => ({ x: x*30/22, z: z*30/22, y }));
 
 // Pontos de "cobertura" genéricos que os bots usam para se esconder.
@@ -1256,7 +1265,8 @@ function dropPlayer(room, player, now) {
 function pickSpawn(room, player) {
   // Canto mais longe dos adversários vivos. No Nuke (dois
   // andares) só os 8 pontos do mapa, com a altura do piso.
-  const pontos = room.mapIdx === 4 ? NUKE_SPAWNS : SPAWNS;
+  const pontos = room.mapIdx === 4 ? NUKE_SPAWNS
+    : room.mapIdx === 6 ? CROSS_SPAWNS : SPAWNS;
   let best = pontos[0], bestDist = -1;
   for (const s of pontos) {
     let minD = Infinity;
@@ -1952,7 +1962,7 @@ wss.on('connection', (ws, req) => {
         if (!room || !me) return fail('Entre numa sala primeiro.');
         if (room.hostId !== me.id) return fail('Só quem criou a sala pode escolher o mapa.');
         if (room.phase === 'playing') return fail('Troque o mapa no lobby, antes de começar.');
-        if (!applyMapChoice(room, msg)) return fail('Mapa inválido. Escolha Praça do Relógio, Piscina, Dust II — Lado A, Poseidon, Nuke FFA ou AIM Map.');
+        if (!applyMapChoice(room, msg)) return fail('Mapa inválido. Escolha Praça do Relógio, Piscina, Dust II — Lado A, Poseidon, Nuke FFA, AIM Map ou 5A Cross.');
         broadcast(room, roomState(room));
         break;
       }
