@@ -12,8 +12,45 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V11.0";
-      /* V11.0 ESCADAS COMPLETAS + PORTAS/JANELAS NOS
+      window.CADERNO_VERSION = "V11.2";
+      /* V11.2 SO NUKE FFA, AS DUAS ESCADAS DOS PRINTS
+         (Diego: "Corrigir a duas fielmente ao mapa
+         original" + regra: so mexer no mapa do print).
+         Escada GRANDE do A: patamar de chegada visivel
+         antes da plataforma (antes o ultimo degrau batia
+         direto na beira, sem patamar), corrimao amarelo
+         dos dois lados + corrimao central de escada larga,
+         postes plantados nos degraus e trecho horizontal
+         ate a grade amarela da plataforma A, sem a viga
+         diagonal solta do flanco (degrau macico ja fecha
+         o lado). Escada PEQUENA oeste (2o print, encostada
+         no silo): estava metade enterrada no bloco de
+         concreto — so aparecia meia escada e um corrimao,
+         subia e batia na parede. Agora inteira e exposta,
+         corrimao dos dois lados, patamar no topo e saida
+         livre pra plataforma A; o bloco vira parede lateral
+         encostada no flanco (bolso do silo segue fechado).
+         Escada do HEAVEN: patamar encostando na passarela
+         (antes terminava ao lado, com vao), corrimao ate
+         dentro do heaven e grade sul da passarela fechando
+         a beira, livre so na chegada da escada — como a
+         plataforma alta com grade do Nuke original.
+         makeStair ganha opcoes (landingDepth/railEnd/
+         noStringer/midRail) usadas SO no Nuke; os outros
+         mapas ficam identicos. Sem mudanca de rede/servidor.
+         V11.1 REVERTE A PRACA DO RELOGIO (Diego: "Reverte
+         o Relogio pra como estava" + regra nova: so mexer
+         no mapa que ele mandar print). A V11.0 tinha
+         encostado nas janelas da Praca (travessa +
+         peitoril no wallRun local das casas/torre) sem
+         print dele; esse bloco sai e as janelas/portas da
+         Praca voltam EXATAMENTE ao desenho da V10.9
+         (porta fechada colorida e janela alta com vidro
+         sao da V10.3, ja existiam). Nenhum outro mapa
+         muda: escadas completas e portas/janelas dos
+         galpoes (Nuke/Poseidon/Dust/Piscina/AIM) ficam
+         como a V11.0 deixou. Sem mudanca de rede/servidor.
+         V11.0 ESCADAS COMPLETAS + PORTAS/JANELAS NOS
          GALPOES (prints do Diego no Nuke/Poseidon: escada
          incompleta sem patamar, corrimao solto flutuando
          ao lado dos degraus, falta pedaco; galpoes/casas
@@ -6362,6 +6399,8 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">🪜</span><span><b>Nuke FFA: escadas como o original!</b>Escada grande do <b>A</b> com <b>patamar</b> e corrimão dos dois lados + central, ligado na grade da plataforma. Escada pequena <b>inteira</b>, corrimão dos dois lados e <b>saída livre</b> no topo — nada batendo na parede. Heaven com patamar encostando na passarela e grade na beira. Só o Nuke mudou.</span></li>
+            <li><span class="news-ico" aria-hidden="true">🕰️</span><span><b>Praça do Relógio como estava!</b>Revertido o toque da V11.0 nas <b>janelas/portas da Praça</b> — voltou ao desenho de antes. Os outros mapas ficam com as escadas e galpões novos.</span></li>
             <li><span class="news-ico" aria-hidden="true">🪜</span><span><b>Escadas completas + portas e janelas nos galpões!</b>Escada agora tem <b>patamar</b> encostando no piso de cima e <b>corrimão alinhado</b>, com postes plantados nos degraus — nada solto nem faltando pedaço, em <b>todos os mapas</b>. Galpão/casa tem <b>porta e janela de verdade</b> em toda parede: <b>um lado aberto</b>, os outros com <b>porta fechada</b> e janela com moldura — janela <b>aberta atravessa</b> andando! No <b>Poseidon</b> todos os prédios agora entram. Praça do Relógio como estava.</span></li>
             <li><span class="news-ico" aria-hidden="true">🧨</span><span><b>C4 gruda na parede!</b>Mira de perto na <b>parede, teto, chão ou objeto</b> e aperta <b>C4</b> (PC: <b>B</b>): ela <b>cola na superfície</b>, virada pra fora. Mirando longe, planta no chão na frente. Aperta de novo e <b>DETONA</b> pelo controle!</span></li>
             <li><span class="news-ico" aria-hidden="true">✏️</span><span><b>Editor de HUD compacto</b>O painel virou uma <b>faixinha embaixo</b>, acima da barra de armas — <b>não tampa mais os botões</b>: <b>C4, chat e microfone</b> visíveis e editáveis. Se tampar o selecionado, ele <b>pula pra cima</b> sozinho.</span></li>
@@ -12744,11 +12783,14 @@
           /* V11.0 patamar de chegada FUNDO e completo: do
              ultimo degrau ate 1,5 pisada alem, topo rente
              ao piso de cima — sem buraco nem pedaco faltando
-             entre a escada e a plataforma/telhado */
-          addBox(o.x + o.dirX * (run + tread * 1.0),
-                 o.z + o.dirZ * (run + tread * 1.0),
-                 o.dirX ? tread * 2.0 : o.width,
-                 o.dirZ ? tread * 2.0 : o.width,
+             entre a escada e a plataforma/telhado.
+             V11.2 landingDepth (so Nuke): patamar mais fundo,
+             visivel antes da plataforma, encostando nela */
+          var landingDepth = o.landingDepth || tread * 2.0;
+          addBox(o.x + o.dirX * (run + landingDepth / 2),
+                 o.z + o.dirZ * (run + landingDepth / 2),
+                 o.dirX ? landingDepth : o.width,
+                 o.dirZ ? landingDepth : o.width,
                  o.rise, o.mat,
                  { baseY:baseY, cast:false, edges:false,
                    contact:false });
@@ -12761,7 +12803,12 @@
             return baseY + riser + railH +
                    (o.rise - riser) * s / Math.max(run, 0.01);
           }
-          (o.rails || []).forEach(function(side){
+          /* V11.2 midRail (so escada larga do Nuke): corrimao
+             central plantado nos degraus, igual escada larga
+             de verdade; os outros mapas nao passam a opcao */
+          var railSides = (o.rails || []).slice();
+          if (o.midRail) railSides.push([0, 0]);
+          railSides.forEach(function(side){
             /* V11.0 postes PLANTADOS nos degraus, perto da
                borda (antes fora da largura: flutuavam no ar
                ao lado da escada, corrimao solto) */
@@ -12776,7 +12823,11 @@
                        edges:false, contact:false });
             }
             /* viga lateral inclinada fechando o flanco da
-               escada (sem vao entre degrau e plataforma) */
+               escada (sem vao entre degrau e plataforma).
+               V11.2 noStringer (so Nuke): degrau macico ja
+               fecha o flanco; a viga diagonal lia como
+               corrimao solto no ar nos prints do Diego */
+            if (!o.noStringer && (side[0] || side[1])){
             var strLen = Math.hypot(run, o.rise - riser) + 0.4;
             var strAng = Math.atan2(o.rise - riser,
                                     Math.max(run, 0.01));
@@ -12792,6 +12843,7 @@
               o.z + o.dirZ * run / 2 + side[1] * (o.width / 2 + 0.02));
             stringer.userData.noGrapple = true;
             scene.add(stringer);
+            }
             /* postes: pe (no chao, antes do 1o degrau), nos
                degraus a cada 3, no ultimo degrau e no fim
                do patamar */
@@ -12801,7 +12853,11 @@
               postAt(pi * tread, baseY + riser * (pi + 1));
             if ((n - 1) % 3 !== 0)
               postAt(run, baseY + o.rise);
-            var landS = run + tread * 1.55;
+            /* V11.2 railEnd (so Nuke): corrimao horizontal
+               segue pelo patamar ate encostar na grade da
+               plataforma/heaven, poste de chegada plantado
+               no piso de cima — nenhuma ponta solta */
+            var landS = o.railEnd || (run + tread * 1.55);
             postAt(landS, baseY + o.rise);
             /* corrimao duplo ALINHADO: trecho inclinado do
                poste do pe ao do ultimo degrau (topo com
@@ -13332,27 +13388,10 @@
                   glass.rotation.y = Math.PI / 2;
                 }
                 scene.add(glass);
-                /* V11.0 travessa + peitoril: janela le como
-                   janela, nao como buraco no vidro */
-                if (axis === "x"){
-                  visualBox(center + op.at, fixed, 0.09, 0.44,
-                            winTop - sillH, inkMat,
-                            baseY + sillH);
-                  visualBox(center + op.at, fixed, op.w + 0.24,
-                            0.5, 0.1, inkMat,
-                            baseY + sillH - 0.1);
-                  visualBox(center + op.at, fixed, op.w, 0.44,
-                            0.09, inkMat, gy - 0.045);
-                } else {
-                  visualBox(fixed, center + op.at, 0.44, 0.09,
-                            winTop - sillH, inkMat,
-                            baseY + sillH);
-                  visualBox(fixed, center + op.at, 0.5,
-                            op.w + 0.24, 0.1, inkMat,
-                            baseY + sillH - 0.1);
-                  visualBox(fixed, center + op.at, 0.44, op.w,
-                            0.09, inkMat, gy - 0.045);
-                }
+                /* V11.1 janela da Praca como na V10.9: so a
+                   travessa vertical fina no vidro (a V11.0
+                   tinha somado peitoril/travessa horizontal
+                   aqui sem print do Diego; revertido) */
                 if (axis === "x")
                   visualBox(center + op.at, fixed, 0.09, 0.42,
                             winTop - sillH, inkMat, baseY + sillH);
@@ -14762,11 +14801,17 @@
                         { seg:10, baseY:baseY || 0,
                           cast:false, contact:false });
           }
-          function stairB(x, z, dirX, dirZ, width, rise, baseY, mat){
+          function stairB(x, z, dirX, dirZ, width, rise, baseY, mat, opts){
+            opts = opts || {};
             makeStair({ x:x, z:z, dirX:dirX, dirZ:dirZ,
                         width:width, tread:0.44, rise:rise,
                         baseY:baseY || 0, mat:mat || stoneB,
-                        matAlt:whiteB, railMat:inkMat,
+                        matAlt:whiteB,
+                        railMat:opts.railMat || inkMat,
+                        landingDepth:opts.landingDepth,
+                        railEnd:opts.railEnd,
+                        noStringer:opts.noStringer,
+                        midRail:opts.midRail,
                         rails:dirX ? [[0, 1], [0, -1]]
                                    : [[1, 0], [-1, 0]] });
           }
@@ -15458,11 +15503,25 @@
                lado com buraco no meio) + rampa oeste */
             /* V10.9 escada larga um pouco mais estreita
                (12,5 -> 10,6, borda leste 9,5 -> 7,5): entre
-               ela e a escada do heaven (borda oeste 10,1)
-               fica corredor de 2,6 na planta — antes era um
-               vao de 0,6, mais estreito que o corpo, onde o
-               Diego ficou preso no video */
-            stairB(2.2, -10.9, 0, -1, 10.6, 2.2, 0, concB);
+               ela e a escada do heaven fica corredor largo
+               na planta — antes era um vao de 0,6, mais
+               estreito que o corpo, onde o Diego ficou
+               preso no video */
+            /* V11.2 escada GRANDE fiel ao original (print do
+               Diego): pe recua pra -10,55 e o patamar de
+               chegada (1,6 de fundo) aparece ANTES da beira
+               da plataforma A (z -14), encostando nela no
+               mesmo nivel — nao bate mais direto na beira.
+               Corrimao amarelo igual a grade da plataforma,
+               dos dois lados + central (escada larga), postes
+               plantados nos degraus e trecho horizontal ate
+               z -14,45, dentro da plataforma, encostando nas
+               pontas da grade amarela (vao -3,45..7,85).
+               Sem viga diagonal solta no flanco. */
+            stairB(2.2, -10.55, 0, -1, 10.6, 2.2, 0, concB,
+                   { railMat:yellowB, landingDepth:1.6,
+                     railEnd:3.9, noStringer:true,
+                     midRail:true });
             /* V11.0 grade na beira sul da plataforma A, com
                vao na escada larga (beira pelada no print) */
             [[-11, -3.45], [7.85, 11]].forEach(function(rg){
@@ -15475,12 +15534,21 @@
                      0.09, 0.09, 0.62, yellowB, 2.2);
             });
             blockB(-16, -11, -16, -13.5, 2.2, concB);
-            /* V10.9 fecha o bolso entre o silo grande e o
-               flanco da escada oeste (vao afunilado que
-               entalava quem caia ali): bloco na altura da
-               plataforma encostando nos dois */
-            blockB(-15.6, -13.6, -13.5, -8.2, 2.2, concB);
-            stairB(-13.5, -10.6, 0, -1, 2.4, 2.2, 0, concB);
+            /* V11.2 escada PEQUENA oeste fiel ao original
+               (2o print do Diego: meia escada enterrada no
+               bloco, um corrimao so, subia e batia na
+               parede). O bloco da V10.9 cobria metade dos
+               degraus; agora ele e so a parede lateral
+               encostada no flanco oeste (fecha o bolso do
+               silo igual antes, sem enterrar degrau nenhum)
+               e a escada anda 0,6 pra leste, inteira e
+               exposta: corrimao amarelo dos DOIS lados,
+               patamar de 1,4 no topo encostando no bloco
+               alto e saida livre pra plataforma A. */
+            blockB(-15.8, -14.05, -13.5, -8.4, 2.2, concB);
+            stairB(-12.9, -10.3, 0, -1, 2.4, 2.2, 0, concB,
+                   { railMat:yellowB, landingDepth:1.4,
+                     railEnd:3.7, noStringer:true });
             /* heaven: passarela alta + apoios + escada */
             boxB(16.5, -18.5, 9, 3, 0.25, metalB, 3.0,
                  { cast:true });
@@ -15491,13 +15559,25 @@
             boxB(16.5, -19.85, 9, 0.25, 0.6, yellowB, 3.25);
             boxB(20.85, -18.5, 0.25, 3, 0.6, yellowB, 3.25);
             /* V11.0 grade tambem na beira sul do heaven,
-               livre so na chegada da escada (oeste) */
-            boxB(18, -17.15, 6, 0.14, 0.1, yellowB, 3.82);
-            visB(18, -17.15, 6, 0.08, 0.07, yellowB, 3.52);
-            [15.1, 17, 19, 20.9].forEach(function(rx2){
+               livre so na chegada da escada (oeste).
+               V11.2 grade fecha a beira sul inteira a partir
+               da chegada (x 12,7), como a plataforma alta
+               com grade do Nuke original */
+            boxB(16.8, -17.15, 8.2, 0.14, 0.1, yellowB, 3.82);
+            visB(16.8, -17.15, 8.2, 0.08, 0.07, yellowB, 3.52);
+            [12.85, 15.1, 17, 19, 20.9].forEach(function(rx2){
               visB(rx2, -17.15, 0.09, 0.09, 0.62, yellowB, 3.25);
             });
-            stairB(11, -13.3, 0, -1, 1.8, 3.25, 0, concB);
+            /* V11.2 escada do HEAVEN: centro 11 -> 11,6 e
+               patamar de 1,5 — o topo encosta na passarela
+               (x 12..21, z -20..-17, nivel 3,25) com saida
+               livre pra leste; antes terminava ao lado da
+               passarela, com vao e sem saida reta. Corrimao
+               amarelo dos dois lados ate dentro do heaven
+               (poste de chegada plantado na passarela). */
+            stairB(11.6, -13.3, 0, -1, 1.8, 3.25, 0, concB,
+                   { railMat:yellowB, landingDepth:1.5,
+                     railEnd:5.2, noStringer:true });
             /* silos a oeste */
             addCylinder(-17, -9, 3.0, 8.6, metalB,
                         { seg:18, cast:false, contact:false });
