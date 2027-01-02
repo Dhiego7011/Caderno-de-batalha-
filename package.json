@@ -29,8 +29,9 @@
     "test:v103": "node test/teste-v103.js",
     "test:v106": "node test/teste-v106.js",
     "test:v107": "node test/teste-v107.js",
-    "test:v108": "node test/teste-v108.js"
+    "test:v108": "node test/teste-v108.js",
+    "test:v142": "node test/teste-v142.js"
   },
   "type": "commonjs",
-  "version": "1.62.0"
+  "version": "1.64.0"
 }

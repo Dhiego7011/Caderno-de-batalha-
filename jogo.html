@@ -12,8 +12,49 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V14.0";
-      /* V14.0 SO 5A CROSS RECONSTRUIDO DO ORIGINAL
+      window.CADERNO_VERSION = "V14.2";
+      /* V14.2 VOTACAO DO PROXIMO MAPA + FONTE UNICA +
+         RESOLUCAO (Diego: "No multiplayer ao mudar de
+         mapa, colocar votacao para escolher proximo mapa
+         com contagem regressiva" + print dos personagens
+         com nomes na vertical e "Fontes de texto
+         misturado, apenas uma fonte para texto" +
+         "Resolucao video opcoes 720p e 1080p"):
+         fim de partida multiplayer (sala P2P/servidor/
+         local) abre votacao de 10s nos 6 mapas na tela
+         de resultado, votos ao vivo pra todos, troca de
+         voto vale, empate sorteia entre os empatados e
+         sem voto vale a rotacao; host P2P apura e manda
+         mapVoteState/mapVoteResult, convidado manda
+         mapVote; servidor/local/nativo: cliente manda
+         {type:"mapVote",mapId} e espera o servidor
+         abrir a votacao no matchEnd, ecoar
+         {type:"mapVote",votes,msLeft} ao vivo, segurar
+         a revanche ate o fim dos 10s e comecar no
+         vencedor (empate sorteia, sem voto rotacao) —
+         servidor antigo sem votacao: host mantem o
+         setMap no lider e manda start no vencedor no
+         fim da contagem. Fonte unica legivel no jogo
+         inteiro (UI, canvas e placas; saiu a cursiva
+         que no Android virava letra de mao ilegivel) e
+         nome de personagem nunca mais quebra na
+         vertical (Miguel/Yan/Diego/Rodrigo/Joalysson/
+         Rose/Robert horizontais, selo do especialista
+         nao espreme o nome). Configuracoes ganham
+         Resolucao Automatica/720p/1080p: teto da altura
+         interna do render (buffer), tela/HUD intactos,
+         salva na nuvem/local; no Auto o FPS continua
+         protegido (a resolucao dinamica baixa abaixo
+         do teto se apertar e volta quando sobrar).
+         V14.1 REMOVE O MAPA 5A CROSS (Diego: "Remova o
+         mapa 5A Cross"): sai do menu (ARENAS), da rotacao
+         das Ondas e do multiplayer — voltam os 6 mapas
+         (relogio, piscina, dust, poseidon, nuke, aim).
+         Construtor, nascimentos, tema, miniatura e fundo
+         do Cross apagados; "cross" vindo de servidor/
+         cliente antigo e ignorado (arenaIdxFromWire -1,
+         arenaById cai no Relogio). Outros mapas intactos.
+         V14.0 SO 5A CROSS RECONSTRUIDO DO ORIGINAL
          (prints em workspace/5a-cross-original/):
          HNS vertical de bolsoes e macicos, ferrovia
          a leste com 2 vias e 3 vagoes, alturas reais
@@ -582,8 +623,10 @@
         --green:#2e8b57;
         --shadow:5px 5px 0 var(--ink);
         --shadow-sm:3px 3px 0 var(--ink);
-        --hand:"Comic Sans MS","Chalkboard SE","Segoe Print","Bradley Hand",cursive;
-        --body:ui-rounded,"Segoe UI",system-ui,-apple-system,sans-serif;
+        /* V14.2 fonte UNICA legivel no jogo inteiro */
+        --font:ui-rounded,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+        --hand:var(--font);
+        --body:var(--font);
       }
       *{box-sizing:border-box}
       /* V8.8 sem zoom de pinca/toque duplo (APK e navegador) */
@@ -606,7 +649,8 @@
         background-image:radial-gradient(circle at 50% 50%, #e8e2c8 0 7px, rgba(23,58,125,.35) 7.5px 9px, transparent 10px);
         background-size:22px 64px;background-repeat:repeat-y;background-position:0 18px;
       }
-      button{font-family:inherit;cursor:pointer;color:inherit}
+      button,input,select,textarea{font-family:inherit;color:inherit}
+      button{cursor:pointer}
       button:focus-visible,a:focus-visible{outline:3px dashed var(--red);outline-offset:3px}
       .wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:0 22px 56px 76px}
 
@@ -3027,7 +3071,7 @@
       .cloud-code-row{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
       .cloud-code{
         flex:1 1 210px;min-width:0;text-align:center;
-        font-family:ui-monospace,"SF Mono",Consolas,monospace;
+        font-family:var(--body);
         font-weight:800;font-size:1.18rem;letter-spacing:.14em;color:var(--ink);
         background:var(--paper-2);border:2.5px solid var(--ink);
         border-radius:12px 5px 14px 6px;padding:9px 6px;
@@ -3042,7 +3086,7 @@
       .cloud-load-row{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
       .cloud-load-input{
         flex:1 1 210px;min-width:0;text-align:center;text-transform:uppercase;
-        font-family:ui-monospace,"SF Mono",Consolas,monospace;
+        font-family:var(--body);
         font-weight:800;font-size:1.05rem;letter-spacing:.12em;color:var(--ink);
         background:#fff;border:2.5px solid var(--ink);
         border-radius:12px 5px 14px 6px;padding:9px 6px;
@@ -6076,6 +6120,169 @@
         outline:3.5px solid var(--red);outline-offset:4px;
         cursor:grabbing;
         filter:drop-shadow(0 0 6px rgba(255,217,59,.95))}
+
+      /* ===== V14.2 votacao do proximo mapa (fim do multiplayer) ===== */
+      #mapVote{
+        margin-top:12px;padding:10px 12px 9px;background:#fff;
+        border:3px solid var(--ink);border-radius:16px 7px 18px 8px;
+        box-shadow:4px 4px 0 var(--ink);text-align:left;
+      }
+      #mapVote[hidden]{display:none}
+      .map-vote-head{
+        display:flex;align-items:center;justify-content:space-between;
+        gap:10px;font-weight:900;font-size:1.02rem;line-height:1.15;
+      }
+      .map-vote-count{
+        flex:none;min-width:42px;text-align:center;background:var(--red);
+        color:#fff;border:2.5px solid var(--ink);border-radius:999px;
+        padding:1px 10px;font-size:1.05rem;font-variant-numeric:tabular-nums;
+      }
+      .map-vote-bar{
+        height:9px;margin:7px 0 9px;background:#fff;border:2px solid var(--ink);
+        border-radius:7px 3px 8px 4px;overflow:hidden;
+      }
+      .map-vote-bar span{
+        display:block;height:100%;width:100%;
+        background:repeating-linear-gradient(-45deg,var(--red) 0 6px,#f2a49b 6px 12px);
+      }
+      .map-vote-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+      .map-vote-btn{
+        position:relative;display:flex;flex-direction:column;align-items:center;
+        justify-content:center;gap:1px;min-height:66px;padding:5px 4px 4px;
+        background:#fff;border:2.5px solid var(--ink);
+        border-radius:13px 5px 15px 6px;box-shadow:3px 3px 0 var(--ink);
+        font-weight:800;font-size:.88rem;line-height:1.1;color:var(--ink);
+      }
+      .map-vote-btn svg{width:54px;height:31px;display:block;pointer-events:none}
+      .map-vote-btn .map-vote-name{pointer-events:none;white-space:normal}
+      .map-vote-btn .map-vote-votes{
+        position:absolute;top:-9px;right:-6px;min-width:25px;text-align:center;
+        background:var(--ink);color:#fff;border:2px solid var(--ink);
+        border-radius:999px;padding:0 6px;font-size:.82rem;line-height:1.35;
+        font-variant-numeric:tabular-nums;pointer-events:none;
+      }
+      .map-vote-btn.leader{background:var(--yellow-soft)}
+      .map-vote-btn[aria-pressed="true"]{
+        background:var(--yellow);outline:3.5px solid var(--red);outline-offset:-3.5px;
+      }
+      .map-vote-btn.winner{background:#dff3e4;outline:3.5px solid var(--green);outline-offset:-3.5px}
+      .map-vote-btn:disabled{opacity:.82;cursor:default}
+      .map-vote-note{margin:8px 0 0;font-weight:800;font-size:.86rem;line-height:1.3;color:var(--ink-soft)}
+      /* resultado com votacao: duas colunas no PC/celular deitado,
+         tudo na tela sem rolar */
+      #overOverlay.vote-on .overlay-card{width:min(900px,100%)}
+      @media(orientation:landscape) and (min-width:700px){
+        #overOverlay.vote-on .overlay-card{
+          display:grid;column-gap:16px;align-items:start;text-align:left;
+          grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+          grid-template-areas:
+            "title title" "verdict vote" "score vote"
+            "label vote" "grid vote" "next next" "actions actions";
+        }
+        #overOverlay.vote-on h2{grid-area:title;text-align:center}
+        #overOverlay.vote-on .verdict{grid-area:verdict}
+        #overOverlay.vote-on .big-score{grid-area:score;text-align:center}
+        #overOverlay.vote-on .score-label{grid-area:label;text-align:center}
+        #overOverlay.vote-on .result-grid{grid-area:grid}
+        #overOverlay.vote-on #mapVote{grid-area:vote;margin-top:4px}
+        #overOverlay.vote-on .next-map{grid-area:next;text-align:center}
+        #overOverlay.vote-on .overlay-actions{
+          grid-area:actions;display:flex;flex-wrap:wrap;gap:10px;
+        }
+        #overOverlay.vote-on .overlay-actions .btn{flex:1 1 220px}
+      }
+      @media(orientation:landscape) and (max-height:560px){
+        #overOverlay.vote-on .overlay-card{padding:10px 16px 11px}
+        #overOverlay.vote-on h2{font-size:1.3rem;margin:0}
+        #overOverlay.vote-on .verdict{font-size:.8rem;line-height:1.3;margin-top:3px}
+        #overOverlay.vote-on .big-score{font-size:1.75rem;margin:2px 0 0}
+        #overOverlay.vote-on .result-grid{margin:7px 0 0;gap:6px}
+        #overOverlay.vote-on .result-grid div{padding:4px 3px}
+        #overOverlay.vote-on .result-grid .v{font-size:1.02rem}
+        #overOverlay.vote-on .next-map{margin-top:8px;padding:6px 10px;font-size:1rem}
+        #overOverlay.vote-on .overlay-actions{margin-top:9px}
+        #overOverlay.vote-on .overlay-actions .btn{min-height:44px;font-size:.98rem}
+        #mapVote{padding:8px 10px 7px}
+        .map-vote-head{font-size:.95rem}
+        .map-vote-bar{margin:5px 0 7px}
+        .map-vote-grid{gap:6px}
+        .map-vote-btn{min-height:55px;font-size:.82rem;padding:4px 3px 3px}
+        .map-vote-btn svg{width:44px;height:25px}
+        .map-vote-note{margin-top:6px;font-size:.8rem}
+      }
+      @media(orientation:portrait){
+        #overOverlay.vote-on .overlay-card{width:min(560px,100%);padding:14px 14px 13px}
+        #overOverlay.vote-on h2{font-size:1.42rem;margin:0}
+        #overOverlay.vote-on .verdict{
+          font-size:.84rem;line-height:1.32;margin-top:4px;
+          display:-webkit-box;-webkit-line-clamp:4;
+          -webkit-box-orient:vertical;overflow:hidden;
+        }
+        #overOverlay.vote-on .big-score{font-size:2.1rem;margin:4px 0 0}
+        #overOverlay.vote-on .result-grid{margin:9px 0 0}
+        #overOverlay.vote-on .next-map{margin-top:9px;padding:7px 10px;font-size:1.02rem}
+        #overOverlay.vote-on .overlay-actions{margin-top:10px}
+        #overOverlay.vote-on .overlay-actions .btn{min-height:48px;font-size:1rem}
+        .map-vote-btn{min-height:60px;font-size:.84rem}
+        .map-vote-btn svg{width:46px;height:27px}
+      }
+
+      /* ===== V14.2 nomes de personagem horizontais =====
+         o selo do especialista nao espreme mais o nome
+         (era max-width calc(100% - 82px) + anywhere =
+         Miguel/Yan/Diego na vertical, letra por letra) */
+      .char-card .char-name,
+      .char-card:has(.char-spec) .char-name,
+      #charGrid .char-name,#petGrid .char-name{
+        max-width:100%;min-width:0;white-space:normal;
+        overflow-wrap:break-word;word-break:normal;line-height:1.12;
+      }
+      .char-stage-info h3{overflow-wrap:break-word;word-break:normal}
+      @media(orientation:landscape) and (max-height:560px){
+        #charGrid .char-name,#petGrid .char-name{font-size:.88rem}
+      }
+
+      /* ===== V14.2 resolucao 720p/1080p nas Configuracoes ===== */
+      .resolution-head{margin-top:12px}
+      .resolution-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+      .resolution-btns .btn{min-height:44px;font-size:.98rem;padding:6px 4px}
+      .resolution-btns .btn[aria-pressed="false"]{background:#e8e2c8;color:var(--ink-soft)}
+      .resolution-btns .btn[aria-pressed="true"]{background:var(--yellow-soft)}
+      @media(orientation:landscape) and (max-height:560px){
+        .resolution-head{margin-top:9px}
+        .resolution-btns .btn{min-height:36px;font-size:.9rem}
+      }
+
+      /* V14.2 titulo inteiro com a fonte unica (sem corte
+         em cima nem selo por cima do nome) */
+      .lobby-head{padding-top:6px}
+      .lobby-head h1{line-height:1.18;padding-top:2px}
+      #lobby[data-screen="home"] .lobby-head h1{
+        font-size:clamp(1.28rem,1.8vw + .48rem,1.68rem);
+      }
+      .lobby-head .version-chip{align-self:center;margin-left:12px}
+      /* V14.2 personagens no retrato: 3 colunas, nome
+         horizontal inteiro e status sem corte */
+      @media(orientation:portrait){
+        .char-layout{grid-template-rows:minmax(0,31dvh) minmax(0,1fr)}
+        #charGrid .char-card{padding:2px 5px;row-gap:0}
+        #charGrid .char-name{font-size:.78rem;line-height:1.08}
+        #charGrid .char-status{font-size:.68rem;line-height:1.1}
+        #charGrid .char-bar{height:5px;margin-top:1px}
+        .char-main .pet-head{margin:4px 0 3px}
+        #charGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+        #charGrid .char-card{padding:3px 5px;
+          grid-template-columns:23px minmax(0,1fr);column-gap:4px}
+        #charGrid .char-art{width:23px;height:28px}
+        #charGrid .char-name{font-size:.8rem}
+        #charGrid .char-status{font-size:.7rem}
+        #petGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+        #petGrid .char-card{padding:3px 6px;
+          grid-template-columns:24px minmax(0,1fr);column-gap:5px}
+        #petGrid .char-art{width:24px;height:23px}
+        #petGrid .char-name{font-size:.82rem}
+        #petGrid .char-status{font-size:.72rem}
+      }
     </style>
   </head>
   <body class="booting">
@@ -6563,11 +6770,10 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
-            <li><span class="news-ico" aria-hidden="true">✏️</span><span><b>5A Cross reconstruído do original!</b>Entrei no mapa de verdade e refiz: é <b>HNS vertical</b> — <b>bolsões no chão</b> entre <b>prédios maciços</b> e o jogo sobe pros <b>telhados</b>. <b>Ferrovia a leste</b> com <b>2 vias e 3 vagões</b>, <b>alturas reais</b> (terraço, telhado baixo, médio, cumeeira e alto), <b>17 escadas de mão</b> com escada ao lado, <b>depressão</b> e <b>relevo</b>. Saiu a rua larga e as casas em grade; visual de <b>papel branco e rabisco azul</b>, sem cor. Só o 5A Cross mudou.</span></li>
-            <li><span class="news-ico" aria-hidden="true">🧱</span><span><b>5A Cross igual à foto!</b>Visual refeito pelo print do original: <b>casas de tijolo bege</b> com <b>telha vermelha inclinada</b> e <b>laje cinza</b> no topo, <b>escada de mão vermelha</b> na parede com moldura, <b>pátio com caixas de madeira marrom</b>, <b>muro de tijolo com grade preta</b>, <b>árvore grande</b>, <b>prédios de fundo</b> e <b>céu azul com nuvens</b> — e das outras fotos: <b>ferrovia com vagões marrons</b>, <b>pátio de pedra com balaustrada</b>, <b>escadaria larga</b>, <b>pérgola com videira</b>, <b>barraca de toldo laranja</b> e <b>galpão por dentro</b> com teto de madeira, contêiner azul, van e garagem. Planta, relevo e rotas iguais — só o 5A Cross mudou.</span></li>
-            <li><span class="news-ico" aria-hidden="true">⚡</span><span><b>5A Cross sem travar no PC!</b>Corrigido o <b>travamento ao entrar no Versus</b> no <b>5A Cross</b>: o mapa agora é desenhado <b>fundido em poucas peças</b> e a partida <b>reaproveita a prévia do lobby</b> em vez de reconstruir tudo. O <b>relevo continua</b>: grama baixa, rua, calçada, terraços com rampa e depressão.</span></li>
-            <li><span class="news-ico" aria-hidden="true">⛰️</span><span><b>5A Cross com relevo de verdade!</b>Agora tem <b>grama baixa</b>, <b>rua no nível zero</b>, <b>calçada e degrau</b> na frente das casas, <b>terraços laterais</b> com <b>rampa suave</b> e uma <b>depressão no sudeste</b> com rampa de saída. Casas separadas por cor e fundação, portas e janelas no tamanho certo, escada mais fina, telhado com telha em escala e faixa da rua fininha — e o mapa ficou <b>mais leve</b> na vista ampla. Só o 5A Cross mudou.</span></li>
-            <li><span class="news-ico" aria-hidden="true">✚</span><span><b>Mapa novo: 5A Cross!</b>Vila em <b>cruz</b> medida do arquivo que você mandou: <b>rua central larga</b> com blocos de cobertura, <b>casas e galpões</b> de <b>telhado acessível</b> por escada, <b>caminhão</b>, árvores e prateleira — tudo desenhado em rabisco. É o <b>7º mapa</b>: entra no menu, nas <b>Ondas</b> e na <b>rotação do multiplayer</b>.</span></li>
+            <li><span class="news-ico" aria-hidden="true">🗳️</span><span><b>Votação do próximo mapa!</b>Terminou a partida no <b>multiplayer</b>, todo mundo vota nos <b>6 mapas</b> com <b>contagem de 10 segundos</b> e votos ao vivo. Empate sorteia; sem voto, vale a rotação.</span></li>
+            <li><span class="news-ico" aria-hidden="true">🔤</span><span><b>Fonte única e legível!</b>Saiu a letra misturada do jogo inteiro e os nomes <b>Miguel, Yan, Diego, Rodrigo, Joalysson, Rose e Robert</b> voltaram na <b>horizontal</b>, inteiros na tela.</span></li>
+            <li><span class="news-ico" aria-hidden="true">📺</span><span><b>Resolução 720p e 1080p!</b>Nas <b>Configurações → Qualidade e gráficos</b>: <b>720p</b> mais leve, <b>1080p</b> mais nítido, ou <b>Automática</b> protegendo o FPS.</span></li>
+            <li><span class="news-ico" aria-hidden="true">🗑️</span><span><b>5A Cross removido.</b>Voltaram os <b>6 mapas</b>: Relógio, Piscina, Dust II, Poseidon, Nuke e AIM — no menu, nas <b>Ondas</b> e na <b>rotação do multiplayer</b>. Os outros mapas não mudaram.</span></li>
             <li><span class="news-ico" aria-hidden="true">☢️</span><span><b>Nuke reconstruído fiel, em dois andares!</b>Medido do mapa original: <b>A em cima, B embaixo</b>, <b>heaven estreito</b> sobre o hut da porta <b>squeaky</b>, <b>silo gigante</b> ao norte, <b>garagem/CT</b> a leste, <b>TR</b> a oeste, <b>rampa, secret e vents</b> ligando os andares e escadas de <b>1,5 m</b> sem corrimão central. Saíram os contêineres (no original não tem nenhum) — entraram as <b>caixas originais</b>. Só o Nuke mudou.</span></li>
             <li><span class="news-ico" aria-hidden="true">🛠️</span><span><b>FFA/Versus entrando de novo!</b>Corrigida a <b>tela creme</b> ao entrar no <b>Nuke FFA</b> — partida abre normal, com HUD e controles.</span></li>
             <li><span class="news-ico" aria-hidden="true">🪜</span><span><b>Nuke: escada do A + contêineres abertos!</b>Escada grande com <b>corrimão central visível</b>, laterais <b>finos</b>, <b>patamar curto</b> e subida <b>contínua</b>. <b>Todos os contêineres</b> com <b>portas abertas para fora</b> — folhas e dobradiças visíveis, entrada livre, um ou dois lados.</span></li>
@@ -6730,6 +6936,13 @@
               <button class="btn" id="qualityLeveBtn" type="button" aria-pressed="false">Leve</button>
               <button class="btn" id="fpsToggleBtn" type="button" aria-pressed="false">FPS: desligado</button>
             </div>
+            <div class="quality-head resolution-head">Resolução <small>720p é mais leve e rápido; 1080p é mais nítido. No Auto, o FPS continua protegido.</small></div>
+            <div class="resolution-btns" role="group" aria-label="Resolução do jogo">
+              <button class="btn" id="resAutoBtn" type="button" aria-pressed="true">Automática</button>
+              <button class="btn" id="res720Btn" type="button" aria-pressed="false">720p</button>
+              <button class="btn" id="res1080Btn" type="button" aria-pressed="false">1080p</button>
+            </div>
+            <p class="gfx-hint" id="resolutionHint"></p>
           </div>
           <div class="quality-row" role="group" aria-label="Gráficos">
             <div class="quality-head">Gráficos <small>Liga/desliga cada efeito. Oclusão e céu são leves; no Leve, o resto desliga pra não esquentar.</small></div>
@@ -7093,6 +7306,12 @@
           <div><span class="v" id="overCombo">×0</span><span class="k">Maior combo</span></div>
           <div><span class="v" id="overBest">0</span><span class="k" id="overBestLabel">Seu recorde</span></div>
         </div>
+        <div id="mapVote" hidden>
+          <div class="map-vote-head"><span>🗳️ Vota no próximo mapa</span><span class="map-vote-count" id="mapVoteCount">10</span></div>
+          <div class="map-vote-bar" aria-hidden="true"><span id="mapVoteFill"></span></div>
+          <div class="map-vote-grid" id="mapVoteGrid" role="group" aria-label="Votar no próximo mapa"></div>
+          <p class="map-vote-note" id="mapVoteNote" aria-live="polite"></p>
+        </div>
         <p class="next-map" id="overNextMap" hidden></p>
         <div class="overlay-actions">
           <button class="btn primary" id="againBtn" type="button"><span id="againLabel">Jogar de novo</span><span class="count-bar" id="againCountBar" hidden aria-hidden="true"><span class="count-fill" id="againCountFill"></span></span></button>
@@ -7395,23 +7614,6 @@
           '<g fill="#2e7a4c"><rect x="196" y="116" width="9" height="6"/><rect x="144" y="114" width="9" height="6"/><rect x="248" y="114" width="9" height="6"/><rect x="196" y="68" width="9" height="6"/><rect x="196" y="164" width="9" height="6"/></g>' +
           '<g fill="' + RED + '" stroke="none"><circle cx="200" cy="34" r="3.4"/><circle cx="156" cy="34" r="3.4"/><circle cx="244" cy="34" r="3.4"/><circle cx="200" cy="206" r="3.4"/><circle cx="156" cy="206" r="3.4"/><circle cx="244" cy="206" r="3.4"/></g>',
           "Vista aérea do AIM Map: pátio murado de areia com caixas espelhadas no meio e nascimentos nas duas pontas"),
-        cross: svgWrapAerial(
-          '<rect x="100" y="8" width="200" height="224" fill="#fffef6" stroke-width="4"/>' +
-          '<g fill="#dbe7f5"><rect x="104" y="12" width="46" height="26"/><rect x="196" y="66" width="100" height="34"/><rect x="104" y="104" width="78" height="34"/><rect x="104" y="142" width="44" height="52"/><rect x="238" y="142" width="58" height="42"/></g>' +
-          '<g fill="#eef3fa"><rect x="150" y="12" width="42" height="26"/><rect x="104" y="42" width="30" height="52"/><rect x="168" y="142" width="30" height="34"/><rect x="204" y="142" width="30" height="34"/></g>' +
-          '<path d="M116 25 h22 M246 83 h34 M120 121 h46" stroke-width="3"/>' +
-          '<rect x="192" y="38" width="34" height="28" fill="#fff"/>' +
-          '<rect x="252" y="12" width="44" height="50" fill="#fff"/>' +
-          '<rect x="104" y="66" width="42" height="34" fill="#fff"/>' +
-          '<rect x="150" y="142" width="34" height="30" fill="#fff"/>' +
-          '<rect x="104" y="198" width="192" height="30" fill="#eef3fa"/>' +
-          '<g stroke-width="2.4"><path d="M196 112 h96 M196 122 h96 M196 132 h96"/></g>' +
-          '<g fill="#fff"><rect x="204" y="106" width="34" height="10"/><rect x="244" y="106" width="34" height="10"/><rect x="220" y="124" width="34" height="10"/></g>' +
-          '<g fill="#dbe7f5"><circle cx="210" cy="52" r="7"/><circle cx="126" cy="82" r="6"/><circle cx="166" cy="156" r="7"/><circle cx="150" cy="214" r="6"/></g>' +
-          '<g fill="' + RED + '" stroke="none"><circle cx="210" cy="24" r="3.4"/><circle cx="166" cy="156" r="3.4"/><circle cx="246" cy="118" r="3.4"/><circle cx="126" cy="82" r="3.4"/></g>' +
-          '<path d="M322 34 v-14 M315 27 l7-9 7 9" stroke="' + RED + '" stroke-width="3.2"/>' +
-          '<text x="322" y="52" text-anchor="middle" font-size="15" font-weight="700" fill="' + INK + '" stroke="none">N</text>',
-          "Vista aérea do 5A Cross: bolsões no chão entre prédios maciços de papel branco, ferrovia a leste com três vagões, telhados baixo, médio e alto, pátios norte e sul e faixa sul"),
         telhado: svgWrap(
           '<path d="M322 30 a26 26 0 1 0 18 44 a32 32 0 1 1-18-44Z" fill="' + YEL + '"/>' +
           '<path d="M52 40 l2.5 6.5 7 .7 -5.3 4.7 1.5 6.9 -5.7-3.5 -5.6 3.6 1.3-7 -5.4-4.6 7-.8 Z" fill="#fff"/>' +
@@ -7431,11 +7633,11 @@
           "Desenho do telhado à noite, com chaminé, antena e um gato")
       };
 
-      /* V13.0: SETE mapas — Praca do Relogio, Piscina,
-         Dust II, Poseidon, Nuke FFA, AIM Map e 5A Cross.
-         Servidor/local/APK precisam validar "relogio",
-         "piscina", "dust", "poseidon", "nuke", "aim" e
-         "cross" e girar a revanche entre os sete; mapa
+      /* V14.1: SEIS mapas — Praca do Relogio, Piscina,
+         Dust II, Poseidon, Nuke FFA e AIM Map (5A Cross
+         removido). Servidor/local/APK precisam validar
+         "relogio", "piscina", "dust", "poseidon", "nuke"
+         e "aim" e girar a revanche entre os seis; mapa
          antigo vindo da rede e ignorado. */
       var ARENAS = [
         { id:"relogio", name:"Praça do Relógio", short:"Relógio", tag:"casas, terraço e torre",
@@ -7461,15 +7663,11 @@
         { id:"aim", name:"AIM Map", short:"AIM Map", tag:"pátio murado e caixas no meio",
           desc:"Pátio murado de areia com caixas espelhadas no meio. Mira pura, sem esconderijo.",
           meta:["Caixas","Mira","Pontos +35%"],
-          size:1, life:1, points:1.35 },
-        { id:"cross", name:"5A Cross", short:"5A Cross", tag:"bolsões, telhados e ferrovia",
-          desc:"HNS vertical fiel ao original: bolsões no chão entre prédios maciços, ferrovia a leste com 3 vagões, telhados baixo, médio e alto ligados por escadas, terraços, depressão e relevo — em papel branco e rabisco azul.",
-          meta:["Telhados","Ferrovia","Pontos +45%"],
-          size:1, life:1, points:1.45 }
+          size:1, life:1, points:1.35 }
       ];
-      /* rotacao das Ondas: gira os 7 mapas a cada onda */
+      /* rotacao das Ondas: gira os 6 mapas a cada onda */
       var WAVE_ARENA_IDS = ["relogio", "piscina", "dust",
-                            "poseidon", "nuke", "aim", "cross"];
+                            "poseidon", "nuke", "aim"];
       function arenaById(id){
         for (var i = 0; i < ARENAS.length; i++)
           if (ARENAS[i].id === id) return ARENAS[i];
@@ -7478,8 +7676,8 @@
 
       var MODES = {
         solo:  { name:"Solo",  desc:"Poucos bots, calma e mira — ideal pra treinar." },
-        ondas: { name:"Ondas", desc:"Sem tempo: 20 inimigos por onda, chefão da papelaria por último, girando os 7 mapas." },
-        amigos:{ name:"Multiplayer", desc:"Até 8 pessoas. O host escolhe tempo e meta de abates. Terminou, gira pro próximo mapa." }
+        ondas: { name:"Ondas", desc:"Sem tempo: 20 inimigos por onda, chefão da papelaria por último, girando os 6 mapas." },
+        amigos:{ name:"Multiplayer", desc:"Até 8 pessoas. O host escolhe tempo e meta de abates. Terminou, votação escolhe o próximo mapa." }
       };
       var DIFFS = {
         facil:   { name:"Fácil",   desc:"Bots lentos e de mira fraca. Sem pressa.",
@@ -7909,18 +8107,6 @@
       var AIM_SPAWN_POINTS = [[0, 25.9], [-10.9, 24.5],
         [10.9, 24.5], [-20.5, 19.1], [0, -25.9],
         [-10.9, -24.5], [10.9, -24.5], [20.5, -19.1]];
-      /* V14.0 5A Cross: 8 nascimentos no MUNDO
-         (planta x0,94) nos patios do original e nos
-         telhados (sp[2] = altura real do piso):
-         spawn norte grama -0,41, spawn sul pedra 0,
-         ferrovia 0, mercado oeste 0, laje baixa do
-         centro +3,25, telhado medio oeste +9,75,
-         patio nordeste -0,41 e faixa sul -0,41 */
-      var CROSS_SPAWN_POINTS = [[6.1, -23.5, -0.41],
-        [-8.2, 11.2, 0], [12.9, 0, 0],
-        [-18.8, -9.4, 0], [-0.8, -6.6, 3.25],
-        [-15, 3.3, 9.75], [21.6, -18.8, -0.41],
-        [3.8, 25.9, -0.41]];
       /* V10.2 REGRA DA AGUA (Diego): sempre meio cheia, na
          CINTURA (0,82 acima do fundo), em todo mapa com agua —
          Piscina e Poseidon (canal da ponte + piscina do
@@ -8173,7 +8359,7 @@
           SFX.tick(2);
           if (ROOM.code)
             roomNote("Mapa da partida: <b>" + escapeHtml(a.name) +
-              "</b> — terminou, gira pro próximo.");
+              "</b> — terminou, votação escolhe o próximo.");
         });
         mpMapGrid.appendChild(b);
       });
@@ -9067,7 +9253,7 @@
             '<circle cx="29" cy="49.5" r="1.7" fill="' + def.accent + '" stroke="none"/>' +
             '<circle cx="51" cy="49.5" r="1.7" fill="' + def.accent + '" stroke="none"/>' +
             '<text x="40" y="62.5" text-anchor="middle" ' +
-            'font-family="system-ui,Arial,sans-serif" font-size="8.6" ' +
+            'font-family="system-ui,Segoe UI,Roboto,Arial,sans-serif" font-size="8.6" ' +
             'font-weight="900" fill="#ffffff" stroke="#173a7d" ' +
             'stroke-width="2.6" paint-order="stroke">É BABY!</text>';
         } else if (outfit === "robert"){
@@ -9210,10 +9396,10 @@
             '<path d="M46 12 L58 4 L52 14 Z" fill="#ffffff"/>' +
             '<rect x="34" y="-1" width="45" height="17" rx="7" fill="#ffffff"/>' +
             '<text x="56.5" y="6.2" text-anchor="middle" ' +
-            'font-family="system-ui,Arial,sans-serif" font-size="5.4" ' +
+            'font-family="system-ui,Segoe UI,Roboto,Arial,sans-serif" font-size="5.4" ' +
             'font-weight="900" fill="#173a7d" stroke="none">O QUE É ISSO AÍ</text>' +
             '<text x="56.5" y="12.6" text-anchor="middle" ' +
-            'font-family="system-ui,Arial,sans-serif" font-size="5.4" ' +
+            'font-family="system-ui,Segoe UI,Roboto,Arial,sans-serif" font-size="5.4" ' +
             'font-weight="900" fill="#173a7d" stroke="none">MEU IRMÃO?</text>';
           hair = "";
         } else if (def.id === "alien"){
@@ -10125,9 +10311,6 @@
         aim:        { sky:0xfffef8, fog:0xfffef8, ground:"#f0dfba", wall:"#e9d29f", accent:0x2e7a4c,
                       hemiSky:0xffffff, hemiGround:0xa9c2e4, hemi:1.05, sun:0xffffff, sunI:1.35, sunPos:[16,30,12],
                       skyline:"#e9d29f", cloud:"#ffffff" },
-        cross:      { sky:0xfffef8, fog:0xfffef8, ground:"#fffef6", wall:"#fffef6", accent:0x4a6fa5,
-                      hemiSky:0xffffff, hemiGround:0xa9c2e4, hemi:1.05, sun:0xffffff, sunI:1.35, sunPos:[16,30,12],
-                      skyline:"#fffef6", cloud:"#ffffff" },
         piscina:    { sky:0xfffef8, fog:0xfffef8, ground:"#fffef6", wall:"#fffef6", accent:0xcfe6f5,
                       hemiSky:0xffffff, hemiGround:0xa9c2e4, hemi:1.05, sun:0xffffff, sunI:1.35, sunPos:[16,30,12],
                       skyline:"#fffef6", cloud:"#ffffff" },
@@ -11142,8 +11325,7 @@
             ctx.strokeRect(gx(-21), gz(-21.5),
                            gx(21) - gx(-21), gz(21.5) - gz(-21.5));
           } else if (arenaId === "poseidon" ||
-                     arenaId === "nuke" || arenaId === "aim" ||
-                     arenaId === "cross"){
+                     arenaId === "nuke" || arenaId === "aim"){
             /* V10.1 chao de cada mapa novo (planta -24..24) */
             function mx(bx){ return (bx + 24) / 48 * w; }
             function mz(bz){ return (bz + 24) / 48 * h; }
@@ -11166,19 +11348,6 @@
               ctx.fillStyle = "#d9c9a3";
               ctx.fillRect(mx(-2.2), mz(3.4), mx(2.2) - mx(-2.2),
                            mz(7.6) - mz(3.4));
-            } else if (arenaId === "cross"){
-              /* V13.1: nada de rua/meio-fio PINTADO no chao
-                 — o relevo e fisico (lajes em buildMap);
-                 aqui so grama de papel com pauta leve */
-              ctx.fillStyle = "#eef3f8"; ctx.fillRect(0, 0, w, h);
-              ctx.strokeStyle = "rgba(23,58,125,.22)";
-              ctx.lineWidth = 2;
-              for (var cx2 = -24; cx2 <= 24; cx2 += 4){
-                ctx.beginPath(); ctx.moveTo(mx(cx2), mz(-24));
-                ctx.lineTo(mx(cx2), mz(24)); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(mx(-24), mz(cx2));
-                ctx.lineTo(mx(24), mz(cx2)); ctx.stroke();
-              }
             } else if (arenaId === "nuke"){
               ctx.fillStyle = "#dde3e9"; ctx.fillRect(0, 0, w, h);
               ctx.fillStyle = "#ccd4dd";
@@ -11566,9 +11735,9 @@
           ctx.fillStyle = "#e6dcc8"; ctx.fillRect(0, 0, w, h);
           ctx.fillStyle = "#8fb3a4"; ctx.fillRect(18, 18, w - 36, h - 36);
           ctx.fillStyle = "rgba(255,255,255,.95)";
-          ctx.font = "700 58px 'Comic Sans MS','Chalkboard SE',cursive";
+          ctx.font = "700 58px system-ui,'Segoe UI',Roboto,Arial,sans-serif";
           ctx.fillText("Aula de hoje: batalha!", 56, 120);
-          ctx.font = "700 48px 'Comic Sans MS','Chalkboard SE',cursive";
+          ctx.font = "700 48px system-ui,'Segoe UI',Roboto,Arial,sans-serif";
           ctx.fillText("2 + 2 = 4", 56, 210);
           ctx.fillStyle = "#fff";
           ctx.fillRect(60, h - 34, 90, 12);
@@ -11599,7 +11768,7 @@
             ctx.beginPath(); ctx.arc(c[0], c[1], 8, 0, Math.PI * 2); ctx.fill();
           });
           ctx.fillStyle = INK;
-          ctx.font = "700 34px 'Comic Sans MS','Chalkboard SE',cursive";
+          ctx.font = "700 34px system-ui,'Segoe UI',Roboto,Arial,sans-serif";
           ctx.fillText("MAPA DA ESCOLA", 185, 42);
           ctx.strokeStyle = "rgba(23,58,125,.8)"; ctx.lineWidth = 8;
           ctx.strokeRect(5, 5, w - 10, h - 10);
@@ -11633,7 +11802,7 @@
           ctx.fillStyle = color; ctx.fillRect(0, h - 26, w, 26);
           ctx.fillStyle = INK;
           ctx.font = "700 " + (label.length > 12 ? 46 : label.length > 8 ? 56 : 66) +
-                     "px 'Comic Sans MS','Chalkboard SE',cursive";
+                     "px system-ui,'Segoe UI',Roboto,Arial,sans-serif";
           ctx.textAlign = "center";
           ctx.fillText(label, w / 2, 96);
           inkStroke(ctx, 9); ctx.strokeRect(5, 5, w - 10, h - 10);
@@ -11671,10 +11840,10 @@
           ctx.fillStyle = "#fffdf1"; ctx.fillRect(0, 0, w, h);
           ruledLines(ctx, w, h, 44, 0.18);
           ctx.fillStyle = RED;
-          ctx.font = "700 58px 'Comic Sans MS','Chalkboard SE',cursive";
+          ctx.font = "700 58px system-ui,'Segoe UI',Roboto,Arial,sans-serif";
           ctx.fillText("CARDÁPIO DE HOJE", 120, 92);
           ctx.fillStyle = INK;
-          ctx.font = "700 46px 'Comic Sans MS','Chalkboard SE',cursive";
+          ctx.font = "700 46px system-ui,'Segoe UI',Roboto,Arial,sans-serif";
           ctx.fillText("• arroz, feijão e frango", 90, 190);
           ctx.fillText("• suco de laranja", 90, 272);
           ctx.strokeStyle = "rgba(23,58,125,.8)"; ctx.lineWidth = 9;
@@ -11702,7 +11871,7 @@
           ctx.strokeStyle = "rgba(23,58,125,.7)"; ctx.lineWidth = 6;
           ctx.strokeRect(55, 285, 210, 64);
           ctx.fillStyle = INK;
-          ctx.font = "700 40px 'Comic Sans MS','Chalkboard SE',cursive";
+          ctx.font = "700 40px system-ui,'Segoe UI',Roboto,Arial,sans-serif";
           ctx.textAlign = "center";
           ctx.fillText(label, w / 2, 330);
           ctx.fillStyle = INK;
@@ -11727,7 +11896,7 @@
             ctx.fillStyle = RED;
             ctx.beginPath(); ctx.arc(0, -62, 8, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = INK;
-            ctx.font = "700 30px 'Comic Sans MS','Chalkboard SE',cursive";
+            ctx.font = "700 30px system-ui,'Segoe UI',Roboto,Arial,sans-serif";
             ctx.textAlign = "center";
             ctx.fillText(titles[i], 0, -18);
             ctx.strokeStyle = "rgba(92,144,224,.5)"; ctx.lineWidth = 3;
@@ -12698,9 +12867,9 @@
 
       function buildMap(arena){
         navGridCache = {};
-        navGroundGrid = null;   /* relevo e so do Cross */
+        navGroundGrid = null;
         activeArenaId = arena.id;
-        activeGroundBaseY = arena.id === "cross" ? -3.25 : 0;
+        activeGroundBaseY = 0;
         crossBoxBatch = false;
         crossBatchGroups = null;
         activeSpawnPoints = arena.id === "relogio"
@@ -12710,7 +12879,6 @@
           : arena.id === "poseidon" ? POSEIDON_SPAWN_POINTS
           : arena.id === "nuke" ? NUKE_SPAWN_POINTS
           : arena.id === "aim" ? AIM_SPAWN_POINTS
-          : arena.id === "cross" ? CROSS_SPAWN_POINTS
           : SPAWN_POINTS;
         /* V7.1 agua da piscina (planta x ±5,9 / z ±9,9 ja
            esticada pra 60x60); fora dela, sem agua */
@@ -12807,8 +12975,7 @@
         floorLines.rotation.x = -Math.PI / 2;
         floorLines.position.y = 0.012;
         if (arena.id === "dust" || arena.id === "poseidon" ||
-            arena.id === "nuke" || arena.id === "aim" ||
-            arena.id === "cross")
+            arena.id === "nuke" || arena.id === "aim")
           floorLines.visible = false;
         floorLines.renderOrder = 2;
         scene.add(floorLines);
@@ -12826,8 +12993,6 @@
             ? lambert({ color:0xbfe6f2 })
             : arena.id === "nuke"
             ? lambert({ color:0xd7dde4 })
-            : arena.id === "cross"
-            ? lambert({ color:0xeef3f8 })
             : lambert({ map: cityGroundTexture(night, arena.id) }));
         apron.rotation.x = -Math.PI / 2;
         apron.position.y = -0.06;
@@ -12841,8 +13006,7 @@
         var H = MAP_BLUEPRINT_HALF, wallH = indoor ? 5.6 :
           arena.id === "relogio" ? 2.35 : 3.4, t = 1.2;
         perimeterWallH = wallH;   // V7.0: impulso no muro sabe a altura dele
-        if (arena.id !== "dust" && arena.id !== "nuke" &&
-            arena.id !== "cross"){
+        if (arena.id !== "dust" && arena.id !== "nuke"){
           addBox(0, -H - t / 2, H * 2 + t * 2, t, wallH, wallMat, { collide:false });
           addBox(0,  H + t / 2, H * 2 + t * 2, t, wallH, wallMat, { collide:false });
           addBox(-H - t / 2, 0, t, H * 2, wallH, wallMat, { collide:false });
@@ -12906,78 +13070,6 @@
               skylineGroup.add(pRoof);
             }
           }
-        } else if (arena.id === "cross"){
-          /* V14.0 fundo de papel: predios brancos de
-             rabisco azul atras dos macicos, alturas
-             variadas — fileiras retas fora do jogavel */
-          var facadeTexC = makeTexture(256, 384,
-            function(ctx, w, h){
-              ctx.fillStyle = "#fffef6"; ctx.fillRect(0, 0, w, h);
-              ctx.strokeStyle = "rgba(23,58,125,.28)";
-              ctx.lineWidth = 2;
-              for (var by = 0; by <= h; by += 16){
-                ctx.beginPath(); ctx.moveTo(0, by);
-                ctx.lineTo(w, by); ctx.stroke();
-              }
-              for (var wy = 26; wy < h - 40; wy += 62)
-                for (var wx = 24; wx < w - 30; wx += 58){
-                  ctx.fillStyle = "#eef3fa";
-                  ctx.fillRect(wx - 4, wy - 4, 34, 46);
-                  ctx.fillStyle = "#22344f";
-                  ctx.fillRect(wx, wy, 26, 38);
-                  ctx.fillStyle = "rgba(255,255,255,.35)";
-                  ctx.fillRect(wx + 3, wy + 3, 8, 14);
-                }
-              ctx.strokeStyle = "rgba(23,58,125,.35)";
-              ctx.lineWidth = 5; ctx.strokeRect(3, 3, w - 6, h - 6);
-            });
-          var bgMats = [0xffffff, 0xe9eff7, 0xdde6f2, 0xf2f5fa]
-            .map(function(c){
-              return lambert({ map:facadeTexC, color:c }); });
-          var bgTile = lambert({ color:0xc2d2e8 });
-          var bgTile2 = lambert({ color:0xaebdd2 });
-          var bgLaje = lambert({ color:0xdde6f2 });
-          /* [x, z, largura, profundidade, altura, telha?] */
-          var bgList = [
-            [-34, -46, 15, 11, 10, 1], [-16, -48, 13, 11, 14, 0],
-            [2, -46, 16, 11, 8.5, 1], [20, -48, 13, 11, 12, 1],
-            [36, -45, 14, 11, 9, 0],
-            [-34, 46, 14, 11, 9, 1], [-15, 48, 13, 11, 12.5, 1],
-            [3, 46, 16, 11, 10, 0], [21, 48, 13, 11, 14, 1],
-            [37, 45, 14, 11, 8.5, 1],
-            [-44, -30, 11, 14, 11, 1], [-46, -12, 11, 13, 8, 0],
-            [-44, 6, 11, 15, 13, 1], [-46, 24, 11, 13, 9.5, 1],
-            [44, -30, 11, 14, 9, 0], [46, -11, 11, 13, 13.5, 1],
-            [44, 7, 11, 15, 10, 1], [46, 25, 11, 13, 12, 0],
-            [-52, -52, 16, 12, 16, 0], [54, -50, 15, 12, 15, 1],
-            [-54, 50, 15, 12, 14, 1], [52, 52, 16, 12, 17, 0]
-          ];
-          bgList.forEach(function(b, bi){
-            var bm = new THREE.Mesh(
-              new THREE.BoxGeometry(b[2], b[4], b[3]),
-              bgMats[bi % bgMats.length]);
-            bm.position.set(b[0], b[4] / 2 - 0.3, b[1]);
-            addEdges(bm, 0.35);
-            skylineGroup.add(bm);
-            if (b[5]){
-              var hip = new THREE.Mesh(
-                new THREE.ConeGeometry(1, 1, 4),
-                bi % 2 ? bgTile : bgTile2);
-              hip.rotation.y = Math.PI / 4;
-              hip.scale.set((b[2] / 2 + 0.5) / 0.7071, 2.1,
-                            (b[3] / 2 + 0.5) / 0.7071);
-              hip.position.set(b[0], b[4] - 0.3 + 1.05, b[1]);
-              addEdges(hip, 0.35);
-              skylineGroup.add(hip);
-            } else {
-              var slab = new THREE.Mesh(
-                new THREE.BoxGeometry(b[2] + 0.7, 0.45, b[3] + 0.7),
-                bgLaje);
-              slab.position.set(b[0], b[4] - 0.3 + 0.22, b[1]);
-              addEdges(slab, 0.4);
-              skylineGroup.add(slab);
-            }
-          });
         } else if (arena.id === "dust" ||
                    arena.id === "poseidon" ||
                    arena.id === "nuke" || arena.id === "aim"){
@@ -13131,16 +13223,14 @@
         scene.add(skylineGroup);
 
         var cloudTex = cloudTexture(theme.cloud);
-        /* V13.3 Cross: ceu azul da foto pede mais nuvem
-           branca e maior; outros mapas iguais */
-        var cloudN = arena.id === "cross" ? 7 : 5;
+        var cloudN = 5;
         for (i = 0; i < cloudN; i++){
           var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:cloudTex, transparent:true, opacity:0.8, depthWrite:false }));
           var ca = rand(0, Math.PI * 2), cd = rand(42, 68);
           sp.position.set(Math.cos(ca) * cd,
-            arena.id === "cross" ? rand(27, 38) : rand(13, 24),
+            rand(13, 24),
             Math.sin(ca) * cd);
-          var cs = arena.id === "cross" ? rand(13, 22) : rand(11, 19);
+          var cs = rand(11, 19);
           sp.scale.set(cs, cs * 0.55, 1);
           sp.userData.speed = rand(0.14, 0.4);
           scene.add(sp);
@@ -15211,8 +15301,7 @@
           palmD(14.2, 14.2, 0, 2.6);
         }
         else if (arena.id === "poseidon" ||
-                 arena.id === "nuke" || arena.id === "aim" ||
-                 arena.id === "cross"){
+                 arena.id === "nuke" || arena.id === "aim"){
           /* V10.1 tres mapas mata-mata do CS na MESMA planta
              (+-22, estica igual Praca/Piscina) e na mesma
              proporcao do personagem: porta ~2,4, caixa
@@ -16636,950 +16725,6 @@
             crateStackN(14.8, -3, MAIN, 2);
             crateN(15.5, 3.5, MAIN);
           }
-          else if (arena.id === "cross"){
-            /* V14.0 5A CROSS RECONSTRUIDO DO ORIGINAL
-               (workspace/5a-cross-original.md + prints):
-               mapa HNS VERTICAL — no chao so bolsoes
-               livres ligados por passagens estreitas, a
-               maior parte da planta e predio MACICO e o
-               jogo sobe: terraco, telhado baixo, medio
-               e alto. Ferrovia a LESTE (2 vias, 3
-               vagoes), sem rua larga nem casas em grade
-               inventadas. Escalas SEPARADAS: planta
-               encolhida (0,0165 m/u do BSP, x0,94 no
-               mundo) e altura REAL (0,0254 m/u):
-               depressao -3,25, grama -0,41, piso 0,
-               terraco +1,63, telhado baixo +3,25, topo
-               do vagao +4,88, medio +9,75, cumeeira
-               +13, alto +16,3. 17 escadas de mao nos
-               acessos verticais, cada uma com escada
-               de verdade ao lado (subir sem gancho).
-               Visual do INICIO do jogo (Diego): papel
-               BRANCO e rabisco AZUL basico — nada de
-               bege, tijolo, telha ou cor no mapa; so
-               estrutura, alturas e relevo. */
-            crossBoxBatch = true;
-            crossBatchBegin();   /* desenho fundido */
-            ground.visible = false;
-            apron.visible = false;
-            /* ----- texturas de papel (caneta azul) ----- */
-            function texC(draw){
-              var t = makeTexture(256, 256, draw);
-              t.wrapS = t.wrapT = THREE.RepeatWrapping;
-              return t;
-            }
-            function speckle(ctx, w, h, n, colors, seed){
-              var sd = seed || 7;
-              for (var i = 0; i < n; i++){
-                sd = (sd * 16807) % 2147483647;
-                var px = sd % w;
-                sd = (sd * 16807) % 2147483647;
-                var py = sd % h;
-                ctx.fillStyle = colors[i % colors.length];
-                ctx.fillRect(px, py, 3, 3);
-              }
-            }
-            function hatchC(ctx, w, h, gap, alpha){
-              ctx.strokeStyle = "rgba(23,58,125," + alpha + ")";
-              ctx.lineWidth = 2;
-              for (var x = -h; x < w; x += gap){
-                ctx.beginPath(); ctx.moveTo(x, h);
-                ctx.lineTo(x + h, 0); ctx.stroke();
-              }
-            }
-            /* parede de papel: pauta, hachura leve e uma
-               janelinha desenhada por modulo de 3,25 m
-               (um andar) — fileiras alinham na altura */
-            var wallTexC = texC(function(ctx, w, h){
-              ctx.fillStyle = "#fffef6"; ctx.fillRect(0, 0, w, h);
-              hatchC(ctx, w, h, 34, 0.10);
-              ctx.strokeStyle = "rgba(23,58,125,.28)";
-              ctx.lineWidth = 2;
-              for (var y = 42; y < h; y += 42){
-                ctx.beginPath(); ctx.moveTo(0, y);
-                ctx.lineTo(w, y); ctx.stroke();
-              }
-              ctx.fillStyle = "#eef3fa";
-              ctx.fillRect(88, 58, 80, 96);
-              ctx.strokeStyle = "rgba(23,58,125,.85)";
-              ctx.lineWidth = 7; ctx.strokeRect(88, 58, 80, 96);
-              ctx.lineWidth = 4;
-              ctx.beginPath();
-              ctx.moveTo(128, 58); ctx.lineTo(128, 154);
-              ctx.moveTo(88, 106); ctx.lineTo(168, 106);
-              ctx.stroke();
-              ctx.strokeStyle = "rgba(23,58,125,.5)";
-              ctx.lineWidth = 5;
-              ctx.beginPath(); ctx.moveTo(78, 162);
-              ctx.lineTo(178, 162); ctx.stroke();
-              speckle(ctx, w, h, 260,
-                ["rgba(23,58,125,.12)", "rgba(255,255,255,.5)"], 11);
-            });
-            var plainTexC = texC(function(ctx, w, h){
-              ctx.fillStyle = "#fffef6"; ctx.fillRect(0, 0, w, h);
-              hatchC(ctx, w, h, 30, 0.12);
-              ctx.strokeStyle = "rgba(23,58,125,.35)";
-              ctx.lineWidth = 3; ctx.strokeRect(2, 2, w - 4, h - 4);
-            });
-            var floorTexC = texC(function(ctx, w, h){
-              ctx.fillStyle = "#fdfcf4"; ctx.fillRect(0, 0, w, h);
-              ctx.strokeStyle = "rgba(74,111,165,.30)";
-              ctx.lineWidth = 2;
-              for (var y = 0; y <= h; y += 32){
-                ctx.beginPath(); ctx.moveTo(0, y);
-                ctx.lineTo(w, y); ctx.stroke();
-              }
-              ctx.strokeStyle = "rgba(74,111,165,.25)";
-              ctx.beginPath(); ctx.moveTo(36, 0);
-              ctx.lineTo(36, h); ctx.stroke();
-              speckle(ctx, w, h, 320,
-                ["rgba(23,58,125,.10)", "rgba(255,255,255,.5)"], 31);
-            });
-            var stoneTexC = texC(function(ctx, w, h){
-              ctx.fillStyle = "#f4f6f8"; ctx.fillRect(0, 0, w, h);
-              ctx.strokeStyle = "rgba(23,58,125,.38)";
-              ctx.lineWidth = 3;
-              for (var y = 0; y <= h; y += 64){
-                ctx.beginPath(); ctx.moveTo(0, y);
-                ctx.lineTo(w, y); ctx.stroke();
-              }
-              for (var x = 0; x <= w; x += 85){
-                ctx.beginPath(); ctx.moveTo(x, 0);
-                ctx.lineTo(x, h); ctx.stroke();
-              }
-              speckle(ctx, w, h, 700,
-                ["rgba(23,58,125,.14)", "rgba(255,255,255,.45)"], 41);
-            });
-            /* grama desenhada: papel com risquinhos azuis */
-            var grassTexC = texC(function(ctx, w, h){
-              ctx.fillStyle = "#eef3f8"; ctx.fillRect(0, 0, w, h);
-              ctx.strokeStyle = "rgba(23,58,125,.42)";
-              ctx.lineWidth = 2.4; ctx.lineCap = "round";
-              var sd = 17;
-              for (var i = 0; i < 240; i++){
-                sd = (sd * 16807) % 2147483647;
-                var px = sd % w;
-                sd = (sd * 16807) % 2147483647;
-                var py = sd % h;
-                ctx.beginPath(); ctx.moveTo(px, py);
-                ctx.lineTo(px - 3, py - 9);
-                ctx.moveTo(px + 4, py);
-                ctx.lineTo(px + 7, py - 8); ctx.stroke();
-              }
-            });
-            /* telha desenhada a caneta (sem cor) */
-            var tileTexC = texC(function(ctx, w, h){
-              ctx.fillStyle = "#f7f9fc"; ctx.fillRect(0, 0, w, h);
-              for (var y = 0; y < h; y += 36){
-                for (var x = -21; x < w; x += 42){
-                  ctx.beginPath();
-                  ctx.arc(x + 21, y + 38, 21, Math.PI, 0);
-                  ctx.strokeStyle = "rgba(23,58,125,.62)";
-                  ctx.lineWidth = 3.4; ctx.stroke();
-                  ctx.beginPath();
-                  ctx.arc(x + 21, y + 38, 13, Math.PI * 1.1,
-                          Math.PI * 1.6);
-                  ctx.strokeStyle = "rgba(74,111,165,.45)";
-                  ctx.lineWidth = 2.2; ctx.stroke();
-                }
-                ctx.fillStyle = "rgba(23,58,125,.30)";
-                ctx.fillRect(0, y + 34, w, 3);
-              }
-            });
-            var woodTexC = texC(function(ctx, w, h){
-              ctx.fillStyle = "#fffef6"; ctx.fillRect(0, 0, w, h);
-              for (var x = 0; x < w; x += 36){
-                ctx.strokeStyle = "rgba(23,58,125,.55)";
-                ctx.lineWidth = 3;
-                ctx.strokeRect(x + 2, 2, 32, h - 4);
-                ctx.strokeStyle = "rgba(74,111,165,.35)";
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(x + 12, 0);
-                ctx.quadraticCurveTo(x + 16, h / 2, x + 11, h);
-                ctx.stroke();
-              }
-            });
-            var crateTexC = texC(function(ctx, w, h){
-              ctx.fillStyle = "#fffef6"; ctx.fillRect(0, 0, w, h);
-              hatchC(ctx, w, h, 36, 0.08);
-              ctx.strokeStyle = "rgba(23,58,125,.85)";
-              ctx.lineWidth = 14;
-              ctx.strokeRect(10, 10, w - 20, h - 20);
-              ctx.lineWidth = 9;
-              ctx.beginPath();
-              ctx.moveTo(16, 16); ctx.lineTo(w - 16, h - 16);
-              ctx.moveTo(w - 16, 16); ctx.lineTo(16, h - 16);
-              ctx.stroke();
-            });
-            function matC(tex, color, tile){
-              var m = lambert({ map:tex, color:color });
-              m.userData.crossTile = tile;
-              return m;
-            }
-            /* ----- paleta: papel branco + caneta azul ----- */
-            var brickB = matC(wallTexC, 0xffffff, 3.25);
-            var brickTanB = matC(wallTexC, 0xe9eff7, 3.25);
-            var brickRoseB = matC(wallTexC, 0xf2f5fa, 3.25);
-            var brickDarkB = matC(wallTexC, 0xdde6f2, 3.25);
-            var stuccoB = matC(plainTexC, 0xffffff, 2.6);
-            var stuccoTanB = matC(plainTexC, 0xe9eff7, 2.6);
-            var moldingB = lambert({ color:0xffffff });
-            var concMatB = matC(stoneTexC, 0xffffff, 3);
-            var paveB = matC(stoneTexC, 0xf7fafc, 3.4);
-            var woodB = matC(woodTexC, 0xffffff, 2.4);
-            var woodDarkB = matC(woodTexC, 0xdde6f2, 2.4);
-            var crateMatC = matC(crateTexC, 0xffffff, 1.1);
-            var asphaltB = matC(stoneTexC, 0xe6ecf4, 3);
-            var grassB = matC(grassTexC, 0xffffff, 3);
-            var grassDarkB = matC(grassTexC, 0xdde6f2, 3);
-            var walkB = paveB;
-            var terraceB = paveB;
-            var retainB = brickDarkB;
-            var leafB = matC(grassTexC, 0xe4edf8, 1.6);
-            var leaf2B = matC(grassTexC, 0xd3e0f0, 1.6);
-            var leafDarkB = matC(grassTexC, 0xc2d2e8, 1.6);
-            var trunkB = lambert({ color:0x4a6fa5 });
-            var markB = lambert({ color:0xffffff });
-            var jointB = lambert({ color:0x8b9bb4 });
-            var ironB = lambert({ color:0x22344f });
-            var steelB = lambert({ color:0x6f8199 });
-            var gravelB = matC(stoneTexC, 0xdde6f2, 2.2);
-            var sleeperB = lambert({ color:0x4a6fa5 });
-            var ladderRedB = lambert({ color:0x173a7d });
-            var darkWinB = lambert({ color:0x22344f });
-            var doorBrownB = lambert({ color:0x2e4a73 });
-            var doorGreyB = lambert({ color:0x4a6fa5 });
-            var orangeB = stuccoTanB;
-            var rustB = lambert({ color:0x8b9bb4 });
-            var greyB = lambert({ color:0xaebdd2 });
-            var stoneB2 = matC(stoneTexC, 0xe9eff7, 1.6);
-            var inkB = ladderRedB;
-            /* niveis reais do original */
-            var LV = { dep:-3.25, grass:-0.41, floor:0,
-                       terrace:1.63, low:3.25, wagon:4.88,
-                       mid:9.75, ridge:13, high:16.3,
-                       top:19.5 };
-            function groundC(x0, x1, z0, z1, top, mat, baseY){
-              return blockB(x0, x1, z0, z1, top, mat, baseY);
-            }
-            function rampC(x, z, dirX, dirZ, width, len,
-                           baseY, rise){
-              var slabLen = Math.hypot(len, rise);
-              var ang = Math.atan2(rise, len);
-              [-1, 0, 1].forEach(function(side){
-                var w2 = side ? 0.14 : width;
-                var slab = new THREE.Mesh(
-                  new THREE.BoxGeometry(
-                    dirX ? slabLen : w2, side ? 0.3 : 0.18,
-                    dirZ ? slabLen : w2),
-                  crossSingleMaterial(side ? retainB : paveB));
-                if (dirX) slab.rotation.z = ang * dirX;
-                else slab.rotation.x = -ang * dirZ;
-                slab.position.set(
-                  x + dirX * len / 2 +
-                    (dirZ ? side * (width / 2 - 0.07) : 0),
-                  baseY + rise / 2 - (side ? 0.02 : 0.13),
-                  z + dirZ * len / 2 +
-                    (dirX ? side * (width / 2 - 0.07) : 0));
-                slab.receiveShadow = true;
-                scene.add(slab);
-                crossBatchMesh(slab);
-                if (!side) solids.push(slab);
-              });
-              var steps = Math.max(3, Math.ceil(len / 0.55));
-              for (var i = 0; i < steps; i++){
-                var c = (i + 0.5) / steps;
-                var top = baseY + rise * c;
-                var cx3 = x + dirX * len * c;
-                var cz3 = z + dirZ * len * c;
-                var hw = dirX ? len / steps / 2 + 0.05
-                              : width / 2;
-                var hd = dirZ ? len / steps / 2 + 0.05
-                              : width / 2;
-                colliders.push({ minX:cx3 - hw, maxX:cx3 + hw,
-                  minZ:cz3 - hd, maxZ:cz3 + hd,
-                  bottom:top - 0.6, top:top });
-              }
-            }
-            var lajeBasic = new THREE.MeshBasicMaterial({
-              map:floorTexC, color:0xffffff, fog:true });
-            var tileBasic = new THREE.MeshBasicMaterial({
-              map:tileTexC, color:0xffffff, fog:true,
-              side:THREE.DoubleSide });
-            var woodBasic = new THREE.MeshBasicMaterial({
-              map:woodTexC, color:0xffffff, fog:true });
-            function topPlaneC(x0, x1, z0, z1, top, basic, key){
-              var geo = new THREE.PlaneGeometry(
-                x1 - x0 + 0.24, z1 - z0 + 0.24);
-              var uv = geo.attributes.uv;
-              for (var i = 0; i < uv.count; i++)
-                uv.setXY(i, uv.getX(i) * (x1 - x0) / 2.6,
-                            uv.getY(i) * (z1 - z0) / 2.6);
-              var m = new THREE.Mesh(geo, basic);
-              m.rotation.x = -Math.PI / 2;
-              m.position.set((x0 + x1) / 2, top + 0.045,
-                             (z0 + z1) / 2);
-              m.receiveShadow = true;
-              scene.add(m); solids.push(m);
-              crossBatchMesh(m, m.material, key);
-            }
-            /* beiral de telha desenhada na borda da laje */
-            function tileSkirtC(x0, x1, z0, z1, top){
-              var slope = 1.55, ang = 0.60;
-              var drop = Math.sin(ang) * slope / 2;
-              var out = Math.cos(ang) * slope / 2;
-              function skirt(cx, cz, len, horiz, rot){
-                var geo = horiz
-                  ? new THREE.BoxGeometry(len, 0.09, slope)
-                  : new THREE.BoxGeometry(slope, 0.09, len);
-                var uv = geo.attributes.uv;
-                for (var i = 0; i < uv.count; i++){
-                  var u = uv.getX(i), v = uv.getY(i);
-                  if (horiz) uv.setXY(i, u * len / 1.35,
-                                         v * slope / 1.35);
-                  else uv.setXY(i, v * len / 1.35,
-                                   u * slope / 1.35);
-                }
-                var m = new THREE.Mesh(geo, tileBasic);
-                if (horiz) m.rotation.x = rot;
-                else m.rotation.z = rot;
-                m.position.set(cx, top - drop + 0.02, cz);
-                m.userData.noGrapple = true;
-                scene.add(m);
-                crossBatchMesh(m, m.material, "tileSkirt");
-              }
-              var wdt = x1 - x0, dep = z1 - z0;
-              skirt((x0 + x1) / 2, z1 + out - 0.06,
-                    wdt + 1.5, true, ang);
-              skirt((x0 + x1) / 2, z0 - out + 0.06,
-                    wdt + 1.5, true, -ang);
-              skirt(x1 + out - 0.06, (z0 + z1) / 2,
-                    dep + 1.5, false, -ang);
-              skirt(x0 - out + 0.06, (z0 + z1) / 2,
-                    dep + 1.5, false, ang);
-              bandC(x0 - 0.04, x1 + 0.04, z0 - 0.04, z1 + 0.04,
-                    top - 0.16, moldingB, 0.05, 0.14);
-            }
-            function bandC(x0, x1, z0, z1, y, mat, proud, h){
-              visB((x0 + x1) / 2, z0 - proud / 2,
-                   x1 - x0 + proud * 2, proud, h, mat, y);
-              visB((x0 + x1) / 2, z1 + proud / 2,
-                   x1 - x0 + proud * 2, proud, h, mat, y);
-              visB(x0 - proud / 2, (z0 + z1) / 2,
-                   proud, z1 - z0, h, mat, y);
-              visB(x1 + proud / 2, (z0 + z1) / 2,
-                   proud, z1 - z0, h, mat, y);
-            }
-            function roofC(x0, x1, z0, z1, top, style){
-              visB((x0 + x1) / 2, (z0 + z1) / 2,
-                   x1 - x0 + 0.24, z1 - z0 + 0.24, 0.14,
-                   style === "wood" ? woodDarkB : concMatB,
-                   top - 0.1);
-              if (style === "wood"){
-                topPlaneC(x0, x1, z0, z1, top, woodBasic, "woodTop");
-                return;
-              }
-              topPlaneC(x0, x1, z0, z1, top, lajeBasic, "lajeTop");
-              if (style === "tile") tileSkirtC(x0, x1, z0, z1, top);
-              else bandC(x0, x1, z0, z1, top - 0.42,
-                         moldingB, 0.14, 0.16);
-            }
-            /* cumeeira: duas aguas de telha desenhada
-               subindo da laje media ate +13, com miolo
-               macico (nao atravessa andando) e passeio
-               livre dos dois lados */
-            function ridgeC(x0, x1, z0, z1, baseTop){
-              var horiz = (x1 - x0) >= (z1 - z0);
-              var half = horiz ? (z1 - z0) / 2 : (x1 - x0) / 2;
-              var rise = LV.ridge - baseTop;
-              var slope = Math.hypot(half, rise);
-              var ang = Math.atan2(rise, half);
-              [-1, 1].forEach(function(sd){
-                var len = horiz ? x1 - x0 : z1 - z0;
-                var geo = horiz
-                  ? new THREE.BoxGeometry(len, 0.1, slope)
-                  : new THREE.BoxGeometry(slope, 0.1, len);
-                var uv = geo.attributes.uv;
-                for (var i = 0; i < uv.count; i++)
-                  uv.setXY(i, uv.getX(i) * len / 1.35,
-                              uv.getY(i) * slope / 1.35);
-                var m = new THREE.Mesh(geo, tileBasic);
-                if (horiz){
-                  m.rotation.x = sd * ang;
-                  m.position.set((x0 + x1) / 2,
-                    baseTop + rise / 2,
-                    (z0 + z1) / 2 + sd * half / 2);
-                } else {
-                  m.rotation.z = -sd * ang;
-                  m.position.set((x0 + x1) / 2 + sd * half / 2,
-                    baseTop + rise / 2, (z0 + z1) / 2);
-                }
-                scene.add(m); solids.push(m);
-                crossBatchMesh(m, m.material, "tileSkirt");
-              });
-              /* miolo macico sob a cumeeira */
-              if (horiz)
-                blockB(x0, x1, (z0 + z1) / 2 - half * 0.55,
-                       (z0 + z1) / 2 + half * 0.55,
-                       LV.ridge - 0.35, brickDarkB, baseTop);
-              else
-                blockB((x0 + x1) / 2 - half * 0.55,
-                       (x0 + x1) / 2 + half * 0.55, z0, z1,
-                       LV.ridge - 0.35, brickDarkB, baseTop);
-              /* linha da cumeeira */
-              if (horiz)
-                visB((x0 + x1) / 2, (z0 + z1) / 2,
-                     x1 - x0 + 0.2, 0.22, 0.18, inkB, LV.ridge - 0.05);
-              else
-                visB((x0 + x1) / 2, (z0 + z1) / 2,
-                     0.22, z1 - z0 + 0.2, 0.18, inkB, LV.ridge - 0.05);
-            }
-            /* bloco MACICO de predio: parede de papel com
-               janelinhas, faixa a cada andar e laje
-               jogavel no topo (tile = beiral desenhado) */
-            function massifC(x0, x1, z0, z1, top, mat, style){
-              blockB(x0, x1, z0, z1, top, mat, LV.grass);
-              [LV.low, LV.mid].forEach(function(lv){
-                if (top > lv + 0.4)
-                  bandC(x0, x1, z0, z1, lv - 0.14,
-                        moldingB, 0.13, 0.15);
-              });
-              roofC(x0, x1, z0, z1, top,
-                    style === "tile" ? "tile" : "laje");
-            }
-            /* escada de mao de caneta azul, encostada na
-               parede, com os montantes passando do topo */
-            function ladderC(x, z, face, baseY, topY){
-              var h = topY - baseY + 0.55;
-              var horiz = face === "S" || face === "N";
-              [-0.3, 0.3].forEach(function(off){
-                if (horiz) visB(x + off, z, 0.11, 0.11, h,
-                                ladderRedB, baseY);
-                else visB(x, z + off, 0.11, 0.11, h,
-                          ladderRedB, baseY);
-              });
-              for (var ry = baseY + 0.35; ry < topY + 0.3;
-                   ry += 0.4){
-                if (horiz) visB(x, z, 0.62, 0.08, 0.08,
-                                ladderRedB, ry);
-                else visB(x, z, 0.08, 0.62, 0.08,
-                          ladderRedB, ry);
-              }
-            }
-            /* acesso vertical: escada de verdade subindo
-               de frente pra borda do telhado (patamar
-               encosta na laje) + escada de mao ao lado */
-            function accessC(edgeX, edgeZ, dirX, dirZ,
-                             baseY, topY, width, ladder){
-              var rise = topY - baseY;
-              var n = Math.max(2, Math.ceil(rise / 0.3));
-              var run = (n - 1) * 0.36;
-              stairB(edgeX - dirX * (run + 0.22),
-                     edgeZ - dirZ * (run + 0.22),
-                     dirX, dirZ, width || 1.3, rise, baseY,
-                     stoneB2, { railMat:inkB });
-              if (ladder){
-                var px = dirZ ? width / 2 + 0.55 : 0;
-                var pz = dirX ? width / 2 + 0.55 : 0;
-                ladderC(edgeX + px - dirX * 0.18,
-                        edgeZ + pz - dirZ * 0.18,
-                        dirX ? (dirX > 0 ? "W" : "E")
-                             : (dirZ > 0 ? "N" : "S"),
-                        baseY, topY);
-              }
-            }
-            /* escada encostada correndo ao longo da parede
-               (sobe um andar inteiro sem tomar o bolsao):
-               comeca em (x,z), sobe no rumo dir e pousa
-               num patamar macico encostado no telhado */
-            function parallelC(x, z, dirX, dirZ, baseY, topY,
-                               width, plat, ladderAt){
-              var rise = topY - baseY;
-              stairB(x, z, dirX, dirZ, width || 1.3, rise,
-                     baseY, stoneB2, { railMat:inkB });
-              if (plat)
-                blockB(plat[0], plat[1], plat[2], plat[3],
-                       topY, brickTanB, baseY);
-              if (ladderAt)
-                ladderC(ladderAt[0], ladderAt[1], ladderAt[2],
-                        baseY, topY);
-            }
-            /* escadaria larga de pedra do original:
-               espelho 0,41, piso 0,81, largura 3,4 */
-            function stoneStairC(edgeX, edgeZ, dirX, dirZ,
-                                 baseY, topY, width){
-              var rise = topY - baseY;
-              var n = Math.max(2, Math.ceil(rise / 0.41));
-              var run = (n - 1) * 0.81;
-              stairB(edgeX - dirX * (run + 0.3),
-                     edgeZ - dirZ * (run + 0.3),
-                     dirX, dirZ, width || 3.4, rise, baseY,
-                     stoneB2, { railMat:inkB, tread:0.81,
-                                riser:0.41 });
-            }
-            /* ponte de laje ligando telhados (vao livre
-               embaixo, acima da cabeca) */
-            function bridgeC(x0, x1, z0, z1, top){
-              boxB((x0 + x1) / 2, (z0 + z1) / 2,
-                   x1 - x0, z1 - z0, 0.32, brickTanB,
-                   top - 0.32, { cast:true });
-              topPlaneC(x0, x1, z0, z1, top, lajeBasic, "lajeTop");
-              bandC(x0, x1, z0, z1, top - 0.5, inkB, 0.08, 0.14);
-            }
-            function fenceC(x0, z0, x1, z1, baseY, h){
-              var horiz = z0 === z1;
-              var len = horiz ? Math.abs(x1 - x0)
-                              : Math.abs(z1 - z0);
-              var n = Math.max(2, Math.round(len / 1.4));
-              for (var i = 0; i <= n; i++){
-                var t = i / n;
-                visB(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t,
-                     0.07, 0.07, h, ironB, baseY);
-              }
-              [h - 0.05, h * 0.55].forEach(function(ry){
-                if (horiz)
-                  visB((x0 + x1) / 2, z0, len, 0.06, 0.06,
-                       ironB, baseY + ry);
-                else
-                  visB(x0, (z0 + z1) / 2, 0.06, len, 0.06,
-                       ironB, baseY + ry);
-              });
-            }
-            function crateC(x, z, baseY, s){
-              s = s || 1.05;
-              boxB(x, z, s, s, s * 0.92, crateMatC, baseY || 0,
-                   { cast:true });
-            }
-            function crateStackC(x, z, baseY){
-              crateC(x, z, baseY, 1.1);
-              crateC(x + 1.15, z + 0.15, baseY, 1.0);
-              crateC(x + 0.55, z + 0.05, baseY + 1.0, 0.9);
-            }
-            /* arvore de papel: tronco de caneta e copa
-               branca hachurada */
-            function treeC(x, z, sc, baseY){
-              addCylinder(x, z, 0.2 * sc, 2.7 * sc, trunkB,
-                          { seg:7, baseY:baseY, cast:false,
-                            contact:false });
-              [[0.7, 0.5], [-0.65, 0.35], [0.15, -0.7]]
-                .forEach(function(br){
-                  var bm = new THREE.Mesh(
-                    new THREE.CylinderGeometry(
-                      0.06 * sc, 0.11 * sc, 1.7 * sc, 6), trunkB);
-                  bm.position.set(x + br[0] * sc * 0.55,
-                                  baseY + 2.95 * sc,
-                                  z + br[1] * sc * 0.55);
-                  bm.rotation.z = -br[0] * 0.85;
-                  bm.rotation.x = br[1] * 0.85;
-                  bm.userData.noGrapple = true;
-                  scene.add(bm);
-                  crossBatchMesh(bm);
-                });
-              addSphere(x, baseY + 4.0 * sc, z, 1.65 * sc,
-                        leafB, { cast:false, seg:9,
-                                 scale:[1.1, 0.82, 1.05] });
-              addSphere(x + 1.05 * sc, baseY + 3.35 * sc,
-                        z + 0.4 * sc, 1.1 * sc, leaf2B,
-                        { cast:false, seg:8,
-                          scale:[1, 0.85, 1] });
-              addSphere(x - 1.0 * sc, baseY + 3.45 * sc,
-                        z - 0.35 * sc, 1.05 * sc, leafDarkB,
-                        { cast:false, seg:8,
-                          scale:[1, 0.85, 1] });
-              addSphere(x + 0.25 * sc, baseY + 4.65 * sc,
-                        z - 0.5 * sc, 1.0 * sc, leaf2B,
-                        { cast:false, seg:8,
-                          scale:[1, 0.8, 1] });
-            }
-            function bushC(x, z, sc, baseY){
-              addSphere(x, baseY + 0.42 * sc, z, 0.78 * sc,
-                        leafDarkB, { cast:false, seg:8,
-                                     scale:[1.25, 0.6, 1] });
-              addSphere(x + 0.5 * sc, baseY + 0.55 * sc, z,
-                        0.5 * sc, leaf2B,
-                        { cast:false, seg:7, scale:[1.1, 0.7, 1] });
-            }
-            /* porta fechada desenhada na fachada */
-            function doorC(face, at, fixed, baseY){
-              doorPanelB(face, at, fixed, baseY, doorBrownB,
-                         1.25, 2.3);
-            }
-            /* pergola de papel (mercado/oeste) */
-            function pergolaC(x0, x1, z0, z1, baseY){
-              [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]
-                .forEach(function(pp){
-                  boxB(pp[0], pp[1], 0.24, 0.24, 2.7,
-                       woodDarkB, baseY, { cast:true });
-                });
-              visB((x0 + x1) / 2, z0, x1 - x0 + 0.7, 0.2,
-                   0.18, woodB, baseY + 2.7);
-              visB((x0 + x1) / 2, z1, x1 - x0 + 0.7, 0.2,
-                   0.18, woodB, baseY + 2.7);
-              for (var sl = x0 - 0.2; sl <= x1 + 0.2;
-                   sl += 0.85)
-                visB(sl, (z0 + z1) / 2, 0.16, z1 - z0 + 0.7,
-                     0.12, woodB, baseY + 2.9);
-              addSphere((x0 + x1) / 2 - 1.2, baseY + 3.15,
-                        (z0 + z1) / 2, 1.6, leafB,
-                        { cast:false, seg:8,
-                          scale:[1.3, 0.4, 1] });
-              addSphere((x0 + x1) / 2 + 1.3, baseY + 3.2,
-                        (z0 + z1) / 2 + 0.4, 1.4, leaf2B,
-                        { cast:false, seg:8,
-                          scale:[1.2, 0.4, 1] });
-            }
-            /* barraca do mercado: balcao e toldo de papel */
-            function stallC(x, z, baseY){
-              boxB(x, z, 3.2, 1.3, 1.05, woodB, baseY,
-                   { cast:true });
-              [[-1.5, -0.85], [1.5, -0.85], [-1.5, 0.85],
-               [1.5, 0.85]].forEach(function(pp){
-                boxB(x + pp[0], z + pp[1], 0.14, 0.14, 2.6,
-                     woodDarkB, baseY, { cast:false });
-              });
-              var awn = new THREE.Mesh(
-                new THREE.BoxGeometry(3.9, 0.08, 2.5),
-                stuccoTanB);
-              awn.rotation.x = 0.24;
-              awn.position.set(x, baseY + 2.75, z);
-              awn.userData.noGrapple = true;
-              scene.add(awn);
-              crossBatchMesh(awn);
-              visB(x, z + 1.18, 3.9, 0.06, 0.42, inkB,
-                   baseY + 2.05);
-              crateC(x - 2.3, z + 0.4, baseY, 1.0);
-              crateC(x + 2.35, z - 0.3, baseY, 1.05);
-              crateC(x + 2.35, z - 0.3, baseY + 0.97, 0.9);
-            }
-            /* prateleira de galpao (modelo do pacote,
-               redesenhada em papel) */
-            function shelfC(x, z, baseY){
-              [[-1.6, -0.8], [1.6, -0.8], [-1.6, 0.8],
-               [1.6, 0.8]].forEach(function(pp){
-                boxB(x + pp[0], z + pp[1], 0.14, 0.14, 2.4,
-                     ironB, baseY, { cast:false });
-              });
-              [0.25, 1.05, 1.85].forEach(function(sy, si){
-                boxB(x, z, 3.5, 1.8, 0.12, woodB,
-                     baseY + sy, { cast:false });
-                crateC(x - 1.1, z, baseY + sy + 0.12, 0.8);
-                if (si < 2)
-                  crateC(x + 1.05, z, baseY + sy + 0.12, 0.8);
-              });
-            }
-            /* caminhao de papel (sudoeste) */
-            function truckC(x, z, baseY){
-              boxB(x - 1.2, z, 4.6, 2.3, 2.3, stuccoB,
-                   baseY + 0.8, { cast:true });
-              boxB(x + 2.6, z, 1.9, 2.15, 1.55, stuccoTanB,
-                   baseY + 0.75, { cast:true });
-              visB(x + 3.4, z, 0.3, 1.9, 0.75, darkWinB,
-                   baseY + 1.55);
-              visB(x - 3.55, z, 0.12, 2.0, 1.95, doorBrownB,
-                   baseY + 0.95);
-              bandC(x - 3.5, x + 1.1, z - 1.15, z + 1.15,
-                    baseY + 2.2, inkB, 0.06, 0.14);
-              [[-2.6, -1.05], [-2.6, 1.05], [2.5, -1.05],
-               [2.5, 1.05]].forEach(function(wp){
-                boxB(x + wp[0], z + wp[1], 0.95, 0.4, 0.95,
-                     ironB, baseY, { cast:false });
-              });
-            }
-
-            /* ===== PERIMETRO: predios de fundo macicos
-               fechando a planta (alturas do original) == */
-            visB(0, -33.5, 84, 7, 0.3, grassDarkB, -0.75);
-            visB(0, 33.5, 84, 7, 0.3, grassDarkB, -0.75);
-            visB(-32.5, 0, 8, 62, 0.3, grassDarkB, -0.75);
-            visB(32.5, 0, 8, 62, 0.3, grassDarkB, -0.75);
-            massifC(-28.6, -14, -30.8, -29, LV.ridge,
-                    brickDarkB, "tile");
-            massifC(-14, 2, -30.8, -29, LV.mid, brickB, "laje");
-            massifC(2, 14, -30.8, -29, LV.ridge,
-                    brickTanB, "tile");
-            massifC(14, 28.6, -30.8, -29, LV.mid,
-                    brickRoseB, "laje");
-            massifC(-28.6, -14, 29, 30.8, LV.mid, brickB, "laje");
-            massifC(-14, 2, 29, 30.8, LV.ridge,
-                    brickTanB, "tile");
-            massifC(2, 14, 29, 30.8, LV.mid, brickRoseB, "laje");
-            massifC(14, 28.6, 29, 30.8, LV.ridge,
-                    brickDarkB, "tile");
-            massifC(-28.6, -27, -29, -12, LV.mid, brickTanB, "laje");
-            massifC(-28.6, -27, -12, 6, LV.high, brickB, "laje");
-            massifC(-28.6, -27, 6, 29, LV.mid, brickRoseB, "laje");
-            massifC(27, 28.6, -29, -8, LV.mid, brickB, "laje");
-            massifC(27, 28.6, -8, 10, LV.high, brickTanB, "laje");
-            massifC(27, 28.6, 10, 29, LV.mid, brickDarkB, "laje");
-
-            /* ===== CHAO DOS BOLSOES (relevo) ===== */
-            /* grama -0,41 em tudo, menos a depressao SE */
-            groundC(-27, 27, -29, 23, LV.grass, grassB, -0.78);
-            groundC(-27, 22, 23, 29, LV.grass, grassB, -0.78);
-            /* depressao sudeste -3,25 com arrimo */
-            groundC(22, 27, 23, 29, LV.dep, grassDarkB, -3.65);
-            groundC(21.65, 22, 23, 25, LV.grass, retainB, LV.dep);
-            groundC(21.65, 22, 27, 29, LV.grass, retainB, LV.dep);
-            groundC(22, 27, 22.65, 23, LV.grass, retainB, LV.dep);
-            rampC(22, 26, -1, 0, 2, 3.2, LV.dep, 2.84);
-            ladderC(21.55, 24, "E", LV.dep, LV.grass);
-            bushC(25.6, 27.8, 1.1, LV.dep);
-            crateC(23.2, 24.2, LV.dep, 1.05);
-            /* pisos de pedra 0 dos bolsoes e passagens */
-            groundC(-26, -14, -21, -9, LV.floor, paveB, LV.grass);
-            groundC(-26, -2, -9, -5, LV.floor, paveB, LV.grass);
-            groundC(-9, 2, -14, -9, LV.floor, paveB, LV.grass);
-            groundC(-5, -2, -9, 8, LV.floor, paveB, LV.grass);
-            groundC(11, 14, -29, -5, LV.floor, paveB, LV.grass);
-            groundC(-13, -4, 8, 16, LV.floor, paveB, LV.grass);
-            groundC(-14, 6, 5, 8, LV.floor, paveB, LV.grass);
-            groundC(4, 6, 8, 17, LV.floor, paveB, LV.grass);
-            groundC(-20, 17, 17, 20, LV.floor, paveB, LV.grass);
-            groundC(-20, -13, 11, 17, LV.floor, paveB, LV.grass);
-            groundC(14, 17, 17, 23, LV.floor, paveB, LV.grass);
-
-            /* ===== MACICOS E TELHADOS (norte) ===== */
-            /* noroeste: telhado medio com cumeeira */
-            massifC(-27, -14, -29, -22, LV.mid, brickB, "laje");
-            ridgeC(-25.5, -15.5, -28, -23, LV.mid);
-            /* norte-centro: laje baixa + bloco medio */
-            massifC(-14, -9, -29, -20, LV.low, brickTanB, "tile");
-            massifC(-9, 2, -29, -22, LV.low, brickRoseB, "tile");
-            massifC(-6, -1, -29, -25, LV.mid, brickB, "laje");
-            ridgeC(-5.4, -1.6, -28.4, -25.6, LV.mid);
-            /* oeste do patio central: laje baixa */
-            massifC(-14, -9, -20, -9, LV.low, brickB, "tile");
-            /* centro: laje baixa + torre media */
-            massifC(-2, 2, -9, -5, LV.low, brickTanB, "tile");
-            massifC(-2, 2, -5, 5, LV.low, brickRoseB, "laje");
-            massifC(-1, 2, -4, 0, LV.mid, brickB, "laje");
-            /* terraco leste do spawn norte + laje baixa */
-            groundC(2, 11, -21, -14, LV.terrace, terraceB,
-                    LV.grass);
-            groundC(2, 6, -21, -14, LV.low, brickTanB, LV.grass);
-            roofC(2, 6, -21, -14, LV.low, "tile");
-            fenceC(6.2, -14.2, 10.8, -14.2, LV.terrace, 0.62);
-            /* leste alto ao norte da ferrovia + degrau */
-            massifC(11, 14, -12, -5, LV.low, brickTanB, "laje");
-            massifC(14, 27, -16, -5, LV.mid, brickB, "laje");
-            ridgeC(16, 25, -14.5, -6.5, LV.mid);
-            /* chamine alta no patio nordeste */
-            groundC(18, 20.5, -24.5, -21, LV.low, brickTanB,
-                    LV.grass);
-            roofC(18, 20.5, -24.5, -21, LV.low, "laje");
-            massifC(19.2, 20.8, -23.8, -22.2, LV.high,
-                    brickDarkB, "laje");
-
-            /* ===== MACICOS (oeste/centro/sul) ===== */
-            /* telhado medio oeste com cumeeira */
-            massifC(-27, -5, -5, 5, LV.mid, brickTanB, "laje");
-            ridgeC(-24, -8, -2.2, 2.2, LV.mid);
-            /* sudoeste medio em volta do bolsao do caminhao */
-            massifC(-27, -14, 5, 11, LV.mid, brickB, "laje");
-            massifC(-27, -21, 11, 20, LV.mid, brickRoseB, "laje");
-            ridgeC(-26, -22, 12.5, 18.5, LV.mid);
-            groundC(-21, -14, 17, 20, LV.low, brickTanB,
-                    LV.grass);
-            roofC(-21, -14, 17, 20, LV.low, "tile");
-            /* sudoeste alto */
-            massifC(-27, -20, 20, 29, LV.high, brickDarkB, "laje");
-            /* sul-centro baixo e sudeste medio/alto */
-            massifC(-4, 4, 8, 17, LV.low, brickB, "tile");
-            massifC(6, 14, 8, 17, LV.low, brickTanB, "tile");
-            massifC(8, 14, 11, 17, LV.mid, brickRoseB, "laje");
-            ridgeC(9, 13, 12, 16, LV.mid);
-            massifC(14, 17, 5, 17, LV.mid, brickB, "laje");
-            massifC(17, 27, 5, 17, LV.high, brickTanB, "laje");
-            massifC(17, 27, 17, 23, LV.low, brickRoseB, "tile");
-            /* faixa sul: terraco e laje baixa */
-            groundC(-12, -4, 20, 23, LV.terrace, terraceB,
-                    LV.grass);
-            groundC(2, 10, 20, 23, LV.low, brickTanB, LV.grass);
-            roofC(2, 10, 20, 23, LV.low, "tile");
-
-            /* ===== FERROVIA LESTE: 2 vias, 3 vagoes ===== */
-            (function(){
-              groundC(2, 27, -5, 5, LV.floor, gravelB, LV.grass);
-              /* leito, dormentes e trilhos das duas vias */
-              [-2.11, 2.11].forEach(function(tz){
-                visB(14.5, tz, 25, 2.5, 0.06, gravelB, 0.01);
-                for (var sx = 2.6; sx <= 26.6; sx += 0.85)
-                  visB(sx, tz, 0.34, 1.9, 0.09, sleeperB, 0.05);
-                [-0.45, 0.45].forEach(function(off){
-                  visB(14.5, tz + off, 25, 0.1, 0.14,
-                       steelB, 0.12);
-                });
-              });
-              function wagonC(x0, x1, z0, z1){
-                var cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-                /* rodas e estrado */
-                [[x0 + 1.1, z0 + 0.35], [x0 + 1.1, z1 - 0.35],
-                 [x1 - 1.1, z0 + 0.35], [x1 - 1.1, z1 - 0.35]]
-                  .forEach(function(wp){
-                    boxB(wp[0], wp[1], 0.95, 0.34, 0.95,
-                         ironB, 0, { cast:false });
-                  });
-                boxB(cx, cz, x1 - x0 - 0.4, z1 - z0 - 0.3,
-                     0.3, woodDarkB, 0.85, { cast:true });
-                /* caixa do vagao ate o topo +4,88 */
-                blockB(x0, x1, z0, z1, LV.wagon, stuccoB, 1.1);
-                bandC(x0, x1, z0, z1, 2.2, inkB, 0.07, 0.16);
-                bandC(x0, x1, z0, z1, LV.wagon - 0.55,
-                      inkB, 0.07, 0.16);
-                roofC(x0, x1, z0, z1, LV.wagon, "wood");
-                /* portas desenhadas nas laterais */
-                [-2.6, 0, 2.6].forEach(function(off){
-                  visB(cx + off, z0 - 0.05, 1.5, 0.09, 2.5,
-                       doorBrownB, 1.35);
-                  visB(cx + off, z1 + 0.05, 1.5, 0.09, 2.5,
-                       doorBrownB, 1.35);
-                });
-              }
-              /* via norte: dois vagoes com vao de 80u */
-              wagonC(3.83, 13.07, -3.23, -0.99);
-              wagonC(14.39, 23.63, -3.23, -0.99);
-              /* via sul: um vagao desencontrado */
-              wagonC(7.0, 16.24, 0.92, 3.3);
-              /* acessos aos topos dos vagoes */
-              parallelC(4.6, -0.38, 1, 0, 0, LV.wagon, 1.1,
-                        [10.5, 11.9, -1.05, 0.25],
-                        [3.62, -2.11, "W"]);
-              parallelC(15.2, -3.85, 1, 0, 0, LV.wagon, 1.1,
-                        [21.1, 22.5, -4.45, -3.15],
-                        [23.85, -2.11, "E"]);
-              parallelC(7.8, 3.95, 1, 0, 0, LV.wagon, 1.1,
-                        [13.7, 15.1, 3.25, 4.55],
-                        [6.78, 2.11, "W"]);
-              crateStackC(25.2, -4.1, 0);
-              crateC(3.2, 4.2, 0, 1.1);
-              barrelB(24.6, 4.2, greyB, 0);
-              barrelB(13.7, -4.2, greyB, 0);
-            })();
-
-            /* ===== ACESSOS VERTICAIS (17 escadas) ===== */
-            /* mercado -> telhado medio noroeste */
-            parallelC(-25.4, -20.15, 1, 0, 0, LV.mid, 1.3,
-                      [-14.6, -12.6, -22, -19.4],
-                      [-13.5, -21.85, "S"]);
-            /* patio central -> laje baixa do centro */
-            accessC(0, -9, 0, 1, 0, LV.low, 1.3, false);
-            /* spawn norte -> terraco (escadaria larga) */
-            stoneStairC(8.2, -21, 0, 1, LV.grass, LV.terrace,
-                        3.4);
-            ladderC(5.9, -21.15, "N", LV.grass, LV.terrace);
-            rampC(10.3, -24.5, 0, 1, 1.4, 3.5, LV.grass, 2.04);
-            /* terraco -> laje baixa */
-            accessC(6, -17.5, -1, 0, LV.terrace, LV.low, 1.3,
-                    true);
-            /* corredor leste -> degrau baixo */
-            accessC(12.5, -12, 0, 1, 0, LV.low, 1.3, true);
-            /* degrau baixo -> leste medio */
-            parallelC(12.55, -11.4, 0, 1, LV.low, LV.mid, 1.3,
-                      [12.3, 15, -5.4, -3.6],
-                      [13.85, -8, "W"]);
-            /* patio oeste -> laje baixa oeste */
-            accessC(-9, -15, -1, 0, 0, LV.low, 1.3, true);
-            /* passagem central -> torre media do centro */
-            parallelC(-2.7, -11.8, 0, 1, 0, LV.mid, 1.3,
-                      [-3.4, -0.7, -1.7, 0.1], null);
-            ladderC(0.5, 0.18, "S", LV.low, LV.mid);
-            /* spawn sul -> laje baixa sul-centro */
-            accessC(-4, 12.5, 1, 0, 0, LV.low, 1.3, true);
-            /* laje sudeste -> bloco medio sudeste */
-            parallelC(6.6, 9.3, 1, 0, LV.low, LV.mid, 1.3,
-                      [13.3, 14.7, 8.6, 11.1],
-                      [12, 10.85, "N"]);
-            /* degrau medio -> sudeste alto */
-            parallelC(15.55, 6.2, 0, 1, LV.mid, LV.high, 1.3,
-                      [14.9, 17.7, 13.2, 15],
-                      [16.85, 11, "W"]);
-            /* faixa sul -> anexo baixo do caminhao */
-            accessC(-17, 20, 0, -1, LV.grass, LV.low, 1.3, true);
-            /* anexo baixo -> sudoeste medio */
-            parallelC(-19.15, 19.2, 0, -1, LV.low, LV.mid, 1.3,
-                      [-20.6, -18.3, 10.2, 11.9],
-                      [-19.85, 14, "E"]);
-            /* sudoeste medio -> sudoeste alto */
-            parallelC(-25.8, 19.15, 1, 0, LV.mid, LV.high, 1.3,
-                      [-20.8, -17.8, 18.5, 20.7],
-                      [-21, 19.85, "N"]);
-            /* faixa sul -> terraco e laje baixa */
-            stoneStairC(-8, 23, 0, -1, LV.grass, LV.terrace,
-                        3.4);
-            accessC(6, 23, 0, -1, LV.grass, LV.low, 1.3, false);
-
-            /* ===== PONTES ENTRE TELHADOS ===== */
-            bridgeC(-9, -2, -10.8, -8.2, LV.low);
-            bridgeC(2, 11.8, -5.6, -4.2, LV.low);
-            bridgeC(-5, -1, -1.8, 0, LV.mid);
-            bridgeC(4, 6, 12, 13.7, LV.low);
-
-            /* ===== BOLSOES: objetos e cobertura ===== */
-            /* spawn norte (grama) */
-            treeC(7.4, -26.5, 1.35, LV.grass);
-            crateStackC(3.4, -27.8, LV.grass);
-            bushC(10.2, -27.5, 1.1, LV.grass);
-            doorC("E", -25, 2, LV.grass);
-            /* patio nordeste (grama) */
-            treeC(23.5, -26, 1.5, LV.grass);
-            pergolaC(15, 17.6, -27.5, -24.5, LV.grass);
-            crateStackC(25.6, -18.5, LV.grass);
-            bushC(15.2, -18, 1.2, LV.grass);
-            /* mercado oeste */
-            pergolaC(-24.5, -19.5, -16.5, -12.5, 0);
-            stallC(-16.5, -11, 0);
-            treeC(-23.3, -10.2, 1.3, 0);
-            containerB(-21.5, -18.2, 6.4, 2.5, stuccoTanB, 0,
-                       "both");
-            shelfC(-15.8, -19.2, 0);
-            crateStackC(-25.6, -13.5, 0);
-            doorC("S", -20, -22, 0);
-            /* patio central (grama) */
-            treeC(-5.5, -16.5, 1.45, LV.grass);
-            bushC(-8, -11, 1.1, 0);
-            crateC(-3.2, -18.5, LV.grass, 1.1);
-            boxB(-5.5, -12.8, 3.4, 0.7, 1.1, brickDarkB, 0,
-                 { cast:true });
-            /* spawn sul (pedra, arvore no meio) */
-            treeC(-9.5, 13.2, 1.4, 0);
-            crateStackC(-12.2, 9.2, 0);
-            stallC(-6.2, 15.2, 0);
-            shelfC(-12.4, 15, 0);
-            doorC("W", 10, -4, 0);
-            /* bolsao do caminhao */
-            truckC(-17.4, 13.2, 0);
-            crateC(-20.2, 16, 0, 1.05);
-            crateC(-14.6, 16.2, 0, 1.0);
-            barrelB(-13.8, 11.6, greyB, 0);
-            /* faixa sul (grama) */
-            treeC(-16, 26, 1.4, LV.grass);
-            pergolaC(-2, 1.5, 24.5, 27.5, LV.grass);
-            stallC(11, 24.8, LV.grass);
-            containerB(15, 27.6, 6.4, 2.5, stuccoTanB,
-                       LV.grass, "one");
-            bushC(1, 28.2, 1.15, LV.grass);
-            crateStackC(-18.6, 21.8, LV.grass);
-            /* coberturas nos telhados */
-            crateC(-20, -24, LV.mid, 1.1);
-            crateC(-11, -14, LV.low, 1.05);
-            crateC(0.8, -7, LV.low, 1.0);
-            crateC(20, -10, LV.mid, 1.1);
-            barrelB(24.5, -13.5, greyB, LV.mid);
-            crateC(-20, 3.6, LV.mid, 1.1);
-            crateC(0.5, -2, LV.mid, 1.0);
-            crateC(-1, 12.5, LV.low, 1.05);
-            crateC(10, 14, LV.mid, 1.05);
-            crateC(22, 11, LV.high, 1.1);
-            bushC(19.5, 16.2, 1.0, LV.high);
-            crateC(-23.5, 24.5, LV.high, 1.05);
-            crateC(6, 21.5, LV.low, 1.0);
-            crateC(-8, 21.5, LV.terrace, 1.0);
-            crateC(4.2, -17.5, LV.low, 1.0);
-            barrelB(12.5, -8, greyB, LV.low);
-            crossBatchFlush();
-            crossBoxBatch = false;
-          }
           else { /* aim */
             /* AIM MAP (patio murado de areia): so o muro com
                arcos, as caixas espelhadas no meio e as
@@ -17706,11 +16851,9 @@
         /* V12.0: Nuke nasce em metros (61,8x34,4) e
            escala 0,96 em x/z pra caber no limite de +-30
            do mundo; alturas (desniveis medidos) intactas.
-           V13.0: 5A Cross igual — planta 57x61 em metros
-           (s=0,0165 do BSP), escala 0,94 em x/z */
+           */
         var arenaScale = arena.id === "dust" ? 0.88
-          : arena.id === "nuke" ? 0.96
-          : arena.id === "cross" ? 0.94 : MAP_SCALE;
+          : arena.id === "nuke" ? 0.96 : MAP_SCALE;
         var mapGroup = new THREE.Group();
         mapGroup.scale.set(arenaScale, 1, arenaScale);
         scene.children.slice().forEach(function(ch){
@@ -22058,7 +21201,7 @@
           var x = clamp(candidates[i][0], -MAP_HALF + 1, MAP_HALF - 1);
           var z = clamp(candidates[i][1], -MAP_HALF + 1, MAP_HALF - 1);
           if (blockedAt(x, z, r,
-              activeArenaId === "cross" ? -0.46 : -1))
+              -1))
             continue;   // nenhum obstáculo no ponto
           var minD = 1e9;
           others.forEach(function(o){
@@ -22075,10 +21218,9 @@
          se tiver bloco/caixa em cima, anda o mínimo pra dentro do
          mapa até sair do obstáculo — continua sendo "o canto" */
       function cornerFreePoint(sp){
-        /* V12.0: sp[2] = altura do piso (Nuke dois
-           andares; V13.1 Cross: relevo -0,26..+1,06) */
+        /* V12.0: sp[2] = altura do piso (Nuke dois andares) */
         var spY = sp[2] == null ? 0 : sp[2];
-        var feet = activeArenaId === "cross" ? spY - 0.05 : -1;
+        var feet = -1;
         if (!blockedAt(sp[0], sp[1], 0.65, feet))
           return [sp[0], sp[1], spY];
         var inward = Math.atan2(-sp[1], -sp[0]);
@@ -22094,10 +21236,7 @@
           }
         }
         var fp = freePointNear(sp[0], sp[1], 0.65, [], 0);
-        return [fp[0], fp[1],
-                activeArenaId === "cross"
-                  ? groundHeightFor(fp[0], fp[1], 1.25, true)
-                  : spY];
+        return [fp[0], fp[1], spY];
       }
       function pickSpawnPoint(idx){
         return cornerFreePoint(activeSpawnPoints[idx % activeSpawnPoints.length]);
@@ -22267,21 +21406,11 @@
       function straightClear(a, bx, bz, r){
         var d = Math.hypot(bx - a.x, bz - a.z);
         var steps = Math.max(1, Math.ceil(d / 0.6));
-        var prevG = null;
         for (var i = 1; i < steps; i++){
           var t = i / steps;
           var sx = a.x + (bx - a.x) * t;
           var sz = a.z + (bz - a.z) * t;
-          if (activeArenaId === "cross"){
-            /* V13.1: atalho so se o relevo acompanha
-               (rampa/degrau sim, borda de terraco nao) */
-            var g = groundHeightFor(sx, sz, 1.25, true);
-            if (prevG != null && Math.abs(g - prevG) > 0.62)
-              return false;
-            prevG = g;
-            if (penetrationAt(sx, sz, r, g) > 0.001)
-              return false;
-          } else if (penetrationAt(sx, sz, r, 0) > 0.001)
+          if (penetrationAt(sx, sz, r, 0) > 0.001)
             return false;
         }
         return true;
@@ -22289,24 +21418,17 @@
       /* grade de bloqueio em cache: os colisores sao estaticos
          durante a partida; invalida ao construir o mapa */
       var navGridCache = {};
-      var navGroundGrid = null;   /* V13.1 relevo do Cross */
+      var navGroundGrid = null;
       function navBlockedGrid(r){
         var key = String(r);
         if (navGridCache[key]) return navGridCache[key];
         var step = 1.45, min = -29, n = 41; /* V5.4: grade do mapa 60x60 */
         var blocked = new Array(n * n);
-        var cross = activeArenaId === "cross";
-        var ground = cross ? new Array(n * n) : null;
+        var ground = null;
         for (var j = 0; j < n; j++)
           for (var i = 0; i < n; i++){
             var gx = min + i * step, gz = min + j * step;
-            /* V13.1: bot le o piso de cada celula (grama
-               -0,26, rua 0, calcada +0,26, terraco +1,06,
-               depressao -2,11) e so bloqueia o que sobe
-               acima dele */
-            var feet = cross
-              ? groundHeightFor(gx, gz, 1.25, true) : 0;
-            if (ground) ground[j * n + i] = feet;
+            var feet = 0;
             blocked[j * n + i] =
               penetrationAt(gx, gz, r, feet) > 0.001;
           }
@@ -23601,8 +22723,7 @@
         dust:[[0,12],[13,2],[-8,-4],[0,-14]],
         poseidon:[[0,20],[-14,14],[14,14],[0,-8]],
         nuke:[[3.8,-1,3.34],[5.8,4.8,0],[-3.8,9.6,3.34],[25,3.4,3.95]],
-        aim:[[0,14],[0,-14],[-14,0],[14,0]],
-        cross:[[6.1,-23.5,-0.41],[-8.2,11.2,0],[12.9,0,0],[-18.8,-9.4,0]]
+        aim:[[0,14],[0,-14],[-14,0],[14,0]]
       };
       var kits = [], kitSeq = 0, kitMats = null, kitGlowTex = null;
       /* V10.7 maletinhas SO nas Ondas: fora delas (solo 45s,
@@ -24162,6 +23283,7 @@
          loop 3D acordando no lobby ou em segundo plano. A cor
          do papel não muda: NoToneMapping e luz seguem iguais. */
       var qualityMode = "auto";   // auto | alta | leve (Configuracoes)
+      var resolutionMode = "auto"; // auto | 720 | 1080 (Configuracoes)
       var qualityTier = 1;        // nivel vigente 0..2
       /* V13.2 WebGL por software (SwiftShader/llvmpipe/
          Basic Render): sem sombra, sem passe final e
@@ -24383,16 +23505,49 @@
       function thermalTouch(){
         return !!(isTouch || coarsePointer());
       }
+      /* V14.2 resolucao: 720p/1080p e o TETO da altura
+         interna do render (buffer do canvas), nao mexe na
+         tela nem no HUD. Nunca passa da resolucao nativa
+         do aparelho (sem supersampling a toa); no Auto do
+         celular a escala dinamica continua podendo baixar
+         abaixo do teto se o FPS apertar — e volta quando
+         sobrar. Automatica = comportamento de sempre. */
+      function resolutionTargetHeight(){
+        return resolutionMode === "720" ? 720
+             : resolutionMode === "1080" ? 1080 : 0;
+      }
       function qualityPixelRatio(){
         if (softwareGl) return 0.5;
         var dpr = window.devicePixelRatio || 1;
         var touch = thermalTouch();
+        var target = resolutionTargetHeight();
+        if (target){
+          var cssH = (stage && stage.clientHeight) ||
+                     window.innerHeight || target;
+          var ratio = Math.min(dpr, target / Math.max(1, cssH));
+          if (touch && qualityMode === "auto") ratio *= dynScale;
+          return Math.max(0.35, ratio);
+        }
         var cap = qualityTier === 2 ? (touch ? 1.25 : 1.8)
                 : qualityTier === 1 ? (touch ? 1.05 : 1.5)
                 : (touch ? 0.9 : 1);
         if (touch && qualityMode === "auto")
           cap *= dynScale;
         return Math.max(0.5, Math.min(dpr, cap));
+      }
+      function setResolutionMode(mode){
+        if (mode !== "auto" && mode !== "720" && mode !== "1080")
+          return;
+        resolutionMode = mode;
+        /* teto novo nasce cheio; o Auto baixa se apertar */
+        dynScale = thermalTouch() && qualityMode === "auto" &&
+                   mode === "auto" ? 0.78 : 1;
+        dynGoodWindows = 0; fpsGoodWindows = 0; fpsWindowAt = 0;
+        if (renderer){
+          renderer.setPixelRatio(qualityPixelRatio());
+          resize();
+        }
+        syncQualityUi();
       }
       function particleCap(){
         if (thermalTouch())
@@ -24443,7 +23598,8 @@
         qualityMode = mode;
         fpsGoodWindows = 0; fpsWindowAt = 0; fpsTierUpAt = 0;
         dynGoodWindows = 0;
-        dynScale = thermalTouch() && mode === "auto" ? 0.78 : 1;
+        dynScale = thermalTouch() && mode === "auto" &&
+                   resolutionMode === "auto" ? 0.78 : 1;
         postReduced = thermalTouch() && mode === "auto";
         fpsEma = 60; frameMsEma = 1000 / 60;
         applyQualityTier(mode === "alta" ? 2 : mode === "leve" ? 0 : 1);
@@ -24472,6 +23628,26 @@
         }
         var fc = $("fpsCounter");
         if (fc) fc.hidden = !showFps;
+        [["resAutoBtn", "auto"], ["res720Btn", "720"],
+         ["res1080Btn", "1080"]].forEach(function(pair){
+          var b = $(pair[0]);
+          if (b) b.setAttribute("aria-pressed",
+            resolutionMode === pair[1] ? "true" : "false");
+        });
+        var rh = $("resolutionHint");
+        if (rh){
+          var buf = renderer && renderer.domElement.width
+            ? " Imagem agora: " + renderer.domElement.width +
+              "×" + renderer.domElement.height + "."
+            : "";
+          rh.textContent = resolutionMode === "720"
+            ? "720p: imagem até 1280×720 — mais leve, FPS alto." + buf
+            : resolutionMode === "1080"
+            ? "1080p: imagem até 1920×1080 — mais nítido" +
+              (qualityMode === "auto"
+                ? "; se o FPS cair, o Auto alivia sozinho." : ".") + buf
+            : "Automática: ajusta a imagem sozinha pra segurar o FPS e esfriar o aparelho." + buf;
+        }
         syncGfxUi();
       }
       /* mede o quadro real e, no Auto, ajusta com histerese:
@@ -24515,7 +23691,8 @@
           } else if (comfortable){
             if (++dynGoodWindows >= 8){
               dynGoodWindows = 0;
-              if (dynScale < 0.97) applyDynScale(dynScale + 0.025);
+              if (dynScale < 1)
+                applyDynScale(Math.min(1, dynScale + 0.025));
               else if (postReduced) postReduced = false;
               else if (qualityTier < 1 &&
                        now - fpsTierUpAt >= 10000){
@@ -24705,6 +23882,9 @@
         if (!renderer || !camera) return;
         var w = stage.clientWidth || window.innerWidth;
         var h = stage.clientHeight || window.innerHeight;
+        /* V14.2: altura da tela mudou (girar/tela cheia),
+           o teto 720p/1080p recalcula antes de desenhar */
+        renderer.setPixelRatio(qualityPixelRatio());
         renderer.setSize(w, h);
         camera.aspect = w / h;
         /* horizontal: FOV vertical um pouco menor, a largura já abre a visão */
@@ -25028,8 +24208,7 @@
                       a < 1.8 ? 44 : a < 2.6 ? 40 : 37) +
                      Math.sin(lobbyAngle * 2.3) * 2.5) *
                      (lobbySceneId === "dust" ? 0.7
-                      : lobbySceneId === "nuke" ? 1.15
-                      : lobbySceneId === "cross" ? 1.28 : 1);
+                      : lobbySceneId === "nuke" ? 1.15 : 1);
         var height = radius * (a < 2.6 ? 0.54 : 0.5) +
                      Math.sin(lobbyAngle * 3.1) * 2.2;
         lobbyCam.position.set(
@@ -25037,7 +24216,7 @@
           Math.sin(lobbyAngle) * radius);
         /* olha um fio a frente do rumo: varredura panoramica */
         lobbyCam.lookAt(-Math.sin(lobbyAngle) * 3.5,
-                        lobbySceneId === "cross" ? 5.2 : 2.4,
+                        2.4,
                         Math.cos(lobbyAngle) * 3.5);
         lobbyRenderer.render(entry.scene, lobbyCam);
       }
@@ -25274,8 +24453,10 @@
         matchGen++;
         resumeGen++;
         /* partida começando (inclusive pelo host, na tela de
-           resultado do convidado): a contagem da revanche morre */
+           resultado do convidado): revanche/votacao morrem */
         cancelRematchCountdown();
+        cancelMapVote();
+        pendingMapVote = null;
         abortHudPreviewForMatch();
         lastBoardHtml = "";
         lastBoardSig = "";
@@ -25548,7 +24729,394 @@
         });
       }
 
-      /* revanche automática do versus: na tela de resultado, o
+
+      /* ===== V14.2 VOTACAO DO PROXIMO MAPA (multiplayer) =====
+         Terminou a partida numa sala (P2P direto, servidor
+         online, servidor local/nativo do APK), a tela de
+         resultado abre a votacao: 6 mapas, 10 segundos de
+         contagem regressiva, votos AO VIVO pra todo mundo,
+         trocar o voto vale. Empate sorteia entre os
+         empatados; ninguem votou, vale o proximo da
+         rotacao (advanceVersusMapAfterMatch ja apontou
+         versusMapId pra ele). Observador ve, nao vota.
+         Autoridade: no P2P o HOST apura (convidado manda
+         {t:"mapVote",mapId,voteId}; host ecoa
+         {t:"mapVoteState",voteId,votes,msLeft,
+         rotationMapId} a cada voto e fecha com
+         {t:"mapVoteResult",voteId,winnerMapId,votes} +
+         start no vencedor). No servidor/local/nativo quem
+         apura e o SERVIDOR: abre a votacao no matchEnd
+         (voteId/voteMs), recebe {type:"mapVote",mapId} de
+         cada jogador, ecoa {type:"mapVote",votes,msLeft}
+         ao vivo, SEGURA a revanche automatica ate o fim
+         dos 10s e comeca no vencedor mandando
+         {type:"mapVoteResult",winnerMapId,votes} antes do
+         started. Servidor antigo sem votacao: o cliente
+         mostra a votacao igual, o host mantem o setMap no
+         lider (se a revanche antiga abrir aos 5s, abre no
+         lider) e no fim da contagem manda setMap+start no
+         vencedor. Versus bots sem sala segue como antes
+         (revanche de 5s no mapa escolhido). */
+      var MAP_VOTE_SECONDS = 10;
+      var mapVote = null;        // votacao vigente (ou null)
+      var pendingMapVote = null; // dados do matchEnd p/ o endGame
+      function mapVoteCounts(){
+        var counts = ARENAS.map(function(){ return 0; });
+        if (!mapVote) return counts;
+        Object.keys(mapVote.votes).forEach(function(id){
+          var idx = arenaIdxFromWire(mapVote.votes[id], null);
+          if (idx >= 0) counts[idx]++;
+        });
+        return counts;
+      }
+      function mapVoteLeader(counts){
+        var total = 0, max = 0, tied = [];
+        counts.forEach(function(c, i){
+          total += c;
+          if (c > max){ max = c; tied = [i]; }
+          else if (c === max && c > 0) tied.push(i);
+        });
+        return { total:total, max:max, tied:tied };
+      }
+      function mapVotePickWinner(counts, rotationIdx){
+        var lead = mapVoteLeader(counts);
+        if (!lead.total) return rotationIdx;   // sem voto: rotacao
+        /* empate: sorteia entre os empatados */
+        return lead.tied[Math.floor(Math.random() * lead.tied.length)];
+      }
+      function mapVoteSanitizeVotes(raw){
+        var clean = {};
+        if (!raw || typeof raw !== "object") return clean;
+        Object.keys(raw).slice(0, 24).forEach(function(id){
+          if (typeof id !== "string" || !id || id.length > 64) return;
+          var idx = arenaIdxFromWire(raw[id], null);
+          if (idx < 0) return;
+          var known = id === ROOM.myId || ROOM.players.some(
+            function(pl){ return pl.id === id; });
+          if (known && Object.keys(clean).length < MAX_PLAYERS)
+            clean[id] = ARENAS[idx].id;
+        });
+        return clean;
+      }
+      function mapVotePrune(){
+        if (!mapVote) return false;
+        var changed = false;
+        Object.keys(mapVote.votes).forEach(function(id){
+          var known = id === ROOM.myId || ROOM.players.some(
+            function(pl){ return pl.id === id; });
+          if (!known){ delete mapVote.votes[id]; changed = true; }
+        });
+        return changed;
+      }
+      function buildMapVoteButtons(){
+        var grid = $("mapVoteGrid");
+        if (!grid || grid.children.length) return;
+        ARENAS.forEach(function(a, i){
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "map-vote-btn";
+          b.dataset.arena = a.id;
+          b.setAttribute("aria-pressed", "false");
+          b.setAttribute("aria-label",
+            "Votar no mapa " + a.name + " (tecla " + (i + 1) + ")");
+          b.innerHTML = SCENES[a.id] +
+            '<span class="map-vote-name">' +
+            escapeHtml(a.short || a.name) + "</span>" +
+            '<span class="map-vote-votes" aria-hidden="true">0</span>';
+          b.addEventListener("click", function(){
+            castMapVote(a.id);
+          });
+          grid.appendChild(b);
+        });
+      }
+      function renderMapVote(){
+        var box = $("mapVote");
+        if (!box) return;
+        if (!mapVote){
+          box.hidden = true;
+          $("overOverlay").classList.remove("vote-on");
+          return;
+        }
+        buildMapVoteButtons();
+        box.hidden = false;
+        $("overOverlay").classList.add("vote-on");
+        var counts = mapVoteCounts();
+        var lead = mapVoteLeader(counts);
+        $("mapVoteGrid").querySelectorAll(".map-vote-btn")
+          .forEach(function(b, i){
+            b.querySelector(".map-vote-votes").textContent =
+              counts[i];
+            b.setAttribute("aria-pressed",
+              mapVote.myVote === ARENAS[i].id ? "true" : "false");
+            b.classList.toggle("leader",
+              !mapVote.finished && lead.total > 0 &&
+              counts[i] === lead.max);
+            b.classList.toggle("winner",
+              mapVote.finished && mapVote.winnerIdx === i);
+            b.disabled = mapVote.finished || ROOM.spectator;
+          });
+        var note = $("mapVoteNote");
+        if (mapVote.finished){
+          note.textContent = "🏆 Próximo mapa: " +
+            ARENAS[mapVote.winnerIdx].name + " — entrando…";
+        } else if (ROOM.spectator){
+          note.textContent = "👁 Você está observando a votação" +
+            (lead.total
+              ? " — na frente: " +
+                lead.tied.map(function(i){
+                  return ARENAS[i].short || ARENAS[i].name;
+                }).join(" × ") + "."
+              : " — sem votos, vale a rotação: " +
+                ARENAS[mapVote.rotationIdx].name + ".");
+        } else if (!lead.total){
+          note.textContent = "Toca num mapa pra votar (PC: teclas 1–6). " +
+            "Sem votos, vale a rotação: " +
+            ARENAS[mapVote.rotationIdx].name + ".";
+        } else if (lead.tied.length > 1){
+          note.textContent = "Empate: " + lead.tied.map(function(i){
+              return (ARENAS[i].short || ARENAS[i].name) +
+                " (" + counts[i] + ")";
+            }).join(" × ") + " — se ficar assim, sorteia no fim.";
+        } else {
+          note.textContent = "Na frente: " +
+            ARENAS[lead.tied[0]].name + " (" + lead.max +
+            (lead.max === 1 ? " voto" : " votos") + ")" +
+            (mapVote.myVote
+              ? " • teu voto: " +
+                arenaById(mapVote.myVote).name + "."
+              : " • ainda dá pra votar.");
+        }
+        setAgainLabel(mapVote.finished
+          ? (ROOM.isHost && !ROOM.spectator
+              ? "Começar no mapa " + ARENAS[mapVote.winnerIdx].name
+              : "Entrando no mapa " +
+                ARENAS[mapVote.winnerIdx].name + "…")
+          : ROOM.isHost && !ROOM.spectator
+            ? "Encerrar votação e começar"
+            : "Aguardar a votação");
+      }
+      function mapVoteTick(){
+        if (!mapVote) return;
+        if (mapVote.gen !== matchGen || !G || !G.over ||
+            !ROOM.code){
+          cancelMapVote();
+          return;
+        }
+        if (ROOM.isHost && !ROOM.viaServer && mapVotePrune())
+          broadcastMapVoteState(null);
+        var remaining = mapVote.deadline - performance.now();
+        var sec = Math.max(0, Math.ceil(remaining / 1000));
+        $("mapVoteCount").textContent = sec;
+        var pct = Math.max(0, Math.min(100,
+          remaining / mapVote.totalMs * 100));
+        $("mapVoteFill").style.width = pct + "%";
+        if (!$("overOverlay").hidden){
+          $("againCountBar").hidden = false;
+          $("againBtn").classList.add("counting");
+          $("againCountFill").style.width = pct + "%";
+        }
+        if (remaining > 0 || mapVote.finished) return;
+        /* aba escondida nao fecha votacao nem abre partida
+           fantasma: fecha assim que voltar pra tela */
+        if (document.hidden) return;
+        /* acabou a contagem */
+        if (ROOM.isHost && !ROOM.spectator &&
+            (!ROOM.viaServer || !mapVote.serverAnnounced ||
+             remaining <= -4000)){
+          /* P2P: host apura. Servidor sem votacao: host
+             manda o start no vencedor. Servidor com
+             votacao: ele comeca; o host so destrava se
+             nada abrir em 4s. */
+          finishMapVote();
+          return;
+        }
+        $("mapVoteNote").textContent =
+          "Contando os votos… aguardando " +
+          (ROOM.viaServer ? "o servidor começar." : "o host começar.");
+        /* host sumiu no meio da votacao: nao fica preso */
+        if (remaining <= -15000 && !ROOM.viaServer){
+          cancelMapVote();
+          backToLobby();
+          roomNote("O host não fechou a votação — você voltou pra sala.");
+        }
+      }
+      function startMapVote(opts){
+        opts = opts || {};
+        cancelMapVote();
+        var msLeft = finNum(opts.msLeft, 0, 30000)
+          ? opts.msLeft : MAP_VOTE_SECONDS * 1000;
+        mapVote = {
+          id: typeof opts.id === "string" && opts.id
+            ? opts.id.slice(0, 96)
+            : (ROOM.code || "sala") + "-" +
+              Date.now().toString(36),
+          deadline: performance.now() + msLeft,
+          totalMs: MAP_VOTE_SECONDS * 1000,
+          votes: mapVoteSanitizeVotes(opts.votes),
+          myVote: null,
+          rotationIdx: finNum(opts.rotationIdx, 0,
+                              ARENAS.length - 1)
+            ? Math.floor(opts.rotationIdx) : versusMapIdx(),
+          finished: false, winnerIdx: -1,
+          serverAnnounced: !!opts.serverAnnounced,
+          gen: matchGen, timer: null
+        };
+        if (mapVote.votes[ROOM.myId])
+          mapVote.myVote = mapVote.votes[ROOM.myId];
+        renderMapVote();
+        mapVoteTick();
+        mapVote.timer = setInterval(mapVoteTick, 100);
+        return mapVote;
+      }
+      function cancelMapVote(){
+        if (mapVote && mapVote.timer) clearInterval(mapVote.timer);
+        mapVote = null;
+        var box = $("mapVote");
+        if (box) box.hidden = true;
+        $("overOverlay").classList.remove("vote-on");
+      }
+      function broadcastMapVoteState(targetId){
+        if (!mapVote || ROOM.viaServer) return;
+        var payload = { t:"mapVoteState", voteId:mapVote.id,
+          votes:mapVote.votes,
+          msLeft:Math.max(0, Math.round(
+            mapVote.deadline - performance.now())),
+          rotationMapId:ARENAS[mapVote.rotationIdx].id };
+        if (targetId) sendTo(targetId, payload);
+        else channelSend(payload);
+      }
+      /* servidor antigo: o setMap do host acompanha o lider,
+         pra revanche automatica dele abrir no mapa votado */
+      function mapVoteSyncServerLeader(){
+        if (!mapVote || !ROOM.viaServer || !ROOM.isHost ||
+            mapVote.serverAnnounced || mapVote.finished) return;
+        var lead = mapVoteLeader(mapVoteCounts());
+        if (lead.total && lead.tied.length === 1)
+          setVersusMap(ARENAS[lead.tied[0]].id, true);
+      }
+      function castMapVote(mapId){
+        if (!mapVote || mapVote.finished || ROOM.spectator ||
+            !ROOM.code || performance.now() >= mapVote.deadline)
+          return;
+        var idx = arenaIdxFromWire(mapId, null);
+        if (idx < 0) return;
+        ensureAudio();
+        mapVote.myVote = ARENAS[idx].id;
+        mapVote.votes[ROOM.myId] = mapVote.myVote;
+        SFX.tick(2);
+        renderMapVote();
+        if (ROOM.viaServer){
+          srvSend({ type:"mapVote", mapId:mapVote.myVote,
+                    voteId:mapVote.id });
+          mapVoteSyncServerLeader();
+        } else if (ROOM.isHost){
+          broadcastMapVoteState(null);
+        } else {
+          channelSend({ t:"mapVote", mapId:mapVote.myVote,
+                        voteId:mapVote.id });
+        }
+      }
+      function applyMapVoteState(data, fromServer){
+        if (!data || typeof data !== "object") return;
+        if (!mapVote){
+          if (!G || !G.versus || !G.over || !ROOM.code) return;
+          startMapVote({ id:data.voteId, msLeft:data.msLeft,
+            votes:data.votes,
+            rotationIdx:arenaIdxFromWire(
+              data.rotationMapId, null),
+            serverAnnounced:fromServer });
+          return;
+        }
+        if (mapVote.finished) return;
+        if (typeof data.voteId === "string" && data.voteId &&
+            data.voteId !== mapVote.id){
+          /* servidor manda o id oficial dele; P2P, estado
+             de outra votacao e velho e nao entra */
+          if (fromServer) mapVote.id = data.voteId.slice(0, 96);
+          else return;
+        }
+        if (fromServer) mapVote.serverAnnounced = true;
+        var mine = mapVote.myVote;
+        mapVote.votes = mapVoteSanitizeVotes(data.votes);
+        /* meu voto otimista nao some esperando o eco */
+        if (mine && !mapVote.votes[ROOM.myId])
+          mapVote.votes[ROOM.myId] = mine;
+        mapVote.myVote = mapVote.votes[ROOM.myId] || mine;
+        if (finNum(data.msLeft, 0, 30000))
+          mapVote.deadline = performance.now() + data.msLeft;
+        renderMapVote();
+        mapVoteSyncServerLeader();
+      }
+      function applyMapVoteResult(data, fromServer){
+        if (!data || typeof data !== "object") return;
+        var winnerIdx = arenaIdxFromWire(
+          data.winnerMapId || data.mapId,
+          data.winnerMap || data.map);
+        if (winnerIdx < 0) return;
+        if (!mapVote){
+          if (!G || !G.versus || !G.over || !ROOM.code) return;
+          startMapVote({ id:data.voteId, msLeft:0,
+            votes:data.votes, rotationIdx:winnerIdx,
+            serverAnnounced:fromServer });
+        }
+        if (data.votes)
+          mapVote.votes = mapVoteSanitizeVotes(data.votes);
+        mapVote.finished = true;
+        mapVote.winnerIdx = winnerIdx;
+        mapVote.deadline = performance.now();
+        if (G) G.nextArenaIdx = winnerIdx;
+        versusNextIdx = winnerIdx;
+        setVersusMap(ARENAS[winnerIdx].id, false);
+        var nextMap = $("overNextMap");
+        nextMap.innerHTML = "Próximo mapa: " +
+          ARENAS[winnerIdx].name;
+        nextMap.hidden = false;
+        renderMapVote();
+        mapVoteTick();
+      }
+      function finishMapVote(){
+        if (!mapVote || mapVote.finished || !G || !G.over)
+          return;
+        mapVotePrune();
+        var counts = mapVoteCounts();
+        var winnerIdx = mapVotePickWinner(counts,
+                                          mapVote.rotationIdx);
+        mapVote.finished = true;
+        mapVote.winnerIdx = winnerIdx;
+        mapVote.deadline = performance.now();
+        G.nextArenaIdx = winnerIdx;
+        versusNextIdx = winnerIdx;
+        /* vencedor vira o mapa vigente da sala pra todos */
+        setVersusMap(ARENAS[winnerIdx].id, true);
+        var nextMap = $("overNextMap");
+        nextMap.innerHTML = "Próximo mapa: " +
+          ARENAS[winnerIdx].name;
+        nextMap.hidden = false;
+        renderMapVote();
+        mapVoteTick();
+        if (ROOM.viaServer){
+          /* servidor antigo (ou destravando): start no
+             vencedor, reafirmando bots/mapa/regras */
+          srvStartRematch();
+        } else if (ROOM.isHost){
+          channelSend({ t:"mapVoteResult", voteId:mapVote.id,
+            winnerMapId:ARENAS[winnerIdx].id,
+            winnerMap:ARENAS[winnerIdx].name,
+            votes:mapVote.votes });
+          onPlayPressed();   // manda start e abre a revanche
+        }
+      }
+      /* PC: teclas 1-6 votam com a tela de resultado aberta */
+      document.addEventListener("keydown", function(ev){
+        if (!mapVote || mapVote.finished ||
+            $("overOverlay").hidden) return;
+        var n = parseInt(ev.key, 10);
+        if (n >= 1 && n <= ARENAS.length)
+          castMapVote(ARENAS[n - 1].id);
+      });
+
+      /* revanche automática do versus (versus bots, sem sala):
+         na tela de resultado, o
          botão conta 5 segundos (número no rótulo + barrinha
          rabiscada esvaziando) e entra sozinho na próxima partida,
          já no próximo mapa da rotação (V6.9). Tocar entra na hora;
@@ -25568,31 +25136,37 @@
         $("againBtn").classList.remove("counting");
         if (rematchBaseLabel) $("againLabel").textContent = rematchBaseLabel;
       }
+      /* host no servidor/local: pede o start da revanche no
+         mapa vigente (vencedor da votacao), reafirmando
+         bots, mapa e regras */
+      function srvStartRematch(){
+        tryEnterFullscreen(true, true);
+        ROOM.lastFillBotsSentAt = Date.now();
+        srvSend({ type:"setFillBots", fillBots:ROOM.fillBots });
+        ROOM.lastMapSentAt = Date.now();
+        srvSend({ type:"setMap", map:versusArena().name,
+                  mapId:versusMapId });
+        ROOM.lastRulesSentAt = Date.now();
+        srvSend({ type:"setRules", minutes:versusMinutes(),
+                  killTarget:VERSUS_KILL_TARGET });
+        srvSend({ type:"start", fillBots:ROOM.fillBots,
+                  minutes:versusMinutes(),
+                  killTarget:VERSUS_KILL_TARGET,
+                  map:versusArena().name, mapId:versusMapId });
+      }
       function pressAgain(){
+        /* votacao aberta: host encerra e comeca no vencedor;
+           convidado/observador segue o caminho de sempre
+           (aguardar no servidor, voltar ao lobby no P2P) */
+        if (mapVote && !mapVote.finished && G && G.versus &&
+            ROOM.code && ROOM.isHost && !ROOM.spectator){
+          finishMapVote();
+          return;
+        }
         cancelRematchCountdown();
         if (G && G.versus && ROOM.viaServer){
-          /* a revanche é do servidor (5s, próximo mapa da
-             rotação — versusMapId já avançou no fim): o host
-             pode adiantar pedindo o start (reafirmando bots e
-             mapa); o convidado só espera a partida abrir
-             sozinha na tela dele */
           if (!G.over) return;
-          if (ROOM.isHost){
-            /* revanche adiantada pelo toque: tela cheia no gesto */
-            tryEnterFullscreen(true, true);
-            ROOM.lastFillBotsSentAt = Date.now();
-            srvSend({ type:"setFillBots", fillBots:ROOM.fillBots });
-            ROOM.lastMapSentAt = Date.now();
-            srvSend({ type:"setMap", map:versusArena().name,
-                      mapId:versusMapId });
-            ROOM.lastRulesSentAt = Date.now();
-            srvSend({ type:"setRules", minutes:versusMinutes(),
-                      killTarget:VERSUS_KILL_TARGET });
-            srvSend({ type:"start", fillBots:ROOM.fillBots,
-                      minutes:versusMinutes(),
-                      killTarget:VERSUS_KILL_TARGET,
-                      map:versusArena().name, mapId:versusMapId });
-          }
+          if (ROOM.isHost) srvStartRematch();
           else if (matchLoadActive)
             setMatchLoadStatus("Aguardando a revanche do servidor…");
           else scorePop("revanche do servidor já já…", false);
@@ -25607,6 +25181,7 @@
       }
       function startRematchCountdown(){
         cancelRematchCountdown();
+        if (mapVote) return;   // sala: quem conta e a votacao
         if (document.hidden || !G || !G.versus || !G.over) return;
         var rematchGen = matchGen;
         var totalMs = REMATCH_SECONDS * 1000;
@@ -25650,6 +25225,7 @@
         cleanupDropVisuals();
         if (G.drop) G.drop.phase = "done";
         cancelRematchCountdown();
+        cancelMapVote();   // pendingMapVote fica p/ abrir a nova
         if (hudEditing) closeHudEditor(false, true);
         hideMatchLoad(true);
         G.over = true;
@@ -25663,12 +25239,21 @@
            mapa da rotação (host avisa sala/servidor local no
            advance; convidado adota o mesmo aqui) */
         if (G.versus) advanceVersusMapAfterMatch();
-        if (G.versus && ROOM.code && ROOM.isHost && !ROOM.viaServer)
+        if (G.versus && ROOM.code && ROOM.isHost && !ROOM.viaServer){
+          pendingMapVote = {
+            id:ROOM.code + "-" + Date.now().toString(36),
+            msLeft:MAP_VOTE_SECONDS * 1000, votes:null };
           channelSend({ t:"matchEnd", reason:reason || "tempo",
                         board:boardSnapshot(),
-                        /* V6.9: revanche no próximo mapa */
+                        /* V14.2: abre a votacao do proximo mapa;
+                           map/mapId seguem sendo a rotacao
+                           (reserva sem voto / cliente antigo) */
+                        voteId:pendingMapVote.id,
+                        voteMs:MAP_VOTE_SECONDS * 1000,
+                        rotationMapId:versusMapId,
                         nextArenaIdx:versusMapIdx(),
                         map:versusArena().name, mapId:versusMapId });
+        }
         G.deathReason = reason || "tempo";
         suspendHeldControls();   // dedo guardado pra revanche (B5)
         resetGrapple();
@@ -25757,25 +25342,34 @@
                 row.deaths + " quedas" +
                 (against ? ", te eliminou " + against + "×" : "") + ")";
             }).join(" • ") + ".";
-          /* V6.9: a partida terminou e a revanche entra no
-             próximo mapa da rotação (advanceVersusMapAfterMatch
-             já moveu versusMapId pra ele, igual pra todos). */
+          /* V14.2: numa sala, o fim abre a VOTACAO do
+             proximo mapa (10s, 6 mapas, votos ao vivo);
+             versusMapId ja aponta pra rotacao, que vale
+             se ninguem votar. Versus bots sem sala segue
+             na revanche de 5s no mapa escolhido. */
           var nextIdx = versusMapIdx();
           G.nextArenaIdx = nextIdx;
           versusNextIdx = nextIdx;
           var nextMap = $("overNextMap");
-          nextMap.innerHTML = (ROOM.code
-              ? "Próximo mapa: " : "Mapa da revanche: ") +
-            ARENAS[nextIdx].name +
-            " <small>— entra nele em 5 segundos</small>";
-          nextMap.hidden = false;
-          setAgainLabel(ROOM.viaServer && !ROOM.isHost
-            ? "Revanche automática — próximo mapa: " + ARENAS[nextIdx].name
-            : ROOM.code && !ROOM.isHost
-            ? "Voltar e aguardar o host — próximo mapa: " + ARENAS[nextIdx].name
-            : ROOM.code
-            ? "Revanche no próximo mapa: " + ARENAS[nextIdx].name
-            : "Revanche no mapa: " + ARENAS[nextIdx].name);
+          if (ROOM.code){
+            nextMap.hidden = true;
+            var voteOpts = pendingMapVote || {};
+            pendingMapVote = null;
+            startMapVote({ id:voteOpts.id,
+              msLeft:voteOpts.msLeft, votes:voteOpts.votes,
+              rotationIdx:nextIdx,
+              serverAnnounced:!!voteOpts.serverAnnounced });
+            if (ROOM.isHost && !ROOM.viaServer)
+              broadcastMapVoteState(null);
+          } else {
+            cancelMapVote();
+            nextMap.innerHTML = "Mapa da revanche: " +
+              ARENAS[nextIdx].name +
+              " <small>— entra nele em 5 segundos</small>";
+            nextMap.hidden = false;
+            setAgainLabel("Revanche no mapa: " +
+              ARENAS[nextIdx].name);
+          }
         } else {
           var isRecord = G.score > best;
           if (isRecord) best = G.score;
@@ -25807,6 +25401,7 @@
           $("overStamp").textContent = "Novo recorde!";
           $("overStamp").hidden = !isRecord;
           $("overNextMap").hidden = true;
+          cancelMapVote();
           setAgainLabel(ondasEnd ? "Jogar de novo — onda 1" : "Jogar de novo");
           $("overVerdict").textContent = ondasEnd
             ? "Você chegou à onda " + G.wave + " e derrotou " +
@@ -25846,9 +25441,10 @@
           var card = $("overOverlay").querySelector(".overlay-card");
           if (card) card.scrollTop = 0;
           $("againBtn").focus({ preventScroll:true });
-          /* versus: a revanche conta 5 segundos a partir da tela
-             de resultado aberta e entra sozinha no próximo mapa */
-          if (G.versus) startRematchCountdown();
+          /* versus bots: revanche conta 5s da tela aberta;
+             numa sala a votacao ja esta contando desde o fim */
+          if (G.versus && !ROOM.code) startRematchCountdown();
+          if (mapVote) mapVoteTick();
         }, 550);
       }
 
@@ -25869,6 +25465,8 @@
           cloudSaveSoon();
         }
         cancelRematchCountdown();
+        cancelMapVote();
+        pendingMapVote = null;
         if (hudEditing) closeHudEditor(false, true);
         hideMatchLoad(true);
         /* limpa o estado de fim: no lobby não é mais resultado
@@ -26368,7 +25966,8 @@
       var RATE_LIMITS = { shot:[120, 1000], state:[40, 1000],
                           skin:[4, 10000], pet:[6, 10000],
                           ping:[12, 10000], hello:[10, 10000],
-                          chat:[8, 10000], voiceState:[20, 10000],
+                          chat:[8, 10000], mapVote:[20, 10000],
+                          voiceState:[20, 10000],
                           voiceSignal:[80, 10000],
                           c4Req:[20, 10000] };
       function rateOk(key, type){
@@ -28719,12 +28318,33 @@
          (o carregamento mostra o nome dele).
          Direto (sem servidor): roster { map, mapId } do host,
          start.match.arena e matchEnd { nextArenaIdx, map, mapId }.
-         V13.0: SETE MAPAS — "relogio", "piscina", "dust",
-         "poseidon", "nuke", "aim" e "cross". Servidor
-         online (Render), servidor local e ponte nativa
-         do APK precisam validar SO esses sete mapIds e
-         girar a
-         revanche entre eles; qualquer outro mapa (patio, sala,
+         V14.2 VOTACAO DO PROXIMO MAPA: no fim da partida o
+         servidor/local/nativo abre votacao de 10s nos seis
+         mapas e SEGURA a revanche automatica ate fechar:
+           matchEnd { voteId, voteMs:10000, votes:{} }
+           cliente -> servidor: mapVote { mapId, voteId }
+             (so jogador da sala, so com votacao aberta,
+              mapId da lista; trocar o voto vale)
+           servidor -> clientes: mapVote { voteId, votes:
+             {playerId:mapId}, msLeft } a cada voto (ao vivo)
+           servidor -> clientes: mapVoteResult { voteId,
+             winnerMapId, votes } e depois started no
+             vencedor. Empate sorteia entre os empatados;
+             sem voto vale o proximo da rotacao. Observador
+             nao vota. Quem entra no meio recebe o mapVote
+             vigente; quem sai perde o voto.
+         Direto (P2P): matchEnd { voteId, voteMs,
+         rotationMapId }, convidado manda mapVote, host
+         ecoa mapVoteState e fecha com mapVoteResult +
+         start. Cliente novo com servidor antigo: votacao
+         local, host mantem setMap no lider e manda
+         setMap+start no vencedor no fim dos 10s.
+         V14.1: SEIS MAPAS — "relogio", "piscina", "dust",
+         "poseidon", "nuke" e "aim" (5A Cross removido).
+         Servidor online (Render), servidor local e ponte
+         nativa do APK precisam validar SO esses seis
+         mapIds e girar a revanche entre eles; qualquer
+         outro mapa (cross, patio, sala,
          cantina, biblioteca, quadra, corredor, farmacia,
          telhado) saiu do jogo e o cliente ignora se vier da
          rede. V9.5 PRONTO: cliente manda {type:"ready",ready}
@@ -29686,6 +29306,13 @@
         if (msg.type === "room"){ srvRoom(msg); return; }
         if (msg.type === "started"){ srvStarted(msg); return; }
         if (msg.type === "matchEnd"){ srvMatchEnd(msg); return; }
+        /* V14.2 votacao apurada pelo servidor/local/nativo */
+        if (msg.type === "mapVote"){
+          applyMapVoteState(msg, true); return;
+        }
+        if (msg.type === "mapVoteResult"){
+          applyMapVoteResult(msg, true); return;
+        }
         /* V4.8: amigo caiu, vaga guardada — ninguém assume o
            lugar dele enquanto ele pode voltar */
         if (msg.type === "playerDisconnected"){
@@ -29914,6 +29541,8 @@
       function srvStarted(msg){
         ROOM.phase = "playing";
         resetReadyState();
+        cancelMapVote();
+        pendingMapVote = null;
         adoptFillBots(msg.fillBots);
         adoptVersusRules(msg.minutes, msg.killTarget);
         resendVersusRules();
@@ -29987,9 +29616,7 @@
                 $("respawnOverlay").hidden = true;
                 $("game").classList.remove("dead");
                 player.x = e.pos[0]; player.z = e.pos[1];
-                player.feetY = activeArenaId === "cross"
-                  ? groundHeightFor(e.pos[0], e.pos[1], 1.25, true)
-                  : 0;
+                player.feetY = 0;
                 player.vy = 0;
                 player.vx = 0; player.vz = 0;
                 srvSend({ type:"state",
@@ -30160,9 +29787,7 @@
              manda a altura dos pés. Yaw do bot aponta pro alvo;
              o do humano é o yaw da câmera dele. */
           netPush(r, cx, cz,
-                  p.bot ? groundHeightFor(cx, cz,
-                            activeArenaId === "cross" ? 1.25 : 0,
-                            activeArenaId === "cross")
+                  p.bot ? groundHeightFor(cx, cz, 0, false)
                         : (p.y || 0),
                   p.bot ? (p.yaw || 0) - Math.PI : (p.yaw || 0),
                   p.pitch || 0);
@@ -30662,6 +30287,17 @@
         var prevPhase = ROOM.phase;
         ROOM.phase = "ended";
         srvMatchCounted = false;
+        /* V14.2: servidor novo abre a votacao aqui
+           (voteId/voteMs/votes); antigo nao manda nada e o
+           cliente abre a votacao local igual */
+        pendingMapVote = {
+          id:typeof msg.voteId === "string" ? msg.voteId : null,
+          msLeft:finNum(msg.voteMs, 0, 30000)
+            ? msg.voteMs
+            : finNum(msg.msLeft, 0, 30000)
+              ? msg.msLeft : MAP_VOTE_SECONDS * 1000,
+          votes:msg.votes || null,
+          serverAnnounced:!!(msg.voteId || msg.votes) };
         /* V6.9: nextMap do servidor é o mapa que terminou — NÃO
            adota (senão a revanche repete ele). Quem gira pro
            próximo é advanceVersusMapAfterMatch: no endGame pra
@@ -31036,6 +30672,12 @@
           try{ ROOM.conns[id].close(); }catch(e){}
           delete ROOM.conns[id];
         }
+        if (mapVote && mapVote.votes[id]){
+          delete mapVote.votes[id];
+          renderMapVote();
+          if (ROOM.isHost && !mapVote.finished)
+            broadcastMapVoteState(null);
+        }
         if (ROOM.isHost) channelSend({ t:"playerLeft", id:id });
         if (G && G.versus && gameVisible() && !G.over)
           botTakeover(id, was ? was.name : null);
@@ -31324,7 +30966,8 @@
       var HOST_ONLY_TYPES = { kit:1, roster:1, full:1, playerLeft:1, start:1,
         sync:1, damage:1, death:1, respawn:1, "throw":1, explode:1,
         blind:1, matchEnd:1, playerAway:1, playerBack:1, resume:1,
-        c4Plant:1, c4Explode:1, c4Clear:1 };
+        c4Plant:1, c4Explode:1, c4Clear:1,
+        mapVoteState:1, mapVoteResult:1 };
       /* anti-teleporte (só host, só estado do próprio dono):
          salto de posição limitado à velocidade máxima plausível
          pelo tempo desde o último estado, com folga pro gancho
@@ -31406,6 +31049,7 @@
            perde a skin, o movimento segue valendo. */
         if (data.t === "shot" || data.t === "ping" ||
             data.t === "hello" || data.t === "chat" ||
+            data.t === "mapVote" ||
             data.t === "voiceState" || data.t === "voiceSignal" ||
             data.t === "c4Req"){
           if (!rateOk(data.from + "|" + data.t, data.t)) return;
@@ -31468,6 +31112,35 @@
             handleVoiceSignal(data.from, data.data);
           return;
         }
+        if (data.t === "mapVote"){
+          /* V14.2 voto do convidado: host valida (jogador da
+             sala, votacao aberta, mapa da lista) e ecoa o
+             placar ao vivo pra todo mundo */
+          if (!ROOM.isHost || !mapVote || mapVote.finished ||
+              performance.now() >= mapVote.deadline) return;
+          if (typeof data.voteId === "string" && data.voteId &&
+              data.voteId !== mapVote.id) return;
+          var voter = null;
+          ROOM.players.forEach(function(pl){
+            if (pl.id === data.from) voter = pl;
+          });
+          var voteIdx = arenaIdxFromWire(data.mapId, null);
+          if (!voter || voteIdx < 0) return;
+          mapVote.votes[data.from] = ARENAS[voteIdx].id;
+          renderMapVote();
+          broadcastMapVoteState(null);
+          return;
+        }
+        if (data.t === "mapVoteState"){
+          if (ROOM.isHost) return;
+          applyMapVoteState(data, false);
+          return;
+        }
+        if (data.t === "mapVoteResult"){
+          if (ROOM.isHost) return;
+          applyMapVoteResult(data, false);
+          return;
+        }
         if (data.t === "ready"){
           /* V9.5 PRONTO do convidado: host guarda e rebroadcast */
           if (!ROOM.isHost) return;
@@ -31512,6 +31185,8 @@
             broadcastRoster();
             renderRoom();
             updateSummary();
+            if (mapVote && !mapVote.finished)
+              broadcastMapVoteState(data.from);
             if (matchRunning()) sendResumeTo(data.from);
             return;
           }
@@ -31574,6 +31249,8 @@
           broadcastRoster();
           renderRoom();
           updateSummary();
+          if (mapVote && !mapVote.finished)
+            broadcastMapVoteState(data.from);
           /* V9.5 so jogador NOVO reinicia a contagem de 5s;
              hello repetido de quem ja esta na sala (reconexao,
              outra aba, heartbeat de espera) nao pode ficar
@@ -31812,6 +31489,8 @@
           ROOM.hostId = data.from;
           ROOM.lastHostSeen = Date.now();
           resetReadyState();
+          cancelMapVote();
+          pendingMapVote = null;
           sel.mode = "amigos";
           sel.diff = ROOM.match.diff;
           sel.arena = cleanArena;
@@ -31890,8 +31569,7 @@
           }
           if (!ROOM.isHost){
             roomNote(ROOM.phase === "ended"
-              ? "A <b>revanche automática</b> do servidor entra já já no mapa <b>" +
-                escapeHtml(versusArena().name) + "</b> — a partida abre sozinha aqui."
+              ? "A <b>votação do próximo mapa</b> está aberta — a revanche entra no mapa vencedor, a partida abre sozinha aqui."
               : "Só o <b>host</b> começa a partida — a sua tela entra sozinha quando ele tocar em Começar versus.");
             if (gameVisible()) scorePop("só o host recomeça!", true);
             return;
@@ -41107,15 +40785,26 @@
         } else if (data.t === "matchEnd"){
           if (!fromHost || ROOM.isHost) return;
           applyBoardSnapshot(data.board);
-          /* V6.9: revanche no próximo mapa que o host mandou
-             (o endGame confirma o mesmo pela rotação) */
-          var endIdx = arenaIdxFromWire(data.mapId, data.map);
+          /* V14.2: map/mapId = rotacao (reserva sem voto);
+             voteId/voteMs abrem a votacao no endGame */
+          var endIdx = arenaIdxFromWire(
+            data.rotationMapId || data.mapId, data.map);
           if (endIdx < 0 &&
               finNum(data.nextArenaIdx, 0, ARENAS.length - 1))
             endIdx = Math.floor(data.nextArenaIdx);
           if (endIdx >= 0) setVersusMap(ARENAS[endIdx].id, false);
+          pendingMapVote = {
+            id:typeof data.voteId === "string" ? data.voteId : null,
+            msLeft:finNum(data.voteMs, 0, 30000)
+              ? data.voteMs : MAP_VOTE_SECONDS * 1000,
+            votes:null };
           if (!G.over)
             endGame(data.reason === "meta" ? "meta" : "tempo");
+          else if (!mapVote && G.versus && ROOM.code){
+            var pv = pendingMapVote; pendingMapVote = null;
+            startMapVote({ id:pv.id, msLeft:pv.msLeft,
+              votes:null, rotationIdx:versusMapIdx() });
+          }
         }
       }
       function updateRivals(dt){
@@ -42211,6 +41900,7 @@
           som:soundOn,
           musica:{ ligada:musicOn, volume:musicVolume },
           qualidade:qualityMode,
+          resolucao:resolutionMode,
           mostrarFps:showFps,
           graficos:{ ao:gfx.ao, ceu:gfx.sky, sombras:gfx.soft,
                      desfoque:gfx.blur, cor:gfx.grade },
@@ -42299,6 +41989,9 @@
               musicApplyVolume();
               if (audioCtx || window.__cadernoFirstTouch) musicStart();
             }
+            if (d.resolucao === "auto" || d.resolucao === "720" ||
+                d.resolucao === "1080")
+              setResolutionMode(d.resolucao);
             if (d.qualidade === "auto" || d.qualidade === "alta" ||
                 d.qualidade === "leve")
               setQualityMode(d.qualidade);
@@ -43261,6 +42954,14 @@
           cloudSaveSoon();
         });
       });
+      [["resAutoBtn", "auto"], ["res720Btn", "720"],
+       ["res1080Btn", "1080"]].forEach(function(pair){
+        $(pair[0]).addEventListener("click", function(){
+          setResolutionMode(pair[1]);
+          ensureAudio(); SFX.tick(1);
+          cloudSaveSoon();
+        });
+      });
       $("fpsToggleBtn").addEventListener("click", function(){
         showFps = !showFps;
         syncQualityUi();
@@ -43405,6 +43106,7 @@
           stopLoop();
           musicBackgroundPause();
         } else {
+          if (mapVote) mapVoteTick();
           if (gameVisible()) startLoop();
           if (musicOn) musicStart();
           lobbyCamSync();   /* V9.0: voltou, voo do lobby volta */

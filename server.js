@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.62.0'; // V14.0 5A Cross reconstruido do original, alturas reais
+const SERVER_VERSION = '1.64.0'; // V14.2 votacao do proximo mapa (10s) + fonte unica + resolucao
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -43,6 +43,7 @@ const MATCH_SECONDS = 10 * 60; // padrao; host escolhe minutes
 const MINUTES_OPTS = [3, 5, 10, 12];
 const KILL_OPTS = [5, 10, 15, 20, 30];
 const REMATCH_SECONDS = 5;
+const MAP_VOTE_MS = Math.max(1, +process.env.MAP_VOTE_MS || 10000); // V14.2 votacao (env encurta p/ teste)
 const RESPAWN_SECONDS = 3;
 const REGEN_DELAY_MS = 650;    // V9.6: logo ao parar (igual ao cliente)
 const REGEN_MAX_SPEED = 0.6;   // V8.0: acima disso (correndo/andando) não regenera
@@ -51,13 +52,12 @@ const REGEN_PER_SECOND = 16;   // V9.6: gradual, 16 pontos por segundo
 const GRENADE_RADIUS = 5.2;    // V9.6: igual ao cliente
 const GRENADE_DMG_MAX = 50;    // V9.6: metade da vida, no maximo
 const C4_RADIUS = 6.5, C4_DMG_MAX = 85; // V10.6 igual cliente
-// V13.0: 7 mapas (mesma ordem/ids das ARENAS do cliente).
-const MAPS = ['Praça do Relógio', 'Piscina', 'Dust II — Lado A', 'Poseidon', 'Nuke FFA', 'AIM Map', '5A Cross'];
-const MAP_IDS = ['relogio', 'piscina', 'dust', 'poseidon', 'nuke', 'aim', 'cross'];
+// V14.1: 6 mapas (5A Cross removido; mesma ordem/ids das ARENAS do cliente).
+const MAPS = ['Praça do Relógio', 'Piscina', 'Dust II — Lado A', 'Poseidon', 'Nuke FFA', 'AIM Map'];
+const MAP_IDS = ['relogio', 'piscina', 'dust', 'poseidon', 'nuke', 'aim'];
 const MAP_ALIASES = { relogio:0, 'praca do relogio':0, 'torre do relogio':0, piscina:1,
   dust:2, 'dust ii':2, 'dust ii lado a':2, 'dust ii - lado a':2, 'dust ii — lado a':2, 'dust a':2, 'lado a':2, dust2:2,
-  poseidon:3, nuke:4, 'nuke ffa':4, aim:5, 'aim map':5, aim_map:5,
-  cross:6, '5a cross':6, '5a_cross':6, '5across':6 };
+  poseidon:3, nuke:4, 'nuke ffa':4, aim:5, 'aim map':5, aim_map:5 };
 const MAP_BOUND = 45;          // mapas maiores: -45..45 nos eixos x/z
 const MAX_SPEED = 14;          // unidades/s (validação leve de movimento)
 // Tetos anti-DoS simples: sem eles, um script abre centenas de salas
@@ -112,7 +112,6 @@ const KIT_SPOTS = {
   poseidon: [[0,20],[-14,14],[14,14],[0,-8]],
   nuke: [[0,18],[-14,8],[24,2],[0,-8]],
   aim: [[0,14],[0,-14],[-14,0],[14,0]],
-  cross: [[6.1,-23.5,-0.41],[-8.2,11.2,0],[12.9,0,0],[-18.8,-9.4,0]],
 };
 function resetKits(room) {
   // V10.7 maletinha SO nas Ondas (modo local do cliente):
@@ -274,15 +273,6 @@ const NUKE_SPAWNS = [
   [-20.3,1.5,3.34],[23.0,-4.6,3.95],[-7.7,-11.5,3.34],
   [4.3,-0.5,3.34],[-5.8,8.6,3.34],[2.9,2.4,0],
   [22.6,1.4,3.95],[0,13.9,3.34],
-].map(([x,z,y]) => ({ x: x*30/22, z: z*30/22, y }));
-// V14.0 5A Cross reconstruido: mesmos 8 pontos do cliente
-// [x,z,altura real do piso] (norte grama -0,41, sul pedra 0,
-// ferrovia 0, mercado oeste 0, laje baixa +3,25, telhado
-// medio oeste +9,75, nordeste -0,41, faixa sul -0,41),
-// x/z na escala do servidor (30/22), y direto.
-const CROSS_SPAWNS = [
-  [6.1,-23.5,-0.41],[-8.2,11.2,0],[12.9,0,0],[-18.8,-9.4,0],
-  [-0.8,-6.6,3.25],[-15,3.3,9.75],[21.6,-18.8,-0.41],[3.8,25.9,-0.41],
 ].map(([x,z,y]) => ({ x: x*30/22, z: z*30/22, y }));
 
 // Pontos de "cobertura" genéricos que os bots usam para se esconder.
@@ -1221,6 +1211,7 @@ function removePlayer(room, player, now) {
     return true;
   }
   clearC4(room, player);
+  dropMapVote(room, player); // V14.2 quem sai perde o voto
   if (!room.players.delete(player.id)) return false;
   // V9.5 reentrada: saiu no meio (leave/vaga vencida) e volta pelo
   // codigo na MESMA partida — placar guardado pelo nome ate a revanche.
@@ -1247,6 +1238,7 @@ function removePlayer(room, player, now) {
 function dropPlayer(room, player, now) {
   if (player.spectator) { removePlayer(room, player, now); return; }
   clearC4(room, player);
+  dropMapVote(room, player); // V14.2 quem cai perde o voto
   player.connected = false;
   player.ready = false; // caiu no lobby: nao conta como pronto
   player.ws = null;
@@ -1267,8 +1259,7 @@ function dropPlayer(room, player, now) {
 function pickSpawn(room, player) {
   // Canto mais longe dos adversários vivos. No Nuke (dois
   // andares) só os 8 pontos do mapa, com a altura do piso.
-  const pontos = room.mapIdx === 4 ? NUKE_SPAWNS
-    : room.mapIdx === 6 ? CROSS_SPAWNS : SPAWNS;
+  const pontos = room.mapIdx === 4 ? NUKE_SPAWNS : SPAWNS;
   let best = pontos[0], bestDist = -1;
   for (const s of pontos) {
     let minD = Infinity;
@@ -1317,6 +1308,7 @@ function fillWithBots(room) {
 }
 
 function startMatch(room) {
+  room.mapVote = null; room.rematchAt = 0; // V14.2 votacao encerrada
   if(room.fillBots!==true){ for(const [id,p] of room.players) if(p.bot) room.players.delete(id); } else fillWithBots(room);
   // Granada da partida anterior NÃO atravessa pra revanche: sem isto,
   // o projétil congelava no fim e explodia no spawn da partida nova.
@@ -1344,6 +1336,38 @@ function startMatch(room) {
   broadcast(room, roomState(room));
 }
 
+// V14.2 votacao do proximo mapa: servidor abre no matchEnd, ecoa
+// votos ao vivo, segura a revanche 10s e comeca no vencedor.
+function mapVoteMsg(room, now) {
+  return { type: 'mapVote', voteId: room.mapVote.id,
+    votes: { ...room.mapVote.votes },
+    msLeft: Math.max(0, room.mapVote.endsAt - now),
+    rotationMapId: MAP_IDS[room.mapVote.rotationIdx] };
+}
+function closeMapVote(room, now) {
+  const vote = room.mapVote; room.mapVote = null;
+  const counts = MAP_IDS.map(() => 0);
+  for (const id of Object.keys(vote.votes)) {
+    const idx = MAP_IDS.indexOf(vote.votes[id]);
+    if (idx >= 0) counts[idx]++;
+  }
+  const max = Math.max(...counts);
+  let winnerIdx = vote.rotationIdx; // sem voto: rotacao
+  if (max > 0) {
+    const tied = counts.map((c, i) => c === max ? i : -1).filter(i => i >= 0);
+    winnerIdx = tied[Math.floor(Math.random() * tied.length)]; // empate sorteia
+  }
+  room.mapIdx = winnerIdx; room.mapChosen = true;
+  broadcast(room, { type: 'mapVoteResult', voteId: vote.id,
+    winnerMapId: MAP_IDS[winnerIdx], winnerMap: MAPS[winnerIdx],
+    votes: { ...vote.votes }, ...mapFields(room) });
+}
+function dropMapVote(room, player) {
+  if (room.mapVote && room.mapVote.votes[player.id] !== undefined) {
+    delete room.mapVote.votes[player.id];
+    broadcast(room, mapVoteMsg(room, Date.now()));
+  }
+}
 function endMatch(room, winner) {
   room.phase = 'ended';
   for (const p of room.players.values()) p.ready = false; // V9.5 pronto zera no fim
@@ -1355,14 +1379,21 @@ function endMatch(room, winner) {
     .sort((a, b) => b.kills - a.kills);
   const top = scores[0];
   const tied = scores.filter(s => s.kills === top.kills).length > 1;
-  if(room.mapChosen!==true) room.mapIdx = (room.mapIdx + 1) % MAPS.length; // sem escolha: rodízio; escolhido: revanche mantém
+  const now = Date.now();
+  const rotationIdx = (room.mapIdx + 1) % MAPS.length; // sem voto: proximo da rotacao
+  room.mapVote = { id: room.code + '-' + now.toString(36), votes: {},
+    endsAt: now + MAP_VOTE_MS, rotationIdx };
   broadcast(room, {
     type: 'matchEnd',
     winnerId: winner ? winner.id : (tied ? null : top.id),
     tie: !winner && tied,
-    scores, nextMap: MAPS[room.mapIdx], nextMapId: MAP_IDS[room.mapIdx], ...mapFields(room), ...spectatorFields(room), rematchIn: REMATCH_SECONDS,
+    scores, nextMap: MAPS[rotationIdx], nextMapId: MAP_IDS[rotationIdx],
+    rotationMapId: MAP_IDS[rotationIdx],
+    voteId: room.mapVote.id, voteMs: MAP_VOTE_MS, votes: {},
+    ...mapFields(room), ...spectatorFields(room),
+    rematchIn: Math.ceil(MAP_VOTE_MS / 1000),
   });
-  room.rematchAt = Date.now() + REMATCH_SECONDS * 1000;
+  room.rematchAt = room.mapVote.endsAt; // segura a revanche ate fechar a votacao
 }
 
 function applyDamage(room, attacker, victim, damage, weapon, zone, reflected, knock) {
@@ -1535,10 +1566,12 @@ setInterval(() => {
       continue;
     }
     if (room.phase === 'ended' && room.rematchAt && now >= room.rematchAt) {
-      room.rematchAt = 0;
-      if (connectedHumans(room).length) startMatch(room);
-      else if ([...room.players.values()].some(p => !p.bot)) {
+      if (connectedHumans(room).length) {
+        if (room.mapVote) closeMapVote(room, now); // V14.2 apura e avisa vencedor
+        startMatch(room);
+      } else if ([...room.players.values()].some(p => !p.bot)) {
         room.rematchAt = now + 1000; // só vaga guardada: espera voltar
+        if (room.mapVote) room.mapVote.endsAt = room.rematchAt;
       } else { rooms.delete(room.code); continue; }
     }
     if (room.phase !== 'playing') continue;
@@ -1791,7 +1824,7 @@ wss.on('connection', (ws, req) => {
           mapChosen: chosenIdx!==null && chosenIdx>=0,
           minutes: 10, killTarget: GOAL_KILLS,
           visibility: parseVisibility(msg, 'private'),
-          endsAt: 0, rematchAt: 0,
+          endsAt: 0, rematchAt: 0, mapVote: null,
           players: new Map([[me.id, me]]), spectators: new Map(), projectiles: new Set(), departed: new Map(),
         };
         applyRules(room, msg);
@@ -1870,6 +1903,7 @@ wss.on('connection', (ws, req) => {
           send(me, welcomeMsg(room, me, true));
           if (room.phase === 'playing' || room.phase === 'ended')
             send(me, startedMsg(room, now));
+          if (room.mapVote) send(me, mapVoteMsg(room, now)); // V14.2 entra no meio da votacao
           broadcast(room, { type: 'playerReconnected', id: me.id, name: me.name });
           broadcast(room, roomState(room));
           break;
@@ -1893,6 +1927,7 @@ wss.on('connection', (ws, req) => {
           send(me, welcomeMsg(room, me, false));
           if (room.phase === 'playing' || room.phase === 'ended')
             send(me, startedMsg(room, now));
+          if (room.mapVote) send(me, mapVoteMsg(room, now)); // V14.2 entra no meio da votacao
           broadcast(room, roomState(room));
           break;
         }
@@ -1923,6 +1958,7 @@ wss.on('connection', (ws, req) => {
         if (room.phase === 'playing' || room.phase === 'ended') {
           send(me, startedMsg(room, now));
         }
+        if (room.mapVote) send(me, mapVoteMsg(room, now)); // V14.2 entra no meio da votacao
         broadcast(room, roomState(room));
         break;
       }
@@ -1964,7 +2000,8 @@ wss.on('connection', (ws, req) => {
         if (!room || !me) return fail('Entre numa sala primeiro.');
         if (room.hostId !== me.id) return fail('Só quem criou a sala pode escolher o mapa.');
         if (room.phase === 'playing') return fail('Troque o mapa no lobby, antes de começar.');
-        if (!applyMapChoice(room, msg)) return fail('Mapa inválido. Escolha Praça do Relógio, Piscina, Dust II — Lado A, Poseidon, Nuke FFA, AIM Map ou 5A Cross.');
+        if (room.mapVote) return; // V14.2 votacao aberta decide o proximo mapa
+        if (!applyMapChoice(room, msg)) return fail('Mapa inválido. Escolha Praça do Relógio, Piscina, Dust II — Lado A, Poseidon, Nuke FFA ou AIM Map.');
         broadcast(room, roomState(room));
         break;
       }
@@ -1972,12 +2009,24 @@ wss.on('connection', (ws, req) => {
         if (!room || !me) return fail('Entre numa sala primeiro.');
         if (room.hostId !== me.id) return fail('Só quem criou a sala pode começar.');
         if (room.phase === 'playing') return fail('A partida já começou.');
+        if (room.mapVote) return; // V14.2 espera fechar a votacao
         room.fillBots = parseFillBots(msg, room.fillBots===true);
         applyMapChoice(room, msg); applyRules(room, msg);
         startMatch(room);
         break;
       }
 
+      case 'mapVote': {
+        // V14.2: so jogador da sala, votacao aberta, mapa da lista.
+        if (!room || !me || me.spectator || me.bot) return;
+        if (room.phase !== 'ended' || !room.mapVote) return;
+        if (msg.voteId !== undefined && msg.voteId !== room.mapVote.id) return;
+        const idx = parseMapIdx(msg);
+        if (idx === null || idx < 0) return;
+        room.mapVote.votes[me.id] = MAP_IDS[idx]; // trocar o voto vale
+        broadcast(room, mapVoteMsg(room, now));
+        break;
+      }
       case 'ready': case 'pronto': {
         // V9.5 PRONTO/NAO PRONTO: guarda e ecoa players[].ready no
         // room; todos prontos, o cliente conta 5s e o host da start.
