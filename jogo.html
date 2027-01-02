@@ -12,8 +12,23 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V11.3";
-      /* V11.3 SO PRACA DO RELOGIO SEM PORTAS (Diego:
+      window.CADERNO_VERSION = "V11.4";
+      /* V11.4 NUKE (print do Diego) + CONTEINERES (pedido
+         dele: "add portas abertas para fora nos
+         conteineres/todos"). Escada GRANDE do A: corrimao
+         CENTRAL visivel (mais grosso, postes a cada 2
+         degraus), laterais FINOS, patamar CURTO (pe recua
+         pra -11,0 e patamar de 0,7 encostando na
+         plataforma) e subida continua sem trecho plano
+         comprido no meio. TODOS os conteineres do jogo
+         (so o Nuke tem) com portas abertas PARA FORA:
+         folhas giradas ~135 graus nas dobradicas das
+         pontas, visiveis, com barra de trava e dobradica
+         escura, sem colisor e sem bloquear a entrada;
+         variacao de antes mantida (um lado ou os dois) e
+         quem era fechado ganha um lado aberto. Nenhum
+         outro mapa muda. Sem mudanca de rede/servidor.
+         V11.3 SO PRACA DO RELOGIO SEM PORTAS (Diego:
          "Remova as portas do relogio deixa como antes
          sem portas"). Saem TODAS as folhas de porta das
          4 casas e da base da torre: cada abertura vira
@@ -6411,6 +6426,7 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">🪜</span><span><b>Nuke: escada do A + contêineres abertos!</b>Escada grande com <b>corrimão central visível</b>, laterais <b>finos</b>, <b>patamar curto</b> e subida <b>contínua</b>. <b>Todos os contêineres</b> com <b>portas abertas para fora</b> — folhas e dobradiças visíveis, entrada livre, um ou dois lados.</span></li>
             <li><span class="news-ico" aria-hidden="true">🕰️</span><span><b>Praça do Relógio sem portas!</b>Saíram <b>todas as folhas de porta</b> das <b>casas e da torre</b> — aberturas <b>livres</b> como antes, entra por qualquer lado. Janelas como estavam. Só o Relógio mudou.</span></li>
             <li><span class="news-ico" aria-hidden="true">🪜</span><span><b>Nuke FFA: escadas como o original!</b>Escada grande do <b>A</b> com <b>patamar</b> e corrimão dos dois lados + central, ligado na grade da plataforma. Escada pequena <b>inteira</b>, corrimão dos dois lados e <b>saída livre</b> no topo — nada batendo na parede. Heaven com patamar encostando na passarela e grade na beira. Só o Nuke mudou.</span></li>
             <li><span class="news-ico" aria-hidden="true">🕰️</span><span><b>Praça do Relógio como estava!</b>Revertido o toque da V11.0 nas <b>janelas/portas da Praça</b> — voltou ao desenho de antes. Os outros mapas ficam com as escadas e galpões novos.</span></li>
@@ -7278,8 +7294,8 @@
           meta:["Vila grega","Ponte","Pontos +40%"],
           size:1, life:1, points:1.4 },
         { id:"nuke", name:"Nuke FFA", short:"Nuke", tag:"silos, containers e caixas",
-          desc:"Pátio pequeno de mata-mata: silos, containers com portas (um atravessa), garagem aberta, heaven e plataforma A com tanques.",
-          meta:["Containers com porta","Heaven","Pontos +45%"],
+          desc:"Pátio pequeno de mata-mata: silos, containers com portas abertas pra fora (um atravessa), garagem aberta, heaven e plataforma A com tanques.",
+          meta:["Containers abertos","Heaven","Pontos +45%"],
           size:1, life:1, points:1.45 },
         { id:"aim", name:"AIM Map", short:"AIM Map", tag:"pátio murado e caixas no meio",
           desc:"Pátio murado de areia com caixas espelhadas no meio. Mira pura, sem esconderijo.",
@@ -12826,10 +12842,15 @@
                borda (antes fora da largura: flutuavam no ar
                ao lado da escada, corrimao solto) */
             var off = Math.max(0.12, o.width / 2 - 0.1);
+            /* V11.4 thinRails (so escada grande do Nuke):
+               laterais finos e central bem visivel */
+            var isMid = !side[0] && !side[1];
+            var postThick = o.thinRails ? (isMid ? 0.09 : 0.06)
+                                        : 0.09;
             function postAt(s, footY){
               var px = o.x + o.dirX * s + side[0] * off;
               var pz = o.z + o.dirZ * s + side[1] * off;
-              addBox(px, pz, 0.09, 0.09,
+              addBox(px, pz, postThick, postThick,
                      Math.max(0.2, railY(s) - footY),
                      o.railMat || inkMat,
                      { baseY:footY, collide:false, cast:false,
@@ -12862,9 +12883,12 @@
                do patamar */
             var footS = -tread * 0.95;
             postAt(footS, baseY);
-            for (var pi = 0; pi < n; pi += 3)
+            /* V11.4 central do Nuke: poste a cada 2 degraus,
+               pra ler de longe no meio da escada larga */
+            var postEvery = o.thinRails && isMid ? 2 : 3;
+            for (var pi = 0; pi < n; pi += postEvery)
               postAt(pi * tread, baseY + riser * (pi + 1));
-            if ((n - 1) % 3 !== 0)
+            if ((n - 1) % postEvery !== 0)
               postAt(run, baseY + o.rise);
             /* V11.2 railEnd (so Nuke): corrimao horizontal
                segue pelo patamar ate encostar na grade da
@@ -12879,9 +12903,13 @@
             function railSeg(s0, s1, drop){
               var y0 = railY(s0) - drop, y1 = railY(s1) - drop;
               var len = Math.hypot(s1 - s0, y1 - y0);
+              /* V11.4 thinRails: lateral fino (0,055),
+                 central grosso e visivel (0,1) */
+              var segThick = o.thinRails ? (isMid ? 0.1 : 0.055)
+                                         : 0.09;
               var seg = new THREE.Mesh(
-                o.dirX ? new THREE.BoxGeometry(len, 0.09, 0.09)
-                       : new THREE.BoxGeometry(0.09, 0.09, len),
+                o.dirX ? new THREE.BoxGeometry(len, segThick, segThick)
+                       : new THREE.BoxGeometry(segThick, segThick, len),
                 o.railMat || inkMat);
               var ang = Math.atan2(y1 - y0, s1 - s0);
               if (o.dirX) seg.rotation.z = ang * o.dirX;
@@ -14804,6 +14832,7 @@
                         railEnd:opts.railEnd,
                         noStringer:opts.noStringer,
                         midRail:opts.midRail,
+                        thinRails:opts.thinRails,
                         rails:dirX ? [[0, 1], [0, -1]]
                                    : [[1, 0], [-1, 0]] });
           }
@@ -15144,9 +15173,13 @@
           /* V10.3 container com portas nas DUAS pontas,
              variando: "both" aberto dos dois lados (atravessa
              por dentro), "one" um lado aberto e o outro
-             fechado, "closed" fechado. Interior vazio, porta
-             larga (1,85) e folhas abertas encostadas por fora
-             nas laterais: entrar/sair sem prender. */
+             fechado. Interior vazio e porta larga (1,85).
+             V11.4 (Diego: portas abertas para fora em
+             TODOS): folha girada pra fora na dobradica da
+             ponta (~135 graus), visivel de frente e de
+             lado, com barra de trava e dobradicas escuras;
+             sem colisor, entrada livre, nada encostado
+             chapado na lateral nem bloqueando o vao. */
           function containerB(cx, cz, w, d, mat, baseY, state){
             /* V10.6 altura na proporcao real: container de
                verdade tem ~1,48x a altura da pessoa; aqui o
@@ -15155,6 +15188,10 @@
                de 2,65 — entra em pe com folga de verdade. */
             var horiz = w >= d, t = 0.18, H = 3.15;
             var doorW = 1.85, doorH = 2.65;
+            /* V11.4 folha um tom mais escura que o corpo,
+               pra ler como porta aberta de longe */
+            var leafMat = mat.clone();
+            leafMat.color.multiplyScalar(0.8);
             if (horiz){
               boxB(cx, cz - d / 2 + t / 2, w, t, H, mat, baseY,
                    { cast:true });
@@ -15205,18 +15242,42 @@
                 boxB(cx, cz + sgn * (d / 2 - t / 2), doorW, t,
                      H - doorH, mat, baseY + doorH, { cast:true });
               if (open){
-                /* folhas abertas encostadas por fora */
-                if (horiz){
-                  visB(cx + sgn * (w / 2 - 0.48), cz - d / 2 - 0.08,
-                       0.95, 0.12, doorH, mat, baseY);
-                  visB(cx + sgn * (w / 2 - 0.48), cz + d / 2 + 0.08,
-                       0.95, 0.12, doorH, mat, baseY);
-                } else {
-                  visB(cx - w / 2 - 0.08, cz + sgn * (d / 2 - 0.48),
-                       0.12, 0.95, doorH, mat, baseY);
-                  visB(cx + w / 2 + 0.08, cz + sgn * (d / 2 - 0.48),
-                       0.12, 0.95, doorH, mat, baseY);
-                }
+                /* V11.4 folhas abertas PARA FORA: cada folha
+                   gira ~135 graus na dobradica da ponta do
+                   vao, apontando pra fora e de volta pra
+                   lateral — visivel, fora do caminho da
+                   entrada e sem colisor (nao prende ninguem) */
+                var leafW = doorW / 2, openAng = 2.36;
+                [-1, 1].forEach(function(side){
+                  var hx, hz, dx, dz;
+                  if (horiz){
+                    hx = cx + sgn * (w / 2 + 0.05);
+                    hz = cz + side * doorW / 2;
+                    dx = sgn * Math.sin(openAng);
+                    dz = -side * Math.cos(openAng);
+                  } else {
+                    hx = cx + side * doorW / 2;
+                    hz = cz + sgn * (d / 2 + 0.05);
+                    dx = -side * Math.cos(openAng);
+                    dz = sgn * Math.sin(openAng);
+                  }
+                  var leafRot = Math.atan2(-dz, dx);
+                  boxB(hx + dx * leafW / 2, hz + dz * leafW / 2,
+                       leafW, 0.1, doorH, leafMat, baseY,
+                       { collide:false, cast:true, edges:true,
+                         rotY:leafRot });
+                  /* barra de trava perto da ponta da folha */
+                  boxB(hx + dx * (leafW - 0.13),
+                       hz + dz * (leafW - 0.13),
+                       0.09, 0.18, doorH - 0.44, darkB,
+                       baseY + 0.22,
+                       { collide:false, rotY:leafRot });
+                  /* dobradicas escuras na ponta do vao */
+                  [0.38, doorH - 0.66].forEach(function(hy){
+                    visB(hx, hz, 0.17, 0.17, 0.3, darkB,
+                         baseY + hy);
+                  });
+                });
               } else {
                 /* porta fechada: folha com colisor, costura e
                    barras de trava */
@@ -15510,10 +15571,18 @@
                z -14,45, dentro da plataforma, encostando nas
                pontas da grade amarela (vao -3,45..7,85).
                Sem viga diagonal solta no flanco. */
-            stairB(2.2, -10.55, 0, -1, 10.6, 2.2, 0, concB,
-                   { railMat:yellowB, landingDepth:1.6,
-                     railEnd:3.9, noStringer:true,
-                     midRail:true });
+            /* V11.4 print do Diego: central nao aparecia,
+               laterais grossos e patamar comprido quebrando
+               a subida. Pe recua pra -11,0, patamar CURTO
+               (0,7) encostando na plataforma (z -14) —
+               subida continua degrau a degrau ate o topo —
+               corrimao central grosso com postes a cada 2
+               degraus e laterais finos (thinRails). O
+               corrimao segue ate z -14,45, na grade. */
+            stairB(2.2, -11.0, 0, -1, 10.6, 2.2, 0, concB,
+                   { railMat:yellowB, landingDepth:0.7,
+                     railEnd:3.45, noStringer:true,
+                     midRail:true, thinRails:true });
             /* V11.0 grade na beira sul da plataforma A, com
                vao na escada larga (beira pelada no print) */
             [[-11, -3.45], [7.85, 11]].forEach(function(rg){
@@ -15596,18 +15665,21 @@
             });
             visB(14.9, 1, 0.16, 5.25, 0.35, yellowB, 3.4);
             /* V10.3 containers do patio com portas nas duas
-               pontas, variando: vermelho oeste um lado aberto
-               (leste) e outro fechado; azul sul fechado; a
-               pilha vermelho/azul AFASTADA da escada leste
-               (antes colada nela, travando a subida) — desceu
-               pro patio em (10, 0,5): passagem larga entre a
-               pilha e o pe da escada/heaven e ate a garagem.
-               O de baixo abre dos DOIS lados (atravessa por
-               dentro), o azul de cima e fechado. */
+               pontas, variando; a pilha vermelho/azul
+               AFASTADA da escada leste (antes colada nela,
+               travando a subida) — desceu pro patio em
+               (10, 0,5): passagem larga entre a pilha e o pe
+               da escada/heaven e ate a garagem.
+               V11.4 TODOS com porta aberta PARA FORA,
+               variacao de antes: vermelho oeste um lado
+               (leste); azul sul um lado (leste, era
+               fechado); o de baixo da pilha os DOIS lados
+               (atravessa por dentro); azul de cima um lado
+               (sul, saindo pro teto do de baixo). */
             containerB(-6, 2, 7, 2.6, redB, 0, "one");
-            containerB(7, 9, 7, 2.6, contBlueB, 0, "closed");
+            containerB(7, 9, 7, 2.6, contBlueB, 0, "one");
             containerB(10, 0.5, 2.6, 7, redB, 0, "both");
-            containerB(10, -0.5, 2.6, 5, contBlueB, 3.15, "closed");
+            containerB(10, -0.5, 2.6, 5, contBlueB, 3.15, "one");
             crateB(5.6, -4.2, 0, 1.1);
             crateB(5.6, -4.2, 1.02, 1.0);
             /* caixas tetris + barris do patio */
