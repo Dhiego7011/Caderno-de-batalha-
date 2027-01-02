@@ -12,8 +12,37 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V10.8";
-      /* V10.8 C4 GRUDA NA SUPERFICIE: mirando de perto
+      window.CADERNO_VERSION = "V10.9";
+      /* V10.9 DIVISORIAS SEM SAIDA (video do Diego no Nuke:
+         preso no vao entre a escada larga do A e a escada do
+         heaven — 0,6 na planta, mais estreito que o corpo —
+         com FPS 37-50). Auditoria de TODAS as divisorias
+         (Relogio intacto, como ele pediu): shellB (Poseidon
+         x2 + garagem do Nuke) perde a SEGUNDA divisoria, que
+         criava comodos de fundo estreitos com uma porta so;
+         fica UMA divisoria com DUAS portas largas (2,3 na
+         planta = 3,1m) — sala da frente e fundo em LOOP,
+         entra por uma e sai pela outra, sem beco. Piscina:
+         a janela da divisoria do vestiario vira segunda
+         porta larga (2,2), mesmo loop. Nuke: escada larga
+         do A estreita (12,5 -> 10,6) abrindo corredor de
+         2,6 na planta ate a escada do heaven, e o bolso
+         entre o silo grande e a escada oeste fecha com
+         bloco de concreto na altura da plataforma.
+         ANTI-ENTALO geral: penetracao sustentada (>0,03 por
+         0,5s jogador / 0,6s bot, ex. cair num vao mais
+         estreito que o corpo) reposiciona no ponto livre
+         mais perto (anel ate 4m, sem subir em telhado) —
+         ninguem fica preso em vao nenhum, em mapa nenhum.
+         FPS: grade espacial de colisores (celula 5m) —
+         penetrationAt/groundHeightFor/collidesAt/topAt/
+         hasHeadroom/clampCeiling so olham os colisores da
+         celula do ponto, nao o mapa inteiro a cada chamada
+         (era o custo escondido da IA/nav em Ondas); divisoria
+         interna sem sombra (cast:false). Sem mudanca de
+         rede/servidor: geometria e fisica locais iguais em
+         todas as telas pela mesma versao.
+         V10.8 C4 GRUDA NA SUPERFICIE: mirando de perto
          (alcance 4,2 do olho) na parede, teto, chao ou
          objeto solido, a C4 cola no ponto mirado, orientada
          pela normal da superficie (rotulo pra fora, em pe
@@ -6299,6 +6328,7 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">🚪</span><span><b>Divisórias com saída!</b>Acabou o beco: casa/galpão com divisória agora tem <b>duas portas largas</b> — entra por uma, sai pela outra, em <b>loop</b>. O <b>vão entre as escadas do Nuke</b> abriu, e se cair num vão estreito o jogo <b>te tira de lá</b> sozinho. <b>FPS mais leve</b> nas Ondas. Praça do Relógio intacta, como você pediu.</span></li>
             <li><span class="news-ico" aria-hidden="true">🧨</span><span><b>C4 gruda na parede!</b>Mira de perto na <b>parede, teto, chão ou objeto</b> e aperta <b>C4</b> (PC: <b>B</b>): ela <b>cola na superfície</b>, virada pra fora. Mirando longe, planta no chão na frente. Aperta de novo e <b>DETONA</b> pelo controle!</span></li>
             <li><span class="news-ico" aria-hidden="true">✏️</span><span><b>Editor de HUD compacto</b>O painel virou uma <b>faixinha embaixo</b>, acima da barra de armas — <b>não tampa mais os botões</b>: <b>C4, chat e microfone</b> visíveis e editáveis. Se tampar o selecionado, ele <b>pula pra cima</b> sozinho.</span></li>
             <li><span class="news-ico" aria-hidden="true">🧍</span><span><b>Palco do personagem corrigido</b>Personagem <b>grande e centralizado</b> no palco 3D, <b>um só por vez</b> (sem outro sobreposto atrás). <b>Agachar/Levantar</b> alterna limpo na pose de <b>joelho no chão</b>, igual à partida, segurando a arma com as duas mãos.</span></li>
@@ -13822,7 +13852,10 @@
             [-3, 3].forEach(function(pz){
               wallRun("x", pz, cx, 9, 0, 4.35,
                       [{ at:-sx * 2.45, w:2.7, kind:"door" },
-                       { at:sx * 2.2, w:1.7, kind:"window" }],
+                       /* V10.9 segunda porta larga no lugar da
+                          janela: ambiente do fundo em LOOP com
+                          o do meio, sem beco de porta unica */
+                       { at:sx * 2.2, w:2.2, kind:"door" }],
                       roofMat2, lockOpts);
             });
             /* plaquinhas sobre as portas internas, viradas
@@ -14624,85 +14657,89 @@
                  { cast:true });
             visB(cx, cz, x1 - x0 - 0.6, z1 - z0 - 0.6, 0.05,
                  concB, baseY + 0.02);
-            /* V10.6 divisorias internas: casa/galpao vazio
-               vira comodos de verdade. Uma divisoria paralela
-               a parede da porta separa sala da frente e fundo,
-               com porta larga (1,8) numa ponta longe da porta
-               de entrada; galpao grande ganha segunda
-               divisoria no fundo, tambem com porta — rota em
-               L, sempre com saida, nada de prender. Interior
-               pequeno (hut do Nuke) fica sem divisoria pra
-               nao virar fresta. */
+            /* V10.9 divisoria interna SEM BECO (video do
+               Diego preso no Nuke): UMA divisoria paralela a
+               parede da porta com DUAS portas largas (2,3 na
+               planta = 3,1m no mundo), uma de cada lado do
+               meio — sala da frente e fundo formam LOOP:
+               entra por uma porta, sai pela outra, e bot
+               bloqueando uma nao prende ninguem. A segunda
+               divisoria da V10.6 (comodos de fundo estreitos
+               com porta unica) foi REMOVIDA. Interior pequeno
+               (hut do Nuke) segue sem divisoria. */
             (function(){
               var iw = (x1 - x0) - 2 * t, idp = (z1 - z0) - 2 * t;
               var alongZ = doorFace === "W" || doorFace === "E";
               var depth = alongZ ? iw : idp;   // entrada -> fundo
               var span = alongZ ? idp : iw;    // largura da sala
-              if (depth < 4.4 || span < 3.4) return;
-              var divT = 0.22, divDoorW = 1.8;
+              if (depth < 4.4 || span < 5.2) return;
+              var divT = 0.22, divDoorW = 2.3;
               var divDoorH = Math.min(2.45, wallH - 0.35);
               var fromDoor = depth * 0.55;
-              var doorU = alongZ ? doorAt - cz : doorAt - cx;
-              var gapSign = doorU > 0 ? -1 : 1;
-              var gapCenter = gapSign * (span / 2 - divDoorW / 2 - 0.55);
-              function divWall(axis, fixed, center, len, gapAt){
+              /* centros das duas portas: longe das paredes
+                 laterais (segmento de ponta >= ~1,0) e com
+                 parede de verdade entre elas */
+              var gapOff = Math.min(span * 0.28,
+                                    span / 2 - divDoorW / 2 - 1.0);
+              function divWall(axis, fixed, center, len, gaps){
                 var lo = center - len / 2, hi = center + len / 2;
-                var a = gapAt - divDoorW / 2, b = gapAt + divDoorW / 2;
-                [[lo, a], [b, hi]].forEach(function(pt){
+                var cuts = [[lo, hi]];
+                gaps.forEach(function(g){
+                  var next = [];
+                  cuts.forEach(function(pt){
+                    if (g - divDoorW / 2 > pt[0])
+                      next.push([pt[0],
+                        Math.min(pt[1], g - divDoorW / 2)]);
+                    if (g + divDoorW / 2 < pt[1])
+                      next.push([Math.max(pt[0],
+                        g + divDoorW / 2), pt[1]]);
+                  });
+                  cuts = next;
+                });
+                cuts.forEach(function(pt){
                   if (pt[1] - pt[0] < 0.05) return;
                   var mid = (pt[0] + pt[1]) / 2;
                   var segLen = pt[1] - pt[0];
                   if (axis === "x")
                     boxB(mid, fixed, segLen, divT, wallH, mat,
-                         baseY, { cast:true });
+                         baseY, { cast:false });
                   else
                     boxB(fixed, mid, divT, segLen, wallH, mat,
-                         baseY, { cast:true });
+                         baseY, { cast:false });
                 });
-                if (wallH > divDoorH){
-                  if (axis === "x")
-                    boxB(gapAt, fixed, divDoorW, divT,
-                         wallH - divDoorH, mat, baseY + divDoorH,
-                         { cast:true });
-                  else
-                    boxB(fixed, gapAt, divT, divDoorW,
-                         wallH - divDoorH, mat, baseY + divDoorH,
-                         { cast:true });
-                }
-                /* batentes da porta interna */
-                [-1, 1].forEach(function(sd){
-                  var at = gapAt + sd * divDoorW / 2;
-                  if (axis === "x")
-                    visB(at, fixed, 0.14, divT + 0.12, divDoorH,
-                         doorMat, baseY);
-                  else
-                    visB(fixed, at, divT + 0.12, 0.14, divDoorH,
-                         doorMat, baseY);
+                gaps.forEach(function(g){
+                  if (wallH > divDoorH){
+                    if (axis === "x")
+                      boxB(g, fixed, divDoorW, divT,
+                           wallH - divDoorH, mat,
+                           baseY + divDoorH, { cast:false });
+                    else
+                      boxB(fixed, g, divT, divDoorW,
+                           wallH - divDoorH, mat,
+                           baseY + divDoorH, { cast:false });
+                  }
+                  /* batentes das portas internas */
+                  [-1, 1].forEach(function(sd){
+                    var at = g + sd * divDoorW / 2;
+                    if (axis === "x")
+                      visB(at, fixed, 0.14, divT + 0.12,
+                           divDoorH, doorMat, baseY);
+                    else
+                      visB(fixed, at, divT + 0.12, 0.14,
+                           divDoorH, doorMat, baseY);
+                  });
                 });
               }
               if (alongZ){
                 var divX = doorFace === "W"
                   ? x0 + t + fromDoor : x1 - t - fromDoor;
-                divWall("z", divX, cz, idp, cz + gapCenter);
-                if (span >= 7 && depth >= 5.5){
-                  /* fundo dividido em dois comodos */
-                  var backCx = doorFace === "W"
-                    ? (divX + x1 - t) / 2 : (x0 + t + divX) / 2;
-                  var backLen = Math.abs((x1 - t) - divX);
-                  divWall("x", cz - gapSign * span * 0.08, backCx,
-                          backLen, backCx);
-                }
+                divWall("z", divX, cz, idp,
+                        [cz - gapOff, cz + gapOff]);
               } else {
                 var divZ = doorFace === "N"
                   ? z0 + t + fromDoor : z1 - t - fromDoor;
-                divWall("x", divZ, cx, iw, cx + gapCenter);
-                if (span >= 7 && depth >= 5.5){
-                  var backCz = doorFace === "N"
-                    ? (divZ + z1 - t) / 2 : (z0 + t + divZ) / 2;
-                  var backLenZ = Math.abs((z1 - t) - divZ);
-                  divWall("z", cx - gapSign * span * 0.08, backCz,
-                          backLenZ, backCz);
-                }
+                divWall("x", divZ, cx, iw,
+                        [cx - gapOff, cx + gapOff]);
               }
             })();
             var leaf = doorW / 2;
@@ -15061,8 +15098,19 @@
             /* escada do A: UNICA e larga, completa, degraus
                e corrimao nas pontas (antes eram duas lado a
                lado com buraco no meio) + rampa oeste */
-            stairB(3.25, -10.9, 0, -1, 12.5, 2.2, 0, concB);
+            /* V10.9 escada larga um pouco mais estreita
+               (12,5 -> 10,6, borda leste 9,5 -> 7,5): entre
+               ela e a escada do heaven (borda oeste 10,1)
+               fica corredor de 2,6 na planta — antes era um
+               vao de 0,6, mais estreito que o corpo, onde o
+               Diego ficou preso no video */
+            stairB(2.2, -10.9, 0, -1, 10.6, 2.2, 0, concB);
             blockB(-16, -11, -16, -13.5, 2.2, concB);
+            /* V10.9 fecha o bolso entre o silo grande e o
+               flanco da escada oeste (vao afunilado que
+               entalava quem caia ali): bloco na altura da
+               plataforma encostando nos dois */
+            blockB(-15.6, -13.6, -13.5, -8.2, 2.2, concB);
             stairB(-13.5, -10.6, 0, -1, 2.4, 2.2, 0, concB);
             /* heaven: passarela alta + apoios + escada */
             boxB(16.5, -18.5, 9, 3, 0.25, metalB, 3.0,
@@ -18041,8 +18089,10 @@
         var h = height || PLAYER_H;
         var prevHead = prevFeetY + h, newHead = actor.feetY + h;
         var hitBottom = null;
-        for (var i = 0; i < suspendedColliders.length; i++){
-          var c = suspendedColliders[i];
+        var nearC = collidersNear(actor.x, actor.z);
+        for (var i = 0; i < nearC.length; i++){
+          var c = nearC[i];
+          if ((c.bottom || 0) <= 0.01) continue;
           var bottom = c.bottom || 0;
           if (prevHead > bottom + 0.02 || newHead <= bottom) continue;
           if (actor.x < c.minX || actor.x > c.maxX ||
@@ -18060,8 +18110,9 @@
          senão o pulo "pousava" nele com a cabeça atravessando
          a laje. Banco (0,55) embaixo do mesmo teto segue chão. */
       function hasHeadroom(x, z, top){
-        for (var i = 0; i < suspendedColliders.length; i++){
-          var c = suspendedColliders[i];
+        var near = collidersNear(x, z);
+        for (var i = 0; i < near.length; i++){
+          var c = near[i];
           var bottom = c.bottom || 0;
           if (bottom <= top + 0.02) continue;
           if (bottom - top >= PLAYER_H - 0.02) continue;
@@ -18071,8 +18122,9 @@
         return true;
       }
       function collidesAt(x, z){
-        for (var i = 0; i < colliders.length; i++){
-          var c = colliders[i];
+        var near = collidersNear(x, z);
+        for (var i = 0; i < near.length; i++){
+          var c = near[i];
           /* V5.5: no chão, degrau de até STEP_UP não barra —
              sobe andando (antes barrava em top-0,3 e a escada
              de 0,55 era parede). No ar, só passa quem já está
@@ -19124,6 +19176,19 @@
           }
         }
 
+        /* V10.9 anti-entalo do jogador (vao estreito) */
+        if (!anchorArc && !pulling &&
+            penetrationAt(player.x, player.z, PLAYER_R,
+                          player.feetY) > 0.03){
+          player.wedgeTime = (player.wedgeTime || 0) + dt;
+          if (player.wedgeTime > 0.5 &&
+              unstickActor(player, PLAYER_R, player.feetY)){
+            player.wedgeTime = 0;
+            player.vx = 0; player.vz = 0;
+            scorePop("saiu do vão!", false);
+          }
+        } else player.wedgeTime = 0;
+
         var ground = groundHeightAt(player.x, player.z);
         var prevFeetY = player.feetY;
         var bodyH = player.crouch ? 1.02 : PLAYER_H;   // V10.2 topo da cabeca agachada
@@ -19395,8 +19460,9 @@
            ser puxado pra cima de bloco vizinho mais alto */
         var cap = feetY + (stepping ? STEP_UP + 0.35 : 0.65);
         var g = 0;
-        for (var i = 0; i < colliders.length; i++){
-          var c = colliders[i];
+        var near = collidersNear(x, z);
+        for (var i = 0; i < near.length; i++){
+          var c = near[i];
           if (x >= c.minX - 0.12 && x <= c.maxX + 0.12 &&
               z >= c.minZ - 0.12 && z <= c.maxZ + 0.12 &&
               c.top <= cap && c.top > g && hasHeadroom(x, z, c.top))
@@ -19406,8 +19472,9 @@
       }
       function topAt(x, z, y){
         var t = 0;
-        for (var i = 0; i < colliders.length; i++){
-          var c = colliders[i];
+        var near = collidersNear(x, z);
+        for (var i = 0; i < near.length; i++){
+          var c = near[i];
           /* com y: so conta o que esta no nivel de quem pergunta
              (granada dentro da casa pousa no chao, nao na laje) */
           if (y != null && (c.bottom || 0) > y) continue;
@@ -19422,10 +19489,49 @@
       function blockedAt(x, z, r, feetY){
         return penetrationAt(x, z, r, feetY) > 0.001;
       }
+      /* V10.9 grade espacial de colisores (FPS): celula de
+         5m, colisor entra nas celulas que toca (+1m de margem,
+         maior que qualquer raio de corpo usado: 0,75). Quem
+         pergunta so olha a celula do ponto. Cache por
+         identidade da lista: buildMap/cache de mapa trocam a
+         lista e a grade refaz sozinha na primeira pergunta. */
+      var colliderGrid = { src:null, len:-1, cells:null };
+      var COLLIDER_CELL = 5, COLLIDER_OFF = 35, COLLIDER_N = 14;
+      function collidersNear(x, z){
+        if (colliderGrid.src !== colliders ||
+            colliderGrid.len !== colliders.length){
+          var cells = new Array(COLLIDER_N * COLLIDER_N);
+          for (var ci = 0; ci < colliders.length; ci++){
+            var c = colliders[ci];
+            var ix0 = Math.max(0, Math.floor(
+              (c.minX - 1 + COLLIDER_OFF) / COLLIDER_CELL));
+            var ix1 = Math.min(COLLIDER_N - 1, Math.floor(
+              (c.maxX + 1 + COLLIDER_OFF) / COLLIDER_CELL));
+            var iz0 = Math.max(0, Math.floor(
+              (c.minZ - 1 + COLLIDER_OFF) / COLLIDER_CELL));
+            var iz1 = Math.min(COLLIDER_N - 1, Math.floor(
+              (c.maxZ + 1 + COLLIDER_OFF) / COLLIDER_CELL));
+            for (var gz = iz0; gz <= iz1; gz++)
+              for (var gx = ix0; gx <= ix1; gx++){
+                var idx = gz * COLLIDER_N + gx;
+                if (!cells[idx]) cells[idx] = [];
+                cells[idx].push(c);
+              }
+          }
+          colliderGrid = { src:colliders,
+                           len:colliders.length, cells:cells };
+        }
+        var qx = Math.max(0, Math.min(COLLIDER_N - 1, Math.floor(
+          (x + COLLIDER_OFF) / COLLIDER_CELL)));
+        var qz = Math.max(0, Math.min(COLLIDER_N - 1, Math.floor(
+          (z + COLLIDER_OFF) / COLLIDER_CELL)));
+        return colliderGrid.cells[qz * COLLIDER_N + qx] || [];
+      }
       function penetrationAt(x, z, r, feetY){
         var worst = 0;
-        for (var i = 0; i < colliders.length; i++){
-          var c = colliders[i];
+        var near = collidersNear(x, z);
+        for (var i = 0; i < near.length; i++){
+          var c = near[i];
           if (c.top <= (feetY || 0) + STEP_UP) continue;
           /* V5.6: bloco suspenso acima da cabeca (laje da casa,
              verga da porta, parapeito do telhado) nao bloqueia
@@ -19492,6 +19598,34 @@
           }
         }
         return Math.hypot(a.x - ox, a.z - oz);
+      }
+      /* V10.9 ANTI-ENTALO: quem caiu num vao mais estreito
+         que o corpo (entre escadas, atras de caixa, fresta
+         de divisoria) fica com penetracao dos dois lados e
+         nenhum passo diminui — era o preso do video. Depois
+         de ~0,5s assim, reposiciona no ponto livre mais
+         perto (anel ate 4m), sem subir em telhado/plataforma
+         alta e sem atravessar pra outro comodo longe. */
+      function unstickActor(a, r, feetY){
+        if (penetrationAt(a.x, a.z, r, feetY) <= 0.03) return false;
+        var radii = [0.55, 0.9, 1.3, 1.8, 2.4, 3.1, 4.0];
+        for (var ri = 0; ri < radii.length; ri++){
+          for (var k = 0; k < 16; k++){
+            var ang = k / 16 * Math.PI * 2 + ri * 0.39;
+            var nx = clamp(a.x + Math.cos(ang) * radii[ri],
+                           -MAP_HALF + r, MAP_HALF - r);
+            var nz = clamp(a.z + Math.sin(ang) * radii[ri],
+                           -MAP_HALF + r, MAP_HALF - r);
+            if (penetrationAt(nx, nz, r, feetY) > 0.001) continue;
+            var g = groundHeightFor(nx, nz, feetY, false);
+            if (g > feetY + 0.92) continue;
+            if (!hasHeadroom(nx, nz, Math.max(g, feetY))) continue;
+            a.x = nx; a.z = nz;
+            if (g < feetY - 0.02) a.onGround = false;
+            return true;
+          }
+        }
+        return false;
       }
       /* ponto livre perto do preferido: fora de qualquer obstáculo
          (inclusive banquinho, pra não nascer afundado) e longe dos outros */
@@ -19752,7 +19886,9 @@
           for (var jj = 0; jj < n; jj++)
             for (var ii = 0; ii < n; ii++){
               if (blocked[jj * n + ii]) continue;
-              var d = Math.hypot(min + ii * step - px, min + jj * step - pz);
+              var ddx = min + ii * step - px;
+              var ddz = min + jj * step - pz;
+              var d = ddx * ddx + ddz * ddz;
               if (d < bestD){ bestD = d; best = jj * n + ii; }
             }
           return best;
@@ -36440,6 +36576,15 @@
         r.vx += ((r.cmdX || 0) - r.vx) * blend;
         r.vz += ((r.cmdZ || 0) - r.vz) * blend;
         moveActor(r, r.vx * dt, r.vz * dt, 0.5, r.feetY);
+        /* V10.9 anti-entalo do bot: mesmo vao estreito */
+        if (penetrationAt(r.x, r.z, 0.5, r.feetY) > 0.03){
+          r.wedgeTime = (r.wedgeTime || 0) + dt;
+          if (r.wedgeTime > 0.6 &&
+              unstickActor(r, 0.5, r.feetY)){
+            r.wedgeTime = 0;
+            r.path = null; r.pathUntil = 0; r.navUntil = 0;
+          }
+        } else r.wedgeTime = 0;
         botPhysics(r, dt);
       }
       /* V7.0 âncora do gancho do bot: SÓ objeto sólido do mapa
