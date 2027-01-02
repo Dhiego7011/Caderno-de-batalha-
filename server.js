@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.55.0'; // V11.5 corrige entrada FFA/Versus
+const SERVER_VERSION = '1.57.0'; // V12.1 respawn com altura
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -262,9 +262,17 @@ const SPAWNS = [
 for (const gx of [-21, -14, -7, 0, 7, 14, 21]) {
   for (const gz of [-21, -14, -7, 0, 7, 14, 21]) {
     if (gx === 0 && gz === 0) continue; // centro livre
-    SPAWNS.push({ x: gx, z: gz });
+    SPAWNS.push({ x: gx, z: gz, y: 0 });
   }
 }
+// V12.0 Nuke dois andares: mesmos 8 pontos do cliente
+// [x,z,altura do piso], x/z na escala do servidor (30/22),
+// y direto (principal 3,34 / CT-garagem 3,95 / B embaixo 0).
+const NUKE_SPAWNS = [
+  [-20.3,1.5,3.34],[23.0,-4.6,3.95],[-7.7,-11.5,3.34],
+  [4.3,-0.5,3.34],[-5.8,8.6,3.34],[2.9,2.4,0],
+  [22.6,1.4,3.95],[0,13.9,3.34],
+].map(([x,z,y]) => ({ x: x*30/22, z: z*30/22, y }));
 
 // Pontos de "cobertura" genéricos que os bots usam para se esconder.
 // (Posições aproximadas de obstáculos; servem para os 4 mapas.)
@@ -1246,9 +1254,11 @@ function dropPlayer(room, player, now) {
 }
 
 function pickSpawn(room, player) {
-  // Canto mais longe dos adversários vivos.
-  let best = SPAWNS[0], bestDist = -1;
-  for (const s of SPAWNS) {
+  // Canto mais longe dos adversários vivos. No Nuke (dois
+  // andares) só os 8 pontos do mapa, com a altura do piso.
+  const pontos = room.mapIdx === 4 ? NUKE_SPAWNS : SPAWNS;
+  let best = pontos[0], bestDist = -1;
+  for (const s of pontos) {
     let minD = Infinity;
     for (const p of room.players.values()) {
       if (p === player || !p.alive || (!p.bot && p.connected !== true)) continue;
@@ -1309,7 +1319,7 @@ function startMatch(room) {
   for (const p of room.players.values()) p.alive = false;
   for (const p of room.players.values()) {
     const s = pickSpawn(room, p);
-    p.x = s.x; p.z = s.z; p.y = 0;
+    p.x = s.x; p.z = s.z; p.y = s.y || 0;
     p.hp = 100; p.alive = p.bot || p.connected === true; p.kills = 0; p.deaths = 0;
     p.grenades = 6; p.flashes = 2; p.c4 = p.skin==='rose'?5:4; p.c4Planted=null; p.roseSpeedUntil=0; p.blindUntil = 0;
     p.lastStateAt = Date.now(); p.lastShotAt = 0; p.lastDamageAt = 0; p.lastReflectAt = 0;
@@ -1540,10 +1550,10 @@ setInterval(() => {
       // Respawn após 3s, num canto longe dos adversários.
       if (!p.alive && now >= p.respawnAt) {
         const s = pickSpawn(room, p);
-        p.x = s.x; p.z = s.z; p.y = 0; p.hp = 100; p.alive = true;
+        p.x = s.x; p.z = s.z; p.y = s.y || 0; p.hp = 100; p.alive = true;
         p.grenades = 6; p.flashes = 2; p.c4 = p.skin==='rose'?5:4; p.c4Planted=null; p.roseSpeedUntil=0; p.lastStateAt = now;
         p.prevX = p.x; p.prevZ = p.z; p.lastMoveAt = 0;
-        broadcast(room, { type: 'respawn', id: p.id, x: p.x, z: p.z });
+        broadcast(room, { type: 'respawn', id: p.id, x: p.x, y: p.y, z: p.z });
       }
       if (p.bot && p.knockUntil && now < p.knockUntil) {
         p.x = Math.max(-MAP_BOUND, Math.min(MAP_BOUND, p.x + (p.knockVx || 0) * TICK_MS / 1000));
@@ -1836,7 +1846,7 @@ wss.on('connection', (ws, req) => {
             // estava morto na queda segue morto até o respawn.
             if (me.wasAliveOnDrop || me.hp > 0) {
               const s = pickSpawn(room, me);
-              me.x = s.x; me.z = s.z; me.y = 0;
+              me.x = s.x; me.z = s.z; me.y = s.y || 0;
               me.hp = Math.max(1, me.hp || 100); me.alive = true;
               me.lastStateAt = now; me.moveCredit = 4; me.yCredit = 2;
             } else if (!me.respawnAt || me.respawnAt < now) {
@@ -1875,7 +1885,7 @@ wss.on('connection', (ws, req) => {
           break;
         }
         const s = pickSpawn(room, me);
-        me.x = s.x; me.z = s.z; me.y = 0;
+        me.x = s.x; me.z = s.z; me.y = s.y || 0;
         me.hp = 100; me.alive = true; me.ready = false;
         // V9.5: entrou pelo codigo com partida rolando = entra NELA
         // (welcome phase playing + started abaixo), com o placar de

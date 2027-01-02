@@ -12,8 +12,37 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V11.5";
-      /* V11.5 CORRIGE ENTRADA NO FFA/VERSUS (Diego: "Tenta
+      window.CADERNO_VERSION = "V12.1";
+      /* V12.1 SO RESPAWN DO SERVIDOR COM ALTURA (Nuke
+         dois andares): srvRespawn passa a usar msg.y
+         (altura do piso, sem escala — igual snapshot/C4)
+         pro meu respawn e pro rival via applyRespawnEvent;
+         sem y (servidor antigo/outros mapas) fica 0, como
+         antes. Nenhum mapa muda.
+         V12.0 NUKE RECONSTRUIDO FIEL EM DOIS ANDARES
+         (Diego mandou o BSP/NAV do Nuke original, aprovou
+         ler as medidas e mandou: "Reconstrói o Nuke fiel
+         em dois andares"). So o Nuke muda; os outros 5
+         mapas intactos. Planta 61,8x34,4 na escala
+         s=0,0095 das medidas (workspace/nuke-bsp-medidas
+         .md): A no piso principal, B 3,34 abaixo do A,
+         heaven estreito a oeste do A (+1,52) sobre o hut
+         da porta squeaky, silo gigante ao norte, garagem
+         /CT a leste (+0,61) com portoes de enrolar, TR a
+         oeste, rampa + secret + 2 vents ligando os
+         andares, escadas de 1,5 com grade fina e sem
+         corrimao central. Conteineres REMOVIDOS (no
+         original nao existe nenhum): caixas originais
+         96u empilhaveis + alta 128x112x256u. Como o motor
+         nao aceita pe abaixo de Y=0, o mapa sobe inteiro
+         (B=0, principal=3,34, CT=3,95, heaven=4,86) e o
+         grupo escala x/z por 0,96 pra caber no limite de
+         +-30 do mundo. Nascimento agora carrega a altura
+         do andar (sp[2]/sp.y) — nos outros mapas e 0,
+         como antes. Sem mudanca de rede/servidor: a
+         geometria e local e igual em todas as telas pela
+         mesma versao; respawn online leva o y junto.
+         V11.5 CORRIGE ENTRADA NO FFA/VERSUS (Diego: "Tenta
          entrar no FFA"; navegador: tela creme, HUD de Ondas,
          timer 0:45, FPS --, controles mortos). Causa: a
          folha da porta do conteiner (V11.4) clonava o
@@ -6443,6 +6472,7 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">☢️</span><span><b>Nuke reconstruído fiel, em dois andares!</b>Medido do mapa original: <b>A em cima, B embaixo</b>, <b>heaven estreito</b> sobre o hut da porta <b>squeaky</b>, <b>silo gigante</b> ao norte, <b>garagem/CT</b> a leste, <b>TR</b> a oeste, <b>rampa, secret e vents</b> ligando os andares e escadas de <b>1,5 m</b> sem corrimão central. Saíram os contêineres (no original não tem nenhum) — entraram as <b>caixas originais</b>. Só o Nuke mudou.</span></li>
             <li><span class="news-ico" aria-hidden="true">🛠️</span><span><b>FFA/Versus entrando de novo!</b>Corrigida a <b>tela creme</b> ao entrar no <b>Nuke FFA</b> — partida abre normal, com HUD e controles.</span></li>
             <li><span class="news-ico" aria-hidden="true">🪜</span><span><b>Nuke: escada do A + contêineres abertos!</b>Escada grande com <b>corrimão central visível</b>, laterais <b>finos</b>, <b>patamar curto</b> e subida <b>contínua</b>. <b>Todos os contêineres</b> com <b>portas abertas para fora</b> — folhas e dobradiças visíveis, entrada livre, um ou dois lados.</span></li>
             <li><span class="news-ico" aria-hidden="true">🕰️</span><span><b>Praça do Relógio sem portas!</b>Saíram <b>todas as folhas de porta</b> das <b>casas e da torre</b> — aberturas <b>livres</b> como antes, entra por qualquer lado. Janelas como estavam. Só o Relógio mudou.</span></li>
@@ -7249,19 +7279,19 @@
           '<g fill="' + RED + '" stroke="none"><circle cx="200" cy="208" r="3.4"/><circle cx="156" cy="200" r="3.4"/><circle cx="244" cy="200" r="3.4"/><circle cx="116" cy="152" r="3.4"/></g>',
           "Vista aérea do Poseidon: prédios brancos de telhado azul, templo e piscina ao norte, pilar no meio e ponte sobre a água"),
         nuke: svgWrapAerial(
-          '<rect x="92" y="12" width="216" height="216" fill="#eef1f4" stroke-width="4"/>' +
-          '<rect x="146" y="12" width="108" height="40" fill="#d7dce1"/>' +
-          '<g fill="#9fb3c4"><circle cx="176" cy="32" r="13"/><circle cx="224" cy="32" r="13"/></g>' +
-          '<rect x="254" y="18" width="48" height="18" fill="#8fa5b8"/>' +
-          '<g fill="#b9c6d2"><circle cx="116" cy="76" r="17"/><circle cx="116" cy="132" r="13"/></g>' +
-          '<rect x="266" y="92" width="42" height="70" fill="#d7dce1"/>' +
-          '<path d="M266 104 h42 M266 124 h42 M266 144 h42" stroke="#5b7186" stroke-width="4"/>' +
-          '<rect x="154" y="122" width="38" height="15" fill="#c94a42"/>' +
-          '<rect x="224" y="166" width="38" height="15" fill="#2e6fb8"/>' +
-          '<rect x="238" y="76" width="15" height="38" fill="#c94a42"/>' +
-          '<g fill="#e6c491"><rect x="164" y="86" width="13" height="13"/><rect x="182" y="86" width="13" height="13"/><rect x="204" y="140" width="13" height="13"/><rect x="140" y="176" width="13" height="13"/><rect x="246" y="196" width="13" height="13"/></g>' +
-          '<g fill="' + RED + '" stroke="none"><circle cx="200" cy="208" r="3.4"/><circle cx="152" cy="196" r="3.4"/><circle cx="248" cy="208" r="3.4"/><circle cx="200" cy="76" r="3.4"/></g>',
-          "Vista aérea do Nuke FFA: plataforma A com tanques ao norte, silos à esquerda, garagem à direita, containers e caixas no pátio"),
+          '<rect x="42" y="52" width="316" height="136" fill="#eef1f4" stroke-width="4"/>' +
+          '<rect x="196" y="96" width="52" height="52" fill="none" stroke="' + RED + '" stroke-width="3" stroke-dasharray="7 5"/>' +
+          '<circle cx="222" cy="76" r="21" fill="#9fb3c4"/>' +
+          '<rect x="206" y="96" width="34" height="30" fill="#d7dce1"/>' +
+          '<rect x="196" y="126" width="10" height="24" fill="#8fa5b8"/>' +
+          '<rect x="262" y="96" width="12" height="72" fill="#c8d2db"/>' +
+          '<path d="M262 108 h12 M262 122 h12 M262 136 h12 M262 150 h12" stroke="#5b7186" stroke-width="3"/>' +
+          '<rect x="292" y="86" width="58" height="44" fill="#d7dce1"/>' +
+          '<path d="M292 98 h58 M292 112 h58" stroke="#5b7186" stroke-width="3"/>' +
+          '<rect x="52" y="92" width="52" height="58" fill="#e6ddc8"/>' +
+          '<g fill="#e6c491"><rect x="120" y="70" width="12" height="12"/><rect x="150" y="150" width="12" height="12"/><rect x="316" y="150" width="12" height="12"/><rect x="212" y="158" width="12" height="12"/></g>' +
+          '<g fill="' + RED + '" stroke="none"><circle cx="78" cy="121" r="3.4"/><circle cx="321" cy="108" r="3.4"/><circle cx="223" cy="111" r="3.4"/><circle cx="222" cy="122" r="3.4"/></g>',
+          "Vista aérea do Nuke FFA em dois andares: planta larga com TR à esquerda, silo grande ao norte, A no meio com heaven estreito, B tracejado embaixo do A, rampa e garagem/CT à direita"),
         aim: svgWrapAerial(
           '<rect x="92" y="12" width="216" height="216" fill="#f0dfba" stroke-width="5"/>' +
           '<path d="M120 12 v14 M160 12 v14 M240 12 v14 M280 12 v14 M120 228 v-14 M160 228 v-14 M240 228 v-14 M280 228 v-14" stroke="#8a764f" stroke-width="7"/>' +
@@ -7311,9 +7341,9 @@
           desc:"Vila grega compacta: prédios brancos, meio com pilar, ponte sobre a água e templo no alto.",
           meta:["Vila grega","Ponte","Pontos +40%"],
           size:1, life:1, points:1.4 },
-        { id:"nuke", name:"Nuke FFA", short:"Nuke", tag:"silos, containers e caixas",
-          desc:"Pátio pequeno de mata-mata: silos, containers com portas abertas pra fora (um atravessa), garagem aberta, heaven e plataforma A com tanques.",
-          meta:["Containers abertos","Heaven","Pontos +45%"],
+        { id:"nuke", name:"Nuke FFA", short:"Nuke", tag:"dois andares: A em cima, B embaixo",
+          desc:"Nuke fiel medido do original: A no piso principal, B embaixo, heaven estreito sobre o hut, silo gigante ao norte, garagem/CT a leste, TR a oeste, rampa, secret e vents ligando os andares.",
+          meta:["A e B","Heaven + secret","Pontos +45%"],
           size:1, life:1, points:1.45 },
         { id:"aim", name:"AIM Map", short:"AIM Map", tag:"pátio murado e caixas no meio",
           desc:"Pátio murado de areia com caixas espelhadas no meio. Mira pura, sem esconderijo.",
@@ -7752,9 +7782,13 @@
       var POSEIDON_SPAWN_POINTS = [[0, 25.9], [-10.9, 23.2],
         [10.9, 23.2], [-23.2, 8.2], [23.2, -10.9],
         [-10.9, -15], [10.9, -15], [0, 15]];
-      var NUKE_SPAWN_POINTS = [[0, 25.9], [-12.3, 21.8],
-        [12.3, 23.2], [-23.2, 17.7], [16.4, 17.7],
-        [-16.4, -2.7], [16.4, -15], [0, -12.3]];
+      /* V12.0 Nuke dois andares: [x, z, altura do piso]
+         no MUNDO (planta x0,96): TR oeste, CT leste, fora
+         norte, A, lobby, B embaixo, garagem e patio sul */
+      var NUKE_SPAWN_POINTS = [[-20.3, 1.5, 3.34],
+        [23.0, -4.6, 3.95], [-7.7, -11.5, 3.34],
+        [4.3, -0.5, 3.34], [-5.8, 8.6, 3.34],
+        [2.9, 2.4, 0], [22.6, 1.4, 3.95], [0, 13.9, 3.34]];
       var AIM_SPAWN_POINTS = [[0, 25.9], [-10.9, 24.5],
         [10.9, 24.5], [-20.5, 19.1], [0, -25.9],
         [-10.9, -24.5], [10.9, -24.5], [20.5, -19.1]];
@@ -12472,7 +12506,7 @@
         var H = MAP_BLUEPRINT_HALF, wallH = indoor ? 5.6 :
           arena.id === "relogio" ? 2.35 : 3.4, t = 1.2;
         perimeterWallH = wallH;   // V7.0: impulso no muro sabe a altura dele
-        if (arena.id !== "dust"){
+        if (arena.id !== "dust" && arena.id !== "nuke"){
           addBox(0, -H - t / 2, H * 2 + t * 2, t, wallH, wallMat, { collide:false });
           addBox(0,  H + t / 2, H * 2 + t * 2, t, wallH, wallMat, { collide:false });
           addBox(-H - t / 2, 0, t, H * 2, wallH, wallMat, { collide:false });
@@ -15552,177 +15586,580 @@
             barrelB(12.5, 10.5, blueB);
           }
           else if (arena.id === "nuke"){
-            /* NUKE FFA (patio pequeno): plataforma A ao norte
-               com os dois tanques e o hut, silos a oeste,
-               garagem a leste, heaven (passarela alta) no
-               nordeste, containers vermelho/azul e caixas
-               no patio. Rotas: escada central/leste do A,
-               rampa oeste, heaven e volta pelos containers. */
-            blockB(-11, 11, -22, -14, 2.2, concB);
-            visB(0, -18, 22.2, 8.2, 0.08, metalB, 2.2);
-            [-5, 5].forEach(function(tx){
-              addCylinder(tx, -18.5, 2.0, 2.6, metalB,
-                          { seg:16, baseY:2.2, cast:false,
-                            contact:false });
-              addCylinder(tx, -18.5, 2.15, 0.3, yellowB,
-                          { seg:16, baseY:4.8, collide:false,
-                            cast:false, contact:false });
-            });
-            /* hut no canto do A: V10.3 entravel, so a porta
-               do sul aberta (fundo fechado) */
-            shellB(-11, -7.5, -22, -18.5, 4.7, metalB, 2.2,
-                   "S", -9.25, darkB, 1.7, 2.3);
-            crateB(9.5, -15.2, 2.2, 1.0);
-            crateB(-9.5, -15.2, 2.2, 1.0);
-            crateB(0, -21, 2.2, 1.05);
-            /* escada do A: UNICA e larga, completa, degraus
-               e corrimao nas pontas (antes eram duas lado a
-               lado com buraco no meio) + rampa oeste */
-            /* V10.9 escada larga um pouco mais estreita
-               (12,5 -> 10,6, borda leste 9,5 -> 7,5): entre
-               ela e a escada do heaven fica corredor largo
-               na planta — antes era um vao de 0,6, mais
-               estreito que o corpo, onde o Diego ficou
-               preso no video */
-            /* V11.2 escada GRANDE fiel ao original (print do
-               Diego): pe recua pra -10,55 e o patamar de
-               chegada (1,6 de fundo) aparece ANTES da beira
-               da plataforma A (z -14), encostando nela no
-               mesmo nivel — nao bate mais direto na beira.
-               Corrimao amarelo igual a grade da plataforma,
-               dos dois lados + central (escada larga), postes
-               plantados nos degraus e trecho horizontal ate
-               z -14,45, dentro da plataforma, encostando nas
-               pontas da grade amarela (vao -3,45..7,85).
-               Sem viga diagonal solta no flanco. */
-            /* V11.4 print do Diego: central nao aparecia,
-               laterais grossos e patamar comprido quebrando
-               a subida. Pe recua pra -11,0, patamar CURTO
-               (0,7) encostando na plataforma (z -14) —
-               subida continua degrau a degrau ate o topo —
-               corrimao central grosso com postes a cada 2
-               degraus e laterais finos (thinRails). O
-               corrimao segue ate z -14,45, na grade. */
-            stairB(2.2, -11.0, 0, -1, 10.6, 2.2, 0, concB,
-                   { railMat:yellowB, landingDepth:0.7,
-                     railEnd:3.45, noStringer:true,
-                     midRail:true, thinRails:true });
-            /* V11.0 grade na beira sul da plataforma A, com
-               vao na escada larga (beira pelada no print) */
-            [[-11, -3.45], [7.85, 11]].forEach(function(rg){
-              var rLen = rg[1] - rg[0], rMid = (rg[0] + rg[1]) / 2;
-              boxB(rMid, -14.18, rLen, 0.14, 0.1, yellowB, 2.78);
-              visB(rMid, -14.18, rLen, 0.08, 0.07, yellowB, 2.48);
-              var rPosts = Math.max(2, Math.round(rLen / 2.4) + 1);
-              for (var rp = 0; rp < rPosts; rp++)
-                visB(rg[0] + rLen * rp / (rPosts - 1), -14.18,
-                     0.09, 0.09, 0.62, yellowB, 2.2);
-            });
-            blockB(-16, -11, -16, -13.5, 2.2, concB);
-            /* V11.2 escada PEQUENA oeste fiel ao original
-               (2o print do Diego: meia escada enterrada no
-               bloco, um corrimao so, subia e batia na
-               parede). O bloco da V10.9 cobria metade dos
-               degraus; agora ele e so a parede lateral
-               encostada no flanco oeste (fecha o bolso do
-               silo igual antes, sem enterrar degrau nenhum)
-               e a escada anda 0,6 pra leste, inteira e
-               exposta: corrimao amarelo dos DOIS lados,
-               patamar de 1,4 no topo encostando no bloco
-               alto e saida livre pra plataforma A. */
-            blockB(-15.8, -14.05, -13.5, -8.4, 2.2, concB);
-            stairB(-12.9, -10.3, 0, -1, 2.4, 2.2, 0, concB,
-                   { railMat:yellowB, landingDepth:1.4,
-                     railEnd:3.7, noStringer:true });
-            /* heaven: passarela alta + apoios + escada */
-            boxB(16.5, -18.5, 9, 3, 0.25, metalB, 3.0,
+            /* V12.0 NUKE RECONSTRUIDO FIEL EM DOIS ANDARES
+               (Diego: "Reconstrói o Nuke fiel em dois
+               andares", com as medidas reais do BSP/NAV que
+               ele mandou — ver workspace/nuke-bsp-medidas.md).
+               Escala s=0,0095 m/u: planta 61,8 x 34,4, A no
+               piso principal, B 3,34 ABAIXO do A, heaven
+               estreito a OESTE do A (+1,52), silo gigante ao
+               NORTE, hut com porta squeaky, garagem/CT a
+               leste (+0,61), TR a oeste, rampa + secret +
+               vents ligando os andares, escadas de 1,5 de
+               largura (piso:espelho 3:2) com grade fina e
+               SEM corrimao central. SEM conteineres (no
+               original nao existe nenhum): caixas originais
+               de 96u (0,91) empilhaveis e a alta
+               128x112x256u. Papel rabisco igual aos outros
+               mapas, pouca sombra (FPS no celular).
+               O motor nao aceita pe abaixo de Y=0, entao o
+               mapa inteiro sobe: B em Y=0, piso principal em
+               3,34, CT 3,95, heaven 4,86 — desniveis iguais
+               aos medidos. Coordenadas daqui sao METROS na
+               planta 61,8x34,4; o grupo escala x/z por 0,96
+               (arenaScale) pra caber no limite de movimento
+               de +-30 do mundo, alturas intactas. */
+            var MAIN = 3.34, CTY = 3.95, HEAV = 4.86,
+                MEZZ = 1.21;
+            var wallN = lambert({ color:0xf4f6f8 });
+            var wallLowN = lambert({ color:0xe3e9ef });
+            var trimN = yellowB;
+            function slabN(x0, x1, z0, z1, top, mat, thick){
+              thick = thick || 0.3;
+              return boxB((x0 + x1) / 2, (z0 + z1) / 2,
+                          x1 - x0, z1 - z0, thick,
+                          mat || concB, top - thick,
+                          { cast:false });
+            }
+            /* parede reta com vaos de verdade (porta/janela):
+               axis "x" = parede ao longo de x no z=fixed;
+               openings [{at,w,h,sill,glass}] em metros */
+            function wallN2(axis, fixed, from, to, y0, y1,
+                            mat, openings){
+              var t = 0.35, cursor = from;
+              openings = (openings || []).slice().sort(
+                function(a, b){ return a.at - b.at; });
+              function seg(a, b, ya, yb, m){
+                if (b - a < 0.04 || yb - ya < 0.04) return;
+                var mid = (a + b) / 2, len = b - a;
+                if (axis === "x")
+                  boxB(mid, fixed, len, t, yb - ya, m, ya,
+                       { cast:true });
+                else
+                  boxB(fixed, mid, t, len, yb - ya, m, ya,
+                       { cast:true });
+              }
+              openings.forEach(function(op){
+                var a = op.at - op.w / 2, b = op.at + op.w / 2;
+                var sill = op.sill || 0;
+                var top = sill + (op.h || 2.3);
+                seg(cursor, a, y0, y1, mat);
+                if (sill > 0) seg(a, b, y0, y0 + sill, mat);
+                seg(a, b, y0 + top, y1, mat);
+                if (op.glass){
+                  seg(a, b, y0 + sill, y0 + top, blueB);
+                  if (axis === "x")
+                    visB(op.at, fixed, 0.08, t + 0.06,
+                         op.h, darkB, y0 + sill);
+                  else
+                    visB(fixed, op.at, t + 0.06, 0.08,
+                         op.h, darkB, y0 + sill);
+                }
+                cursor = b;
+              });
+              seg(cursor, to, y0, y1, mat);
+            }
+            /* grade fina amarela (postes + 2 barras) com
+               colisor invisivel de 1,02 — nao cai da beira,
+               tiro passa entre as barras */
+            function railN(x0, z0, x1, z1, y){
+              var dx = x1 - x0, dz = z1 - z0;
+              var len = Math.hypot(dx, dz);
+              var posts = Math.max(2, Math.round(len / 1.8) + 1);
+              for (var i = 0; i < posts; i++){
+                var f = i / (posts - 1);
+                visB(x0 + dx * f, z0 + dz * f, 0.07, 0.07,
+                     0.95, trimN, y);
+              }
+              [0.92, 0.5].forEach(function(hh){
+                if (Math.abs(dx) > Math.abs(dz))
+                  visB((x0 + x1) / 2, z0, len, 0.06, 0.06,
+                       trimN, y + hh);
+                else
+                  visB(x0, (z0 + z1) / 2, 0.06, len, 0.06,
+                       trimN, y + hh);
+              });
+              colliders.push({
+                minX:Math.min(x0, x1) - 0.06,
+                maxX:Math.max(x0, x1) + 0.06,
+                minZ:Math.min(z0, z1) - 0.06,
+                maxZ:Math.max(z0, z1) + 0.06,
+                bottom:y, top:y + 1.02 });
+            }
+            /* escada fiel: largura 1,5 (160u), piso 0,42 /
+               espelho ~0,28 (razao 3:2 do original), grade
+               fina dos dois lados, SEM corrimao central.
+               x/z = centro do degrau de BAIXO. */
+            function stairN(x, z, dirX, dirZ, width, rise,
+                            baseY, opts){
+              opts = opts || {};
+              var tread = opts.tread || 0.42;
+              var n = Math.max(2, Math.round(rise / 0.28));
+              var riser = rise / n;
+              for (var i = 0; i < n; i++){
+                boxB(x + dirX * i * tread,
+                     z + dirZ * i * tread,
+                     dirX ? tread + 0.06 : width,
+                     dirZ ? tread + 0.06 : width,
+                     riser * (i + 1),
+                     i % 2 ? whiteB : concB, baseY,
+                     { cast:false });
+              }
+              var run = (n - 1) * tread;
+              var land = opts.landing == null ? 0.7
+                                              : opts.landing;
+              if (land > 0)
+                boxB(x + dirX * (run + tread / 2 + land / 2),
+                     z + dirZ * (run + tread / 2 + land / 2),
+                     dirX ? land : width,
+                     dirZ ? land : width,
+                     rise, concB, baseY, { cast:false });
+              if (opts.rails !== false){
+                [1, -1].forEach(function(sd){
+                  if (opts.railSides &&
+                      opts.railSides.indexOf(sd) < 0) return;
+                  var off = width / 2 - 0.07;
+                  var px = dirZ ? sd * off : 0;
+                  var pz = dirX ? sd * off : 0;
+                  for (var pi = 0; pi < n; pi += 3)
+                    visB(x + dirX * pi * tread + px,
+                         z + dirZ * pi * tread + pz,
+                         0.06, 0.06, 0.92, trimN,
+                         baseY + riser * (pi + 1));
+                  visB(x + dirX * run + px,
+                       z + dirZ * run + pz,
+                       0.06, 0.06, 0.92, trimN,
+                       baseY + rise);
+                  var s0 = -tread * 0.8, s1 = run + land * 0.7;
+                  var yA = baseY + riser + 0.92 +
+                    (rise - riser) * s0 / Math.max(run, 0.01);
+                  var yB = baseY + rise + 0.92;
+                  var segLen = Math.hypot(s1 - s0, yB - yA);
+                  var bar = new THREE.Mesh(
+                    dirX ? new THREE.BoxGeometry(segLen, 0.055, 0.055)
+                         : new THREE.BoxGeometry(0.055, 0.055, segLen),
+                    trimN);
+                  var ang = Math.atan2(yB - yA, s1 - s0);
+                  if (dirX) bar.rotation.z = ang * dirX;
+                  else bar.rotation.x = -ang * dirZ;
+                  bar.position.set(
+                    x + dirX * (s0 + s1) / 2 + px,
+                    (yA + yB) / 2,
+                    z + dirZ * (s0 + s1) / 2 + pz);
+                  bar.userData.noGrapple = true;
+                  scene.add(bar);
+                });
+              }
+              return run + tread + land;
+            }
+            /* rampa de verdade (laje inclinada) descendo
+               pro sul + colisores em degrau invisivel */
+            function rampN(x, zTop, zBot, width, yTop, yBot){
+              var dz = zBot - zTop, dy = yTop - yBot;
+              var len = Math.hypot(dz, dy);
+              var slab = new THREE.Mesh(
+                new THREE.BoxGeometry(width, 0.28, len),
+                concB);
+              slab.rotation.x = Math.atan2(dy, dz);
+              slab.position.set(x, (yTop + yBot) / 2 - 0.14,
+                                (zTop + zBot) / 2);
+              slab.receiveShadow = true;
+              scene.add(slab);
+              solids.push(slab);
+              [1, -1].forEach(function(sd){
+                var str = new THREE.Mesh(
+                  new THREE.BoxGeometry(0.1, 0.5, len),
+                  trimN);
+                str.rotation.x = Math.atan2(dy, dz);
+                str.position.set(
+                  x + sd * (width / 2 - 0.05),
+                  (yTop + yBot) / 2 + 0.1,
+                  (zTop + zBot) / 2);
+                str.userData.noGrapple = true;
+                scene.add(str);
+              });
+              var steps = Math.ceil(dz / 0.7);
+              for (var i = 0; i < steps; i++){
+                var zc = zTop + dz * (i + 0.5) / steps;
+                var top = yTop - dy * (i + 0.5) / steps;
+                colliders.push({
+                  minX:x - width / 2, maxX:x + width / 2,
+                  minZ:zc - dz / steps / 2 - 0.05,
+                  maxZ:zc + dz / steps / 2 + 0.05,
+                  bottom:top - 0.6, top:top });
+              }
+            }
+            /* caixas ORIGINAIS: 96u = 0,91 empilhavel e a
+               alta 128x112x256u = 1,22x1,06x2,43 */
+            function crateN(x, z, baseY){
+              crateB(x, z, baseY, 0.95);
+            }
+            function crateStackN(x, z, baseY, n){
+              for (var i = 0; i < n; i++)
+                crateN(x, z, baseY + i * 0.88);
+            }
+            function tallCrateN(x, z, baseY, alongX){
+              boxB(x, z, alongX ? 1.22 : 1.06,
+                   alongX ? 1.06 : 1.22, 2.43, crateMat,
+                   baseY, { cast:true, edges:true });
+            }
+            function signN(label, color, x, y, z, rotY, w){
+              wallPlane(signTexture(label, color),
+                        w || 2.2, (w || 2.2) / 4, x, y, z, rotY);
+            }
+            /* folha de porta aberta encostada na parede */
+            function leafN(x, z, baseY, rotY, w, h, mat){
+              boxB(x, z, w || 0.85, 0.07, h || 2.15,
+                   mat || darkB, baseY,
+                   { collide:false, rotY:rotY || 0 });
+            }
+            /* portao de enrolar aberto: moldura amarela +
+               laminas enroladas no topo (176-256u de vao) */
+            function rollerN(axis, at, fixed, baseY, w, h){
+              var out = axis === "x" ? 1 : -1;
+              [-1, 1].forEach(function(sd){
+                if (axis === "x")
+                  visB(at + sd * w / 2, fixed, 0.18, 0.5,
+                       h, trimN, baseY);
+                else
+                  visB(fixed, at + sd * w / 2, 0.5, 0.18,
+                       h, trimN, baseY);
+              });
+              for (var i = 0; i < 4; i++){
+                if (axis === "x")
+                  visB(at, fixed + out * 0.05, w, 0.34,
+                       0.16, metalB, baseY + h - 0.16 * (i + 1));
+                else
+                  visB(fixed + out * 0.05, at, 0.34, w,
+                       0.16, metalB, baseY + h - 0.16 * (i + 1));
+              }
+            }
+            /* silo cilindrico com colisor em cruz (o quadrado
+               do addCylinder prenderia nas quinas invisiveis) */
+            function siloN(x, z, r, h, baseY){
+              addCylinder(x, z, r, h, metalB,
+                          { seg:20, baseY:baseY, cast:false,
+                            contact:false, collide:false });
+              addCylinder(x, z, r + 0.14, 0.4, trimN,
+                          { seg:20, baseY:baseY + h - 0.4,
+                            cast:false, contact:false,
+                            collide:false });
+              var cone = new THREE.Mesh(
+                new THREE.ConeGeometry(r + 0.1, r * 0.42, 20),
+                concB);
+              cone.position.set(x, baseY + h + r * 0.21, z);
+              scene.add(cone);
+              solids.push(cone);
+              colliders.push({ minX:x - r, maxX:x + r,
+                minZ:z - r * 0.72, maxZ:z + r * 0.72,
+                bottom:baseY, top:baseY + h });
+              colliders.push({ minX:x - r * 0.72,
+                maxX:x + r * 0.72, minZ:z - r, maxZ:z + r,
+                bottom:baseY, top:baseY + h });
+            }
+
+            /* ===== PERIMETRO 61,8 x 34,4 + fachada do podio
+               (o B fica dentro, embaixo do piso principal) */
+            boxB(0, -17.55, 63.2, 0.7, 7.0, wallN, 0,
                  { cast:true });
-            [[12.6, -19.6], [12.6, -17.4], [20.4, -19.6],
-             [20.4, -17.4]].forEach(function(pp){
-              boxB(pp[0], pp[1], 0.4, 0.4, 3.0, metalB, 0);
-            });
-            boxB(16.5, -19.85, 9, 0.25, 0.6, yellowB, 3.25);
-            boxB(20.85, -18.5, 0.25, 3, 0.6, yellowB, 3.25);
-            /* V11.0 grade tambem na beira sul do heaven,
-               livre so na chegada da escada (oeste).
-               V11.2 grade fecha a beira sul inteira a partir
-               da chegada (x 12,7), como a plataforma alta
-               com grade do Nuke original */
-            boxB(16.8, -17.15, 8.2, 0.14, 0.1, yellowB, 3.82);
-            visB(16.8, -17.15, 8.2, 0.08, 0.07, yellowB, 3.52);
-            [12.85, 15.1, 17, 19, 20.9].forEach(function(rx2){
-              visB(rx2, -17.15, 0.09, 0.09, 0.62, yellowB, 3.25);
-            });
-            /* V11.2 escada do HEAVEN: centro 11 -> 11,6 e
-               patamar de 1,5 — o topo encosta na passarela
-               (x 12..21, z -20..-17, nivel 3,25) com saida
-               livre pra leste; antes terminava ao lado da
-               passarela, com vao e sem saida reta. Corrimao
-               amarelo dos dois lados ate dentro do heaven
-               (poste de chegada plantado na passarela). */
-            stairB(11.6, -13.3, 0, -1, 1.8, 3.25, 0, concB,
-                   { railMat:yellowB, landingDepth:1.5,
-                     railEnd:5.2, noStringer:true });
-            /* silos a oeste */
-            addCylinder(-17, -9, 3.0, 8.6, metalB,
-                        { seg:18, cast:false, contact:false });
-            addCylinder(-17, -9, 3.2, 0.5, yellowB,
-                        { seg:18, baseY:8.6, collide:false,
-                          cast:false, contact:false });
-            addCylinder(-17, 3, 2.2, 6.5, metalB,
-                        { seg:16, cast:false, contact:false });
-            addCylinder(-17, 3, 2.35, 0.45, redB,
-                        { seg:16, baseY:6.5, collide:false,
-                          cast:false, contact:false });
-            visB(-13.9, -9, 0.18, 0.7, 8.6, darkB, 0);
-            /* V11.0 porta fechada de servico nos silos */
-            doorPanelB("E", -9, -14.05, 0, darkB, 1.2, 2.2);
-            doorPanelB("E", 3, -14.85, 0, darkB, 1.1, 2.1);
-            /* garagem a leste: V10.3 entravel pelo portao
-               aberto do oeste (so um lado; fundo fechado),
-               interior vazio com maletinha dentro */
-            shellB(15, 22, -6, 8, 4.6, concB, 0,
-                   "W", 1, darkB, 4.6, 3.4);
-            capB(15, 22, -6, 8, 4.6, metalB);
-            [-1.45, 3.45].forEach(function(gz){
-              visB(14.9, gz, 0.16, 0.35, 3.4, yellowB, 0);
-            });
-            visB(14.9, 1, 0.16, 5.25, 0.35, yellowB, 3.4);
-            /* V10.3 containers do patio com portas nas duas
-               pontas, variando; a pilha vermelho/azul
-               AFASTADA da escada leste (antes colada nela,
-               travando a subida) — desceu pro patio em
-               (10, 0,5): passagem larga entre a pilha e o pe
-               da escada/heaven e ate a garagem.
-               V11.4 TODOS com porta aberta PARA FORA,
-               variacao de antes: vermelho oeste um lado
-               (leste); azul sul um lado (leste, era
-               fechado); o de baixo da pilha os DOIS lados
-               (atravessa por dentro); azul de cima um lado
-               (sul, saindo pro teto do de baixo). */
-            containerB(-6, 2, 7, 2.6, redB, 0, "one");
-            containerB(7, 9, 7, 2.6, contBlueB, 0, "one");
-            containerB(10, 0.5, 2.6, 7, redB, 0, "both");
-            containerB(10, -0.5, 2.6, 5, contBlueB, 3.15, "one");
-            crateB(5.6, -4.2, 0, 1.1);
-            crateB(5.6, -4.2, 1.02, 1.0);
-            /* caixas tetris + barris do patio */
-            crateB(-4.5, -8, 0, 1.1);
-            crateB(-3.3, -8, 0, 1.1);
-            crateB(-3.9, -8, 1.02, 1.0);
-            crateB(3.5, 14.5, 0, 1.1);
-            crateB(-9, 12, 0, 1.1);
-            crateB(-9, 12, 1.02, 1.0);
-            crateB(12.5, 15.5, 0, 1.05);
-            crateB(-13, 17.5, 0, 1.05);
-            barrelB(-1.5, 6.5, yellowB);
-            barrelB(13.2, 6.2, contBlueB);
-            barrelB(-12.5, -3.5, yellowB);
-            /* sacos de areia baixos perto da escada do A */
-            boxB(-6.5, -12.5, 3.4, 0.55, 0.75, sandDarkB, 0,
+            boxB(0, 17.55, 63.2, 0.7, 7.0, wallN, 0,
                  { cast:true });
-            boxB(6.5, 18.5, 3.4, 0.55, 0.75, sandDarkB, 0,
+            boxB(-31.25, 0, 0.7, 34.4, 7.0, wallN, 0,
                  { cast:true });
+            boxB(31.25, 0, 0.7, 34.4, 7.0, wallN, 0,
+                 { cast:true });
+            visB(0, -17.55, 63.2, 0.9, 0.28, trimN, 7.0);
+            visB(0, 17.55, 63.2, 0.9, 0.28, trimN, 7.0);
+            visB(-31.25, 0, 0.9, 34.4, 0.28, trimN, 7.0);
+            visB(31.25, 0, 0.9, 34.4, 0.28, trimN, 7.0);
+            for (var pil = -3; pil <= 3; pil++){
+              visB(pil * 8.8, -17.14, 0.5, 0.18, 7.0,
+                   wallLowN, 0);
+              visB(pil * 8.8, 17.14, 0.5, 0.18, 7.0,
+                   wallLowN, 0);
+            }
+
+            /* ===== PISO PRINCIPAL (laje topo 3,34) com os
+               buracos do secret, da rampa/escada sul e dos
+               dois vents — embaixo dela fica o B ===== */
+            slabN(-30.9, -11.2, -17.2, 17.2, MAIN);
+            slabN(-11.2, -8.6, -17.2, -2.6, MAIN);
+            slabN(-11.2, -8.6, 4.2, 17.2, MAIN);
+            slabN(-8.6, 10.1, -17.2, 4.6, MAIN);
+            slabN(-8.6, 1.35, 4.6, 5.7, MAIN);
+            slabN(2.45, 10.1, 4.6, 5.7, MAIN);
+            slabN(-8.6, 10.1, 5.7, 7.5, MAIN);
+            slabN(-8.6, 6.0, 7.5, 8.6, MAIN);
+            slabN(7.1, 10.1, 7.5, 8.6, MAIN);
+            slabN(-8.6, 10.1, 8.6, 17.2, MAIN);
+            slabN(10.1, 12.8, -17.2, -1.2, MAIN);
+            slabN(10.1, 13.0, 15.8, 17.2, MAIN);
+            slabN(12.8, 13.0, -17.2, 11.2, MAIN);
+            slabN(13.0, 30.9, -17.2, 17.2, MAIN);
+            /* piso do B (visual; o chao generico ja cobre) */
+            visB(0.5, 3.5, 24, 15, 0.04, wallLowN, 0);
+
+            /* ===== ANDAR DE BAIXO: B sob o A/lobby ===== */
+            /* salao do B: x -2..8,5 / z -2..6,5 */
+            wallN2("z", -2, -2, 6.5, 0, MAIN - 0.3, wallLowN,
+                   [{ at:3.8, w:1.2, h:2.2 }]);
+            wallN2("z", 8.5, -2, 6.5, 0, MAIN - 0.3, wallLowN,
+                   [{ at:1.4, w:2.0, h:2.25 }]);
+            wallN2("x", -2, -2, 8.5, 0, MAIN - 0.3, wallLowN);
+            wallN2("x", 6.5, -2, 8.5, 0, MAIN - 0.3, wallLowN,
+                   [{ at:0.52, w:1.05, h:2.15 }]);
+            leafN(8.32, 0.15, 0, Math.PI / 2, 0.95, 2.2);
+            leafN(8.32, 2.65, 0, Math.PI / 2, 0.95, 2.2);
+            leafN(-0.25, 6.32, 0, 0.5, 1.0, 2.1);
+            signN("B", "#d63a2f", 3.2, 2.35, -1.78, 0, 1.6);
+            /* marcacao do bombsite B no chao */
+            visB(3.2, 0.2, 5.2, 0.16, 0.03, redB, 0.05);
+            visB(3.2, 4.6, 5.2, 0.16, 0.03, redB, 0.05);
+            visB(0.6, 2.4, 0.16, 4.4, 0.03, redB, 0.05);
+            visB(5.8, 2.4, 0.16, 4.4, 0.03, redB, 0.05);
+            crateStackN(6.9, -0.9, 0, 2);
+            crateN(5.9, -0.9, 0);
+            crateStackN(-0.9, 5.5, 0, 2);
+            tallCrateN(7.6, 5.6, 0, false);
+            crateN(1.8, -1.1, 0);
+            barrelB(6.2, 5.9, yellowB, 0);
+            barrelB(-1.2, -1.2, contBlueB, 0);
+            /* sala sul (vent de baixo) x -2..8,5 z 6,5..9,8 */
+            wallN2("x", 9.8, -2, 8.5, 0, MAIN - 0.3, wallLowN);
+            wallN2("z", -2, 6.5, 9.8, 0, MAIN - 0.3, wallLowN);
+            wallN2("z", 8.5, 6.5, 9.8, 0, MAIN - 0.3, wallLowN);
+            crateStackN(7.4, 8.9, 0, 2);
+            crateN(-1.1, 8.9, 0);
+            barrelB(3.4, 9.2, yellowB, 0);
+            /* corredor leste inferior (porta dupla -> rampa) */
+            wallN2("z", 10.1, -2, 10.2, 0, MAIN + 2.9, wallN,
+                   [{ at:9.85, w:1.1, h:2.2, sill:MEZZ }]);
+            wallN2("x", -2, 8.5, 10.1, 0, MAIN - 0.3, wallLowN);
+            crateN(9.3, -1.2, 0);
+            /* escada do corredor ate o patamar da rampa */
+            stairN(9.3, 7.9, 0, 1, 1.4, MEZZ, 0,
+                   { landing:0.9 });
+            /* corredor do secret (oeste, embaixo do lobby) */
+            wallN2("x", 2.8, -8.6, -2, 0, MAIN - 0.3, wallLowN);
+            wallN2("x", 5.0, -8.6, -2, 0, MAIN - 0.3, wallLowN);
+            crateN(-4.5, 4.4, 0);
+            signN("SECRETO", "#2e6fb8", -5.3, 2.3, 3.02, 0, 2.0);
+            var warmB = new THREE.PointLight(0xfff0d6, 10, 20, 1.7);
+            warmB.position.set(3.2, 2.7, 2.2);
+            scene.add(warmB);
+
+            /* ===== SECRET: escada estreita do patio oeste
+               descendo pro corredor do B (1,5 de largura) */
+            wallN2("z", -11.2, -2.6, 4.2, 0, MAIN, wallLowN);
+            wallN2("z", -8.6, -2.6, 2.8, 0, MAIN, wallLowN);
+            stairN(-9.9, 3.6, 0, -1, 1.5, MAIN, 0,
+                   { landing:1.6, rails:false });
+            railN(-8.55, -2.6, -8.55, 4.2, MAIN);
+            railN(-11.25, -2.6, -11.25, 0.5, MAIN);
+            signN("SECRET", "#2e6fb8", -11.0, MAIN + 1.6,
+                  -1.5, Math.PI / 2, 1.8);
+
+            /* ===== RAMPA (lobby/A -> andar de baixo) +
+               patamar + escada sul de volta pro patio ===== */
+            wallN2("z", 12.9, -1.2, 15.8, 0, MAIN + 2.9, wallN);
+            rampN(11.45, -1.2, 10.2, 2.7, MAIN, MEZZ);
+            slabN(10.1, 12.8, 10.2, 11.2, MEZZ, concB, 0.3);
+            boxB(10.0, 13.5, 0.35, 4.6, MAIN + 1.0, wallN, 0,
+                 { cast:true });
+            stairN(11.3, 11.6, 0, 1, 2.4, MAIN - MEZZ, MEZZ,
+                   { landing:1.1, railSides:[1] });
+            signN("RAMPA", "#e07b24", 12.7, MAIN + 2.2,
+                  0.5, -Math.PI / 2, 1.8);
+
+            /* ===== TR (oeste) + parede com portas pro fora */
+            wallN2("z", -13, -12, 12, MAIN, MAIN + 3.0, wallN,
+                   [{ at:-5.3, w:1.4, h:2.3 },
+                    { at:2.7, w:1.4, h:2.3 },
+                    { at:9.7, w:1.4, h:2.3 }]);
+            signN("TR", "#e07b24", -30.45, MAIN + 2.2, 1.6,
+                  Math.PI / 2, 1.8);
+            crateStackN(-24, -6, MAIN, 2);
+            crateN(-22.9, -6, MAIN);
+            tallCrateN(-18, 6.5, MAIN, true);
+            crateStackN(-26, 9, MAIN, 3);
+            crateN(-16, -12, MAIN);
+            barrelB(-20, 10.5, yellowB, MAIN);
+            barrelB(-19.3, 10.5, contBlueB, MAIN);
+
+            /* ===== FORA (norte): silo gigante + caixas ===== */
+            siloN(3.7, -10.6, 3.27, 10.3, MAIN);
+            doorPanelB("W", -10.6, 0.43, MAIN, darkB, 1.1, 2.2);
+            doorPanelB("E", -10.6, 6.97, MAIN, darkB, 1.1, 2.2);
+            crateStackN(-6.5, -13.5, MAIN, 2);
+            crateN(-5.4, -13.5, MAIN);
+            tallCrateN(10.5, -13.8, MAIN, true);
+            crateStackN(11.5, -7, MAIN, 2);
+            crateN(-10.5, -8, MAIN);
+            crateStackN(-3.5, -6.2, MAIN, 2);
+            barrelB(8.6, -6.4, yellowB, MAIN);
+            barrelB(-8.8, -14.5, contBlueB, MAIN);
+
+            /* ===== BOMBSITE A (piso principal) + hut +
+               heaven estreito a oeste ===== */
+            wallN2("x", -4.5, 0.5, 8.5, MAIN, MAIN + 2.9, wallN,
+                   [{ at:4.3, w:2.0, h:2.4 },
+                    { at:1.8, w:1.2, h:1.0, sill:1.6,
+                      glass:true },
+                    { at:7.4, w:1.2, h:1.0, sill:1.6,
+                      glass:true }]);
+            wallN2("z", 8.5, -4.5, 1.5, MAIN, MAIN + 2.9, wallN,
+                   [{ at:0.15, w:1.5, h:2.3 }]);
+            wallN2("z", 0.5, -4.5, 1.5, MAIN, MAIN + 2.9, wallN,
+                   [{ at:-1.5, w:1.2, h:1.0, sill:1.6,
+                      glass:true }]);
+            wallN2("x", 1.5, 3.2, 8.5, MAIN, MAIN + 2.9, wallN,
+                   [{ at:5.8, w:1.2, h:2.3 }]);
+            signN("A", "#d63a2f", 4.5, MAIN + 2.35, -4.28, 0, 1.6);
+            visB(4.15, -3.1, 3.4, 0.16, 0.03, redB, MAIN + 0.02);
+            visB(4.15, 0.4, 3.4, 0.16, 0.03, redB, MAIN + 0.02);
+            visB(2.45, -1.35, 0.16, 3.5, 0.03, redB, MAIN + 0.02);
+            visB(5.85, -1.35, 0.16, 3.5, 0.03, redB, MAIN + 0.02);
+            /* tanques horizontais do A */
+            [1.9, 6.7].forEach(function(tx){
+              var tank = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.85, 0.85, 3.4, 14),
+                metalB);
+              tank.rotation.z = Math.PI / 2;
+              tank.position.set(tx, MAIN + 1.05, -3.0);
+              tank.castShadow = false;
+              tank.receiveShadow = true;
+              scene.add(tank);
+              solids.push(tank);
+              boxB(tx - 1.2, -3.0, 0.3, 1.1, 0.55, darkB,
+                   MAIN, { cast:false });
+              boxB(tx + 1.2, -3.0, 0.3, 1.1, 0.55, darkB,
+                   MAIN, { cast:false });
+              colliders.push({ minX:tx - 1.7, maxX:tx + 1.7,
+                minZ:-3.75, maxZ:-2.25,
+                bottom:MAIN, top:MAIN + 1.9 });
+            });
+            crateStackN(7.4, 0.9, MAIN, 2);
+            crateN(1.4, 0.8, MAIN);
+            tallCrateN(7.7, -1.6, MAIN, false);
+            /* hut: casinha a sudoeste do A, squeaky pro A */
+            wallN2("x", 1.5, -0.5, 3.2, MAIN, HEAV, wallN,
+                   [{ at:0.98, w:1.05, h:2.15 }]);
+            wallN2("z", -0.5, 1.5, 6, MAIN, HEAV, wallN,
+                   [{ at:4.32, w:1.05, h:2.15 }]);
+            wallN2("z", 3.2, 1.5, 6, MAIN, HEAV, wallN,
+                   [{ at:3.7, w:1.1, h:1.0, sill:1.5,
+                      glass:true }]);
+            wallN2("x", 6, -0.5, 3.2, MAIN, HEAV, wallN,
+                   [{ at:2.22, w:1.05, h:2.15 }]);
+            leafN(0.62, 1.32, MAIN, 0.9, 0.8, 2.1, redB);
+            leafN(-0.32, 3.95, MAIN, Math.PI / 2 - 0.7,
+                  0.8, 2.1, redB);
+            slabN(-0.5, 3.2, 1.5, 6, HEAV, concB, 0.25);
+            crateN(2.6, 2.2, MAIN);
+            /* vent do hut: buraco no piso caindo no B */
+            visB(1.9, 4.55, 1.3, 0.14, 0.1, trimN, MAIN);
+            visB(1.9, 5.75, 1.3, 0.14, 0.1, trimN, MAIN);
+            visB(1.3, 5.15, 0.14, 1.3, 0.1, trimN, MAIN);
+            visB(2.5, 5.15, 0.14, 1.3, 0.1, trimN, MAIN);
+            leafN(2.62, 5.15, MAIN + 0.04, Math.PI / 2,
+                  1.05, 0.06, darkB);
+            signN("VENT", "#2e6fb8", 1.9, MAIN + 1.9, 5.8,
+                  Math.PI, 1.3);
+            /* heaven: faixa estreita sobre o hut, grade na
+               beira leste olhando pro A; escada externa
+               estreita pelo lado oeste (original: escada
+               de mao; aqui escada de 1,2 jogavel) */
+            railN(1.3, 1.5, 1.3, 4.5, HEAV);
+            railN(-0.5, 4.5, 1.3, 4.5, HEAV);
+            railN(-0.5, 1.5, -0.5, 2.9, HEAV);
+            railN(-0.5, 4.9, -0.5, 6, HEAV);
+            stairN(-1.2, 6.6, 0, -1, 1.4, HEAV - MAIN, MAIN,
+                   { landing:0.8, railSides:[1], tread:0.55 });
+            signN("HEAVEN", "#2e6fb8", -0.68, HEAV - 0.55,
+                  2.6, -Math.PI / 2, 1.7);
+
+            /* ===== MINI + corredor leste + vent de baixo */
+            wallN2("z", 8.5, 1.5, 6, MAIN, MAIN + 2.9, wallN,
+                   [{ at:3.6, w:1.2, h:2.3 }]);
+            crateStackN(4.0, 3.1, MAIN, 2);
+            crateN(7.6, 5.3, MAIN);
+            wallN2("x", 6, 6, 8.5, MAIN, MAIN + 2.9, wallN,
+                   [{ at:7.4, w:1.2, h:2.3 }]);
+            visB(6.55, 7.45, 1.3, 0.14, 0.1, trimN, MAIN);
+            visB(6.55, 8.65, 1.3, 0.14, 0.1, trimN, MAIN);
+            visB(5.95, 8.05, 0.14, 1.3, 0.1, trimN, MAIN);
+            visB(7.15, 8.05, 0.14, 1.3, 0.1, trimN, MAIN);
+            signN("VENT", "#2e6fb8", 9.92, MAIN + 1.9, 8.05,
+                  -Math.PI / 2, 1.3);
+
+            /* ===== LOBBY (sul do A/hut) ===== */
+            wallN2("x", 6, -10, -0.5, MAIN, MAIN + 2.9, wallN,
+                   [{ at:-6.3, w:1.4, h:2.3 },
+                    { at:-1.2, w:1.6, h:2.9 }]);
+            wallN2("x", 6, 3.2, 6, MAIN, MAIN + 2.9, wallN,
+                   [{ at:5.2, w:1.2, h:2.3 }]);
+            wallN2("z", -10, 6, 12, MAIN, MAIN + 2.9, wallN,
+                   [{ at:9.1, w:1.4, h:2.3 }]);
+            wallN2("z", 6, 6, 12, MAIN, MAIN + 2.9, wallN,
+                   [{ at:10.3, w:1.2, h:2.3 }]);
+            wallN2("x", 12, -10, 6, MAIN, MAIN + 2.9, wallN,
+                   [{ at:-5.8, w:1.4, h:2.3 },
+                    { at:2.7, w:1.4, h:2.3 }]);
+            slabN(-10, 6, 6, 9, MAIN + 2.9, concB, 0.25);
+            signN("LOBBY", "#2e6fb8", -2, MAIN + 2.35, 6.22,
+                  0, 2.2);
+            crateStackN(-8.8, 7.2, MAIN, 2);
+            crateN(4.8, 10.8, MAIN);
+            tallCrateN(-8.9, 10.9, MAIN, false);
+            barrelB(0.5, 11.2, yellowB, MAIN);
+            var warmL = new THREE.PointLight(0xfff0d6, 9, 20, 1.7);
+            warmL.position.set(-2, MAIN + 2.4, 8.5);
+            scene.add(warmL);
+
+            /* ===== GARAGEM / CT (leste, piso +0,61) ===== */
+            slabN(17, 29.5, -8.5, 6, CTY, concB, 0.3);
+            stairN(15.9, -5.5, 1, 0, 2.2, CTY - MAIN, MAIN,
+                   { landing:0.6, rails:false });
+            stairN(21, 7.1, 0, -1, 2.2, CTY - MAIN, MAIN,
+                   { landing:0.6, rails:false });
+            railN(17, -8.5, 17, -6.7, CTY);
+            railN(17, -4.3, 17, 6, CTY);
+            railN(17, 6, 19.8, 6, CTY);
+            railN(22.2, 6, 29.5, 6, CTY);
+            wallN2("z", 19, -2, 5, CTY, CTY + 3.1, wallN,
+                   [{ at:1.4, w:2.4, h:2.6 }]);
+            wallN2("x", -2, 19, 28.5, CTY, CTY + 3.1, wallN,
+                   [{ at:23.2, w:2.4, h:2.6 }]);
+            wallN2("z", 28.5, -2, 5, CTY, CTY + 3.1, wallN);
+            wallN2("x", 5, 19, 28.5, CTY, CTY + 3.1, wallN,
+                   [{ at:24.5, w:1.1, h:2.2 },
+                    { at:21, w:1.2, h:1.0, sill:1.7,
+                      glass:true }]);
+            slabN(19, 28.5, -2, 5, CTY + 3.1, concB, 0.25);
+            rollerN("z", 1.4, 19, CTY, 2.4, 2.6);
+            rollerN("x", 23.2, -2, CTY, 2.4, 2.6);
+            signN("GARAGEM", "#2e6fb8", 18.78, CTY + 2.8, 1.4,
+                  -Math.PI / 2, 2.4);
+            signN("CT", "#2e6fb8", 29.5, CTY + 2.2, -5,
+                  -Math.PI / 2, 1.8);
+            siloN(20.5, -5.2, 1.5, 5.6, CTY);
+            crateStackN(27.4, 3.9, CTY, 2);
+            crateN(26.3, 3.9, CTY);
+            tallCrateN(27.6, -0.9, CTY, false);
+            crateStackN(17.9, -7.6, CTY, 2);
+            crateN(25.5, -6.5, CTY);
+            barrelB(18.2, 4.8, yellowB, CTY);
+
+            /* ===== patio sul + silo sul ===== */
+            siloN(-12.5, 14, 1.8, 5.5, MAIN);
+            crateStackN(-4, 15.2, MAIN, 2);
+            crateN(5.5, 14.8, MAIN);
+            tallCrateN(16, 10.5, MAIN, true);
+            crateStackN(24, 13.5, MAIN, 2);
+            crateN(-20, 14.5, MAIN);
+            barrelB(8.8, 15.8, contBlueB, MAIN);
+            crateStackN(14.8, -3, MAIN, 2);
+            crateN(15.5, 3.5, MAIN);
           }
           else { /* aim */
             /* AIM MAP (patio murado de areia): so o muro com
@@ -15847,7 +16284,11 @@
         /* V9.9: Dust NAO estica — escala 0,88 deixa o mapa
            ~35% menor que o 1,36 dos outros (compacto como
            o video, distancias curtas, A/B proximos). */
-        var arenaScale = arena.id === "dust" ? 0.88 : MAP_SCALE;
+        /* V12.0: Nuke nasce em metros (61,8x34,4) e
+           escala 0,96 em x/z pra caber no limite de +-30
+           do mundo; alturas (desniveis medidos) intactas */
+        var arenaScale = arena.id === "dust" ? 0.88
+          : arena.id === "nuke" ? 0.96 : MAP_SCALE;
         var mapGroup = new THREE.Group();
         mapGroup.scale.set(arenaScale, 1, arenaScale);
         scene.children.slice().forEach(function(ch){
@@ -20210,7 +20651,10 @@
          se tiver bloco/caixa em cima, anda o mínimo pra dentro do
          mapa até sair do obstáculo — continua sendo "o canto" */
       function cornerFreePoint(sp){
-        if (!blockedAt(sp[0], sp[1], 0.65, -1)) return [sp[0], sp[1]];
+        /* V12.0: sp[2] = altura do piso (Nuke dois
+           andares); nos outros mapas e 0/ausente */
+        if (!blockedAt(sp[0], sp[1], 0.65, -1))
+          return [sp[0], sp[1], sp[2] || 0];
         var inward = Math.atan2(-sp[1], -sp[0]);
         var radii = [0.9, 1.7, 2.5, 3.4, 4.4, 5.6];
         var offsets = [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, Math.PI];
@@ -20219,10 +20663,12 @@
             var a = inward + offsets[j];
             var x = clamp(sp[0] + Math.cos(a) * radii[i], -MAP_HALF + 1.1, MAP_HALF - 1.1);
             var z = clamp(sp[1] + Math.sin(a) * radii[i], -MAP_HALF + 1.1, MAP_HALF - 1.1);
-            if (!blockedAt(x, z, 0.65, -1)) return [x, z];
+            if (!blockedAt(x, z, 0.65, -1))
+              return [x, z, sp[2] || 0];
           }
         }
-        return freePointNear(sp[0], sp[1], 0.65, [], 0);
+        var fp = freePointNear(sp[0], sp[1], 0.65, [], 0);
+        return [fp[0], fp[1], sp[2] || 0];
       }
       function pickSpawnPoint(idx){
         return cornerFreePoint(activeSpawnPoints[idx % activeSpawnPoints.length]);
@@ -20266,7 +20712,8 @@
             seen = others.some(function(o){
               return spawnSeenFrom(o, p[0], p[1]);
             });
-          return { idx:i, x:p[0], z:p[1], dFocus:dFocus, dOther:dOther,
+          return { idx:i, x:p[0], z:p[1], y:p[2] || 0,
+                   dFocus:dFocus, dOther:dOther,
                    seen:seen, minD:Math.min(dFocus, dOther),
                    score:Math.min(dFocus, 34) + Math.min(dOther, 12) * 0.6 +
                          (seen ? 0 : 3) + Math.random() * 3 };
@@ -20345,7 +20792,7 @@
           var mark = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), mat);
           mark.rotation.x = -Math.PI / 2;
           mark.rotation.z = i * 0.7;
-          mark.position.set(p[0], 0.02 + i * 0.0015, p[1]);
+          mark.position.set(p[0], (p[2] || 0) + 0.02 + i * 0.0015, p[1]);
           mark.renderOrder = 1;
           scene.add(mark);
           spawnMarkMats.push(mat);
@@ -21690,7 +22137,7 @@
         piscina:[[-16,8],[16,-8],[0,21],[0,-21]],
         dust:[[0,12],[13,2],[-8,-4],[0,-14]],
         poseidon:[[0,20],[-14,14],[14,14],[0,-8]],
-        nuke:[[0,18],[-14,8],[24,2],[0,-8]],
+        nuke:[[3.8,-1,3.34],[5.8,4.8,0],[-3.8,9.6,3.34],[25,3.4,3.95]],
         aim:[[0,14],[0,-14],[-14,0],[14,0]]
       };
       var kits = [], kitSeq = 0, kitMats = null, kitGlowTex = null;
@@ -21823,7 +22270,8 @@
         var spots = KIT_SPOTS[arenaId] || KIT_SPOTS.relogio;
         spots.forEach(function(sp, i){
           var free = cornerFreePoint([sp[0], sp[1]]);
-          spawnKit("fix-" + i, "fix", free[0], free[1], 0);
+          spawnKit("fix-" + i, "fix", free[0], free[1],
+                   sp[2] || 0);
         });
       }
       /* V10.3 sorteio do drop raro: hash deterministico de
@@ -23049,7 +23497,8 @@
         var radius = ((a < 0.75 ? 57 : a < 1.15 ? 49 :
                       a < 1.8 ? 44 : a < 2.6 ? 40 : 37) +
                      Math.sin(lobbyAngle * 2.3) * 2.5) *
-                     (lobbySceneId === "dust" ? 0.7 : 1);
+                     (lobbySceneId === "dust" ? 0.7
+                      : lobbySceneId === "nuke" ? 1.15 : 1);
         var height = radius * (a < 2.6 ? 0.54 : 0.5) +
                      Math.sin(lobbyAngle * 3.1) * 2.2;
         lobbyCam.position.set(
@@ -23303,7 +23752,8 @@
         /* nasce num canto sorteado do mapa, olhando pro centro
            (no versus, o setupVersus distribui os 4 cantos) */
         var startSp = pickCornerSpawn([]);
-        player.x = startSp.x; player.z = startSp.z; player.feetY = 0; player.vy = 0;
+        player.x = startSp.x; player.z = startSp.z;
+        player.feetY = startSp.y || 0; player.vy = 0;
         player.yaw = Math.atan2(startSp.x, startSp.z);
         player.pitch = -0.02; player.vx = 0; player.vz = 0; player.deadLift = 0;
         player.onGround = true; player.bobAmt = 0;
@@ -28329,14 +28779,19 @@
           return;
         srvForgetKillsOf(msg.id);   // renasceu: próximo kill conta (B3)
         var x = msg.x * SRV_INV, z = msg.z * SRV_INV;
+        /* V12.1: msg.y = altura do piso do spawn (Nuke dois
+           andares: B=0, principal=3,34, CT=3,95), sem escala
+           igual snapshot/C4; ausente/invalido = 0 (outros
+           mapas e servidor antigo, como antes) */
+        var y = finNum(msg.y, 0, 20) ? msg.y : 0;
         if (msg.id === ROOM.myId){
           if (G.deadUntil){
-            var free = cornerFreePoint([x, z]);
-            respawnPlayer({ x:free[0], z:free[1] });
+            var free = cornerFreePoint([x, z, y]);
+            respawnPlayer({ x:free[0], z:free[1], y:free[2] });
           }
           return;
         }
-        applyRespawnEvent({ targetId:msg.id, x:x, z:z });
+        applyRespawnEvent({ targetId:msg.id, x:x, z:z, y:y });
         var r = rivalById(msg.id);
         if (r){ r.protRemote = false; r.protectedUntil = 0; }
       }
@@ -33157,7 +33612,7 @@
       function createRival(entry, idx, pos){
         var sp = pos || pickSpawnPoint(idx);
         var group = new THREE.Group();
-        group.position.set(sp[0], 0, sp[1]);
+        group.position.set(sp[0], sp[2] || 0, sp[1]);
         var shadow = new THREE.Mesh(new THREE.CircleGeometry(entry.bossInfo ? 0.62 : 0.48, 20),
           new THREE.MeshBasicMaterial({ color:0x101c3d, transparent:true, opacity:0.28, depthWrite:false }));
         shadow.rotation.x = -Math.PI / 2;
@@ -33307,7 +33762,8 @@
           nameSp:nameSp, crouch:false, crouchAmt:0, grappleRemote:false,
           barBaseY:2.22, nameBaseY:nameSp.position.y,
           ropeAnchor:new THREE.Vector3(),
-          x:sp[0], z:sp[1], tx:sp[0], tz:sp[1], feetY:0, tFeetY:0, yaw:0,
+          x:sp[0], z:sp[1], tx:sp[0], tz:sp[1],
+          feetY:sp[2] || 0, tFeetY:sp[2] || 0, yaw:0,
           faceYaw:Math.atan2(-sp[0], -sp[1]),
           vx:0, vz:0, vy:0, onGround:true, speedCur:0,
           cmdX:0, cmdZ:0, velSmX:0, velSmZ:0, faceMove:false,
@@ -33571,7 +34027,8 @@
           return pickSpawnPoint(cornerOrder[i]);
         });
         var sp = positions[myIdx];
-        player.x = sp[0]; player.z = sp[1]; player.feetY = 0; player.vy = 0;
+        player.x = sp[0]; player.z = sp[1];
+        player.feetY = sp[2] || 0; player.vy = 0;
         player.yaw = Math.atan2(sp[0], sp[1]);
         player.pitch = -0.02;
         if (G.spectator){
@@ -33678,11 +34135,11 @@
           { focus:player, minFocus:16, minOther:6, sightFrom:player });
         G.board[entry.id] = { id:entry.id, name:entry.name, bot:true,
                               colorIdx:idx, kills:0, deaths:0 };
-        var r = createRival(entry, idx, [sp.x, sp.z]);
+        var r = createRival(entry, idx, [sp.x, sp.z, sp.y || 0]);
         r.protectedUntil = G.elapsed + SPAWN_PROTECT_MS;
         r.nextShot = G.elapsed + rand(1500, 2600);
         G.rivals.push(r);
-        spawnBurst(new THREE.Vector3(sp.x, 1, sp.z), 0xffd93b);
+        spawnBurst(new THREE.Vector3(sp.x, (sp.y || 0) + 1, sp.z), 0xffd93b);
         return r;
       }
 
@@ -34480,7 +34937,7 @@
           { focus:player, minFocus:20, minOther:8, sightFrom:player });
         G.board[entry.id] = { id:entry.id, name:entry.name, bot:true,
                               boss:true, colorIdx:7, kills:0, deaths:0 };
-        var r = createRival(entry, 7, [sp.x, sp.z]);
+        var r = createRival(entry, 7, [sp.x, sp.z, sp.y || 0]);
         r.protectedUntil = G.elapsed + 900;
         r.nextAttackAt = G.elapsed + 1500;
         r.nextThrowBossAt = G.elapsed + 2700;
@@ -34573,7 +35030,8 @@
         G.arenaIdx = Math.max(0, ARENAS.indexOf(nextArena));
         selectArena(nextArena);
         var sp = pickCornerSpawn([]);
-        player.x = sp.x; player.z = sp.z; player.feetY = 0; player.vy = 0;
+        player.x = sp.x; player.z = sp.z;
+        player.feetY = sp.y || 0; player.vy = 0;
         player.yaw = Math.atan2(sp.x, sp.z);
         player.pitch = -0.02; player.vx = 0; player.vz = 0;
         player.crouch = false; player.crouchKey = false;
@@ -37007,7 +37465,8 @@
         var alive = G.rivals.filter(function(r){ return !r.dead; });
         var sp = hostPoint || pickCornerSpawn(alive,
           { minOther:16, sightFromOthers:true });
-        player.x = sp.x; player.z = sp.z; player.feetY = 0; player.vy = 0;
+        player.x = sp.x; player.z = sp.z;
+        player.feetY = sp.y || 0; player.vy = 0;
         player.vx = 0; player.vz = 0; player.deadLift = 0;
         player.yaw = Math.atan2(sp.x, sp.z);
         player.pitch = -0.02;
@@ -38426,22 +38885,26 @@
         if (!finNum(data.x, -36, 36) || !finNum(data.z, -36, 36))
           return;
         if (data.targetId === ROOM.myId){
-          if (G.deadUntil) respawnPlayer({ x:data.x, z:data.z });
+          if (G.deadUntil)
+            respawnPlayer({ x:data.x, z:data.z,
+                            y:finNum(data.y, 0, 20) ? data.y : 0 });
           return;
         }
         var r = rivalById(data.targetId);
         if (!r) return;
         r.x = data.x; r.z = data.z; r.tx = data.x; r.tz = data.z;
         r.netBuf = [];
-        r.feetY = 0; r.tFeetY = 0; r.vx = 0; r.vz = 0; r.vy = 0;
+        r.feetY = finNum(data.y, 0, 20) ? data.y : 0;
+        r.tFeetY = r.feetY; r.vx = 0; r.vz = 0; r.vy = 0;
         r.hp = 100; r.dead = false; r.regenerating = false;
         r.displayHp = 100; r.prevPaintedHp = 100;
         r.protRemote = true;
         r.faceYaw = Math.atan2(-data.x, -data.z);
-        r.group.position.set(r.x, 0, r.z);
+        r.group.position.set(r.x, r.feetY, r.z);
         clearFallen(r);
         r.group.visible = true;
-        spawnBurst(new THREE.Vector3(r.x, 1, r.z), 0xffd93b);
+        /* V12.1: brilho do respawn no andar certo (data.y) */
+        spawnBurst(new THREE.Vector3(r.x, r.feetY + 1, r.z), 0xffd93b);
         renderVersusBoard();
       }
       function handleVersusMessage(data){
@@ -39095,7 +39558,8 @@
             a.protUntil = G.elapsed + SPAWN_PROTECT_MS;
             a.invulnUntil = a.protUntil;
             var ev = { t:"respawn", targetId:id,
-                       x:roundTo(sp.x, 2), z:roundTo(sp.z, 2) };
+                       x:roundTo(sp.x, 2), z:roundTo(sp.z, 2),
+                       y:roundTo(sp.y || 0, 2) };
             applyRespawnEvent(ev);
             channelSend(ev);
             sendVersusState(true);
@@ -39130,7 +39594,8 @@
                     { focus:player, minFocus:16, minOther:6,
                       sightFrom:player });
               r.x = sp.x; r.z = sp.z; r.tx = sp.x; r.tz = sp.z;
-              r.feetY = 0; r.tFeetY = 0; r.vx = 0; r.vz = 0; r.vy = 0;
+              r.feetY = sp.y || 0; r.tFeetY = sp.y || 0;
+              r.vx = 0; r.vz = 0; r.vy = 0;
               r.onGround = true; r.stuckTime = 0; r.escapeCount = 0;
               r.grappleUntil = 0; r.navUntil = 0; r.escapeUntil = 0;
               r.path = null; r.pathUntil = 0; r.progressDist = null;
@@ -39143,14 +39608,15 @@
               resetBotAi(r);
               refillBotWeapon(r);
               r.nextShot = G.elapsed + rand(900, 1600);
-              r.group.position.set(r.x, 0, r.z);
+              r.group.position.set(r.x, r.feetY, r.z);
               clearFallen(r);
               r.group.visible = true;
-              spawnBurst(new THREE.Vector3(r.x, 1, r.z), 0xffd93b);
+              spawnBurst(new THREE.Vector3(r.x, r.feetY + 1, r.z), 0xffd93b);
               renderVersusBoard();
               if (G.versus && ROOM.code)
                 channelSend({ t:"respawn", targetId:r.id,
-                              x:roundTo(r.x, 2), z:roundTo(r.z, 2) });
+                              x:roundTo(r.x, 2), z:roundTo(r.z, 2),
+                              y:roundTo(r.feetY, 2) });
               sendVersusState(true);
             }
             return;

@@ -32,5 +32,5 @@
     "test:v108": "node test/teste-v108.js"
   },
   "type": "commonjs",
-  "version": "1.55.0"
+  "version": "1.57.0"
 }
