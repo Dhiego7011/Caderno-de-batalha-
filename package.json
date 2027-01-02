@@ -27,8 +27,10 @@
     "test:v96": "node test/teste-v96.js",
     "test:v102": "node test/teste-v102.js",
     "test:v103": "node test/teste-v103.js",
-    "test:v106": "node test/teste-v106.js"
+    "test:v106": "node test/teste-v106.js",
+    "test:v107": "node test/teste-v107.js",
+    "test:v108": "node test/teste-v108.js"
   },
   "type": "commonjs",
-  "version": "1.46.0"
+  "version": "1.48.0"
 }

@@ -12,8 +12,62 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V10.6";
-      /* V10.6 Rose + Robert desbloqueaveis por desafio e
+      window.CADERNO_VERSION = "V10.8";
+      /* V10.8 C4 GRUDA NA SUPERFICIE: mirando de perto
+         (alcance 4,2 do olho) na parede, teto, chao ou
+         objeto solido, a C4 cola no ponto mirado, orientada
+         pela normal da superficie (rotulo pra fora, em pe
+         na parede); mirando longe/ceu, planta no chao na
+         frente como antes. Detonar segue no controle
+         (botao C4 / tecla B). Sync P2P: c4Plant, sync c4[]
+         e resume c4[] levam nx/ny/nz (normal unitaria) alem
+         de x/y/z/yaw. Convidado manda o ponto mirado no
+         c4Req {action:"plant",x,y,z,nx,ny,nz,yaw,pitch} e o
+         HOST valida antes de aceitar: perto do dono
+         (<=5,2 do olho), altura entre pes-3 e pes+6 (teto
+         incluso; absoluto y -0,6..20), dentro do mapa,
+         normal unitaria virada pro jogador e linha de visao
+         livre; invalido cai pro ponto derivado pelo host
+         (mira do rival ou chao na frente). Servidor
+         dedicado: cliente manda {type:"c4",action:"plant",
+         x/z na escala do servidor, y cru, nx,ny,nz, yaw};
+         servidor precisa validar o mesmo (perto do jogador
+         convertendo x/z pra escala do cliente, altura,
+         mapa, normal unitaria) e devolver nx/ny/nz no
+         c4Plant, no snapshot c4[] e em players[].c4Planted;
+         sem normal na resposta o cliente assume chao
+         (servidor antigo continua funcionando). Explosao
+         nasce 0,25 pra fora da superficie.
+         Editor de HUD COMPACTO: painel vira faixinha embaixo,
+         acima da barra de armas, sem tampar os botoes das
+         bordas (C4/chat/mic editaveis e visiveis); se tampar
+         o elemento selecionado, ele pula pra cima sozinho.
+         V10.7 Bug do palco de personagem (print do Diego:
+         Lapis Dourado pequeno, agachado com pose quebrada e
+         outro personagem sobreposto atras). Causa: ao trocar
+         de personagem, o modelo velho era removido da CENA,
+         mas ele mora no turntable do palco — ficava la
+         sobreposto ao novo. Agora remove do pai de verdade
+         (e limpa qualquer resto do turntable antes de por o
+         novo: um personagem so, sempre). Palco refeito:
+         personagem GRANDE e centralizado (camera perto,
+         enquadramento pela proporcao do palco), em pe com a
+         empunhadura de verdade da arma (GRIP_POSES, igual a
+         3a pessoa) e Agachar/Levantar alternando limpo na
+         pose de joelho no chao da partida (mesmos angulos,
+         cabeca e tronco), com a camera acompanhando a altura
+         pra continuar grande agachado. C4: explosao FORTE
+         (bola de fogo maior com casca vermelha, mais faisca/
+         terra, coluna de fumaca alta, tres ondas de choque,
+         clarão e tremida maiores; vale solo, P2P e servidor)
+         e 4 prontas por vida pra todo mundo — Rose mantem o
+         bonus de especialista: 5 por vida e +20% dano/area.
+         Servidor dedicado: validar limite 4 (Rose 5).
+         Maletinhas SO nas Ondas (fixas e drop raro): solo,
+         versus bots e multiplayer/online sem maletinha —
+         cliente nao nasce, nao dropa e ignora sync/pickup;
+         servidor dedicado nao deve mandar kit fora de Ondas.
+         V10.6 Rose + Robert desbloqueaveis por desafio e
          C4 por controle: botao HUD (plantar -> DETONAR) e
          tecla B no PC, 2 por vida (Rose especialista: 3 e
          +20% dano/area; roupa escrita "E BABY!" na previa e
@@ -2049,35 +2103,47 @@
         outline:3.5px solid var(--red);outline-offset:4px;cursor:grabbing;
         filter:drop-shadow(0 0 6px rgba(255,217,59,.95));
       }
+      /* V10.8 painel COMPACTO embaixo, acima da barra de armas:
+         nao tampa os botoes das bordas (C4/chat/mic inclusos);
+         se tampar o elemento selecionado, o JS joga ele pra
+         cima (.hud-ed-top) */
       #hudEditor{
-        position:absolute;left:50%;top:50%;z-index:18;
-        transform:translate(-50%,-50%) rotate(-.6deg);
-        width:min(430px,94vw);background:var(--paper);
-        border:3px solid var(--ink);border-radius:18px 7px 20px 8px;
-        box-shadow:8px 8px 0 var(--ink);padding:14px 18px 16px;text-align:center;
-        background-image:repeating-linear-gradient(180deg, transparent 0 31px, rgba(92,144,224,.25) 31px 32px);
+        --hud-ed-w:min(280px,92vw);
+        position:absolute;z-index:18;
+        /* centrada, mas nunca invade a coluna de botoes da
+           direita (C4/granada/flash) em tela estreita */
+        left:clamp(8px, calc(50% - var(--hud-ed-w) / 2),
+                   calc(100vw - 304px - var(--hud-ed-w)));
+        bottom:calc(76px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        transform:rotate(-.6deg);
+        width:var(--hud-ed-w);max-height:calc(100dvh - 96px);overflow:auto;
+        background:var(--paper);
+        border:2.5px solid var(--ink);border-radius:14px 6px 16px 7px;
+        box-shadow:5px 5px 0 var(--ink);padding:8px 12px 10px;text-align:center;
+        background-image:repeating-linear-gradient(180deg, transparent 0 23px, rgba(92,144,224,.25) 23px 24px);
         transition:opacity .18s ease;
-        padding-bottom:max(16px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+      }
+      #hudEditor.hud-ed-top{
+        bottom:auto;top:calc(54px + env(safe-area-inset-top,0px));
       }
       #hudEditor.dragging{opacity:.3;pointer-events:none}
-      .hud-ed-head{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-      .hud-ed-head .stamp{font-size:.78rem}
+      .hud-ed-head{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap}
       #hudEdName{
-        font-family:var(--hand);font-weight:700;font-size:1.3rem;line-height:1.1;
+        font-family:var(--hand);font-weight:700;font-size:1.05rem;line-height:1.1;
         background:var(--yellow);border:2.5px solid var(--ink);
-        border-radius:10px 4px 12px 5px;padding:2px 14px;transform:rotate(1deg);
-        min-width:9ch;
+        border-radius:10px 4px 12px 5px;padding:1px 10px;transform:rotate(1deg);
+        min-width:10ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
       }
       .hud-ed-step{
-        width:44px;height:44px;flex:none;background:#fff;border:2.5px solid var(--ink);
+        width:36px;height:36px;flex:none;background:#fff;border:2.5px solid var(--ink);
         border-radius:50% 46% 52% 48%;box-shadow:var(--shadow-sm);
-        font-family:var(--hand);font-weight:700;font-size:1.05rem;
+        font-family:var(--hand);font-weight:700;font-size:.95rem;
       }
       .hud-ed-step:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-      .hud-ed-hint{margin:8px 0 2px;font-weight:700;font-size:.92rem;color:var(--ink-soft);line-height:1.4}
+      .hud-ed-hint{margin:4px 0 0;font-weight:700;font-size:.78rem;color:var(--ink-soft);line-height:1.25}
       .hud-ed-size{
-        display:grid;grid-template-columns:auto minmax(0,1fr) 54px;align-items:center;gap:10px;
-        margin-top:6px;font-family:var(--hand);font-weight:700;font-size:1.02rem;text-align:left;
+        display:grid;grid-template-columns:auto minmax(0,1fr) 50px;align-items:center;gap:8px;
+        margin-top:2px;font-family:var(--hand);font-weight:700;font-size:.95rem;text-align:left;
       }
       .hud-ed-size output{
         text-align:center;color:var(--red);background:var(--yellow);
@@ -2086,7 +2152,7 @@
       }
       .hud-ed-size input[type="range"]{
         -webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;
-        height:42px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y;
+        height:34px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y;
       }
       .hud-ed-size input[type="range"]:focus-visible{outline:3px dashed var(--red);outline-offset:2px;border-radius:999px}
       .hud-ed-size input[type="range"]::-webkit-slider-runnable-track{
@@ -2094,7 +2160,7 @@
         background:linear-gradient(90deg, var(--yellow) 0 var(--fill,40%), rgba(92,144,224,.22) var(--fill,40%) 100%);
       }
       .hud-ed-size input[type="range"]::-webkit-slider-thumb{
-        -webkit-appearance:none;appearance:none;width:32px;height:32px;margin-top:-12px;
+        -webkit-appearance:none;appearance:none;width:26px;height:26px;margin-top:-9px;
         border-radius:50% 46% 52% 48%;
         background:radial-gradient(circle at 50% 50%, var(--red) 0 5px, #fff 6px);
         border:3px solid var(--ink);box-shadow:var(--shadow-sm);
@@ -2106,17 +2172,21 @@
         height:13px;border-radius:999px;background:var(--yellow);
       }
       .hud-ed-size input[type="range"]::-moz-range-thumb{
-        width:26px;height:26px;border-radius:50% 46% 52% 48%;
+        width:22px;height:22px;border-radius:50% 46% 52% 48%;
         background:radial-gradient(circle at 50% 50%, var(--red) 0 5px, #fff 6px);
         border:3px solid var(--ink);box-shadow:var(--shadow-sm);
       }
-      .hud-ed-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
-      .hud-ed-actions .btn{flex:1 1 118px;min-height:50px;font-size:1.05rem;padding:8px 10px}
-      .hud-ed-note{margin:9px 0 0;font-weight:800;font-size:.85rem;color:var(--red)}
+      .hud-ed-actions{display:flex;flex-wrap:nowrap;gap:7px;margin-top:6px}
+      .hud-ed-actions .btn{flex:1 1 0;min-height:42px;font-size:.98rem;padding:6px 6px;white-space:nowrap}
+      .hud-ed-note{margin:5px 0 0;font-weight:800;font-size:.75rem;color:var(--red);line-height:1.25}
       @media(orientation:landscape) and (max-height:560px){
-        #hudEditor{width:min(460px,92vw);padding:10px 16px 12px}
-        .hud-ed-hint{margin-top:5px;font-size:.86rem}
-        .hud-ed-actions .btn{min-height:46px}
+        #hudEditor{
+          --hud-ed-w:min(280px,44vw);padding:7px 10px 8px;
+          bottom:calc(68px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        }
+        #hudEditor.hud-ed-top{bottom:auto;top:calc(50px + env(safe-area-inset-top,0px))}
+        .hud-ed-hint{font-size:.74rem}
+        .hud-ed-actions .btn{min-height:38px;font-size:.92rem}
       }
 
       /* ============================================================
@@ -5692,8 +5762,8 @@
         .char-layout{grid-template-columns:minmax(0,1fr);
           grid-template-rows:minmax(0,42dvh) minmax(0,1fr);gap:9px}
         .char-stage{order:-1;flex-direction:row;padding:44px 10px 10px}
-        .char-stage-3d{flex:1.15;min-height:0}
-        .char-stage-info{flex:1;justify-content:center}
+        .char-stage-3d{flex:1.35;min-height:0}
+        .char-stage-info{flex:.9;justify-content:center}
         .char-main .char-head p{display:none}
         .char-main .char-head h2{font-size:1.18rem;margin-bottom:4px}
         #charGrid{gap:5px;
@@ -5806,7 +5876,7 @@
           "Especialistas ★: Miguel, Yan, Diego e Rodrigo ganham +5% com a arma deles!",
           "Joalysson 🪂 entra de paraquedas 5s depois e a FN P90 é só dele — os outros desbloqueiam eliminando 40 com metralhadora ou AK-47!",
           "AK-47 nova na tecla 6: rajada forte de pente 50.",
-          "C4 por controle: botão C4 (PC: B) planta, aperta de novo e DETONA de longe!",
+          "C4 por controle: mira de perto na parede, teto ou chão e o botão C4 (PC: B) gruda nela — aperta de novo e DETONA de longe!",
           "Rose ★ C4: roupa É BABY!, tomou escopeta corre +5%. Robert ★ granada fala no balão!"
         ];
         var tipIdx = 0;
@@ -6135,7 +6205,7 @@
                 <span>Tronco <b>50</b></span>
                 <span>Braços e pernas <b>25</b></span>
               </div>
-              <span class="how-small">100 de vida. <b>Maletinha ✚ cura +40</b>; a rara do inimigo morto (<b>15% das mortes</b>) dá <b>adrenalina</b> (rápido por 5s). Agachado: <b>um joelho no chão</b>, outra perna na frente, cabeça some atrás da caixa e a <b>mira fica mais estável</b>.</span>
+              <span class="how-small">100 de vida. <b>Só nas Ondas: maletinha ✚ cura +40</b>; a rara do inimigo morto (<b>15% das mortes</b>) dá <b>adrenalina</b> (rápido por 5s). Nos outros modos não tem maletinha. Agachado: <b>um joelho no chão</b>, outra perna na frente, cabeça some atrás da caixa e a <b>mira fica mais estável</b>.</span>
             </article>
 
             <article class="how-card wide">
@@ -6183,8 +6253,8 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="34" r="12" fill="#e4f4e8"/><path d="M8.5 27 q9.5 5 19 0 M6.5 34 h23 M8.5 41 q9.5-5 19 0" stroke="#2e8b57"/><path d="M12 28 l3 5 M19 27.5 l3 5" stroke-width="1.6" opacity=".45"/><path d="M18 22 v-5 M18 17 h8" stroke="#d63a2f"/><circle cx="29" cy="17" r="3.4" stroke="#d63a2f"/><path d="M40 26 l2.2 5.4 5.8.6 -4.4 3.9 1.3 5.7 -5-3 -5 3.1 1.2-5.7 -4.4-3.8 5.8-.7 Z" fill="#ffd93b"/></g></svg>
               <h3>Granada, flash e C4</h3>
-              <p><b>6 granadas + 2 flash + 2 C4</b> por vida. Granada/flash: <b>segure e arraste</b>, a <b>linha vermelha</b> e o <b>X</b> mostram onde cai, <b>solte</b> pra jogar. <b>C4 por controle</b>: botão <b>C4</b> planta no chão, aperta de novo e <b>DETONA</b> de longe!</p>
-              <span class="how-small">Pavio da granada: <b>3s na mão</b> — segurou demais, <b>explode na mão</b>! PC: <b>G</b> granada, <b>F</b> flash, <b>B</b> C4. <b>Rose ★</b> tem 3 C4 mais fortes; <b>Robert ★</b> granada mais forte.</span>
+              <p><b>6 granadas + 2 flash + 4 C4</b> por vida. Granada/flash: <b>segure e arraste</b>, a <b>linha vermelha</b> e o <b>X</b> mostram onde cai, <b>solte</b> pra jogar. <b>C4 por controle</b>: mira de perto na <b>parede, teto, chão ou objeto</b> e o botão <b>C4</b> <b>gruda</b> nela (mirando longe, planta no chão na frente); aperta de novo e <b>DETONA</b> de longe!</p>
+              <span class="how-small">Pavio da granada: <b>3s na mão</b> — segurou demais, <b>explode na mão</b>! PC: <b>G</b> granada, <b>F</b> flash, <b>B</b> C4. <b>Rose ★</b> tem 5 C4 mais fortes; <b>Robert ★</b> granada mais forte.</span>
             </article>
 
             <article class="how-card">
@@ -6229,15 +6299,15 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
-            <li><span class="news-ico" aria-hidden="true">🧨</span><span><b>C4 por controle!</b>Botão <b>C4</b> no HUD (PC: <b>B</b>): aperta e <b>planta</b> no chão, aperta de novo e <b>DETONA</b> de longe. <b>2 por vida</b>, dano em área — parede protege. No multiplayer quem valida é o host/servidor.</span></li>
-            <li><span class="news-ico" aria-hidden="true">🌹</span><span><b>Rose desbloqueável ★ C4</b>Desafio: <b>eliminar 8 com a C4</b>. Roupa escrita <b>É BABY!</b> Especialista: <b>3 C4</b> com <b>+20% de dano/área</b> — e ao <b>receber escopeta</b>, <b>+5% de corrida por 4s</b>.</span></li>
+            <li><span class="news-ico" aria-hidden="true">🧨</span><span><b>C4 gruda na parede!</b>Mira de perto na <b>parede, teto, chão ou objeto</b> e aperta <b>C4</b> (PC: <b>B</b>): ela <b>cola na superfície</b>, virada pra fora. Mirando longe, planta no chão na frente. Aperta de novo e <b>DETONA</b> pelo controle!</span></li>
+            <li><span class="news-ico" aria-hidden="true">✏️</span><span><b>Editor de HUD compacto</b>O painel virou uma <b>faixinha embaixo</b>, acima da barra de armas — <b>não tampa mais os botões</b>: <b>C4, chat e microfone</b> visíveis e editáveis. Se tampar o selecionado, ele <b>pula pra cima</b> sozinho.</span></li>
+            <li><span class="news-ico" aria-hidden="true">🧍</span><span><b>Palco do personagem corrigido</b>Personagem <b>grande e centralizado</b> no palco 3D, <b>um só por vez</b> (sem outro sobreposto atrás). <b>Agachar/Levantar</b> alterna limpo na pose de <b>joelho no chão</b>, igual à partida, segurando a arma com as duas mãos.</span></li>
+            <li><span class="news-ico" aria-hidden="true">🧨</span><span><b>C4 por controle!</b>Botão <b>C4</b> no HUD (PC: <b>B</b>): aperta e <b>planta</b> no chão, aperta de novo e <b>DETONA</b> de longe. <b>4 por vida</b>, explosão <b>forte</b> (fogo, fumaça e ondas), dano em área — parede protege. No multiplayer quem valida é o host/servidor.</span></li>
+            <li><span class="news-ico" aria-hidden="true">🌹</span><span><b>Rose desbloqueável ★ C4</b>Desafio: <b>eliminar 8 com a C4</b>. Roupa escrita <b>É BABY!</b> Especialista: <b>5 C4</b> com <b>+20% de dano/área</b> — e ao <b>receber escopeta</b>, <b>+5% de corrida por 4s</b>.</span></li>
             <li><span class="news-ico" aria-hidden="true">💬</span><span><b>Robert desbloqueável ★ granada</b>Desafio: <b>eliminar 12 com granada</b>. Granada <b>+20% de dano/área</b> e balão flutuante ao eliminar/jogar granada: <b>“O QUE É ISSO AÍ MEU IRMÃO?”</b> Toca num personagem e vê ele <b>grande girando em 3D</b> do lado.</span></li>
-            <li><span class="news-ico" aria-hidden="true">≈</span><span><b>Bordas das piscinas fechadas</b>Poseidon e Piscina: borda <b>fechada rente ao chão</b>, sem abertura vazando água. Entrada por <b>degraus rente à borda</b>, dos dois lados, e água <b>meio cheia, na cintura</b>, só dentro da piscina.</span></li>
             <li><span class="news-ico" aria-hidden="true">💬</span><span><b>Chat e voz com os amigos</b>No lobby e na partida: botão <b>Chat</b> pequeno pra conversar e botão <b>🎤 segurar pra falar</b> — microfone só com sua permissão, <b>mudo por padrão</b>. <b>Chat e 🎤 editáveis no HUD</b>: arrasta, muda o tamanho e salva na nuvem.</span></li>
-            <li><span class="news-ico" aria-hidden="true">▯</span><span><b>Contêineres altos + portas</b>Contêineres do <b>Nuke</b> mais altos, na <b>proporção real</b>, longe da escada, com portas: <b>um atravessa dos dois lados</b>, um abre <b>um lado só</b> e outro é <b>fechado</b>. Casas: <b>só um lado aberto</b>. Casa/galpão vazio ganhou <b>divisórias com cômodos e portas</b> (Praça fica como estava). <b>Escada do Nuke</b> virou uma só, larga e completa, sem buraco.</span></li>
-            <li><span class="news-ico" aria-hidden="true">✚</span><span><b>Maletinha de cura + adrenalina</b>Maletinhas com <b>cruz vermelha</b> flutuam perto do chão: <b>4 por mapa</b> curam <b>+40</b>. Inimigo morto dropa maletinha de adrenalina <b>raramente (15% das mortes)</b>: +40 e <b>mais rápido por 5s</b>. As fixas continuam.</span></li>
           </ul>
-          <p class="news-old">Antes: agachou atrás da caixa a cabeça some, bots todos diferentes, saiu volta pra mesma partida, escadas realistas em todos os mapas, PRONTO no lobby, Yan sniper e Joalysson anjo, explosão da granada, caixas do Dust fora da passagem, tudo cabe na tela, granada com pavio na mão, prédios da Praça fora do mapa, casa da Piscina sem prender, quem te eliminou quantas vezes, câmera panorâmica no lobby, Dust menor com teto dos túneis alto.</p>
+          <p class="news-old">Antes: contêineres altos com portas e divisórias, bordas das piscinas fechadas rente ao chão, maletinha de cura + adrenalina rara (15% das mortes, agora <b>só nas Ondas</b>), agachou atrás da caixa a cabeça some, bots todos diferentes, saiu volta pra mesma partida, escadas realistas em todos os mapas, PRONTO no lobby, Yan sniper e Joalysson anjo, explosão da granada, caixas do Dust fora da passagem, tudo cabe na tela, granada com pavio na mão, prédios da Praça fora do mapa, casa da Piscina sem prender, quem te eliminou quantas vezes, câmera panorâmica no lobby, Dust menor com teto dos túneis alto.</p>
         </div>
       </div>
 
@@ -6477,7 +6547,7 @@
               <div class="ammo-pips" id="ammoPips" aria-hidden="true"></div>
               <div class="reload-track"><div class="reload-fill" id="reloadFill"></div></div>
               <span class="ammo-sub ready" id="grappleStatus">gancho pronto</span>
-              <span class="throw-counts" id="throwCounts">granada <b>×6</b> • flash <b>×2</b> • C4 <b>×2</b></span>
+              <span class="throw-counts" id="throwCounts">granada <b>×6</b> • flash <b>×2</b> • C4 <b>×4</b></span>
             </div>
             <div class="hud hud-hits">
               <span class="label" id="hudHitsLabel">Derrotados</span>
@@ -6545,7 +6615,7 @@
           <div class="score-pops" id="scorePops" aria-live="polite"></div>
           <div class="wave-banner" id="waveBanner" hidden></div>
           <div class="lock-prompt" id="lockPrompt" hidden>Clique no mapa pra mirar com o mouse</div>
-          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta pra última arma, roda/1–7: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G/F: segure granada/flash, solte joga (pavio de 3s na mão!) &nbsp;•&nbsp; B: C4 planta, B de novo DETONA &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho, recarga 1s (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço: pulo duplo / impulso na parede &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
+          <p class="fps-hint">WASD anda &nbsp;•&nbsp; clique atira &nbsp;•&nbsp; Q volta pra última arma, roda/1–7: armas &nbsp;•&nbsp; botão direito/Shift: mirar &nbsp;•&nbsp; R recarrega &nbsp;•&nbsp; G/F: segure granada/flash, solte joga (pavio de 3s na mão!) &nbsp;•&nbsp; B: C4 planta/gruda na parede ou teto mirando de perto, B de novo DETONA &nbsp;•&nbsp; C/V agacha &nbsp;•&nbsp; E/botão do meio: gancho, recarga 1s (acerta bot = puxa ele!) &nbsp;•&nbsp; Espaço: pulo duplo / impulso na parede &nbsp;•&nbsp; segure Tab: placar &nbsp;•&nbsp; P pausa</p>
           <div class="fps-error" id="fpsError" hidden></div>
 
           <div class="touch-ui">
@@ -6562,11 +6632,11 @@
             </button>
             <div class="touch-btns">
               <div class="touch-col">
-                <button class="act-btn throw-btn c4-btn" id="c4Btn" type="button" aria-label="C4 por controle: toque pra plantar no chão, toque de novo pra detonar de longe">
+                <button class="act-btn throw-btn c4-btn" id="c4Btn" type="button" aria-label="C4 por controle: mire de perto na parede, teto ou chão e toque pra grudar; toque de novo pra detonar de longe">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="13" height="9" rx="2" fill="#e8e2c8"/><path d="M4 14.5 h13 M8 10 v9 M13 10 v9"/><path d="M17 12 q4-1 4-5" stroke="#d63a2f"/><circle cx="21" cy="5.5" r="1.8" fill="#d63a2f" stroke="none"/><path d="M7 16.5 h3" stroke="#d63a2f" stroke-width="2.6"/></g></svg>
                   <span class="c4-word">C4</span>
                   <span class="c4-sub" id="c4BtnLabel">plantar</span>
-                  <span class="count" id="c4Count">2</span>
+                  <span class="count" id="c4Count">4</span>
                 </button>
                 <button class="act-btn throw-btn" id="grenadeBtn" type="button" aria-label="Granada: segure e arraste pra cima pra jogar mais longe ou pra baixo pra jogar mais perto, solte pra jogar. Segurar acende o pavio de 3 segundos: segurou demais, explode na mão">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="15" r="6.5" fill="#2e8b57"/><path d="M6.5 11.5 q4.5 2.6 9 0 M5.8 15 h10.4 M6.5 18.5 q4.5-2.6 9 0"/><path d="M11 8.5 V5 M11 5 h5" stroke="#d63a2f"/><circle cx="18.5" cy="5.5" r="2.4" stroke="#d63a2f"/></g></svg>
@@ -6606,12 +6676,11 @@
           <!-- editor de HUD: painel sobre a prévia da partida -->
           <div id="hudEditor" hidden role="dialog" aria-modal="true" aria-label="Editar HUD">
             <div class="hud-ed-head">
-              <span class="stamp">Editar HUD</span>
               <button class="hud-ed-step" id="hudEdPrev" type="button" aria-label="Elemento anterior">◀</button>
               <span id="hudEdName">ATIRAR</span>
               <button class="hud-ed-step" id="hudEdNext" type="button" aria-label="Próximo elemento">▶</button>
             </div>
-            <p class="hud-ed-hint">Arraste cada botão ou elemento pra posição que quiser. Toque num elemento pra selecionar.</p>
+            <p class="hud-ed-hint">Arraste pra mover • toque seleciona</p>
             <label class="hud-ed-size" for="hudEdSize">Tamanho
               <input type="range" id="hudEdSize" min="60" max="160" step="5" value="100"
                      aria-label="Tamanho do elemento selecionado, de 60 a 160 por cento" />
@@ -6619,7 +6688,7 @@
             </label>
             <div class="hud-ed-actions">
               <button class="btn primary" id="hudEdSave" type="button">Salvar</button>
-              <button class="btn" id="hudEdReset" type="button">Restaurar padrão</button>
+              <button class="btn" id="hudEdReset" type="button" aria-label="Restaurar padrão">Padrão</button>
               <button class="btn" id="hudEdCancel" type="button">Cancelar</button>
             </div>
             <p class="hud-ed-note" id="hudEdNote" hidden>Partida online: o jogo continua enquanto você edita — volta rápido!</p>
@@ -6660,7 +6729,7 @@
           <span><b>Mirar</b> — botão direito ou Shift / botão MIRA</span>
           <span><b>Katana</b> — segure a MIRA: rebate bala da frente de volta. De costas, não protege!</span>
           <span><b>Recarregar</b> — R / botão</span>
-          <span><b>Granada / flash / C4</b> — G / F / B (6 + 2 + 2 por vida; C4 planta e detona)</span>
+          <span><b>Granada / flash / C4</b> — G / F / B (6 + 2 + 4 por vida; C4 gruda na parede/teto mirando de perto e detona no controle)</span>
           <span><b>Agachar</b> — C ou V / botão (correndo, desliza)</span>
           <span><b>Gancho</b> — E / botão do meio / GANCHO. Prende em parede/muro/teto, não no ar</span>
           <span><b>Correr</b> — joystick no fundo / PC: toque duplo no W</span>
@@ -8114,14 +8183,14 @@
           skin:"#7ee08a", accent:"#b6ff5e", hat:"#2e8b57",
           outfit:"alien", hair:"antenas", hairColor:"#2e8b57"  },
         /* V10.6 Rose: especialista em C4 por controle.
-           Desafio com a propria C4 (todo mundo tem 2 por
+           Desafio com a propria C4 (todo mundo tem 4 por
            vida; ela tem 3 e +20% dano/area). Tomou tiro de
            escopeta, corre +5% por 4s. Roupa escrita E BABY!
            na previa e no modelo 3D (frente e costas). */
         { id:"rose", name:"Rose", short:"Rose",
           challenge:"Eliminar 8 com a C4",
           counter:"c4Kills", goal:8, specWeapon:"c4", specText:"+20%",
-          ability:"Especialista em C4: 3 por vida, +20% dano/área • tomou escopeta: +5% corrida por 4s • roupa É BABY!",
+          ability:"Especialista em C4: 5 por vida, +20% dano/área • tomou escopeta: +5% corrida por 4s • roupa É BABY!",
           shirt:"#ff3ea5", pants:"#26324d", shoe:"#ffffff",
           skin:"#f6c9a0", accent:"#ffd93b", hat:"#ff3ea5",
           outfit:"rose", hair:"longo", hairColor:"#4a2410" },
@@ -9050,18 +9119,33 @@
           c4:"C4", grenade:"Granada" }[def.specWeapon] ||
           def.specWeapon) + " " + (def.specText || "+5%");
       }
-      function charStageDisposeModel(){
-        if (!charStage || !charStage.model) return;
-        charStage.scene.remove(charStage.model.rig);
-        charStage.model.rig.traverse(function(o){
+      function charStageDisposeRig(rig){
+        /* V10.7: remove do PAI de verdade (o rig mora no
+           turntable, nao na cena — remover da cena deixava o
+           personagem anterior sobreposto ao novo no palco) */
+        if (!rig) return;
+        if (rig.parent) rig.parent.remove(rig);
+        rig.traverse(function(o){
           if (o.geometry) o.geometry.dispose();
-          if (o.material){
-            if (o.material.map && !(o.material.map.userData &&
-                o.material.map.userData.shared))
-              o.material.map.dispose();
-            o.material.dispose();
-          }
+          var mats = Array.isArray(o.material)
+            ? o.material : (o.material ? [o.material] : []);
+          mats.forEach(function(mat){
+            if (mat.map && !(mat.map.userData &&
+                mat.map.userData.shared))
+              mat.map.dispose();
+            mat.dispose();
+          });
         });
+      }
+      function charStageDisposeModel(){
+        if (!charStage) return;
+        charStageDisposeRig(charStage.model
+          ? charStage.model.rig : null);
+        /* um personagem so no palco, sempre: limpa qualquer
+           resto que tenha ficado no turntable */
+        if (charStage.turntable)
+          while (charStage.turntable.children.length)
+            charStageDisposeRig(charStage.turntable.children[0]);
         charStage.model = null;
         charStage.modelId = "";
       }
@@ -9080,8 +9164,10 @@
           host.insertBefore(renderer.domElement, host.firstChild);
           var scene = new THREE.Scene();
           var camera = new THREE.PerspectiveCamera(34, 0.8, 0.1, 30);
-          camera.position.set(0, 1.32, 5.1);
-          camera.lookAt(0, 1.02, 0);
+          /* V10.7 personagem grande: camera perto, enquadrada
+             todo frame pela proporcao do palco (ver frame) */
+          camera.position.set(0, 1.18, 3.5);
+          camera.lookAt(0, 0.94, 0);
           scene.add(new THREE.HemisphereLight(0xffffff, 0xbcd6f5, 1.05));
           var sun = new THREE.DirectionalLight(0xffffff, 0.95);
           sun.position.set(2.4, 4.2, 3.2);
@@ -9091,13 +9177,13 @@
           scene.add(fill);
           /* chao de papel rabiscado sob os pes */
           var floor = new THREE.Mesh(
-            new THREE.CircleGeometry(1.05, 36),
+            new THREE.CircleGeometry(0.84, 36),
             new THREE.MeshBasicMaterial({ color:0xeaf1fd }));
           floor.rotation.x = -Math.PI / 2;
           floor.position.y = 0.001;
           scene.add(floor);
           var ring = new THREE.Mesh(
-            new THREE.RingGeometry(1.0, 1.07, 40),
+            new THREE.RingGeometry(0.79, 0.85, 40),
             new THREE.MeshBasicMaterial({ color:0x173a7d,
               side:THREE.DoubleSide }));
           ring.rotation.x = -Math.PI / 2;
@@ -9126,15 +9212,22 @@
         if (charStage.modelId === def.id && charStage.model) return;
         charStageDisposeModel();
         var model = buildCharacter(0, def.id);
-        /* pose de vitrine: arma da especialidade na mao */
+        /* pose de vitrine: arma da especialidade na mao, com a
+           empunhadura DE VERDADE da partida (GRIP_POSES: duas
+           maos na arma longa, igual a 3a pessoa) */
         var stageWeapon = def.specWeapon &&
           model.guns[def.specWeapon] ? def.specWeapon
           : def.id === "joalysson" ? "p90" : "mg";
         setCharacterWeapon(model, stageWeapon);
-        model.armR.rotation.x = -0.92;
-        model.elbowR.rotation.x = -0.32;
-        model.armL.rotation.x = -0.78;
-        model.elbowL.rotation.x = -0.85;
+        var grip = (typeof GRIP_POSES !== "undefined" &&
+                    GRIP_POSES[stageWeapon]) || null;
+        charStage.grip = grip;
+        if (grip){
+          model.armR.rotation.set(grip.armRx, grip.armRy, grip.armRz);
+          model.elbowR.rotation.x = grip.elbowR;
+          model.armL.rotation.set(grip.armLx, grip.armLy, grip.armLz);
+          model.elbowL.rotation.x = grip.elbowL;
+        }
         model.legL.hip.rotation.z = 0.045;
         model.legR.hip.rotation.z = -0.045;
         model.rig.traverse(function(o){ o.frustumCulled = false; });
@@ -9142,29 +9235,35 @@
         charStage.model = model;
         charStage.modelId = def.id;
         charStage.yaw = 0.18; /* frente visivel: E BABY! legivel */
+        charStage.tilt = 0;
+        charStageDrag = null;
+        charStageApplyPose();
       }
-      /* pose do palco: em pe <-> agachado de joelho, igual
-         a 3a pessoa (um joelho no chao, outra perna dobrada
-         na frente, cabeca baixa) */
+      /* pose do palco: em pe <-> agachado de joelho, MESMOS
+         angulos da 3a pessoa na partida (animateCharacter):
+         quadril desce/recua, tronco inclina, cabeca recolhe
+         olhando pra frente, esquerda dobrada na frente com pe
+         plantado, direita com joelho no chao e canela pra
+         tras; bracos ficam na empunhadura da arma. Levantar
+         e o mesmo caminho de volta (e vai de 1 pra 0). */
       function charStageApplyPose(){
         if (!charStage || !charStage.model) return;
         var m = charStage.model;
         var a = charStageCrouchAmt;
         var e = a * a * (3 - 2 * a);
+        var stance = charStage.grip
+          ? charStage.grip.stance * 0.55 : 0;
+        m.body.position.y = -0.42 * e;
         m.body.position.z = -0.3 * e;
-        m.body.rotation.x = 0.48 * e;
-        m.head.position.y = 1.42 - 0.22 * e;
-        m.head.rotation.x = -0.3 * e;
+        m.body.rotation.set(0.48 * e, stance, 0.04 * e);
+        m.head.position.set(0, 1.42 - 0.24 * e, 0.02 * e);
+        m.head.rotation.set(-0.35 * e, -stance * 0.85, -0.02 * e);
         m.legL.hip.rotation.x = -1.18 * e;
         m.legL.knee.rotation.x = 1.22 * e;
         if (m.legL.shoe) m.legL.shoe.rotation.x = -0.52 * e;
         m.legR.hip.rotation.x = 0.38 * e;
         m.legR.knee.rotation.x = 1.88 * e;
         if (m.legR.shoe) m.legR.shoe.rotation.x = 0.95 * e;
-        m.armR.rotation.x = -0.92 - 0.08 * e;
-        m.elbowR.rotation.x = -0.32 - 0.18 * e;
-        m.armL.rotation.x = -0.78 - 0.1 * e;
-        m.elbowL.rotation.x = -0.85 + 0.1 * e;
       }
       function charStageFrame(t){
         charStageRaf = 0;
@@ -9176,9 +9275,6 @@
           charStage.w = w; charStage.h = h;
           charStage.renderer.setSize(w, h, false);
           charStage.camera.aspect = w / h;
-          /* palco estreito/alto: afasta pra caber inteiro */
-          charStage.camera.position.z = charStage.camera.aspect < 0.72
-            ? 6.45 : charStage.camera.aspect < 0.95 ? 5.8 : 5.25;
           charStage.camera.updateProjectionMatrix();
         }
         var dt = charStage.lastT
@@ -9186,7 +9282,8 @@
         charStage.lastT = t;
         var reduced = window.matchMedia &&
           window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (!charStageDrag && !reduced) charStage.yaw += dt * 0.55;
+        if (!charStageDrag && !reduced)
+          charStage.yaw += dt * (charStageCrouch ? 0.16 : 0.55);
         charStage.turntable.rotation.y = charStage.yaw;
         charStage.turntable.rotation.x = charStage.tilt;
         var crouchTarget = charStageCrouch ? 1 : 0;
@@ -9197,11 +9294,20 @@
             : Math.max(crouchTarget, charStageCrouchAmt - cStep);
         }
         charStageApplyPose();
-        if (charStage.model)
-          charStage.model.body.position.y =
-            -0.42 * charStageCrouchAmt +
-            (reduced ? 0 : Math.sin(t / 620) * 0.018 *
-             (1 - charStageCrouchAmt));
+        if (charStage.model && !reduced)
+          charStage.model.body.position.y +=
+            Math.sin(t / 620) * 0.018 * (1 - charStageCrouchAmt);
+        /* V10.7 enquadramento: personagem grande e centralizado
+           em pe (~86% da altura do palco) e agachado (camera
+           desce e chega perto junto, sem cortar cabeca/pe).
+           Palco estreito afasta so o bastante pra largura
+           caber girando (arma de lado inclusa). */
+        var ce = charStageCrouchAmt * charStageCrouchAmt *
+                 (3 - 2 * charStageCrouchAmt);
+        var aspect = charStage.camera.aspect || 0.8;
+        var dist = Math.max(3.5, 2.72 / aspect) * (1 - 0.17 * ce);
+        charStage.camera.position.set(0, 1.18 - 0.36 * ce, dist);
+        charStage.camera.lookAt(0, 0.94 - 0.32 * ce, 0);
         charStage.renderer.render(charStage.scene, charStage.camera);
         charStageRaf = window.requestAnimationFrame(charStageFrame);
       }
@@ -9272,6 +9378,9 @@
         function(ev){ ev.stopPropagation(); });
       $("charStageCrouch").addEventListener("click", function(){
         charStageCrouch = !charStageCrouch;
+        /* alterna limpo: volta pra frente pra ver a pose */
+        if (charStage){ charStage.yaw = 0.18; charStage.tilt = 0; }
+        charStageDrag = null;
         this.setAttribute("aria-pressed",
                           charStageCrouch ? "true" : "false");
         this.textContent = charStageCrouch
@@ -20902,6 +21011,12 @@
         aim:[[0,14],[0,-14],[-14,0],[14,0]]
       };
       var kits = [], kitSeq = 0, kitMats = null, kitGlowTex = null;
+      /* V10.7 maletinhas SO nas Ondas: fora delas (solo 45s,
+         versus bots, multiplayer/online/local) nao nasce
+         fixa, nao dropa de morto e nao aceita sync/pickup */
+      function kitsEnabled(){
+        return !!(G && G.mode === "ondas" && !G.versus);
+      }
       function kitMaterials(){
         if (kitMats) return kitMats;
         kitMats = {
@@ -21000,7 +21115,7 @@
         kits = [];
       }
       function spawnKit(id, kind, x, z, baseY){
-        if (!scene) return null;
+        if (!scene || !kitsEnabled()) return null;
         var old = kitById(id);
         if (old) removeKit(old);
         var y = baseY == null ? 0 : baseY;
@@ -21021,6 +21136,7 @@
       }
       function spawnFixedKits(arenaId){
         clearKits();
+        if (!kitsEnabled()) return;   // V10.7 so Ondas
         var spots = KIT_SPOTS[arenaId] || KIT_SPOTS.relogio;
         spots.forEach(function(sp, i){
           var free = cornerFreePoint([sp[0], sp[1]]);
@@ -21047,7 +21163,7 @@
          cliente cria a mesma (id deterministico) e o servidor
          valida o pegar. As fixas nao mudam. */
       function dropKitAt(x, z, feetY, victimId){
-        if (!G || !scene) return;
+        if (!G || !scene || !kitsEnabled()) return;
         if (G.versus && !ROOM.viaServer && !versusAuthority()) return;
         if (!kitDropRoll(victimId)) return;
         var drops = kits.filter(function(k){ return k.kind === "drop"; });
@@ -21093,6 +21209,7 @@
       }
       /* autoridade valida e aplica o pegar (eu, convidado ou bot) */
       function authorityTakeKit(kit, actor){
+        if (!kitsEnabled()) return false;
         if (!kit || !kit.available || !actor) return false;
         if (actor.hp <= 0 || actor.hp >= actor.maxHp) return false;
         if (Math.hypot(actor.x - kit.x, actor.z - kit.z) > KIT_PICK_R)
@@ -21138,6 +21255,7 @@
             chip.textContent = "✚ adrenalina — rápido! " +
               Math.ceil(adrenLeft / 1000) + "s";
         }
+        if (!kitsEnabled()){ if (kits.length) clearKits(); return; }
         if (!scene || !kits.length) return;
         var now = G ? G.elapsed : 0;
         for (var i = kits.length - 1; i >= 0; i--){
@@ -21231,7 +21349,7 @@
       /* mensagens de maletinha (host -> todos; servidor pode
          mandar o mesmo formato com type:"kit") */
       function handleKitMessage(data){
-        if (!data || !G) return;
+        if (!data || !G || !kitsEnabled()) return;
         var kit = data.kitId ? kitById(String(data.kitId)) : null;
         if (data.action === "drop"){
           if (!kit && finNum(data.x, -45, 45) && finNum(data.z, -45, 45))
@@ -21261,6 +21379,7 @@
         });
       }
       function reconcileKitsSync(list){
+        if (!kitsEnabled()){ clearKits(); return; }
         if (!Array.isArray(list)) return;
         var seen = {};
         list.slice(0, 24).forEach(function(e){
@@ -22464,7 +22583,7 @@
                 bossSpawned:false, bossEnterAt:0, waveClearAt:0, glueUntil:0,
                 duration:sel.mode === "amigos" ? VERSUS_MS : GAME_MS, deadUntil:0,
                 hp:100, lastDamageAt:-1e9, regenerating:false, adrenalineUntil:0,
-                grenades:6, flashes:2, c4:2, c4PlantedId:null,
+                grenades:6, flashes:2, c4:4, c4PlantedId:null,
                 roseSpeedUntil:0, robertSpeechUntil:0,
                 ammo:WEAPONS.mg.mag, reloading:false, grappleReadyAt:0, invulnUntil:0,
                 spawnProtectUntil:0, weapon:"mg", weapons:freshWeaponState(), switchUntil:0,
@@ -27344,13 +27463,20 @@
                 !finNum(ch.x, -45, 45) || !finNum(ch.z, -45, 45))
               return;
             seenSrvC4[ch.ownerId] = true;
-            spawnC4Charge({ id:String(ch.id || "").slice(0, 96),
-              ownerId:ch.ownerId,
-              ownerName:remoteName(ch.ownerName),
-              ownerSkin:typeof ch.ownerSkin === "string"
-                ? ch.ownerSkin : null,
-              x:ch.x * SRV_INV, y:ch.y || 0, z:ch.z * SRV_INV,
-              yaw:finNum(ch.yaw, -1e6, 1e6) ? ch.yaw : 0 });
+            var srvId = String(ch.id || "").slice(0, 96);
+            var curSrv = c4ChargeOf(ch.ownerId);
+            var srvY = finNum(ch.y, -1, 20) ? ch.y : 0;
+            if (!curSrv || (srvId && curSrv.id !== srvId) ||
+                c4Differs(curSrv, ch.x * SRV_INV, srvY,
+                          ch.z * SRV_INV, ch.ny))
+              spawnC4Charge({ id:srvId,
+                ownerId:ch.ownerId,
+                ownerName:remoteName(ch.ownerName),
+                ownerSkin:typeof ch.ownerSkin === "string"
+                  ? ch.ownerSkin : null,
+                x:ch.x * SRV_INV, y:srvY, z:ch.z * SRV_INV,
+                nx:ch.nx, ny:ch.ny, nz:ch.nz,
+                yaw:finNum(ch.yaw, -1e6, 1e6) ? ch.yaw : 0 });
           });
           c4Charges.slice().forEach(function(ch){
             if (!seenSrvC4[ch.ownerId]) removeC4Charge(ch);
@@ -27613,11 +27739,14 @@
         if (Math.hypot(r.x - player.x, r.z - player.z) < 18)
           SFX.throwIt();
       }
-      /* V10.6 C4 no servidor dedicado: cliente so pede
-         plant/detonate; servidor valida inventario/dono/
-         posicao/dano e devolve c4Plant/c4Explode/c4Clear
-         (x/z na escala do servidor, y cru) + snapshot
-         players[].c4 e players[].c4Planted {x,y,z,yaw}. */
+      /* V10.6 C4 no servidor dedicado: cliente pede
+         plant/detonate; V10.8 o plant leva o ponto mirado
+         {x,z na escala do servidor, y cru, nx,ny,nz, yaw} e
+         o servidor valida inventario/dono/posicao/altura/
+         normal/dano e devolve c4Plant/c4Explode/c4Clear +
+         snapshot players[].c4 e players[].c4Planted
+         {x,y,z,yaw,nx,ny,nz}. Sem normal na resposta =
+         chao (servidor antigo). */
       function srvSyncC4Planted(p){
         if (!p || !("c4Planted" in p)) return;
         var planted = p.c4Planted;
@@ -27626,12 +27755,14 @@
             !finNum(planted.z, -45, 45)) return;
         var cur = c4ChargeOf(p.id);
         var px = planted.x * SRV_INV, pz = planted.z * SRV_INV;
-        if (cur && Math.hypot(cur.x - px, cur.z - pz) < 0.05) return;
+        var py = finNum(planted.y, -1, 20) ? planted.y : 0;
+        if (cur && !c4Differs(cur, px, py, pz, planted.ny)) return;
         spawnC4Charge({ id:String(planted.id || p.id + ":c4srv")
                           .slice(0, 96),
           ownerId:p.id, ownerName:p.name,
           ownerSkin:p.skin || p.personagem || null,
-          x:px, y:planted.y || 0, z:pz,
+          x:px, y:py, z:pz,
+          nx:planted.nx, ny:planted.ny, nz:planted.nz,
           yaw:finNum(planted.yaw, -1e6, 1e6) ? planted.yaw : 0 });
       }
       function srvC4Plant(msg){
@@ -27642,15 +27773,19 @@
           return;
         var row = G.board[ownerId];
         var rival = rivalById(ownerId);
-        spawnC4Charge({ id:String(msg.chargeId || msg.c4Id ||
-                                   ownerId + ":c4srv").slice(0, 96),
+        var srvCharge = spawnC4Charge({
+          id:String(msg.chargeId || msg.c4Id ||
+                    ownerId + ":c4srv").slice(0, 96),
           ownerId:ownerId,
           ownerName:row ? row.name : remoteName(msg.ownerName),
           ownerSkin:typeof msg.ownerSkin === "string"
             ? msg.ownerSkin
             : ownerId === ROOM.myId ? charState.equipped
             : rival ? rival.skin : null,
-          x:msg.x * SRV_INV, y:msg.y || 0, z:msg.z * SRV_INV,
+          x:msg.x * SRV_INV,
+          y:finNum(msg.y, -1, 20) ? msg.y : 0,
+          z:msg.z * SRV_INV,
+          nx:msg.nx, ny:msg.ny, nz:msg.nz,
           yaw:finNum(msg.yaw, -1e6, 1e6) ? msg.yaw : 0 });
         if (ownerId === ROOM.myId){
           if (finNum(msg.left, 0, 9)) G.c4 = Math.floor(msg.left);
@@ -27658,8 +27793,7 @@
           else if (G.c4 > 0) G.c4--;
           G.c4PendingUntil = 0;
           tone(1320, 0.07, "square", 0.05);
-          scorePop("🧨 C4 plantada! Aperta de novo pra DETONAR",
-                   false);
+          scorePop(c4PlantedPop(srvCharge), false);
           updateThrowUi();
         }
       }
@@ -27674,9 +27808,14 @@
         var charge = c4ChargeOf(ownerId);
         if (charge){
           charge.x = x; charge.y = y; charge.z = z;
+          if (finNum(msg.nx, -1.5, 1.5) && finNum(msg.ny, -1.5, 1.5) &&
+              finNum(msg.nz, -1.5, 1.5)){
+            var en = c4NormalOf(msg);
+            charge.nx = en.x; charge.ny = en.y; charge.nz = en.z;
+          }
           explodeC4Charge(charge, true);
         } else {
-          explosionVisual(x, y, z, "grenade", 1.22);
+          explosionVisual(x, y, z, "c4", 1.45);
           SFX.explosion(true);
         }
         if (ownerId === ROOM.myId){
@@ -27726,9 +27865,8 @@
         if (best) removeProjectile(best);
         if (msg.kind === "c4" && msg.byId)
           clearC4OfOwner(msg.byId, false);
-        explosionVisual(x, y, z,
-                        msg.kind === "c4" ? "grenade" : msg.kind,
-                        msg.kind === "c4" ? 1.22 : 1);
+        explosionVisual(x, y, z, msg.kind,
+                        msg.kind === "c4" ? 1.45 : 1);
         if (msg.kind === "flash" && msg.byId === ROOM.myId)
           charCountFlashBlinded(x, y, z);   // Robô Flash (servidor)
         var dPlayer = Math.hypot(x - player.x, z - player.z);
@@ -28251,7 +28389,7 @@
                        dead:!!(r && r.dead), lastDmgAt:-1e9,
                        protUntil:0, invulnUntil:0,
                        respawnAt:r && r.respawnAt ? r.respawnAt : 0,
-                       grenades:6, flashes:2, c4:2, skin:null };
+                       grenades:6, flashes:2, c4:4, skin:null };
         renderVersusBoard();
       }
       function sendResumeTo(id){
@@ -28268,7 +28406,9 @@
             return { id:ch.id, ownerId:ch.ownerId,
                      ownerName:ch.ownerName, ownerSkin:ch.ownerSkin,
                      x:roundTo(ch.x, 2), y:roundTo(ch.y, 2),
-                     z:roundTo(ch.z, 2), yaw:roundTo(ch.yaw, 3) };
+                     z:roundTo(ch.z, 2),
+                     nx:roundTo(ch.nx, 3), ny:roundTo(ch.ny, 3),
+                     nz:roundTo(ch.nz, 3), yaw:roundTo(ch.yaw, 3) };
           }),
           match:{ players:entries, arena:G.arena.id,
                   minutes:versusMinutes(),
@@ -28345,7 +28485,7 @@
                                      : !!(r && r.dead),
               lastDmgAt:-1e9, protUntil:0, invulnUntil:0,
               respawnAt:r && r.respawnAt ? r.respawnAt : 0,
-              grenades:6, flashes:2, c4:2, skin:null };
+              grenades:6, flashes:2, c4:4, skin:null };
           });
         }
         if (G && G.rivals) G.rivals.forEach(function(r){
@@ -32639,7 +32779,7 @@
         if (ROOM.isHost && !ROOM.viaServer && !bot && AUTH && !AUTH[id])
           AUTH[id] = { hp:100, dead:false, lastDmgAt:-1e9,
             protUntil:0, invulnUntil:0, respawnAt:0,
-            grenades:6, flashes:2, c4:2, skin:null };
+            grenades:6, flashes:2, c4:4, skin:null };
         ensureRivalVisible(r);
         renderVersusBoard();
         return r;
@@ -32795,7 +32935,8 @@
           if (!e.bot) AUTH[e.id] = { hp:100, dead:false, lastDmgAt:-1e9,
             protUntil:SPAWN_PROTECT_MS, invulnUntil:0, respawnAt:0,
             grenades:6, flashes:2,
-            c4:e.id === ROOM.myId ? myC4Limit() : 2,
+            c4:e.id === ROOM.myId ? myC4Limit()
+               : c4LimitForSkin(e.skin),
             skin:e.id === ROOM.myId ? charState.equipped
                  : (e.skin || null) };
         });
@@ -34570,17 +34711,21 @@
       var projectiles = [], explosionFx = [], explodedIds = {};
       var throwSeq = 0;
       /* ===== V10.6 C4 por controle remoto =====
-         2 por vida (Rose especialista: 3 e +20% dano/area).
-         Botao C4 / tecla B: 1o uso planta no chao na frente,
-         2o uso DETONA de longe. Uma plantada por jogador;
+         4 por vida (Rose especialista: 5 e +20% dano/area).
+         Botao C4 / tecla B: 1o uso planta — V10.8 mirando
+         de perto (C4_REACH do olho) gruda na parede/teto/
+         chao/objeto mirado, orientada pela normal da
+         superficie; mirando longe, chao na frente. 2o uso
+         DETONA de longe. Uma plantada por jogador;
          morreu, a plantada some e as cargas voltam na vida
          seguinte. Solo/host simulam o dano; convidado pede
          (c4Req) e o host valida inventario/dono/posicao;
          no servidor dedicado quem valida e o servidor. */
       var c4Charges = [], c4Seq = 0;
       var C4_DMG_MAX = 85, C4_RADIUS = 6.5;
-      function c4LimitForSkin(skinId){ return skinId === "rose" ? 3 : 2; }
-      function myC4Limit(){ return isRose() ? 3 : 2; }
+      var C4_REACH = 4.2;   // V10.8 alcance pra grudar na superficie mirada
+      function c4LimitForSkin(skinId){ return skinId === "rose" ? 5 : 4; }
+      function myC4Limit(){ return isRose() ? 5 : 4; }
       function triggerRoseSpeed(weaponId){
         if (!G || G.over || G.deadUntil || G.spectator) return;
         if (normalizeWeaponId(weaponId) !== "shotgun") return;
@@ -34683,21 +34828,71 @@
           if (c4Charges[i].ownerId === ownerId) return c4Charges[i];
         return null;
       }
+      /* V10.8 normal da superficie onde a C4 grudou (unitaria;
+         sem normal valida = chao, compativel com sync antigo) */
+      function c4NormalOf(o){
+        if (o && finNum(o.nx, -1.5, 1.5) && finNum(o.ny, -1.5, 1.5) &&
+            finNum(o.nz, -1.5, 1.5)){
+          var len = Math.hypot(o.nx, o.ny, o.nz);
+          if (len > 0.5 && len < 1.8)
+            return { x:o.nx / len, y:o.ny / len, z:o.nz / len };
+        }
+        return { x:0, y:1, z:0 };
+      }
+      function orientC4Mesh(mesh, charge){
+        /* +Y local = pra fora da superficie (rotulo/LED virados
+           pra quem olha); rotulo em pe na parede, virado pro
+           jogador no chao/teto (yaw de quem plantou) */
+        var n = new THREE.Vector3(charge.nx, charge.ny, charge.nz);
+        var up = Math.abs(n.y) < 0.9
+          ? new THREE.Vector3(0, 1, 0)
+          : new THREE.Vector3(-Math.sin(charge.yaw), 0,
+                              -Math.cos(charge.yaw));
+        up.addScaledVector(n, -up.dot(n));
+        if (up.lengthSq() < 0.01)
+          up.set(1, 0, 0).addScaledVector(n, -n.x);
+        up.normalize();
+        var zAxis = up.clone().negate();   // topo do rotulo = -Z local
+        var xAxis = new THREE.Vector3().crossVectors(n, zAxis)
+          .normalize();
+        mesh.quaternion.setFromRotationMatrix(
+          new THREE.Matrix4().makeBasis(xAxis, n, zAxis));
+      }
+      function c4SurfaceName(charge){
+        if (!charge) return "no chão";
+        return charge.ny < -0.7 ? "no teto"
+             : charge.ny > 0.7 ? "no chão" : "na parede";
+      }
+      function c4PlantedPop(charge){
+        return charge && charge.ny <= 0.7
+          ? "🧨 C4 grudada " + c4SurfaceName(charge) +
+            "! Aperta de novo pra DETONAR"
+          : "🧨 C4 plantada! Aperta de novo pra DETONAR";
+      }
+      function c4Differs(cur, x, y, z, ny){
+        if (!cur) return true;
+        return Math.hypot(cur.x - x, cur.y - y, cur.z - z) > 0.05 ||
+          Math.abs(cur.ny - (finNum(ny, -1.5, 1.5) ? ny : 1)) > 0.1;
+      }
       function spawnC4Charge(o){
         if (!o || !o.ownerId) return null;
         var old = c4ChargeOf(o.ownerId);
         if (old) removeC4Charge(old);
+        var n = c4NormalOf(o);
         var charge = {
           id:o.id || (o.ownerId + ":c4" + (++c4Seq)),
           ownerId:o.ownerId, ownerName:o.ownerName || "",
           ownerSkin:o.ownerSkin || null,
           x:o.x, y:o.y, z:o.z, yaw:o.yaw || 0,
+          nx:n.x, ny:n.y, nz:n.z,
           mesh:null, plantedAt:G ? G.elapsed : 0, lastBeepAt:0
         };
         if (scene && typeof THREE !== "undefined"){
           charge.mesh = makeC4Mesh(o.ownerId);
-          charge.mesh.position.set(o.x, o.y + 0.1, o.z);
-          charge.mesh.rotation.y = charge.yaw;
+          charge.mesh.position.set(o.x + n.x * 0.1,
+                                   o.y + n.y * 0.1,
+                                   o.z + n.z * 0.1);
+          orientC4Mesh(charge.mesh, charge);
           charge.mesh.traverse(function(m){ m.frustumCulled = false; });
           scene.add(charge.mesh);
         }
@@ -34755,19 +34950,88 @@
           return { x:x, y:feetY, z:z };
         return { x:fx, y:gy, z:fz };
       }
+      /* V10.8: mira de perto numa superficie solida (parede,
+         teto, chao, objeto) gruda nela, no ponto mirado e com
+         a normal da face; mirando longe/ceu/vidro, cai pro
+         chao na frente de sempre. Vidro/placa/agua (noGrapple)
+         nao seguram C4, igual ao gancho. */
+      function c4AimSpot(x, z, feetY, eyeH, yaw, pitch){
+        if (raycaster && solids.length &&
+            typeof THREE !== "undefined"){
+          var cp = Math.cos(pitch);
+          var eye = new THREE.Vector3(x, feetY + eyeH, z);
+          var dir = new THREE.Vector3(-Math.sin(yaw) * cp,
+                                      Math.sin(pitch),
+                                      -Math.cos(yaw) * cp);
+          raycaster.set(eye, dir.normalize());
+          raycaster.far = C4_REACH;
+          var targets = solids.filter(function(m){
+            return !(m.userData && m.userData.noGrapple);
+          });
+          var hits = raycaster.intersectObjects(targets, false);
+          if (hits.length && hits[0].face &&
+              hits[0].distance >= 0.12){
+            var p = hits[0].point;
+            if (Math.abs(p.x) <= MAP_HALF + 0.6 &&
+                Math.abs(p.z) <= MAP_HALF + 0.6 &&
+                p.y >= -0.6 && p.y <= 20){
+              var n = hits[0].face.normal.clone()
+                .transformDirection(hits[0].object.matrixWorld);
+              if (n.dot(dir) > 0) n.negate();  // normal pro jogador
+              return { x:p.x, y:p.y, z:p.z,
+                       nx:n.x, ny:n.y, nz:n.z, stuck:true };
+            }
+          }
+        }
+        var spot = c4PlantSpot(x, z, feetY, yaw);
+        return { x:spot.x, y:spot.y, z:spot.z,
+                 nx:0, ny:1, nz:0, stuck:false };
+      }
+      /* host valida o ponto que o convidado mirou: perto do
+         dono, altura possivel (teto incluso), dentro do mapa,
+         normal unitaria virada pro jogador e visao livre */
+      function c4SpotValid(spot, x, z, feetY, eyeH){
+        if (!spot ||
+            !finNum(spot.x, -MAP_HALF - 0.6, MAP_HALF + 0.6) ||
+            !finNum(spot.z, -MAP_HALF - 0.6, MAP_HALF + 0.6) ||
+            !finNum(spot.y, -0.6, 20)) return false;
+        if (spot.y < feetY - 3 || spot.y > feetY + 6) return false;
+        if (!finNum(spot.nx, -1.5, 1.5) ||
+            !finNum(spot.ny, -1.5, 1.5) ||
+            !finNum(spot.nz, -1.5, 1.5)) return false;
+        var nLen = Math.hypot(spot.nx, spot.ny, spot.nz);
+        if (nLen < 0.7 || nLen > 1.4) return false;
+        var eyeY = feetY + eyeH;
+        var dx = spot.x - x, dy = spot.y - eyeY, dz = spot.z - z;
+        var dist = Math.hypot(dx, dy, dz);
+        if (dist > C4_REACH + 1) return false;
+        var n = c4NormalOf(spot);
+        if (dist > 0.3 &&
+            (n.x * -dx + n.y * -dy + n.z * -dz) / dist < -0.35)
+          return false;
+        return lineOfSight(x, eyeY, z,
+                           spot.x + n.x * 0.2, spot.y + n.y * 0.2,
+                           spot.z + n.z * 0.2);
+      }
       function explodeC4Charge(charge, visualOnly){
         if (!charge) return;
-        var o = { x:charge.x, y:charge.y, z:charge.z,
+        var cn = c4NormalOf(charge);
+        var o = { x:charge.x + cn.x * 0.25,
+                  y:charge.y + cn.y * 0.25,
+                  z:charge.z + cn.z * 0.25,
+                  nx:cn.x, ny:cn.y, nz:cn.z,
                   ownerId:charge.ownerId, ownerName:charge.ownerName,
                   ownerSkin:charge.ownerSkin };
         removeC4Charge(charge);
-        explosionVisual(o.x, o.y, o.z, "grenade",
-                        o.ownerSkin === "rose" ? 1.35 : 1.22);
+        /* V10.7 explosao FORTE: fogo, fumaca e ondas maiores
+           que a granada (Rose, especialista, maior ainda) */
+        explosionVisual(o.x, o.y, o.z, "c4",
+                        o.ownerSkin === "rose" ? 1.6 : 1.45);
         var dPlayer = Math.hypot(o.x - player.x, o.z - player.z);
         SFX.explosion(true);
-        if (dPlayer < 13)
+        if (dPlayer < 15)
           shake = Math.min(1, shake +
-            clamp(1 - dPlayer / 13, 0, 1) * 1.05);
+            clamp(1 - dPlayer / 15, 0, 1) * 1.15);
         if (visualOnly) return;
         var rose = o.ownerSkin === "rose";
         var RADIUS = C4_RADIUS * (rose ? 1.2 : 1);
@@ -34784,7 +35048,8 @@
                               o.y - (player.feetY + 0.6),
                               o.z - player.z);
           var pDmg = areaDmg(pd);
-          if (pDmg > 0 && lineOfSight(o.x, o.y + 0.3, o.z,
+          if (pDmg > 0 && lineOfSight(o.x + o.nx * 0.2,
+                o.y + o.ny * 0.2, o.z + o.nz * 0.2,
                 player.x, player.feetY + 1.05, player.z)){
             applyKnockPlayer(grenadeKnock(o.x, o.y, o.z,
               player.x, player.feetY, player.z, pd, RADIUS));
@@ -34801,7 +35066,8 @@
                               o.y - (r.feetY + 0.6), o.z - r.z);
           var rDmg = areaDmg(rd);
           if (rDmg <= 0) return;
-          if (!lineOfSight(o.x, o.y + 0.3, o.z,
+          if (!lineOfSight(o.x + o.nx * 0.2, o.y + o.ny * 0.2,
+                           o.z + o.nz * 0.2,
                            r.x, r.feetY + 1.05, r.z)) return;
           damagePop(new THREE.Vector3(r.x, r.feetY + 1.5, r.z),
                     rDmg, null, null);
@@ -34837,7 +35103,10 @@
                             ownerName:myName(),
                             ownerSkin:charState.equipped,
                             x:roundTo(mine.x, 2), y:roundTo(mine.y, 2),
-                            z:roundTo(mine.z, 2) });
+                            z:roundTo(mine.z, 2),
+                            nx:roundTo(mine.nx, 3),
+                            ny:roundTo(mine.ny, 3),
+                            nz:roundTo(mine.nz, 3) });
             explodeC4Charge(mine, false);
           }
           updateThrowUi();
@@ -34853,27 +35122,46 @@
         G.c4ReadyAt = G.elapsed + 550;
         if (isJoalysson())
           G.stealthBrokenUntil = G.elapsed + 3000;
+        /* V10.8 ponto mirado: gruda na superficie perto,
+           senao chao na frente (c4AimSpot decide) */
+        var spot = c4AimSpot(player.x, player.z, player.feetY,
+                             player.eyeCur, player.yaw, player.pitch);
         if (G.versus && ROOM.viaServer){
           G.c4PendingUntil = G.elapsed + 2500;
-          srvSend({ type:"c4", action:"plant" });
-          scorePop("📟 plantando a C4…", false);
+          srvSend({ type:"c4", action:"plant",
+                    x:roundTo(spot.x * SRV_SCALE, 2),
+                    y:roundTo(spot.y, 2),
+                    z:roundTo(spot.z * SRV_SCALE, 2),
+                    nx:roundTo(spot.nx, 3),
+                    ny:roundTo(spot.ny, 3),
+                    nz:roundTo(spot.nz, 3),
+                    yaw:roundTo(player.yaw, 3) });
+          scorePop(spot.stuck ? "📟 grudando a C4…"
+                              : "📟 plantando a C4…", false);
         } else if (G.versus && ROOM.code && !ROOM.isHost){
           G.c4PendingUntil = G.elapsed + 2500;
-          channelSend({ t:"c4Req", action:"plant" });
-          scorePop("📟 plantando a C4…", false);
+          channelSend({ t:"c4Req", action:"plant",
+                        x:roundTo(spot.x, 2), y:roundTo(spot.y, 2),
+                        z:roundTo(spot.z, 2),
+                        nx:roundTo(spot.nx, 3),
+                        ny:roundTo(spot.ny, 3),
+                        nz:roundTo(spot.nz, 3),
+                        yaw:roundTo(player.yaw, 3),
+                        pitch:roundTo(player.pitch, 3) });
+          scorePop(spot.stuck ? "📟 grudando a C4…"
+                              : "📟 plantando a C4…", false);
         } else {
           G.c4--;
           if (G.versus && ROOM.code && AUTH[ROOM.myId]){
             AUTH[ROOM.myId].c4 = G.c4;
             AUTH[ROOM.myId].skin = charState.equipped;
           }
-          var spot = c4PlantSpot(player.x, player.z, player.feetY,
-                                 player.yaw);
           var charge = spawnC4Charge({
             id:ROOM.myId + ":c4" + (++c4Seq),
             ownerId:ROOM.myId, ownerName:myName(),
             ownerSkin:charState.equipped,
-            x:spot.x, y:spot.y, z:spot.z, yaw:player.yaw });
+            x:spot.x, y:spot.y, z:spot.z, yaw:player.yaw,
+            nx:spot.nx, ny:spot.ny, nz:spot.nz });
           if (G.versus && ROOM.code && charge)
             channelSend({ t:"c4Plant", id:charge.id,
                           ownerId:ROOM.myId, ownerName:myName(),
@@ -34881,9 +35169,12 @@
                           x:roundTo(charge.x, 2),
                           y:roundTo(charge.y, 2),
                           z:roundTo(charge.z, 2),
+                          nx:roundTo(charge.nx, 3),
+                          ny:roundTo(charge.ny, 3),
+                          nz:roundTo(charge.nz, 3),
                           yaw:roundTo(charge.yaw, 3) });
           tone(1320, 0.07, "square", 0.05);
-          scorePop("🧨 C4 plantada! Aperta de novo pra DETONAR", false);
+          scorePop(c4PlantedPop(charge), false);
         }
         updateThrowUi();
       }
@@ -34898,6 +35189,7 @@
           }
           if (G.elapsed - charge.lastBeepAt > 950 &&
               Math.hypot(charge.x - player.x,
+                         charge.y - (player.feetY + 1),
                          charge.z - player.z) < 11){
             charge.lastBeepAt = G.elapsed;
             tone(1560, 0.045, "square", 0.028);
@@ -34934,7 +35226,7 @@
           cb.classList.toggle("empty", !planted && (G.c4 || 0) <= 0);
           cb.setAttribute("aria-label", planted
             ? "Detonar a C4 plantada pelo controle remoto"
-            : "Plantar C4. Aperte de novo para detonar pelo controle remoto");
+            : "Plantar C4: mire de perto na parede, teto ou chão pra grudar. Aperte de novo para detonar pelo controle remoto");
         }
       }
       function makeProjectileMesh(kind){
@@ -35576,15 +35868,22 @@
       var boomLight = null, boomLightUntil = 0;
       function explosionVisual(x, y, z, kind, fxScale){
         fxScale = fxScale || 1;
+        /* V10.7 C4 explode FORTE: mesmo efeito da granada,
+           maior — bola de fogo grande, mais faisca/terra,
+           coluna de fumaca alta e tres ondas de choque */
+        var big = kind === "c4";
         var pos = new THREE.Vector3(x, y + 0.35, z);
-        if (kind === "grenade"){
+        if (kind === "grenade" || big){
           inkSplatAt(x, y, z);   // V7.5 tinta no chao/parede
           var lowFx = qualityTier === 0 ||
             (thermalTouch() && qualityMode !== "alta");
-          /* bola de fogo: nucleo branco-amarelo + casca laranja */
-          [[0xfff3c4, 1.5, 0.34], [0xffb020, 2.3, 0.46],
-           [0xff6a1a, 3.1, 0.58]].forEach(function(fb, fbi){
-            if (lowFx && fbi === 2) return;
+          /* bola de fogo: nucleo branco-amarelo + casca laranja
+             (C4 ganha uma casca vermelha maior por fora) */
+          (big ? [[0xfff3c4, 1.9, 0.4], [0xffb020, 3.0, 0.54],
+                  [0xff6a1a, 4.1, 0.68], [0xd63a2f, 5.0, 0.8]]
+               : [[0xfff3c4, 1.5, 0.34], [0xffb020, 2.3, 0.46],
+                  [0xff6a1a, 3.1, 0.58]]).forEach(function(fb, fbi){
+            if (lowFx && fbi >= 2) return;
             if (particles.length >= particleCap()) return;
             var fire = particleSprite(dotTex, fb[0]);
             fire.position.copy(pos);
@@ -35597,31 +35896,33 @@
               life:0, max:fb[2], grow:5.2 - fbi * 0.9, fade:0.95 });
           });
           /* faiscas + terra voando pra fora e pra cima */
-          spawnBurst(pos, 0xff8c2e, lowFx ? 10 : 22);
-          spawnBurst(pos, 0xd63a2f, lowFx ? 7 : 16);
-          spawnBurst(pos, 0x8a6a48, lowFx ? 8 : 18);
+          var burstMul = big ? 1.7 : 1;
+          spawnBurst(pos, 0xff8c2e, Math.round((lowFx ? 10 : 22) * burstMul));
+          spawnBurst(pos, 0xd63a2f, Math.round((lowFx ? 7 : 16) * burstMul));
+          spawnBurst(pos, 0x8a6a48, Math.round((lowFx ? 8 : 18) * burstMul));
           if (!lowFx){
-            spawnBurst(pos, 0xffd93b, 14);
-            spawnBurst(pos, 0x4a3a28, 12);
+            spawnBurst(pos, 0xffd93b, Math.round(14 * burstMul));
+            spawnBurst(pos, 0x4a3a28, Math.round(12 * burstMul));
           }
           /* coluna de fumaca escura subindo e abrindo */
-          var smokeN = lowFx ? 4 : 9;
+          var smokeN = lowFx ? (big ? 6 : 4) : (big ? 15 : 9);
           for (var smi = 0; smi < smokeN &&
                particles.length < particleCap(); smi++){
             var smoke = particleSprite(dotTex,
               smi % 2 ? 0x5a6068 : 0x8a8f96);
-            smoke.position.set(x + rand(-0.5, 0.5),
-                               y + 0.7 + smi * 0.28,
-                               z + rand(-0.5, 0.5));
-            var ss = rand(0.9, 1.5);
+            smoke.position.set(x + rand(-0.5, 0.5) * (big ? 1.5 : 1),
+                               y + 0.7 + smi * (big ? 0.36 : 0.28),
+                               z + rand(-0.5, 0.5) * (big ? 1.5 : 1));
+            var ss = rand(0.9, 1.5) * (big ? 1.45 : 1);
             smoke.scale.set(ss, ss, 1);
             smoke.material.opacity = 0.55;
             scene.add(smoke);
             particles.push({ sp:smoke, smoke:true,
               vel:new THREE.Vector3(rand(-0.7, 0.7),
-                                    rand(2.2, 3.6),
+                                    rand(2.2, 3.6) * (big ? 1.35 : 1),
                                     rand(-0.7, 0.7)),
-              life:0, max:rand(0.9, 1.5), grow:1.9, fade:0.55 });
+              life:0, max:rand(0.9, 1.5) * (big ? 1.35 : 1),
+              grow:big ? 2.6 : 1.9, fade:0.55 });
           }
           /* clarão: uma luz so, reaproveitada entre explosoes */
           if (qualityTier > 0 && scene){
@@ -35630,8 +35931,9 @@
               scene.add(boomLight);
             }
             boomLight.position.set(x, y + 1.1, z);
-            boomLight.intensity = 60;
-            boomLightUntil = performance.now() + 240;
+            boomLight.intensity = big ? 110 : 60;
+            boomLight.distance = big ? 24 : 17;
+            boomLightUntil = performance.now() + (big ? 340 : 240);
           }
         } else {
           spawnBurst(pos, 0xffffff);
@@ -35650,13 +35952,15 @@
           ring.visible = delay <= 0;
           scene.add(ring);
           explosionFx.push({ mesh:ring, life:-delay,
-                             max: kind === "grenade" ? 0.62 : 0.4,
+                             max: kind === "flash" ? 0.4 : 0.62,
                              grow:grow, baseOp:op });
         }
-        shockRing(0, (kind === "grenade" ? 17 : 19) * fxScale,
-                  kind === "grenade" ? 0xff6a1a : 0xffffff, 0.95);
-        if (kind === "grenade")
+        shockRing(0, (kind === "flash" ? 19 : 17) * fxScale,
+                  kind === "flash" ? 0xffffff : 0xff6a1a, 0.95);
+        if (kind !== "flash")
           shockRing(0.13, 13 * fxScale, 0xd63a2f, 0.8);
+        if (big)   /* terceira onda, mais larga e atrasada */
+          shockRing(0.27, 10.5 * fxScale, 0xffb020, 0.65);
       }
       function applyBlindToPlayer(durMs, peak){
         if (!G || durMs < 220) return;
@@ -37331,6 +37635,9 @@
                               ownerSkin:ch.ownerSkin,
                               x:roundTo(ch.x, 2), y:roundTo(ch.y, 2),
                               z:roundTo(ch.z, 2),
+                              nx:roundTo(ch.nx, 3),
+                              ny:roundTo(ch.ny, 3),
+                              nz:roundTo(ch.nz, 3),
                               yaw:roundTo(ch.yaw, 3) };
                           }) });
           }
@@ -37630,13 +37937,14 @@
               seenC4[ch.ownerId] = true;
               var cur = c4ChargeOf(ch.ownerId);
               if (!cur || cur.id !== ch.id ||
-                  Math.hypot(cur.x - ch.x, cur.z - ch.z) > 0.05)
+                  c4Differs(cur, ch.x, ch.y, ch.z, ch.ny))
                 spawnC4Charge({ id:String(ch.id || "").slice(0, 96),
                   ownerId:ch.ownerId,
                   ownerName:remoteName(ch.ownerName),
                   ownerSkin:typeof ch.ownerSkin === "string"
                     ? ch.ownerSkin : null,
                   x:ch.x, y:ch.y, z:ch.z,
+                  nx:ch.nx, ny:ch.ny, nz:ch.nz,
                   yaw:finNum(ch.yaw, -1e6, 1e6) ? ch.yaw : 0 });
             });
             c4Charges.slice().forEach(function(ch){
@@ -37920,21 +38228,34 @@
                           ownerSkin:c4Mine.ownerSkin,
                           x:roundTo(c4Mine.x, 2),
                           y:roundTo(c4Mine.y, 2),
-                          z:roundTo(c4Mine.z, 2) });
+                          z:roundTo(c4Mine.z, 2),
+                          nx:roundTo(c4Mine.nx, 3),
+                          ny:roundTo(c4Mine.ny, 3),
+                          nz:roundTo(c4Mine.nz, 3) });
             explodeC4Charge(c4Mine, false);
             return;
           }
           if (c4Mine || c4Auth.c4 <= 0) return;
           c4Auth.c4--;
-          var c4Spot = c4PlantSpot(c4Rival.x, c4Rival.z,
-                                   c4Rival.feetY, c4Rival.yaw);
+          /* V10.8 ponto mirado pelo convidado so vale validado
+             (perto/altura/mapa/normal/visao); senao o host
+             deriva da mira do rival (parede/teto/chao) */
+          var c4EyeH = EYE + (EYE_CROUCH - EYE) *
+            clamp(c4Rival.crouchAmt || 0, 0, 1);
+          var c4Spot = c4SpotValid(data, c4Rival.x, c4Rival.z,
+                                   c4Rival.feetY, c4EyeH)
+            ? { x:data.x, y:data.y, z:data.z,
+                nx:data.nx, ny:data.ny, nz:data.nz }
+            : c4AimSpot(c4Rival.x, c4Rival.z, c4Rival.feetY,
+                        c4EyeH, c4Rival.yaw, c4Rival.pitch || 0);
           var c4New = spawnC4Charge({
             id:data.from + ":c4" + (++c4Seq),
             ownerId:data.from,
             ownerName:(G.board[data.from] &&
                        G.board[data.from].name) || c4Rival.name,
             ownerSkin:c4Auth.skin,
-            x:c4Spot.x, y:c4Spot.y, z:c4Spot.z, yaw:c4Rival.yaw });
+            x:c4Spot.x, y:c4Spot.y, z:c4Spot.z, yaw:c4Rival.yaw,
+            nx:c4Spot.nx, ny:c4Spot.ny, nz:c4Spot.nz });
           if (c4New)
             channelSend({ t:"c4Plant", id:c4New.id,
                           ownerId:data.from,
@@ -37943,6 +38264,9 @@
                           x:roundTo(c4New.x, 2),
                           y:roundTo(c4New.y, 2),
                           z:roundTo(c4New.z, 2),
+                          nx:roundTo(c4New.nx, 3),
+                          ny:roundTo(c4New.ny, 3),
+                          nz:roundTo(c4New.nz, 3),
                           yaw:roundTo(c4New.yaw, 3),
                           left:c4Auth.c4 });
         } else if (data.t === "c4Plant"){
@@ -37950,20 +38274,21 @@
           if (typeof data.ownerId !== "string" ||
               !finNum(data.x, -36, 36) || !finNum(data.z, -36, 36) ||
               !finNum(data.y, -1, 20)) return;
-          spawnC4Charge({ id:String(data.id || "").slice(0, 96),
+          var c4Got = spawnC4Charge({
+            id:String(data.id || "").slice(0, 96),
             ownerId:data.ownerId,
             ownerName:remoteName(data.ownerName),
             ownerSkin:typeof data.ownerSkin === "string"
               ? data.ownerSkin : null,
             x:data.x, y:data.y, z:data.z,
+            nx:data.nx, ny:data.ny, nz:data.nz,
             yaw:finNum(data.yaw, -1e6, 1e6) ? data.yaw : 0 });
           if (data.ownerId === ROOM.myId){
             if (finNum(data.left, 0, 9)) G.c4 = Math.floor(data.left);
             else if (G.c4 > 0) G.c4--;
             G.c4PendingUntil = 0;
             tone(1320, 0.07, "square", 0.05);
-            scorePop("🧨 C4 plantada! Aperta de novo pra DETONAR",
-                     false);
+            scorePop(c4PlantedPop(c4Got), false);
             updateThrowUi();
           }
         } else if (data.t === "c4Explode"){
@@ -37974,9 +38299,15 @@
           var c4Boom = c4ChargeOf(data.ownerId);
           if (c4Boom){
             c4Boom.x = data.x; c4Boom.y = data.y; c4Boom.z = data.z;
+            if (finNum(data.nx, -1.5, 1.5) &&
+                finNum(data.ny, -1.5, 1.5) &&
+                finNum(data.nz, -1.5, 1.5)){
+              var bn = c4NormalOf(data);
+              c4Boom.nx = bn.x; c4Boom.ny = bn.y; c4Boom.nz = bn.z;
+            }
             explodeC4Charge(c4Boom, true);
           } else {
-            explosionVisual(data.x, data.y, data.z, "grenade", 1.22);
+            explosionVisual(data.x, data.y, data.z, "c4", 1.45);
             SFX.explosion(true);
           }
           if (data.ownerId === ROOM.myId){
@@ -38318,7 +38649,7 @@
         "Recarrega antes de entrar na briga: pente vazio não perdoa.",
         "Agachar firma a mira. Botão MIRA abre a luneta da sniper.",
         "Nas Ondas o chefão é o último dos 20 — e joga material escolar: desvia do avião de papel!",
-        "C4 por controle: botão C4 (PC: B) planta, aperta de novo e DETONA de longe — 2 por vida!",
+        "C4 por controle: mira de perto na parede ou no teto, botão C4 (PC: B) gruda — aperta de novo e DETONA de longe. 4 por vida!",
         "Rose ★ C4 corre +5% ao tomar escopeta. Robert ★ granada: balão flutuante ao eliminar!"
       ];
       function matchLoadModeLabel(){
@@ -38583,9 +38914,32 @@
             hudEditing && e.id === hudSelectedId);
         });
       }
+      /* V10.8: se a faixinha tampar o elemento selecionado
+         (ex.: C4 atras do painel), ela pula pro outro lado
+         (baixo <-> cima) — selecionado sempre visivel/editavel */
+      function hudEditorAvoidSelected(){
+        if (!hudEditing) return;
+        var panel = $("hudEditor"), el = $(hudSelectedId);
+        if (!panel || panel.hidden || !el) return;
+        function overlap(){
+          var a = panel.getBoundingClientRect();
+          var b = el.getBoundingClientRect();
+          if (!b.width || !b.height) return 0;
+          var w = Math.min(a.right, b.right) -
+                  Math.max(a.left, b.left);
+          var h = Math.min(a.bottom, b.bottom) -
+                  Math.max(a.top, b.top);
+          return w > 4 && h > 4 ? w * h : 0;
+        }
+        var cur = overlap();
+        if (!cur) return;
+        panel.classList.toggle("hud-ed-top");
+        if (overlap() >= cur) panel.classList.toggle("hud-ed-top");
+      }
       function selectHudElement(id){
         hudSelectedId = id;
         syncHudEditorUi();
+        hudEditorAvoidSelected();
       }
       function cycleHudElement(step){
         var idx = 0;
@@ -38632,6 +38986,7 @@
         $("hudEdNote").hidden = !(G.versus && ROOM.code);
         $("pauseOverlay").hidden = true;
         $("game").classList.add("hud-editing");
+        $("hudEditor").classList.remove("hud-ed-top");
         $("hudEditor").hidden = false;
         applyHudLayout(hudDraft);
         /* layout salvo quebrado reaparece na prévia já corrigido,
@@ -38843,6 +39198,7 @@
         hudDraft = hudDefaults();
         applyHudLayout(hudDraft);
         syncHudEditorUi();
+        hudEditorAvoidSelected();
       });
       $("hudEdPrev").addEventListener("click", function(){
         cycleHudElement(-1);
@@ -38858,6 +39214,7 @@
         /* crescer perto da borda não empurra o elemento pra fora */
         hudClampLayoutOnScreen(hudDraft);
         syncHudEditorUi();
+        hudEditorAvoidSelected();
       });
       /* janela mudou de tamanho no meio da partida (barra do
          navegador, tela cheia, girar): traz tudo de volta pra
@@ -38867,7 +39224,10 @@
         clearTimeout(hudResizeTimer);
         hudResizeTimer = setTimeout(function(){
           if (!gameVisible() || needsLandscape()) return;
-          if (hudEditing){ if (hudDraft) hudClampLayoutOnScreen(hudDraft); }
+          if (hudEditing){
+            if (hudDraft) hudClampLayoutOnScreen(hudDraft);
+            hudEditorAvoidSelected();
+          }
           else hudEnsureOnScreen(true);
         }, 140);
       });
