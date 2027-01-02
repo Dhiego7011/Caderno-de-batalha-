@@ -23,8 +23,9 @@
     "test:pet": "node test/teste-pet.js",
     "test:regen": "node test/teste-regen.js",
     "test:publica": "node test/teste-publica.js",
-    "test:v95": "node test/teste-v95.js"
+    "test:v95": "node test/teste-v95.js",
+    "test:v96": "node test/teste-v96.js"
   },
   "type": "commonjs",
-  "version": "1.35.0"
+  "version": "1.36.0"
 }

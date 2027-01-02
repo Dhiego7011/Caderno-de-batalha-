@@ -12,8 +12,16 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V9.5";
-      /* V9.5 volta pra MESMA partida online (saiu pro lobby,
+      window.CADERNO_VERSION = "V9.6";
+      /* V9.6 Dust correcoes do Diego: rua plana ate o meio
+         e subida do meio pro fim, muro do meio com porta
+         acessivel, caixotes azuis empilhados no canto da
+         entrada grande e subindo pra varanda baixa do A,
+         parapeito baixo de grades + 2 palmeiras no topo,
+         torre do A por escada interna, TODOS os predios
+         acessiveis por portas/janelas com escada interna
+         ate o telhado; palmeiras/barris nos mesmos lugares.
+         V9.5 volta pra MESMA partida online (saiu pro lobby,
          caiu ou saiu da sala e voltou pelo codigo: vaga/placar
          retomados, botao Voltar pra partida no lobby), Yan
          soldado camuflado sniper (ghillie/camo + oculos, previa
@@ -1039,9 +1047,9 @@
       }
       .sens-slider-ends span:last-child{text-align:right}
       @media(max-width:420px){
-        .sens-weapon{grid-template-columns:100px minmax(0,1fr) 44px;gap:5px;padding:1px 3px}
-        .sens-weapon label{font-size:.86rem;gap:4px}
-        .sens-weapon label svg{width:26px}
+        .sens-weapon{grid-template-columns:122px minmax(0,1fr) 40px;gap:5px;padding:1px 3px}
+        .sens-weapon label{font-size:.8rem;gap:4px;white-space:nowrap}
+        .sens-weapon label svg{width:24px}
       }
       /* canto direito: ATIRAR grande colado no canto inferior,
          logo abaixo de onde o polegar mira; os outros botões ficam
@@ -2428,6 +2436,7 @@
       .gfx-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:8px}
       .gfx-btns .btn{min-height:48px;font-size:.98rem;padding:6px 8px;line-height:1.15}
       .gfx-btns .btn[aria-pressed="false"]{background:#e8e2c8;color:var(--ink-soft)}
+      .gfx-btns .btn[aria-pressed="true"]{background:var(--yellow-soft)}
       .gfx-hint{margin:8px 0 0;font-weight:700;color:var(--ink-soft);font-size:.82rem}
       .fps-counter{
         pointer-events:none;white-space:nowrap;
@@ -2866,6 +2875,10 @@
         border-bottom:none;
       }
       .lobby-credit small{font-size:.74rem;color:var(--ink-soft)}
+      @media(orientation:portrait) and (max-width:430px){
+        .lobby-credit{font-size:.74rem;white-space:nowrap}
+        .lobby-credit small{display:none}
+      }
       @media(orientation:landscape) and (max-height:560px){
         .lobby-credit{font-size:.78rem}
         .lobby-credit small{font-size:.7rem}
@@ -4372,8 +4385,8 @@
       }
       .pet-grid .char-art{width:46px;height:44px}
       .char-card .char-name{
-        grid-area:name;font-size:1.02rem;line-height:1.1;
-        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+        grid-area:name;font-size:1.02rem;line-height:1.08;
+        overflow-wrap:anywhere;   /* V9.6 QA: nome inteiro, sem corte */
       }
       .char-card .char-spec{
         grid-area:name;justify-self:end;align-self:center;
@@ -4412,8 +4425,8 @@
         .char-card{grid-template-columns:40px minmax(0,1fr) auto;padding:6px 8px}
         .char-card .char-art{width:40px;height:47px}
         .pet-grid .char-art{width:40px;height:38px}
-        .char-card .char-name{font-size:.94rem}
-        .char-card .char-challenge{font-size:.76rem}
+        .char-card .char-name{font-size:.9rem}
+        .char-card .char-challenge{font-size:.72rem;line-height:1.22}
         .char-card .char-spec{display:none}
       }
       @media(orientation:portrait) and (max-width:430px){
@@ -5761,12 +5774,12 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
-            <li><span class="news-ico" aria-hidden="true">A</span><span><b>Mapa novo: Dust II — Lado A</b>Igualzinho às fotos: <b>rua longa</b> com carro azul, <b>prédio A</b> de palmeiras e arcos azuis, pátio de areia, túnel baixo e fortaleza. No menu, multiplayer, Ondas e rotação.</span></li>
+            <li><span class="news-ico" aria-hidden="true">A</span><span><b>Dust II — Lado A corrigido</b>Rua <b>plana até o meio, subida depois</b>; muro do meio com <b>porta</b>; <b>caixotes empilhados</b> na entrada grande e pra varanda do A; <b>todos os prédios</b> entram por porta/janela com <b>escada interna</b> até o telhado. Palmeiras e barris nos mesmos lugares. Fora do muro: <b>cidade</b> no Relógio, <b>clube</b> na Piscina, <b>deserto</b> no Dust.</span></li>
             <li><span class="news-ico" aria-hidden="true">↩</span><span><b>Saiu, volta pra mesma partida</b>Voltou pro lobby, caiu ou saiu da sala? Entra de novo pelo código e cai <b>na mesma partida</b>, com vaga e placar. No lobby tem botão <b>Voltar pra partida</b>.</span></li>
             <li><span class="news-ico" aria-hidden="true">✓</span><span><b>PRONTO no lobby</b>Cada jogador marca <b>PRONTO</b> (host também). Todos prontos, <b>contagem de 5s</b> e começa — alguém desmarcou, cancela.</span></li>
             <li><span class="news-ico" aria-hidden="true">◎</span><span><b>Yan sniper • Joalysson anjo</b>Yan camuflado <b>ghillie</b> com óculos de mira; Joalysson com <b>asas e auréola</b> que batem no voo e no paraquedas.</span></li>
-            <li><span class="news-ico" aria-hidden="true">💣</span><span><b>Explosão da granada</b>Bola de fogo, <b>fumaça, onda de choque e terra voando</b> — forte, mas leve pro FPS.</span></li>
-            <li><span class="news-ico" aria-hidden="true">≈</span><span><b>Piscina meio cheia</b>Água <b>na cintura</b>, arma levantada ao atravessar.</span></li>
+            <li><span class="news-ico" aria-hidden="true">💣</span><span><b>Explosão da granada</b>Bola de fogo e fumaça. Dano <b>até 50 (metade da vida)</b> e <b>empurra</b> quem tá perto, conforme o lugar da explosão.</span></li>
+            <li><span class="news-ico" aria-hidden="true">♥</span><span><b>Personagem igual ao preview • vida volta logo</b>Em jogo é o <b>mesmo rosto, roupa, acessório e cor</b> da escolha. Parou de correr, a vida <b>regenera logo e aos poucos</b>. Quem morre <b>cai no chão e fica até renascer</b>.</span></li>
           </ul>
           <p class="news-old">Antes: tudo cabe na tela, granada com pavio na mão, prédios da Praça fora do mapa, casa da Piscina sem prender, quem te eliminou quantas vezes, câmera panorâmica no lobby.</p>
         </div>
@@ -6520,7 +6533,7 @@
           meta:["Casas fechadas","Trampolim","Pontos +35%"],
           size:1, life:1, points:1.35 },
         { id:"dust", name:"Dust II — Lado A", short:"Dust A", tag:"rua longa e pátio A",
-          desc:"Rua longa com carro azul, prédio A de palmeiras, pátio de areia e túnel baixo.",
+          desc:"Rua plana até o meio e subida depois, prédio A de palmeiras, todos os prédios acessíveis com escada interna.",
           meta:["Rua longa","Pátio A","Pontos +40%"],
           size:1, life:1, points:1.4 }
       ];
@@ -7799,11 +7812,11 @@
         var def = charDef(charState.equipped);
         /* V7.5: manga na cor viva da minha vaga (solo = jogador 1,
            amarelo; online segue a posicao na sala) */
-        var myIdx = 0;
-        if (typeof G !== "undefined" && G && G.board &&
-            G.board[ROOM.myId])
-          myIdx = G.board[ROOM.myId].colorIdx || 0;
-        [["sleeve", PLAYER_COLORS[myIdx % PLAYER_COLORS.length]],
+        /* V9.6: manga igual ao preview (cor da roupa; sem
+           manga, pele) — a cor da vaga fica na placa/placar */
+        var sleeveless = def.outfit === "esporte" ||
+                         def.outfit === "vestido";
+        [["sleeve", sleeveless ? def.skin : def.shirt],
          ["cuff", "#fffdf1"],
          ["skin", def.skin]].forEach(function(pair){
           var m = weaponSkinMats[pair[0]];
@@ -8515,15 +8528,17 @@
       }
       function hpBarClass(frac){ return frac > 0.5 ? "" : frac > 0.25 ? "mid" : "low"; }
       function hpBarHex(frac){ return frac > 0.5 ? 0x2e8b57 : frac > 0.25 ? 0xffb020 : 0xd63a2f; }
-      /* regeneração de vida (V8.0): só PARADO. Ficou 3,2s sem
-         tomar dano e parou de correr/andar, a barra se restaura
-         a 20 pontos/s até 100; voltou a se mexer, pausa na hora
-         (a espera de dano não recomeça, só a cura espera você
-         parar de novo). Vale pra todo mundo: jogador, bots e
-         amigos online — nada de curar fugindo em disparada. */
+      /* regeneração de vida (V9.6): parou de correr, volta
+         LOGO e gradativamente — só 0,65s depois do último
+         dano (sem demora longa) e a 16 pontos/s até encher,
+         enquanto estiver parado; voltou a se mexer, pausa na
+         hora e retoma assim que parar de novo. Vale pra todo
+         mundo: jogador, bots, amigos online no host local
+         (AUTH usa esta mesma conta) e o servidor espelha os
+         mesmos números no snapshot. */
       var REGEN_MAX_SPEED = 0.6;   // parado de verdade (só deriva)
-      var REGEN_DELAY_MS = 3200;   // V7.3: regenera antes, volta pra briga
-      var REGEN_RATE = 20;   // pontos de vida por segundo
+      var REGEN_DELAY_MS = 650;    // V9.6: logo ao parar, sem demora
+      var REGEN_RATE = 16;   // gradual: pontos de vida por segundo
       function regenHp(hp, maxHp, lastDamageAt, dt){
         if (hp <= 0 || hp >= maxHp) return hp;
         var waitMs = G.elapsed - (lastDamageAt == null ? -1e9 : lastDamageAt) - REGEN_DELAY_MS;
@@ -10156,8 +10171,11 @@
          papel com ruas e faixas, calcada + rua em volta do muro.
          Uma textura so (cache por dia/noite), plano unico. */
       var cityGroundCache = {};
-      function cityGroundTexture(night){
-        var key = night ? "noite" : "dia";
+      function cityGroundTexture(night, kind){
+        /* V9.6 terreno fora do mapa por cenario: relogio =
+           cidade, piscina = clube (grama/caminhos), dust =
+           deserto com ruas de areia */
+        var key = (kind || "relogio") + (night ? "-noite" : "-dia");
         if (cityGroundCache[key]) return cityGroundCache[key];
         var tex = makeTexture(1024, 1024, function(ctx, w, h){
           var S = w / 176;             // px por unidade da planta
@@ -10170,6 +10188,13 @@
           var blockB = night ? "#667b99" : "#dbe5ef";
           var asphalt = night ? "#46586e" : "#aebfd2";
           var sidewalk = night ? "#7d92ad" : "#eef2f7";
+          if (kind === "piscina"){
+            blockA = "#bfe3c0"; blockB = "#a9d8ae";
+            asphalt = "#e8e2c8"; sidewalk = "#fffdf1";
+          } else if (kind === "dust"){
+            blockA = "#f0dfba"; blockB = "#e8d3a4";
+            asphalt = "#cbb489"; sidewalk = "#f7ecd2";
+          }
           var ink = "rgba(23,58,125,.35)";
           rect(-88, -88, 88, 88, blockA);
           /* quarteiroes alternados com hachura leve */
@@ -10218,11 +10243,37 @@
             ctx.fillRect(X(-29) - 2, X(d2), 4, 2.4 * S);
             ctx.fillRect(X(29) - 2, X(d2), 4, 2.4 * S);
           }
+          if (kind === "piscina"){
+            /* clube: outra piscininha + quadra fora do muro */
+            rect(38, -58, 58, -42, "#7fd4e8");
+            ctx.strokeStyle = ink; ctx.lineWidth = 3;
+            ctx.strokeRect(X(38), X(-58), 20 * S, 16 * S);
+            rect(-60, 40, -40, 56, "#8fd0a0");
+            ctx.strokeRect(X(-60), X(40), 20 * S, 16 * S);
+            ctx.beginPath();
+            ctx.moveTo(X(-50), X(40)); ctx.lineTo(X(-50), X(56));
+            ctx.stroke();
+          }
+          if (kind === "dust"){
+            /* dunas rabiscadas no deserto */
+            ctx.strokeStyle = "rgba(160,120,60,.45)";
+            ctx.lineWidth = 3;
+            for (var du = 0; du < 26; du++){
+              var dx = -80 + (du * 37) % 160,
+                  dz = -80 + (du * 53) % 160;
+              if (Math.abs(dx) < 38 && Math.abs(dz) < 38) continue;
+              ctx.beginPath();
+              ctx.arc(X(dx), X(dz), (4 + du % 5) * S,
+                      Math.PI * 1.05, Math.PI * 1.95);
+              ctx.stroke();
+            }
+          }
           /* arvorezinhas de calcada nos quarteiroes */
           ctx.fillStyle = night ? "#4d7a5c" : "#9fc7a8";
           ctx.strokeStyle = ink; ctx.lineWidth = 2;
           for (var tx = -80; tx <= 80; tx += 11)
             for (var tz = -80; tz <= 80; tz += 11){
+              if (kind === "dust") continue;
               if (Math.abs(tx) < 36 && Math.abs(tz) < 36) continue;
               if (((tx * 7 + tz * 13) % 3 + 3) % 3 !== 0) continue;
               ctx.beginPath();
@@ -10986,7 +11037,7 @@
            gancho/tiro nao prendem nele. */
         var apron = new THREE.Mesh(
           new THREE.PlaneGeometry(176, 176),
-          lambert({ map: cityGroundTexture(night) }));
+          lambert({ map: cityGroundTexture(night, arena.id) }));
         apron.rotation.x = -Math.PI / 2;
         apron.position.y = -0.06;
         scene.add(apron);
@@ -11061,6 +11112,126 @@
               skylineGroup.add(pRoof);
             }
           }
+        } else if (arena.id === "piscina" || arena.id === "dust"){
+        /* V9.6 cenario fora do mapa, diferente por mapa e leve
+           (materiais compartilhados, sem colisor, tudo alem do
+           muro em 23,2 e da rua em anel): piscina = entorno de
+           clube (predinhos baixos, arvores, guarda-sois); dust =
+           deserto com casas baixas de areia, dunas e palmeiras */
+        var isPool = arena.id === "piscina";
+        var wallMats = isPool
+          ? [lambert({ color:0xfffef6 }), lambert({ color:0xdff2f7 }),
+             lambert({ color:0xf3ead2 })]
+          : [lambert({ color:0xf3e3bc }), lambert({ color:0xfff6e0 }),
+             lambert({ color:0xe8d3a4 })];
+        var roofMat2 = lambert({ color: isPool ? 0x2e7fc2 : 0xc9a86a });
+        var trunkMat = lambert({ color:0x8a6a42 });
+        var leafMat = lambert({ color: isPool ? 0x3f9e57 : 0x4da35a });
+        var sandMat = lambert({ color:0xeed9ab });
+        var umbMats = [lambert({ color:0xd63a2f }),
+                       lambert({ color:0xffd93b }),
+                       lambert({ color:0x2e7fc2 })];
+        function outBox(x, z, w, h, d, mat, ry){
+          var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+          m.position.set(x, h / 2 - 0.1, z);
+          if (ry) m.rotation.y = ry;
+          addEdges(m, 0.5);
+          skylineGroup.add(m);
+          return m;
+        }
+        function outTree(x, z, sc){
+          var tr = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.16 * sc, 0.22 * sc,
+                                       1.7 * sc, 6), trunkMat);
+          tr.position.set(x, 0.85 * sc, z);
+          skylineGroup.add(tr);
+          var copa = new THREE.Mesh(
+            new THREE.SphereGeometry(1.25 * sc, 8, 6), leafMat);
+          copa.position.set(x, (1.7 + 1.0) * sc, z);
+          copa.scale.y = 0.85;
+          addEdges(copa, 0.45);
+          skylineGroup.add(copa);
+        }
+        function outPalm(x, z, sc){
+          var tr = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.13 * sc, 0.2 * sc,
+                                       3.4 * sc, 6), trunkMat);
+          tr.position.set(x, 1.7 * sc, z);
+          tr.rotation.z = 0.08;
+          skylineGroup.add(tr);
+          var fr = new THREE.Mesh(
+            new THREE.ConeGeometry(1.7 * sc, 0.7 * sc, 8), leafMat);
+          fr.position.set(x + 0.28 * sc, 3.6 * sc, z);
+          fr.scale.y = 0.55;
+          addEdges(fr, 0.45);
+          skylineGroup.add(fr);
+        }
+        /* predinhos baixos em fileira alinhada (frente em 36) */
+        var lotAt2 = [-19, 0, 19];
+        for (var side2 = 0; side2 < 4; side2++){
+          for (var lot2 = 0; lot2 < 3; lot2++){
+            var along2 = lotAt2[lot2] + ((side2 + lot2) % 2 ? 1.5 : -1.5);
+            var across2 = 40.5;
+            var bw2 = 11 + ((side2 * 3 + lot2) % 3) * 2;
+            var bh2 = isPool ? 4.2 + ((side2 + lot2) % 3) * 1.1
+                             : 3.8 + ((side2 * 2 + lot2) % 3) * 1.3;
+            var px3 = side2 < 2 ? along2 : (side2 === 2 ? across2 : -across2);
+            var pz3 = side2 === 0 ? -across2
+                    : side2 === 1 ? across2 : along2;
+            var pw2 = side2 < 2 ? bw2 : 9, pd2 = side2 < 2 ? 9 : bw2;
+            outBox(px3, pz3, pw2, bh2, pd2,
+                   wallMats[(side2 + lot2) % 3]);
+            var roof = new THREE.Mesh(
+              new THREE.BoxGeometry(pw2 + 0.5, 0.35, pd2 + 0.5), roofMat2);
+            roof.position.set(px3, bh2 - 0.1 + 0.18, pz3);
+            addEdges(roof, 0.5);
+            skylineGroup.add(roof);
+          }
+        }
+        /* anel de arvores/palmeiras entre a rua e os predinhos */
+        for (var ti = 0; ti < 20; ti++){
+          var ta = ti / 20 * Math.PI * 2 + 0.16;
+          var td = 33.5 + (ti % 2) * 1.6;
+          var tx2 = Math.cos(ta) * td, tz2 = Math.sin(ta) * td;
+          if (isPool) outTree(tx2, tz2, 1 + (ti % 3) * 0.22);
+          else if (ti % 2 === 0) outPalm(tx2, tz2, 1 + (ti % 3) * 0.18);
+        }
+        if (isPool){
+          /* guarda-sois do clube */
+          [[-30, -30], [30, -30], [-30, 30], [30, 30],
+           [0, -34], [0, 34]].forEach(function(p, ui){
+            var pole = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.07, 0.07, 2.4, 5), trunkMat);
+            pole.position.set(p[0], 1.2, p[1]);
+            skylineGroup.add(pole);
+            var umb = new THREE.Mesh(
+              new THREE.ConeGeometry(1.9, 0.65, 8), umbMats[ui % 3]);
+            umb.position.set(p[0], 2.55, p[1]);
+            addEdges(umb, 0.5);
+            skylineGroup.add(umb);
+          });
+        } else {
+          /* dunas e pedras do deserto, longe do muro */
+          [[-52, -40, 13], [54, -34, 11], [-48, 46, 12],
+           [50, 48, 14], [0, -60, 15], [-62, 0, 12],
+           [62, 4, 12], [6, 62, 13]].forEach(function(dn){
+            var dune = new THREE.Mesh(
+              new THREE.SphereGeometry(dn[2], 10, 6), sandMat);
+            dune.position.set(dn[0], -dn[2] * 0.78, dn[1]);
+            dune.scale.y = 0.32;
+            skylineGroup.add(dune);
+          });
+          [[-34, -34], [34, 34], [-34, 34], [34, -34]].forEach(
+            function(rk, ri){
+              var rock = new THREE.Mesh(
+                new THREE.DodecahedronGeometry(1.1 + ri * 0.25, 0),
+                lambert({ color:0xbfa77e }));
+              rock.position.set(rk[0], 0.5, rk[1]);
+              rock.rotation.y = ri * 1.3;
+              addEdges(rock, 0.5);
+              skylineGroup.add(rock);
+            });
+        }
         } else {
         for (var i = 0; i < 12; i++){
           var a = i / 12 * Math.PI * 2 + rand(-0.06, 0.06);
@@ -11077,8 +11248,6 @@
           b.rotation.y = -a + Math.PI / 4;
           addEdges(b, 0.55);
           skylineGroup.add(b);
-          /* V7.5 base de calcada sob o predio: assentado no
-             terreno, nunca flutuando */
           var plinth = new THREE.Mesh(
             new THREE.BoxGeometry(bw + 3, 0.4, bw + 3),
             lambert({ color: night ? 0x8fa3bd : 0xeef2f7 }));
@@ -12369,22 +12538,21 @@
           }
         }
         else if (arena.id === "dust"){
-          /* V9.5 DUST II LADO A, fiel as 7 fotos da maquete que
-             o Diego mandou — NADA alem do que esta nas imagens:
-             rua longa de asfalto subindo pelo lado leste (carro
-             azul estacionado nela), predio branco do A no norte
-             com arcos azuis, grade azul no terraco, torre com a
-             placa A vermelha e palmeiras (2 no telhado, 3 na
-             frente), patio de areia murado com 3 caixas azuis e
-             barris azuis, tunel baixo no canto do patio, torre
-             branca de telhado cinza no meio-oeste, fortaleza de
-             areia com duas torres no fundo, casas brancas/bege
-             de telhado cinza dos dois lados da rua (janelas
-             azuis/verdes, venezianas vermelhas, base verde).
-             Estilo caderno: papel branco, cor so no basico.
-             Rotas: rua longa <-> patio (entrada SE), patio <->
-             tunel <-> saida sul, faixa do meio liga rua/patio/
-             casas do sul. Planta +-22 (x leste, z sul). */
+          /* V9.6 DUST II LADO A, fiel as 7 fotos da maquete e
+             as correcoes do Diego: rua PLANA ate o meio e
+             SUBINDO do meio pro fim (lado A), muro no meio
+             com PORTA acessivel, caixotes azuis EMPILHADOS
+             no canto perto da entrada grande e subindo pra
+             varanda baixa do predio A (palmeiras embaixo),
+             predio branco/azul com parapeito baixo de grades
+             e 2 palmeiras no topo, torre do quadro A por
+             ESCADA INTERNA, TODOS os predios acessiveis por
+             portas e janelas de verdade com escada interna
+             ate o telhado. Palmeiras e barris EXATAMENTE nos
+             lugares das fotos (so a base acompanha a subida
+             da rua onde eles ja estavam nela). Caixotes
+             azuis no mesmo formato. Planta +-22 (x leste,
+             z sul); altura nao estica. */
           var sandMat = lambert({ color:0xe8cf9e });
           var tanMat = lambert({ color:0xdfb877 });
           var beigeMat = lambert({ color:0xf0dcb4 });
@@ -12395,6 +12563,7 @@
           var greenMat = lambert({ color:0x2e8b57 });
           var palmLeaf = lambert({ color:0x35b558, flatShading:true });
           var trunkMatD = lambert({ color:0x8a6a48 });
+          var asphaltMat = lambert({ color:0x8b939c });
           function visualBoxD(x, z, w, d, h, mat, baseY){
             var m = new THREE.Mesh(
               orientBoxGeometry(aoBoxGeometry(w, h, d), x, z, w, d, h, mat),
@@ -12405,50 +12574,397 @@
             scene.add(m);
             return m;
           }
-          /* janela/porta desenhada na fachada (sem colisor) */
+          /* moldura desenhada na fachada (sem colisor) */
           function faceBox(face, at, fixed, y, w, h, mat){
             if (face === "S") visualBoxD(at, fixed + 0.1, w, 0.18, h, mat, y);
             else if (face === "N") visualBoxD(at, fixed - 0.1, w, 0.18, h, mat, y);
             else if (face === "E") visualBoxD(fixed + 0.1, at, 0.18, w, h, mat, y);
             else visualBoxD(fixed - 0.1, at, 0.18, w, h, mat, y);
           }
-          /* casa macica das fotos: bloco + laje cinza no topo
-             (da pra pousar com o gancho) */
-          function houseD(x, z, w, d, h, mat, roofMatD){
-            addBox(x, z, w, d, h, mat);
-            addBox(x, z, w + 0.35, d + 0.35, 0.32, roofMatD || grayRoof,
-                   { baseY:h, cast:false });
+          /* parede com aberturas DE VERDADE (porta/janela que
+             atravessa): axis "x" corre em x (fixed = z dela),
+             "z" corre em z (fixed = x). openings {at,w,kind,
+             sill,top,doorH,frame} com at absoluto no eixo. */
+          function wallD(axis, fixed, center, length, baseY, height,
+                         openings, mat){
+            function seg(from, to, y0, y1, main){
+              if (to - from < 0.04 || y1 - y0 < 0.04) return;
+              var mid = center + (from + to) / 2, len = to - from;
+              if (axis === "x")
+                addBox(mid, fixed, len, 0.35, y1 - y0, mat,
+                       { baseY:y0, cast:!!main,
+                         edges:main ? undefined : false });
+              else
+                addBox(fixed, mid, 0.35, len, y1 - y0, mat,
+                       { baseY:y0, cast:!!main,
+                         edges:main ? undefined : false });
+            }
+            var ops = openings.slice().sort(function(a, b){
+              return a.at - b.at; });
+            var cursor = -length / 2;
+            ops.forEach(function(op){
+              var c = op.at - center;
+              var a = c - op.w / 2, b = c + op.w / 2;
+              seg(cursor, a, baseY, baseY + height, true);
+              if (op.kind === "door"){
+                var dh = Math.min(op.doorH || 2.45, height - 0.02);
+                seg(a, b, baseY + dh, baseY + height, false);
+                if (op.frame){
+                  [-1, 1].forEach(function(sg){
+                    var px = op.at + sg * (op.w / 2 + 0.07);
+                    if (axis === "x")
+                      visualBoxD(px, fixed, 0.16, 0.5, dh, op.frame, baseY);
+                    else
+                      visualBoxD(fixed, px, 0.5, 0.16, dh, op.frame, baseY);
+                  });
+                  if (axis === "x")
+                    visualBoxD(op.at, fixed, op.w + 0.3, 0.5, 0.18,
+                               op.frame, baseY + dh);
+                  else
+                    visualBoxD(fixed, op.at, 0.5, op.w + 0.3, 0.18,
+                               op.frame, baseY + dh);
+                }
+              } else {
+                var sill = op.sill == null ? 0.85 : op.sill;
+                var top = Math.min(op.top || 2.45, height - 0.02);
+                seg(a, b, baseY, baseY + sill, false);
+                seg(a, b, baseY + top, baseY + height, false);
+                if (op.frame){
+                  if (axis === "x"){
+                    visualBoxD(op.at, fixed, op.w + 0.24, 0.52, 0.13,
+                               op.frame, baseY + sill - 0.06);
+                    visualBoxD(op.at, fixed, op.w + 0.24, 0.52, 0.15,
+                               op.frame, baseY + top);
+                    [-1, 1].forEach(function(sg){
+                      visualBoxD(op.at + sg * (op.w / 2 + 0.06), fixed,
+                                 0.14, 0.5, top - sill, op.frame,
+                                 baseY + sill);
+                    });
+                  } else {
+                    visualBoxD(fixed, op.at, 0.52, op.w + 0.24, 0.13,
+                               op.frame, baseY + sill - 0.06);
+                    visualBoxD(fixed, op.at, 0.52, op.w + 0.24, 0.15,
+                               op.frame, baseY + top);
+                    [-1, 1].forEach(function(sg){
+                      visualBoxD(fixed, op.at + sg * (op.w / 2 + 0.06),
+                                 0.5, 0.14, top - sill, op.frame,
+                                 baseY + sill);
+                    });
+                  }
+                }
+              }
+              cursor = b;
+            });
+            seg(cursor, length / 2, baseY, baseY + height, true);
+          }
+          /* parapeito baixo estilo GRADES: trilho de cima com
+             colisor (0,88: nao sobe andando, pula por cima),
+             trilho do meio e postes so desenho. gaps {at,w}
+             absolutos no eixo. */
+          function railingD(axis, fixed, center, length, baseY, height,
+                            gaps, mat){
+            var cuts = [[center - length / 2, center + length / 2]];
+            (gaps || []).forEach(function(g){
+              var next = [];
+              cuts.forEach(function(pt){
+                if (g.at - g.w / 2 > pt[0])
+                  next.push([pt[0], Math.min(pt[1], g.at - g.w / 2)]);
+                if (g.at + g.w / 2 < pt[1])
+                  next.push([Math.max(pt[0], g.at + g.w / 2), pt[1]]);
+              });
+              cuts = next;
+            });
+            cuts.forEach(function(pt){
+              var len = pt[1] - pt[0];
+              if (len < 0.12) return;
+              var mid = (pt[0] + pt[1]) / 2;
+              if (axis === "x"){
+                addBox(mid, fixed, len, 0.16, 0.14, mat,
+                       { baseY:baseY + height - 0.14, cast:false,
+                         edges:false });
+                visualBoxD(mid, fixed, len, 0.09, 0.08, mat,
+                           baseY + height * 0.52);
+              } else {
+                addBox(fixed, mid, 0.16, len, 0.14, mat,
+                       { baseY:baseY + height - 0.14, cast:false,
+                         edges:false });
+                visualBoxD(fixed, mid, 0.09, len, 0.08, mat,
+                           baseY + height * 0.52);
+              }
+              var posts = Math.max(2, Math.round(len / 1.05) + 1);
+              for (var pi = 0; pi < posts; pi++){
+                var pp = pt[0] + len * pi / (posts - 1);
+                if (axis === "x")
+                  visualBoxD(pp, fixed, 0.1, 0.1, height, mat, baseY);
+                else
+                  visualBoxD(fixed, pp, 0.1, 0.1, height, mat, baseY);
+              }
+            });
+          }
+          /* laje (piso/telhado) com buraco da escada */
+          function slabD(x0, x1, z0, z1, topY, mat, hole){
+            function piece(px0, px1, pz0, pz1){
+              if (px1 - px0 < 0.05 || pz1 - pz0 < 0.05) return;
+              addBox((px0 + px1) / 2, (pz0 + pz1) / 2,
+                     px1 - px0, pz1 - pz0, 0.32, mat,
+                     { baseY:topY - 0.32, cast:false });
+            }
+            if (!hole){ piece(x0, x1, z0, z1); return; }
+            piece(x0, hole.x0, z0, z1);
+            piece(hole.x1, x1, z0, z1);
+            piece(hole.x0, hole.x1, z0, hole.z0);
+            piece(hole.x0, hole.x1, hole.z1, z1);
+          }
+          function stairRun(stair, y0, y1){
+            var steps = Math.max(3, Math.ceil((y1 - y0) / 0.58));
+            return { steps:steps, run:steps * stair.tread };
+          }
+          /* escada interna em dois lances (vai e volta, um
+             lance ao lado do outro): o lance de cima nunca
+             fica sobre a cabeca de quem sobe o de baixo */
+          function flightGeom(stair, level, y0, y1, prevRun){
+            var sr = stairRun(stair, y0, y1);
+            /* lance de volta nao passa do comeco da escada */
+            if (level % 2 === 1 && prevRun &&
+                sr.run > prevRun){
+              sr = { steps:sr.steps, run:prevRun };
+            }
+            var back = level % 2 === 1;
+            var dirX = stair.dirX * (back ? -1 : 1);
+            var dirZ = stair.dirZ * (back ? -1 : 1);
+            var laneX = back ? (stair.laneDX || 0) : 0;
+            var laneZ = back ? (stair.laneDZ || 0) : 0;
+            var sx = stair.x + laneX + (back ? stair.dirX * prevRun : 0);
+            var sz = stair.z + laneZ + (back ? stair.dirZ * prevRun : 0);
+            return { x:sx, z:sz, dirX:dirX, dirZ:dirZ,
+                     steps:sr.steps, run:sr.run, width:stair.width,
+                     tread:sr.run / sr.steps };
+          }
+          function stairHole(g){
+            if (g.dirX > 0)
+              return { x0:g.x - 0.05, x1:g.x + g.run,
+                       z0:g.z - g.width / 2, z1:g.z + g.width / 2 };
+            if (g.dirX < 0)
+              return { x0:g.x - g.run, x1:g.x + 0.05,
+                       z0:g.z - g.width / 2, z1:g.z + g.width / 2 };
+            if (g.dirZ > 0)
+              return { x0:g.x - g.width / 2, x1:g.x + g.width / 2,
+                       z0:g.z - 0.05, z1:g.z + g.run };
+            return { x0:g.x - g.width / 2, x1:g.x + g.width / 2,
+                     z0:g.z - g.run, z1:g.z + 0.05 };
+          }
+          function stairFlightD(g, y0, y1){
+            for (var i = 0; i < g.steps; i++){
+              var off = (i + 0.5) * g.tread;
+              var top = y0 + (y1 - y0) * (i + 1) / g.steps;
+              addBox(g.x + g.dirX * off, g.z + g.dirZ * off,
+                     g.dirX ? g.tread + 0.08 : g.width,
+                     g.dirZ ? g.tread + 0.08 : g.width,
+                     top - y0, i % 2 ? whiteMat : accentMat,
+                     { baseY:y0, cast:false });
+            }
+          }
+          /* grade na beira do buraco da escada (lado de dentro),
+             com vao no fim da subida pra sair no piso/telhado */
+          function stairRailD(stair, g, baseY, mat){
+            var keep = Math.max(0.4, g.run - 1.05);
+            if (g.dirX){
+              railingD("x", g.z + (stair.railDZ || 0),
+                       g.x + g.dirX * keep / 2, keep, baseY, 0.8,
+                       [], mat);
+            } else {
+              railingD("z", g.x + (stair.railDX || 0),
+                       g.z + g.dirZ * keep / 2, keep, baseY, 0.8,
+                       [], mat);
+            }
+          }
+          /* PREDIO ENTRAVEL: paredes por andar com portas e
+             janelas de verdade, lajes com buraco, escada
+             interna empilhada ate o telhado, parapeito de
+             grades no topo. cfg: x0,x1,z0,z1,mat,roofMat,
+             floors[],roofY,openings{S,N,E,W},stair,railMat,
+             parapetH,parapetGaps,floorMat */
+          function buildingD(cfg){
+            var cx = (cfg.x0 + cfg.x1) / 2, cz = (cfg.z0 + cfg.z1) / 2;
+            var w = cfg.x1 - cfg.x0, d = cfg.z1 - cfg.z0;
+            visualBoxD(cx, cz, w - 0.55, d - 0.55, 0.035,
+                       cfg.floorMat || sandMat, 0.005);
+            var flights = [];
+            for (var l = 0; l < cfg.floors.length; l++){
+              var y0 = cfg.floors[l];
+              var y1 = l + 1 < cfg.floors.length
+                ? cfg.floors[l + 1] : cfg.roofY;
+              flights.push(flightGeom(cfg.stair, l, y0, y1,
+                l ? flights[l - 1].run : 0));
+              var wallTop = y1 - 0.32, height = wallTop - y0;
+              function ops(face){
+                return (cfg.openings[face] || []).filter(function(op){
+                  return (op.level || 0) === l; });
+              }
+              wallD("x", cfg.z1 - 0.175, cx, w, y0, height,
+                    ops("S"), cfg.mat);
+              wallD("x", cfg.z0 + 0.175, cx, w, y0, height,
+                    ops("N"), cfg.mat);
+              wallD("z", cfg.x1 - 0.175, cz, d, y0, height,
+                    ops("E"), cfg.mat);
+              wallD("z", cfg.x0 + 0.175, cz, d, y0, height,
+                    ops("W"), cfg.mat);
+              if (l > 0){
+                slabD(cfg.x0, cfg.x1, cfg.z0, cfg.z1, y0,
+                      cfg.floorMat || beigeMat,
+                      stairHole(flights[l - 1]));
+                stairRailD(cfg.stair, flights[l - 1], y0,
+                           cfg.railMat || grayRoof);
+              }
+              stairFlightD(flights[l], y0, y1);
+            }
+            slabD(cfg.x0 - 0.18, cfg.x1 + 0.18,
+                  cfg.z0 - 0.18, cfg.z1 + 0.18, cfg.roofY,
+                  cfg.roofMat || grayRoof,
+                  stairHole(flights[flights.length - 1]));
+            stairRailD(cfg.stair, flights[flights.length - 1], cfg.roofY,
+                       cfg.railMat || grayRoof);
+            var ph = cfg.parapetH || 0.88;
+            var gaps = cfg.parapetGaps || {};
+            railingD("x", cfg.z1 - 0.22, cx, w - 0.3, cfg.roofY, ph,
+                     gaps.S, cfg.railMat || grayRoof);
+            railingD("x", cfg.z0 + 0.22, cx, w - 0.3, cfg.roofY, ph,
+                     gaps.N, cfg.railMat || grayRoof);
+            railingD("z", cfg.x1 - 0.22, cz, d - 0.3, cfg.roofY, ph,
+                     gaps.E, cfg.railMat || grayRoof);
+            railingD("z", cfg.x0 + 0.22, cz, d - 0.3, cfg.roofY, ph,
+                     gaps.W, cfg.railMat || grayRoof);
           }
           function palmD(x, z, baseY, hgt){
-            addCylinder(x, z, 0.17, hgt, trunkMatD,
-                        { baseY:baseY, rTop:0.12 });
-            for (var fi = 0; fi < 6; fi++){
-              var fa = fi / 6 * Math.PI * 2;
+            /* maquete: tronco alto e fino, folhas longas
+               caindo em arco (nada de disco achatado) */
+            hgt = hgt + 0.7;
+            addCylinder(x, z, 0.15, hgt, trunkMatD,
+                        { baseY:baseY, rTop:0.1 });
+            addSphere(x, baseY + hgt + 0.08, z, 0.3, trunkMatD,
+                      { cast:false, scale:[1, 0.8, 1] });
+            for (var fi = 0; fi < 7; fi++){
+              var fa = fi / 7 * Math.PI * 2 + 0.3;
               var frond = addSphere(
-                x + Math.cos(fa) * 0.95, baseY + hgt + 0.32,
-                z + Math.sin(fa) * 0.95, 1.05, palmLeaf,
-                { cast:false, scale:[1.5, 0.22, 0.5] });
+                x + Math.cos(fa) * 1.05, baseY + hgt + 0.34,
+                z + Math.sin(fa) * 1.05, 1.0, palmLeaf,
+                { cast:false, scale:[1.85, 0.15, 0.4] });
               frond.rotation.y = -fa;
-              frond.rotation.z = Math.cos(fa) * 0.38;
+              frond.rotation.z = Math.cos(fa) * 0.62;
+              frond.rotation.x = -Math.sin(fa) * 0.62;
               frond.userData.noGrapple = true;
+              var tip = addSphere(
+                x + Math.cos(fa) * 2.0, baseY + hgt - 0.28,
+                z + Math.sin(fa) * 2.0, 0.62, palmLeaf,
+                { cast:false, scale:[1.5, 0.13, 0.34] });
+              tip.rotation.y = -fa;
+              tip.rotation.z = Math.cos(fa) * 0.95;
+              tip.rotation.x = -Math.sin(fa) * 0.95;
+              tip.userData.noGrapple = true;
             }
-            addSphere(x, baseY + hgt + 0.42, z, 0.34, palmLeaf,
-                      { cast:false, scale:[1, 0.7, 1] });
           }
-          function barrelD(x, z, mat){
-            addCylinder(x, z, 0.34, 0.92, mat || blueMat, { seg:12 });
+          function barrelD(x, z, mat, baseY){
+            addCylinder(x, z, 0.34, 0.92, mat || blueMat,
+                        { seg:12, baseY:baseY || 0 });
             addCylinder(x, z, 0.37, 0.14, mat || blueMat,
-                        { baseY:0.62, seg:12, collide:false, cast:false });
+                        { baseY:(baseY || 0) + 0.62, seg:12,
+                          collide:false, cast:false });
           }
-          function crateTealD(x, z){
-            addBox(x, z, 1.5, 1.5, 1.12, tealMat);
-            visualBoxD(x, z, 1.62, 1.62, 0.16, blueMat, 1.12);
+          /* caixote azul no MESMO formato das fotos */
+          function crateTealD(x, z, baseY){
+            addBox(x, z, 1.5, 1.5, 1.12, tealMat,
+                   { baseY:baseY || 0 });
+            visualBoxD(x, z, 1.62, 1.62, 0.16, blueMat,
+                       (baseY || 0) + 1.12);
+          }
+          /* degrau de caixotes empilhados (topo na altura
+             pedida, caixote inteiro, base enterrada na areia
+             ou na subida) */
+          function crateStepD(x, z, topY){
+            crateTealD(x, z, topY - 1.28);
           }
 
-          /* ----- rua longa (leste): calcadas e meio-fio ----- */
-          visualBoxD(7.6, 0, 0.8, 44, 0.14, grayRoof, 0);
-          visualBoxD(15.4, 0, 0.8, 44, 0.14, grayRoof, 0);
-          /* carro azul estacionado na rua (fotos) */
+          /* ----- RUA LONGA: plana ate o meio (z 0..22),
+             SUBIDA do meio pro fim (z 0..-22, topo 1,9) ----- */
+          function roadY(z){
+            return z >= 0 ? 0 : Math.min(1.9, -z / 22 * 1.9);
+          }
+          var roadTex = makeTexture(256, 512, function(ctx, w, h){
+            ctx.fillStyle = "#8b939c"; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = "rgba(255,255,255,.85)";
+            ctx.fillRect(8, 0, 5, h); ctx.fillRect(w - 13, 0, 5, h);
+            for (var dy = 12; dy < h; dy += 64)
+              ctx.fillRect(w / 2 - 3, dy, 6, 34);
+            ctx.fillStyle = "rgba(60,70,85,.25)";
+            for (var di = 0; di < 500; di++)
+              ctx.fillRect(Math.random() * w, Math.random() * h, 3, 3);
+          });
+          roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping;
+          function wedgeD(x0, x1, zSouth, zNorth){
+            var yS = roadY(zSouth), yN = roadY(zNorth);
+            var A = [x0, yS, zSouth], B = [x1, yS, zSouth],
+                C = [x1, yN, zNorth], D = [x0, yN, zNorth],
+                A2 = [x0, -0.05, zSouth], B2 = [x1, -0.05, zSouth],
+                C2 = [x1, -0.05, zNorth], D2 = [x0, -0.05, zNorth];
+            var tris = [A, B, C, A, C, D,          /* topo */
+                        A, D, D2, A, D2, A2,        /* oeste */
+                        B, B2, C2, B, C2, C,        /* leste */
+                        D, C, C2, D, C2, D2,        /* norte */
+                        A, A2, B2, A, B2, B];       /* sul */
+            var pos = [];
+            tris.forEach(function(v){ pos.push(v[0], v[1], v[2]); });
+            var geo = new THREE.BufferGeometry();
+            geo.setAttribute("position",
+              new THREE.Float32BufferAttribute(pos, 3));
+            geo.computeVertexNormals();
+            var mesh = new THREE.Mesh(geo, asphaltMat);
+            mesh.receiveShadow = true;
+            scene.add(mesh);
+            solids.push(mesh);
+            /* asfalto desenhado por cima da subida */
+            var dz = zSouth - zNorth, dy = yN - yS;
+            var len = Math.hypot(dz, dy);
+            var top = new THREE.Mesh(
+              new THREE.PlaneGeometry(x1 - x0, len),
+              lambert({ map:roadTex }));
+            top.rotation.x = -Math.PI / 2 + Math.atan2(dy, dz);
+            top.position.set((x0 + x1) / 2, (yS + yN) / 2 + 0.02,
+                             (zSouth + zNorth) / 2);
+            top.receiveShadow = true;
+            top.userData.noGrapple = true;
+            scene.add(top);
+          }
+          wedgeD(8, 15.8, 0, -14.8);
+          wedgeD(10.05, 15.8, -14.8, -22);
+          /* colisores da subida em degraus baixos (o pe
+             acompanha a rampa andando, sem pular) */
+          for (var rz = -0.55; rz > -22; rz -= 1.1){
+            var rx0 = rz > -14.8 ? 8 : 10.05;
+            var segMesh = addBox((rx0 + 15.8) / 2, rz,
+                                 15.8 - rx0, 1.16, roadY(rz),
+                                 asphaltMat,
+                                 { cast:false, edges:false });
+            segMesh.visible = false;
+          }
+          /* calcadas: parte plana + faixas acompanhando a subida */
+          visualBoxD(7.6, 11, 0.8, 22, 0.14, grayRoof, 0);
+          visualBoxD(15.4, 11, 0.8, 22, 0.14, grayRoof, 0);
+          function curbD(x, zSouth, zNorth){
+            var dz = zSouth - zNorth;
+            var dy = roadY(zNorth) - roadY(zSouth);
+            var m = new THREE.Mesh(
+              new THREE.BoxGeometry(0.8, 0.12, Math.hypot(dz, dy)),
+              grayRoof);
+            m.rotation.x = Math.atan2(dy, dz);
+            m.position.set(x, (roadY(zSouth) + roadY(zNorth)) / 2 + 0.05,
+                           (zSouth + zNorth) / 2);
+            m.receiveShadow = true;
+            m.userData.noGrapple = true;
+            scene.add(m);
+          }
+          curbD(7.6, 0, -14.8);
+          curbD(15.4, 0, -22);
+          /* carro azul estacionado na parte plana (fotos) */
           addBox(14.1, 7, 1.9, 4.4, 0.68, tealMat, { baseY:0.32 });
           addBox(14.1, 6.8, 1.68, 2.15, 0.62, darkWin, { baseY:1.0 });
           visualBoxD(14.1, 6.8, 1.78, 2.25, 0.14, tealMat, 1.62);
@@ -12461,33 +12977,152 @@
               wheel.position.y = 0.37;
             });
 
-          /* ----- predio do A (norte): arcos azuis, terraco com
-             grade azul, torre da placa A, palmeiras ----- */
-          houseD(3.5, -18, 13, 6, 5.6, whiteMat);
-          [0, 2.6, 5.2, 7.8].forEach(function(ax){
-            faceBox("S", ax, -15, 1.15, 1.15, 2.7, blueMat);
-            faceBox("S", ax, -15, 3.85, 1.3, 0.35, blueMat);
+          /* ----- PREDIO DO A (branco/azul): arcos-porta no
+             terreo, arcos-porta no andar de cima pra varanda
+             baixa de grades, escada interna ate o terraco
+             com parapeito baixo de grades e 2 palmeiras ----- */
+          var archX = [0, 2.6, 5.2, 7.8];
+          buildingD({
+            x0:-3, x1:10, z0:-21, z1:-15,
+            mat:whiteMat, roofMat:grayRoof, railMat:blueMat,
+            floors:[0, 2.85], roofY:5.92,
+            parapetGaps:{ W:[{ at:-17.5, w:1.8 }] },
+            stair:{ x:-2.0, z:-15.9, dirX:0, dirZ:-1,
+                    width:1.3, tread:0.58, laneDX:1.3, railDX:0.65 },
+            openings:{
+              S:archX.map(function(ax){
+                  return { level:0, at:ax, w:1.35, kind:"door",
+                           doorH:2.45, frame:blueMat }; })
+                .concat(archX.map(function(ax){
+                  return { level:1, at:ax, w:1.2, kind:"door",
+                           doorH:2.35, frame:blueMat }; })),
+              N:[{ level:0, at:3.5, w:1.5, kind:"door", frame:blueMat },
+                 { level:0, at:0, w:1.1, kind:"window", frame:blueMat },
+                 { level:0, at:7, w:1.1, kind:"window", frame:blueMat },
+                 { level:1, at:0, w:1.1, kind:"window", frame:blueMat },
+                 { level:1, at:3.5, w:1.1, kind:"window", frame:blueMat },
+                 { level:1, at:7, w:1.1, kind:"window", frame:blueMat }],
+              E:[], W:[]
+            }
           });
+          /* faixa azul da fachada + varanda baixa de grades
+             (parte inferior, palmeiras embaixo dela) */
           visualBoxD(3.5, -14.9, 13.2, 0.3, 0.4, blueMat, 4.35);
-          /* grade azul do terraco */
-          visualBoxD(3.5, -15.15, 13, 0.16, 0.55, blueMat, 5.92);
-          visualBoxD(-2.85, -18, 0.16, 6, 0.55, blueMat, 5.92);
-          visualBoxD(9.85, -18, 0.16, 6, 0.55, blueMat, 5.92);
+          addBox(3.15, -14.45, 12.3, 1.1, 0.28, whiteMat,
+                 { baseY:3.02, cast:false });
+          railingD("x", -13.98, 3.15, 12.3, 3.3, 0.8,
+                   [{ at:8.6, w:1.7 }], blueMat);
+          railingD("z", -2.92, -14.45, 1.1, 3.3, 0.8, [], blueMat);
+          archX.forEach(function(ax){
+            visualBoxD(ax, -14.93, 0.22, 0.24, 0.5, blueMat, 2.5);
+            /* arco azul pontudo da maquete sobre cada porta */
+            [2.45, 5.2].forEach(function(ay){
+              var arch = addSphere(ax, ay, -14.88, 0.74, blueMat,
+                { cast:false, scale:[1, 0.62, 0.16] });
+              arch.userData.noGrapple = true;
+              var archIn = addSphere(ax, ay - 0.04, -14.84, 0.56,
+                lambert({ color:0x9fd8e8 }),
+                { cast:false, scale:[1, 0.6, 0.14] });
+              archIn.userData.noGrapple = true;
+            });
+          });
+          /* caixotes empilhados subindo pra varanda (canto
+             leste, encostados na fachada) */
+          crateStepD(9.5, -11.25, 1.64);
+          crateStepD(9.5, -12.4, 2.28);
+          crateStepD(9.5, -13.55, 2.92);
           palmD(0.2, -18.4, 5.92, 2.6);
           palmD(6.2, -18.2, 5.92, 2.9);
-          /* torre do A */
-          houseD(-6, -17.5, 5, 7, 8.6, whiteMat);
-          faceBox("S", -6, -14, 4.6, 2.1, 3.1, darkWin);
+          /* ligacao com a torre do A (parede colada) */
+          addBox(-3.25, -18, 0.5, 6, 5.6, whiteMat);
+
+          /* ----- TORRE DO QUADRO A: escada interna ate o
+             topo; porta do ultimo andar sai no terraco ----- */
+          buildingD({
+            x0:-8.5, x1:-3.5, z0:-21, z1:-14,
+            mat:whiteMat, roofMat:grayRoof, railMat:blueMat,
+            floors:[0, 2.9, 5.8], roofY:8.92,
+            stair:{ x:-7.72, z:-14.85, dirX:0, dirZ:-1,
+                    width:1.25, tread:0.72, laneDX:1.25, railDX:0.62 },
+            openings:{
+              S:[{ level:0, at:-6, w:1.5, kind:"door", frame:blueMat },
+                 { level:1, at:-6, w:1.1, kind:"window", frame:blueMat },
+                 { level:2, at:-7.4, w:1.0, kind:"window", frame:blueMat }],
+              N:[{ level:0, at:-6, w:1.4, kind:"door", frame:blueMat },
+                 { level:1, at:-6, w:1.1, kind:"window", frame:blueMat },
+                 { level:2, at:-6, w:1.1, kind:"window", frame:blueMat }],
+              E:[{ level:0, at:-17.5, w:1.1, kind:"window", frame:blueMat },
+                 { level:1, at:-17.5, w:1.1, kind:"window", frame:blueMat },
+                 { level:2, at:-17.5, w:1.3, kind:"door", frame:blueMat }],
+              W:[{ level:0, at:-17.5, w:1.1, kind:"window", frame:blueMat },
+                 { level:1, at:-17.5, w:1.1, kind:"window", frame:blueMat },
+                 { level:2, at:-17.5, w:1.1, kind:"window", frame:blueMat }]
+            }
+          });
           visualBoxD(-6, -13.88, 1.9, 0.16, 1.9,
                      lambert({ color:0xbfe8ea }), 6.35);
           wallPlane(signTexture("A", "#d63a2f"), 1.5, 1.5,
                     -6, 7.3, -13.76, 0);
-          faceBox("E", -17.5, -3.5, 5.2, 1.1, 1.6, blueMat);
+          /* soleira da porta do topo pro terraco do predio A */
+          addBox(-3.25, -17.5, 0.9, 1.6, 0.14, grayRoof,
+                 { baseY:5.8, cast:false });
 
-          /* ----- fortaleza de areia (fundo noroeste) ----- */
-          houseD(-19, -17, 4, 8, 6.5, tanMat, tanMat);
-          houseD(-11.5, -17, 4, 8, 6.0, tanMat, tanMat);
-          addBox(-15.25, -17, 3.5, 4.4, 4.2, tanMat);
+          /* ----- FORTALEZA DE AREIA: duas torres + bloco do
+             meio ligados por portas, escadas internas ----- */
+          buildingD({
+            x0:-21, x1:-17, z0:-21, z1:-13,
+            mat:tanMat, roofMat:tanMat, railMat:tanMat,
+            floors:[0, 3.25], roofY:6.82, parapetH:0.55,
+            floorMat:sandMat,
+            stair:{ x:-20.22, z:-14.1, dirX:0, dirZ:-1,
+                    width:1.15, tread:0.72, laneDX:1.15, railDX:0.57 },
+            openings:{
+              S:[{ level:0, at:-19.6, w:1.3, kind:"door" },
+                 { level:0, at:-17.9, w:0.9, kind:"window", sill:1.2 },
+                 { level:1, at:-19.6, w:0.9, kind:"window", sill:1.1 },
+                 { level:1, at:-17.9, w:0.9, kind:"window", sill:1.1 }],
+              N:[{ level:0, at:-19, w:1.3, kind:"door" },
+                 { level:1, at:-19, w:0.9, kind:"window", sill:1.1 }],
+              E:[{ level:0, at:-16, w:1.1, kind:"door" },
+                 { level:1, at:-17, w:0.9, kind:"window", sill:1.1 }],
+              W:[{ level:0, at:-17, w:0.9, kind:"window", sill:1.2 },
+                 { level:1, at:-17, w:0.9, kind:"window", sill:1.1 }]
+            }
+          });
+          buildingD({
+            x0:-13.5, x1:-9.5, z0:-21, z1:-13,
+            mat:tanMat, roofMat:tanMat, railMat:tanMat,
+            floors:[0, 3.0], roofY:6.32, parapetH:0.55,
+            floorMat:sandMat,
+            stair:{ x:-12.72, z:-14.1, dirX:0, dirZ:-1,
+                    width:1.15, tread:0.72, laneDX:1.15, railDX:0.57 },
+            openings:{
+              S:[{ level:0, at:-12.1, w:1.3, kind:"door" },
+                 { level:0, at:-10.4, w:0.9, kind:"window", sill:1.2 },
+                 { level:1, at:-12.1, w:0.9, kind:"window", sill:1.1 },
+                 { level:1, at:-10.4, w:0.9, kind:"window", sill:1.1 }],
+              N:[{ level:0, at:-11.5, w:1.3, kind:"door" },
+                 { level:1, at:-11.5, w:0.9, kind:"window", sill:1.1 }],
+              W:[{ level:0, at:-16, w:1.1, kind:"door" },
+                 { level:1, at:-17, w:0.9, kind:"window", sill:1.1 }],
+              E:[{ level:0, at:-17, w:0.9, kind:"window", sill:1.2 },
+                 { level:1, at:-17, w:0.9, kind:"window", sill:1.1 }]
+            }
+          });
+          buildingD({
+            x0:-17, x1:-13.5, z0:-19.2, z1:-14.8,
+            mat:tanMat, roofMat:tanMat, railMat:tanMat,
+            floors:[0], roofY:4.52, parapetH:0.55,
+            floorMat:sandMat,
+            stair:{ x:-14.15, z:-15.55, dirX:0, dirZ:-1,
+                    width:1.1, tread:0.38, railDX:-0.55 },
+            openings:{
+              S:[{ level:0, at:-15.25, w:1.4, kind:"door" }],
+              N:[{ level:0, at:-15.25, w:0.9, kind:"window", sill:1.2 }],
+              W:[{ level:0, at:-16, w:1.1, kind:"door" }],
+              E:[{ level:0, at:-16, w:1.1, kind:"door" }]
+            }
+          });
           [[-19, 6.82], [-11.5, 6.32]].forEach(function(tw){
             [-1.5, -0.5, 0.5, 1.5].forEach(function(off){
               visualBoxD(tw[0] + off, -13.25, 0.55, 0.4, 0.55,
@@ -12496,90 +13131,245 @@
                          tanMat, tw[1]);
             });
           });
-          faceBox("S", -19, -13, 3.4, 0.55, 0.8, darkWin);
-          faceBox("S", -11.5, -13, 3.1, 0.55, 0.8, darkWin);
-          faceBox("S", -15.25, -14.8, 2.2, 0.5, 0.7, darkWin);
 
-          /* ----- patio de areia murado + caixas/barris azuis -- */
-          function lowWallD(x, z, w, d){
-            addBox(x, z, w, d, 1.15, whiteMat);
-            visualBoxD(x, z, w === 0.55 ? 0.75 : w, d === 0.55 ? 0.75 : d,
-                       0.16, grayRoof, 1.15);
+          /* ----- PATIO DE AREIA: muro do MEIO com porta
+             acessivel, entrada grande no canto SE com
+             caixotes empilhados, caixas/barris das fotos --- */
+          var patioWallMat = lambert({ color:0xd8dde2 });
+          var patioCapMat = lambert({ color:0x7e8894 });
+          function lowWallD(x, z, w, d, h){
+            addBox(x, z, w, d, h || 1.15, patioWallMat);
+            visualBoxD(x, z, w === 0.55 ? 0.78 : w,
+                       d === 0.55 ? 0.78 : d, 0.17, patioCapMat,
+                       h || 1.15);
           }
-          lowWallD(-4.75, 3, 18.5, 0.55);        /* sul (entrada SE) */
+          /* patio de areia ELEVADO (maquete): laje de areia
+             0,32 acima da rua, degrau nas entradas */
+          addBox(-3.6, -5.5, 21.2, 17, 0.32, sandMat,
+                 { cast:false });
+          /* muro do meio (sul do patio): alto, com porta */
+          wallD("x", 3, -4.75, 18.5, 0, 2.25,
+                [{ at:-2.2, w:1.7, kind:"door", doorH:2.0,
+                   frame:blueMat }], patioWallMat);
+          visualBoxD(-4.75, 3, 18.5, 0.78, 0.17, patioCapMat, 2.25);
           lowWallD(7, -8, 0.55, 12);             /* leste, p/ rua */
           lowWallD(-14.2, -7.5, 0.55, 11);       /* oeste, norte */
           lowWallD(-14.2, 2.75, 0.55, 0.5);      /* oeste, sul da boca */
-          crateTealD(1.8, -0.5);
-          crateTealD(3.7, -1.7);
-          crateTealD(2.7, 1.25);
+          crateTealD(1.8, -0.5, 0.32);
+          crateTealD(3.7, -1.7, 0.32);
+          crateTealD(2.7, 1.25, 0.32);
+          /* caixotes EMPILHADOS no canto perto da entrada
+             grande (sobe ate o topo do muro do meio) */
+          crateStepD(5.3, -1.32, 1.12);
+          crateStepD(5.3, -0.17, 1.76);
+          crateStepD(5.3, 0.98, 2.4);
+          crateStepD(5.3, 2.13, 2.72);
           barrelD(6.1, 4.3); barrelD(6.85, 4.05);
-          barrelD(1.6, -12.4); barrelD(2.35, -12.15);
-          barrelD(8.7, -8); barrelD(8.7, 14.2);
-          /* caixinhas claras encostadas no fundo do patio */
-          addBox(-6.2, -12.2, 1.15, 1.15, 1.0, beigeMat);
-          addBox(-5.0, -12.35, 0.95, 0.95, 0.8, beigeMat);
-          palmD(5.6, -13.1, 0, 3.4);
-          palmD(8.6, -11.2, 0, 3.1);
-          palmD(-2.6, -13.3, 0, 3.0);
+          barrelD(1.6, -12.4, blueMat, 0.32);
+          barrelD(2.35, -12.15, blueMat, 0.32);
+          barrelD(8.7, -8, blueMat, roadY(-8));
+          barrelD(8.7, 14.2);
+          addBox(-6.2, -12.2, 1.15, 1.15, 1.0, beigeMat,
+                 { baseY:0.32 });
+          addBox(-5.0, -12.35, 0.95, 0.95, 0.8, beigeMat,
+                 { baseY:0.32 });
+          palmD(5.6, -13.1, 0.32, 3.4);
+          palmD(8.6, -11.2, roadY(-11.2), 3.1);
+          palmD(-2.6, -13.3, 0.32, 3.0);
 
-          /* ----- tunel baixo (oeste do patio -> saida sul) --- */
+          /* ----- TUNEL BAIXO (oeste do patio -> saida sul) - */
           addBox(-19.3, 5, 3.4, 14, 3.0, sandMat);
           addBox(-15.8, 5, 3.6, 14, 0.5, sandMat, { baseY:2.7 });
           addBox(-15.8, -2.3, 3.6, 0.6, 2.7, sandMat);
           visualBoxD(-15.8, 5, 3.4, 13.8, 0.05,
                      lambert({ color:0x6b5a44 }), 0.01);
-          /* caixas de pedra na boca do tunel (fotos) */
           addBox(-16.9, 0.6, 1.05, 1.05, 0.95, grayRoof);
           addBox(-16.75, 1.85, 0.85, 0.85, 0.75, grayRoof);
           addBox(-16.85, 0.7, 0.8, 0.8, 0.7, grayRoof, { baseY:0.95 });
 
-          /* ----- torre branca do meio + anexo baixo ---------- */
-          houseD(-8.5, 8.5, 7, 7, 7.0, whiteMat);
-          faceBox("S", -8.5, 12, 5.1, 1.0, 1.9, redMat);
-          faceBox("E", 6.8, -5, 3.4, 1.0, 1.4, blueMat);
-          faceBox("E", 9.6, -5, 3.4, 1.0, 1.4, blueMat);
-          faceBox("E", 8.2, -5, 1.2, 0.9, 1.2, darkWin);
-          faceBox("S", -10.6, 12, 2.6, 0.9, 1.2, darkWin);
-          houseD(-9, 14, 6, 4, 3.4, whiteMat);
-          faceBox("E", 14, -6, 1.1, 1.0, 1.3, greenMat);
-          faceBox("S", -9.5, 16, 1.2, 0.9, 1.1, darkWin);
+          /* ----- TORRE BRANCA DO MEIO + anexo baixo: portas,
+             janelas azuis, escada interna, porta de cima
+             sai no telhado do anexo ----- */
+          buildingD({
+            x0:-12, x1:-5, z0:5, z1:12,
+            mat:whiteMat, roofMat:grayRoof, railMat:grayRoof,
+            floors:[0, 3.4], roofY:7.32,
+            stair:{ x:-11.25, z:11.35, dirX:0, dirZ:-1,
+                    width:1.3, tread:0.78, laneDX:1.3, railDX:0.65 },
+            openings:{
+              E:[{ level:0, at:9.8, w:1.5, kind:"door", frame:blueMat },
+                 { level:0, at:6.8, w:1.0, kind:"window", frame:blueMat },
+                 { level:1, at:6.8, w:1.0, kind:"window", frame:blueMat },
+                 { level:1, at:9.6, w:1.0, kind:"window", frame:blueMat }],
+              S:[{ level:0, at:-9, w:1.5, kind:"door", frame:blueMat },
+                 { level:0, at:-6.3, w:0.9, kind:"window", frame:darkWin },
+                 { level:1, at:-8.5, w:1.3, kind:"door", frame:redMat },
+                 { level:1, at:-6.3, w:0.9, kind:"window", frame:darkWin }],
+              N:[{ level:0, at:-8.5, w:1.5, kind:"door", frame:blueMat },
+                 { level:0, at:-10.5, w:0.9, kind:"window", frame:darkWin },
+                 { level:1, at:-8.5, w:1.0, kind:"window", frame:blueMat },
+                 { level:1, at:-10.5, w:0.9, kind:"window", frame:darkWin }],
+              W:[{ level:0, at:8.5, w:1.0, kind:"window", frame:blueMat },
+                 { level:1, at:8.5, w:1.0, kind:"window", frame:blueMat }]
+            }
+          });
+          buildingD({
+            x0:-12, x1:-6, z0:12, z1:16,
+            mat:whiteMat, roofMat:grayRoof, railMat:grayRoof,
+            floors:[0], roofY:3.72,
+            stair:{ x:-11.3, z:15.6, dirX:0, dirZ:-1,
+                    width:1.15, tread:0.42, railDX:0.57 },
+            parapetGaps:{ N:[{ at:-8.5, w:1.7 }] },
+            openings:{
+              E:[{ level:0, at:13.4, w:1.4, kind:"door", frame:greenMat },
+                 { level:0, at:15.1, w:0.9, kind:"window", frame:darkWin }],
+              S:[{ level:0, at:-9.5, w:0.9, kind:"window", frame:darkWin }],
+              N:[{ level:0, at:-9, w:1.5, kind:"door", frame:blueMat },
+                 { level:0, at:-10.8, w:0.8, kind:"window", frame:darkWin }],
+              W:[{ level:0, at:14, w:0.9, kind:"window", frame:darkWin }]
+            }
+          });
 
-          /* ----- casa bege do sul (porta/janelas azuis) ------- */
-          houseD(0.5, 16.5, 9, 7, 5.0, beigeMat);
-          faceBox("N", 0.5, 13, 0, 1.15, 2.3, blueMat);
-          [-2.6, 3.4].forEach(function(wx){
-            faceBox("N", wx, 13, 2.7, 1.05, 1.35, blueMat);
-            faceBox("N", wx, 13, 0.9, 1.05, 1.25, blueMat);
+          addBox(-10.35, 15.42, 0.75, 0.85, 0.45, accentMat);
+          /* ----- CASA BEGE DO SUL (porta/janelas azuis) ---- */
+          buildingD({
+            x0:-4, x1:5, z0:13, z1:20,
+            mat:beigeMat, roofMat:grayRoof, railMat:grayRoof,
+            floors:[0, 2.85], roofY:5.72,
+            stair:{ x:-3.25, z:19.3, dirX:0, dirZ:-1,
+                    width:1.25, tread:0.72, laneDX:1.25, railDX:0.62 },
+            openings:{
+              N:[{ level:0, at:0.5, w:1.5, kind:"door", frame:blueMat },
+                 { level:0, at:-2.6, w:1.05, kind:"window", frame:blueMat },
+                 { level:0, at:3.4, w:1.05, kind:"window", frame:blueMat },
+                 { level:1, at:-2.6, w:1.05, kind:"window", frame:blueMat },
+                 { level:1, at:0.5, w:1.05, kind:"window", frame:blueMat },
+                 { level:1, at:3.4, w:1.05, kind:"window", frame:blueMat }],
+              S:[{ level:0, at:0.5, w:1.4, kind:"door", frame:blueMat },
+                 { level:1, at:0.5, w:1.05, kind:"window", frame:blueMat }],
+              E:[{ level:0, at:16.5, w:1.4, kind:"door", frame:blueMat },
+                 { level:1, at:16.5, w:1.0, kind:"window", frame:blueMat }],
+              W:[{ level:0, at:16.5, w:1.0, kind:"window", frame:blueMat },
+                 { level:1, at:16.5, w:1.0, kind:"window", frame:blueMat }]
+            }
           });
-          faceBox("W", 16.5, -4, 2.6, 1.0, 1.3, blueMat);
 
-          /* ----- casas do lado leste da rua ------------------ */
-          houseD(18.75, -13, 5.5, 14, 6.5, whiteMat);
-          [-17, -13, -9].forEach(function(wz){
-            faceBox("W", wz, 16, 3.9, 1.0, 1.35, blueMat);
-            faceBox("W", wz, 16, 1.3, 1.0, 1.25, darkWin);
+          /* ----- CASAS DO LADO LESTE DA RUA: todas com
+             porta pra rua/beco, janelas e escada interna.
+             Fundo colado no muro (sem fresta pra prender) -- */
+          buildingD({
+            x0:16, x1:21.5, z0:-20, z1:-6,
+            mat:whiteMat, roofMat:grayRoof, railMat:grayRoof,
+            floors:[0, 3.25], roofY:6.82,
+            stair:{ x:20.72, z:-6.9, dirX:0, dirZ:-1,
+                    width:1.25, tread:0.78, laneDX:-1.25, railDX:-0.62 },
+            openings:{
+              W:[{ level:0, at:-13, w:1.3, kind:"door", doorH:2.93,
+                   frame:blueMat },
+                 { level:0, at:-17, w:1.0, kind:"window", top:2.75,
+                   frame:blueMat },
+                 { level:0, at:-9, w:1.0, kind:"window", top:2.75,
+                   frame:blueMat },
+                 { level:1, at:-17, w:1.0, kind:"window", frame:blueMat },
+                 { level:1, at:-13, w:1.0, kind:"window", frame:blueMat },
+                 { level:1, at:-9, w:1.0, kind:"window", frame:blueMat }],
+              S:[{ level:0, at:18.75, w:1.4, kind:"door", frame:blueMat },
+                 { level:1, at:18.75, w:1.0, kind:"window", frame:blueMat }],
+              N:[{ level:0, at:18.75, w:1.0, kind:"window", frame:blueMat },
+                 { level:1, at:18.75, w:1.0, kind:"window", frame:blueMat }],
+              E:[]
+            }
           });
-          houseD(18.75, 1.5, 5.5, 11, 4.6, beigeMat);
-          [-2.2, 1.5, 5.2].forEach(function(wz){
-            faceBox("W", wz, 16, 2.5, 1.0, 1.5, blueMat);
+          addBox(21.85, -13, 0.7, 14, 6.5, whiteMat);
+          /* degrau interno da porta da subida */
+          addBox(16.8, -13, 1.1, 1.3, 0.56, accentMat);
+          buildingD({
+            x0:16, x1:21.5, z0:-4, z1:7,
+            mat:beigeMat, roofMat:grayRoof, railMat:grayRoof,
+            floors:[0, 2.7], roofY:5.17,
+            stair:{ x:20.72, z:6.3, dirX:0, dirZ:-1,
+                    width:1.25, tread:0.72, laneDX:-1.25, railDX:-0.62 },
+            openings:{
+              W:[{ level:0, at:3.4, w:1.4, kind:"door", frame:tealMat },
+                 { level:0, at:-2.2, w:1.0, kind:"window", frame:blueMat },
+                 { level:0, at:1.5, w:1.0, kind:"window", frame:blueMat },
+                 { level:0, at:5.4, w:1.0, kind:"window", frame:blueMat },
+                 { level:1, at:-2.2, w:1.0, kind:"window", frame:blueMat },
+                 { level:1, at:1.5, w:1.0, kind:"window", frame:blueMat },
+                 { level:1, at:5.4, w:1.0, kind:"window", frame:blueMat }],
+              N:[{ level:0, at:18.75, w:1.4, kind:"door", frame:tealMat },
+                 { level:1, at:18.75, w:1.0, kind:"window", frame:blueMat }],
+              S:[{ level:0, at:18.75, w:1.4, kind:"door", frame:tealMat },
+                 { level:1, at:18.75, w:1.0, kind:"window", frame:blueMat }],
+              E:[]
+            }
           });
-          faceBox("W", 3.4, 16, 0, 1.05, 2.2, tealMat);
-          houseD(18.75, 14.5, 5.5, 11, 6.0, whiteMat);
-          visualBoxD(15.95, 14.5, 0.18, 11, 1.5, greenMat, 0);
+          addBox(21.85, 1.5, 0.7, 11, 4.6, beigeMat);
+          buildingD({
+            x0:16, x1:21.5, z0:9, z1:20,
+            mat:whiteMat, roofMat:grayRoof, railMat:grayRoof,
+            floors:[0, 3.0], roofY:6.32,
+            stair:{ x:20.72, z:19.3, dirX:0, dirZ:-1,
+                    width:1.25, tread:0.78, laneDX:-1.25, railDX:-0.62 },
+            openings:{
+              W:[{ level:0, at:14.5, w:1.4, kind:"door", frame:greenMat },
+                 { level:0, at:11.5, w:1.05, kind:"window", frame:blueMat },
+                 { level:0, at:17.5, w:1.05, kind:"window", frame:blueMat },
+                 { level:1, at:11.5, w:1.05, kind:"window", frame:blueMat },
+                 { level:1, at:14.5, w:1.05, kind:"window", frame:blueMat },
+                 { level:1, at:17.5, w:1.05, kind:"window", frame:blueMat }],
+              N:[{ level:0, at:18.75, w:1.4, kind:"door", frame:greenMat },
+                 { level:1, at:18.75, w:1.0, kind:"window", frame:blueMat }],
+              S:[{ level:0, at:18.75, w:1.4, kind:"door", frame:greenMat },
+                 { level:1, at:18.75, w:1.0, kind:"window", frame:blueMat }],
+              E:[]
+            }
+          });
+          addBox(21.85, 14.5, 0.7, 11, 6.0, whiteMat);
+          /* base verde + venezianas vermelhas (fotos), sem
+             tapar porta nem janela */
+          [[9, 10.85], [12.15, 13.75], [15.25, 16.85], [18.15, 20]]
+            .forEach(function(gr){
+              visualBoxD(15.95, (gr[0] + gr[1]) / 2, 0.18,
+                         gr[1] - gr[0], 1.5, greenMat, 0);
+            });
           [11.5, 14.5, 17.5].forEach(function(wz){
-            faceBox("W", wz, 16, 3.8, 1.05, 1.4, blueMat);
             faceBox("W", wz - 0.85, 16, 3.8, 0.4, 1.4, redMat);
             faceBox("W", wz + 0.85, 16, 3.8, 0.4, 1.4, redMat);
-            faceBox("W", wz, 16, 1.7, 1.0, 1.2, darkWin);
           });
 
-          /* ----- casinhas brancas do sudoeste (garagem) ------- */
-          houseD(-19.5, 14, 3, 4, 3.6, whiteMat);
-          houseD(-19.6, 18.5, 2.8, 4, 4.2, whiteMat);
-          faceBox("E", 14, -18, 1.6, 0.9, 1.1, darkWin);
-          faceBox("E", 18.5, -18.2, 0, 1.7, 2.1, grayRoof);
-          faceBox("E", 17.2, -18.2, 2.7, 0.8, 1.0, darkWin);
+          /* ----- CASINHAS BRANCAS DO SUDOESTE (garagem) ---- */
+          buildingD({
+            x0:-21, x1:-18, z0:12, z1:16,
+            mat:whiteMat, roofMat:grayRoof, railMat:grayRoof,
+            floors:[0], roofY:3.92,
+            stair:{ x:-20.32, z:15.5, dirX:0, dirZ:-1,
+                    width:1.05, tread:0.42, railDX:0.52 },
+            openings:{
+              E:[{ level:0, at:14.7, w:1.2, kind:"door", frame:darkWin },
+                 { level:0, at:12.9, w:0.9, kind:"window", frame:darkWin }],
+              S:[{ level:0, at:-19.5, w:0.9, kind:"window", frame:darkWin }],
+              N:[{ level:0, at:-19.5, w:0.9, kind:"window", frame:darkWin }],
+              W:[{ level:0, at:14, w:0.9, kind:"window", frame:darkWin }]
+            }
+          });
+          addBox(-19.42, 15.32, 0.75, 0.85, 0.45, accentMat);
+          buildingD({
+            x0:-21, x1:-18.2, z0:16.5, z1:20.5,
+            mat:whiteMat, roofMat:grayRoof, railMat:grayRoof,
+            floors:[0], roofY:4.52,
+            stair:{ x:-20.32, z:20.0, dirX:0, dirZ:-1,
+                    width:1.05, tread:0.4, railDX:0.52 },
+            openings:{
+              E:[{ level:0, at:18.6, w:1.7, kind:"door", doorH:2.25,
+                   frame:grayRoof },
+                 { level:0, at:16.9, w:0.8, kind:"window", frame:darkWin }],
+              S:[{ level:0, at:-19.6, w:0.9, kind:"window", frame:darkWin }],
+              N:[{ level:0, at:-19.6, w:0.9, kind:"window", frame:darkWin }],
+              W:[{ level:0, at:18.5, w:0.9, kind:"window", frame:darkWin }]
+            }
+          });
+          addBox(-19.42, 19.82, 0.75, 0.85, 0.45, accentMat);
         }
         else { /* telhado */
           var brickMat = lambert({ map: brickTexture() });
@@ -16387,7 +17177,9 @@
           player.vy = pdy / pd * pullSpeed;
           player.onGround = false;
         } else {
-          var accel = slideK > 0 ? 9 : player.onGround ? 14 : 2.1;   // V7.3: chão responde na hora, ar pesa
+          var accel = slideK > 0 ? 9
+            : (G && G.elapsed < (player.knockUntil || 0)) ? 2.2
+            : player.onGround ? 14 : 2.1;   // V7.3/V9.6 empurrao carrega
           player.vx += (wishX - player.vx) * Math.min(1, accel * dt);
           player.vz += (wishZ - player.vz) * Math.min(1, accel * dt);
         }
@@ -19008,9 +19800,14 @@
       function showFpsError(err){
         var box = $("fpsError");
         box.hidden = false;
+        var where = "";
+        if (err && err.stack){
+          var frame = String(err.stack).split("\n")[1] || "";
+          where = " " + frame.trim().slice(0, 90);
+        }
         box.textContent = "Ops, a folha rasgou no meio do desenho (" +
           (err && err.message ? err.message : "erro inesperado") +
-          "). Volte ao lobby e tente de novo.";
+          where + "). Volte ao lobby e tente de novo.";
       }
       window.addEventListener("error", function(ev){
         if (gameVisible() && G && !G.over) showFpsError(ev.error || ev);
@@ -23944,6 +24741,7 @@
               r.netBuf = [];
               r.feetY = r.tFeetY;
               r.displayHp = p.hp;
+              clearFallen(r);
               r.group.visible = true;
               spawnBurst(new THREE.Vector3(cx, 1, cz), 0xffd93b);
               boardChanged = true;
@@ -23956,7 +24754,6 @@
             r.hp = 0;
             r.regenerating = false;
             r.respawnAt = G.elapsed + RESPAWN_MS;
-            r.group.visible = false;
             if (r.rope) r.rope.visible = false;
             boardChanged = true;
           }
@@ -26234,42 +27031,6 @@
         charPatternCache[kind] = tex;
         return tex;
       }
-      /* V4.3: quem veste "Aluno" (bots e amigos sem desbloqueável)
-         segue o estilo da foto do Diego — silhueta blocada
-         arredondada de caneta azul — e cada vaga ganha um
-         figurino único, do simples ao sofisticado: moletom com
-         boné de lado (o da foto), camiseta com gorro e bigode,
-         uniforme com boné do outro lado e coque, jaqueta com
-         careca e barba longa, terno com bigode e óculos, vestido
-         de cabelo longo, social calvo de barba curta e óculos,
-         esporte de boné pra trás. A cor do jogador continua
-         sendo a cor principal da roupa e do boné. */
-      var ALUNO_VARIANTS = [
-        { outfit:"moletom",  cap:"ladoD", hair:"curto",
-          hairColor:"#3a2a1c", skin:"#f2c49b", pants:"#24427c",
-          shoe:"#d63a2f", accent:"#ffd93b" },
-        { outfit:"camiseta", cap:"gorro", hair:"cacheado", mustache:true,
-          hairColor:"#141e30", skin:"#8a5a3b", pants:"#22304d",
-          shoe:"#ffffff", accent:"#ffd93b" },
-        { outfit:"uniforme", cap:"ladoE", hair:"coque",
-          hairColor:"#141e30", skin:"#c98a5a", pants:"#24427c",
-          shoe:"#141e30", accent:"#d63a2f" },
-        { outfit:"jaqueta",  hair:"careca", beard:"longa",
-          hairColor:"#2c1e12", skin:"#e8b088", pants:"#1c2738",
-          shoe:"#ffffff", accent:"#ffd93b" },
-        { outfit:"terno",    hair:"penteado", mustache:true, glasses:true,
-          hairColor:"#4a3220", skin:"#f2c49b", pants:"#2b2f38",
-          shoe:"#141e30", accent:"#d63a2f" },
-        { outfit:"vestido",  hair:"longo",
-          hairColor:"#5b3a1e", skin:"#f6c9a0", pants:"#f6c9a0",
-          shoe:"#173a7d", accent:"#ffd93b" },
-        { outfit:"social",   hair:"calvo", beard:"curta", glasses:true,
-          hairColor:"#b8bcc4", skin:"#f2c49b", pants:"#8a7a5a",
-          shoe:"#5b3a1e", accent:"#2c4f9e" },
-        { outfit:"esporte",  cap:"tras", hair:"curto", beard:"curta",
-          hairColor:"#141e30", skin:"#6e4525", pants:"#173a7d",
-          shoe:"#ffffff", accent:"#ffd93b" }
-      ];
       /* V6.1: personagem de papel no estilo rabisco (desenho
          nosso) — humano blocado arredondado de caneta azul:
          cabeção quadrado arredondado com olhos ovais e
@@ -26284,17 +27045,14 @@
       function buildCharacter(colorIdx, skinId){
         var def = charDef(skinId || "aluno");
         function hex(s2){ return parseInt(String(s2).slice(1), 16); }
-        var variant = def.id === "aluno"
-          ? ALUNO_VARIANTS[((colorIdx % 8) + 8) % 8] : null;
-        var outfit = variant ? variant.outfit : (def.outfit || "moletom");
-        var hairStyle = variant ? variant.hair : (def.hair || "curto");
-        var hairHex = hex(variant ? variant.hairColor
-                                  : (def.hairColor || "#3a2a1c"));
-        /* V7.5: a cor da vaga manda no corpo inteiro (vale pra
-           bot, amigo e desbloqueavel — a silhueta/acessorio do
-           personagem fica, a cor e a do jogador) */
-        var playerHex = hex(PLAYER_COLORS[((colorIdx % 8) + 8) % 8]);
-        var shirtHex = playerHex;
+        /* V9.6: em jogo IGUAL ao preview da escolha — mesmo
+           rosto, roupa, acessório e cores do personagem, em
+           qualquer vaga (a cor da vaga fica só na placa de
+           nome, no placar e no anel de nascimento). */
+        var outfit = def.outfit || "moletom";
+        var hairStyle = def.hair || "curto";
+        var hairHex = hex(def.hairColor || "#3a2a1c");
+        var shirtHex = hex(def.shirt);
         var pattern = { camiseta:"hachura", moletom:"hachura",
           uniforme:"xadrez", jaqueta:"jeans", terno:"risca",
           vestido:"bolinhas", social:"listras", esporte:"listras",
@@ -26303,50 +27061,18 @@
           alien:"circuito", sniper:"camuflado" }[outfit] || "hachura";
         var pantsPattern = outfit === "terno" || outfit === "social"
           ? "risca" : outfit === "sniper" ? "camuflado" : "jeans";
-        /* V7.5: corpo INTEIRO na cor viva da vaga pra destacar
-           no mapa de papel branco — tronco/braco na cor cheia,
-           calca num tom mais escuro dela, sapatao mais escuro
-           ainda, cabeca tingida da cor (rosto continua legivel
-           com olhos/boca de caneta) e detalhe em tom claro.
-           Contorno de caneta e variacoes (barba, bigode, calvo,
-           careca, terno, vestido, moletom...) ficam todos. */
-        function paperTint(hexInt, amt){
-          var c = new THREE.Color(hexInt);
-          c.lerp(new THREE.Color(0xfffdf4), amt);
-          return c.getHex();
-        }
-        function shadeOf(hexInt, f){
-          var c = new THREE.Color(hexInt);
-          c.multiplyScalar(f);
-          return c.getHex();
-        }
-        /* V9.5 Yan: corpo camuflado de verdade (verde/marrom);
-           a cor viva da vaga fica na faixa do peito/braco e no
-           nome, pra continuar destacando no papel branco */
-        var isSniper = def.id === "yan";
-        var shirtMat = lambert({
-          color:isSniper ? 0xb9c49a : shirtHex,
+        var shirtMat = lambert({ color:shirtHex,
           map:charPatternTexture(pattern) });
-        var skinCol = new THREE.Color(
-          hex(variant ? variant.skin : def.skin));
-        /* alienigena continua verdinho mesmo com a cor da vaga */
-        skinCol.lerp(new THREE.Color(playerHex),
-                     def.id === "alien" ? 0.16
-                     : def.id === "yan" ? 0.14 : 0.42);
-        var skinMat = lambert({ color:skinCol.getHex(),
+        var skinMat = lambert({ color:hex(def.skin),
           map:charPatternTexture("hachura") });
-        var pantsMat = lambert({
-          color:isSniper ? 0xa8b48c : shadeOf(playerHex, 0.66),
+        var pantsMat = lambert({ color:hex(def.pants),
           map:charPatternTexture(pantsPattern) });
-        var shoeMat = lambert({ color:isSniper ? 0x2b2118
-                                              : shadeOf(playerHex, 0.42) });
-        var accentMat = lambert({ color:isSniper ? playerHex
-                                                 : paperTint(playerHex, 0.62) });
-        var hatMat = lambert({
-          color:isSniper ? 0xb9c49a : playerHex,
-          map:charPatternTexture(isSniper ? "camuflado" : "hachura") });
-        var capMat = hatMat;
-        var hairMat = lambert({ color:paperTint(hairHex, 0.14) });
+        var shoeMat = lambert({ color:hex(def.shoe) });
+        var accentMat = lambert({ color:hex(def.accent) });
+        var hatMat = lambert({ color:hex(def.hat),
+          map:charPatternTexture(outfit === "sniper"
+            ? "camuflado" : "hachura") });
+        var hairMat = lambert({ color:hairHex });
         var inkMat = lambert({ color:0x173a7d });
         var goldMat = lambert({ color:0xf2b83b });
         var whiteMat = lambert({ color:0xfffdf1,
@@ -26756,16 +27482,7 @@
         /* ----- cabeça: acessório + cabelo + barba por personagem.
            Bots/amigos (Aluno) variam por vaga; desbloqueável
            mantém o acessório dele sobre a mesma silhueta. ----- */
-        if (variant){
-          var covered = !!variant.cap;
-          buildHair(covered);
-          if (variant.cap === "gorro") buildBeanie(capMat);
-          else if (variant.cap) buildCap(variant.cap, capMat);
-          if (variant.beard) buildBeard(variant.beard);
-          if (variant.mustache) buildMustache();
-          if (variant.glasses) buildGlasses();
-        } else if (def.id === "gigante"){
-          buildHair(true);
+        if (def.id === "aluno" || def.id === "gigante"){
           buildCap("ladoD", hatMat);
         } else if (def.id === "borracha"){
           buildHair(false);
@@ -26776,7 +27493,7 @@
           });
           markHead(ball(0.045, accentMat, 0, 2.02, 0.2, body));
         } else if (def.id === "lapis"){
-          buildHair(true);
+          
           markHead(part(new THREE.ConeGeometry(0.23, 0.42, 14), hatMat,
                         0, 2.14, 0, body, false));
           markHead(part(new THREE.ConeGeometry(0.085, 0.18, 10), darkMat,
@@ -26786,7 +27503,7 @@
           eraserBand.scale.set(1.05, 1, 0.95);
           buildMustache();
         } else if (def.id === "robo" || def.id === "roboflash"){
-          buildHair(true);
+          
           markHead(cyl(0.018, 0.018, 0.2, inkMat, 0, 2.06, -0.04, body, 6, false));
           var bulb = markHead(ball(def.id === "roboflash" ? 0.09 : 0.065,
                                    accentMat, 0, 2.2, -0.04, body));
@@ -26797,13 +27514,8 @@
                         0, 1.71, 0.26, body, 0, false));
           markHead(box(0.34, 0.035, 0.02, lambert({ color:0x9fd0ff }),
                        0, 1.71, 0.29, body, false));
-          [-1, 1].forEach(function(sd){
-            var earCup = markHead(cyl(0.085, 0.085, 0.06, hatMat,
-                                      sd * 0.31, 1.68, 0, body, 10, false));
-            earCup.rotation.z = Math.PI / 2;
-          });
         } else if (def.id === "ninja"){
-          buildHair(true);
+          
           var nband = markHead(rbox(0.6, 0.13, 0.54, 0.05, accentMat,
                                     0, 1.9, 0, body, 1.03, false));
           nband.castShadow = true;
@@ -26826,13 +27538,10 @@
           var strap2 = markHead(box(0.55, 0.045, 0.025, darkMat,
                                     0, 1.8, 0.26, body, false));
           strap2.rotation.z = -0.45;
-          var earring = markHead(part(new THREE.TorusGeometry(
-            0.05, 0.015, 7, 14), goldMat, -0.32, 1.58, 0, body, false));
-          earring.rotation.y = Math.PI / 2;
           buildBeard("longa");
           buildMustache();
         } else if (def.id === "astronauta"){
-          buildHair(true);
+          buildHair(false);
           var helmet = markHead(rbox(0.68, 0.66, 0.62, 0.2,
             lambert({ color:0x9fd0ff, transparent:true, opacity:0.28,
                       depthWrite:false }),
@@ -26851,16 +27560,22 @@
           buildMustache(whiteMat);
         } else if (def.id === "atleta"){
           buildHair(false);
-          markHead(rbox(0.6, 0.12, 0.54, 0.05, accentMat,
+          markHead(rbox(0.6, 0.12, 0.54, 0.05, hatMat,
                         0, 1.9, 0, body, 1.03, false));
         } else if (def.id === "miguel"){
-          buildHair(true);
           buildCap("tras", hatMat);
-          buildGlasses();
+          [-1, 1].forEach(function(sd){
+            markHead(rbox(0.2, 0.13, 0.05, 0.04, darkMat,
+                          sd * 0.145, 1.72, 0.27, body, 0, false));
+            markHead(box(0.03, 0.03, 0.26, darkMat,
+                         sd * 0.3, 1.76, 0.13, body, false));
+          });
+          markHead(box(0.09, 0.035, 0.03, darkMat, 0, 1.74, 0.27,
+                       body, false));
         } else if (def.id === "yan"){
           /* V9.5 soldado sniper: capuz ghillie com tiras de
              mato, oculos escuros de mira e pintura de guerra */
-          buildHair(true);
+          
           var ghillieMats = [lambert({ color:0x4a5d23 }),
                              lambert({ color:0x6b7f3a }),
                              lambert({ color:0x8fae4c }),
@@ -26910,15 +27625,15 @@
             paint.rotation.z = sd * 0.18;
           });
         } else if (def.id === "diego"){
-          buildHair(true);
+          
           buildCap("ladoD", hatMat);
           buildBeard("curta");
         } else if (def.id === "rodrigo"){
-          buildHair(true);
+          
           buildCap("frente", hatMat);
           buildMustache();
         } else if (def.id === "joalysson"){
-          buildHair(true);
+          
           buildCap("tras", darkMat);
           /* mascara furtiva cobrindo boca/nariz */
           var maskJ = markHead(rbox(0.5, 0.24, 0.1, 0.04, darkMat,
@@ -26930,7 +27645,7 @@
           /* sem cabelo: antenas com bolinha brilhante e olhos
              grandes de alienigena sobre o rosto rabiscado */
           [-1, 1].forEach(function(sd){
-            var stalk = markHead(cyl(0.016, 0.016, 0.3, inkMat,
+            var stalk = markHead(cyl(0.016, 0.016, 0.3, hatMat,
                                      sd * 0.17, 2.08, -0.02, body, 6,
                                      false));
             stalk.rotation.z = -sd * 0.45;
@@ -26952,7 +27667,7 @@
         if (def.id === "yan"){
           /* colete tatico camo, bolsos, faixa da vaga no peito
              e tiras ghillie nas costas/ombros */
-          var vestMat = lambert({ color:0x9aa87e,
+          var vestMat = lambert({ color:hex(def.shirt),
             map:charPatternTexture("camuflado") });
           rbox(0.56, 0.46, 0.42, 0.08, vestMat, 0, 1.19, 0, body, 1.04);
           [-0.14, 0.14].forEach(function(px){
@@ -28797,8 +29512,79 @@
          barra e sombra na tela, em qualquer modo (P2P, local,
          servidor). Também conserta posição quebrada (NaN/fora
          do mapa) voltando pro último alvo conhecido. */
+      /* V9.6: quem morre cai no chão e fica visível até o
+         respawn (bot, amigo online e o próprio jogador) */
+      function poseFallen(r, dt){
+        if (!r.group || !r.char) return;
+        if (!r.fallen){ r.fallen = true; r.fallenAt = G ? G.elapsed : 0; }
+        r.group.visible = true;
+        var ground = groundHeightFor(r.x, r.z, r.feetY);
+        if (r.feetY > ground)
+          r.feetY = Math.max(ground, r.feetY - dt * 7);
+        r.group.position.set(r.x, r.feetY, r.z);
+        var rig = r.char.rig;
+        var k = 1 - Math.exp(-dt * 7);
+        rig.rotation.x += (-1.5 - rig.rotation.x) * k;
+        rig.position.y += (0.17 - rig.position.y) * k;
+        if (r.char.armL){ r.char.armL.rotation.x = -0.5;
+                          r.char.armL.rotation.z = 0.95; }
+        if (r.char.armR){ r.char.armR.rotation.x = 0.35;
+                          r.char.armR.rotation.z = -1.15; }
+        if (r.char.legL && r.char.legL.hip)
+          r.char.legL.hip.rotation.x = 0.18;
+        if (r.char.legR && r.char.legR.hip)
+          r.char.legR.hip.rotation.x = -0.22;
+        if (r.nameSp) r.nameSp.visible = false;
+        if (r.barGroup) r.barGroup.visible = false;
+        if (r.protRing) r.protRing.visible = false;
+        if (r.rope) r.rope.visible = false;
+        if (r.ropeHook) r.ropeHook.visible = false;
+        if (r.dropPlane) r.dropPlane.visible = false;
+        if (r.dropChute) r.dropChute.visible = false;
+        if (r.petState) r.petState.group.visible = false;
+        /* Ondas não tem respawn: depois de 5s o corpo afunda
+           pra não empilhar 20 no mapa */
+        if (r.respawnAt === Infinity && G &&
+            G.elapsed - r.fallenAt > 5000){
+          rig.position.y -= dt * 0.35;
+          if (rig.position.y < -1.6) r.group.visible = false;
+        }
+      }
+      function clearFallen(r){
+        if (!r || !r.fallen) return;
+        r.fallen = false;
+        if (r.char && r.char.rig){
+          r.char.rig.rotation.x = 0;
+          r.char.rig.position.y = 0;
+        }
+        if (r.char && r.char.armL) r.char.armL.rotation.z = 0;
+        if (r.char && r.char.armR) r.char.armR.rotation.z = 0;
+        if (r.nameSp) r.nameSp.visible = true;
+        if (r.barGroup) r.barGroup.visible = true;
+      }
+      var myCorpse = null, myCorpseSkin = null;
+      function showMyCorpse(){
+        if (!scene) return;
+        var skinId = charState.equipped;
+        if (!myCorpse || myCorpseSkin !== skinId){
+          if (myCorpse) scene.remove(myCorpse.group);
+          var ch = buildCharacter(0, skinId);
+          myCorpse = { group:new THREE.Group(), char:ch };
+          myCorpse.group.add(ch.rig);
+          myCorpseSkin = skinId;
+        }
+        if (!myCorpse.group.parent) scene.add(myCorpse.group);
+        myCorpse.group.position.set(player.x, player.feetY, player.z);
+        myCorpse.char.rig.rotation.set(0, player.yaw + Math.PI, 0);
+        myCorpse.char.rig.position.y = 0;
+        myCorpse.group.visible = true;
+      }
+      function hideMyCorpse(){
+        if (myCorpse) myCorpse.group.visible = false;
+      }
       function ensureRivalVisible(r){
         if (!r || r.dead) return;
+        clearFallen(r);
         if (!isFinite(r.x)) r.x = isFinite(r.tx) ? r.tx : 0;
         if (!isFinite(r.z)) r.z = isFinite(r.tz) ? r.tz : 0;
         if (!isFinite(r.feetY)) r.feetY = isFinite(r.tFeetY) ? r.tFeetY : 0;
@@ -28984,7 +29770,6 @@
               } else if (o.e.alive === false){
                 r.dead = true; r.hp = 0;
                 r.respawnAt = G.elapsed + RESPAWN_MS;
-                r.group.visible = false;
               }
             }
             return r;
@@ -30385,7 +31170,6 @@
         r.respawnAt = (G.mode === "ondas" && !G.versus)
           ? Infinity : G.elapsed + RESPAWN_MS;
         r.vx = 0; r.vz = 0; r.vy = 0; r.grappleUntil = 0; r.hookPull = null;
-        r.group.visible = false;
         if (r.rope) r.rope.visible = false;
         spawnBurst(r.group.position.clone().add(new THREE.Vector3(0, 1, 0)), 0xffd93b);
         if (r.boss){
@@ -30552,7 +31336,7 @@
          proteção, janela de invulnerabilidade), calcula a vida e
          manda o resultado pra todo mundo. Sem sala (treino), o
          próprio aparelho é a autoridade. */
-      function authorityApplyHit(targetId, dmg, attacker, fromX, fromZ){
+      function authorityApplyHit(targetId, dmg, attacker, fromX, fromZ, knock){
         if (!G || G.over || G.ending) return;
         if (G.versus && !versusAuthority()) return;
         dmg = Math.max(1, Math.round(dmg || 0));
@@ -30595,7 +31379,11 @@
                    weapon:attacker ? attacker.weapon : null,
                    zone:attacker ? attacker.zone : null,
                    fromX:roundTo(fromX, 2),
-                   fromZ:roundTo(fromZ, 2) };
+                   fromZ:roundTo(fromZ, 2),
+                   knock:knock ? { x:roundTo(knock.x, 2),
+                                   z:roundTo(knock.z, 2),
+                                   up:roundTo(knock.up, 2) }
+                               : null };
         applyDamageEvent(ev);
         if (G.versus && ROOM.code) channelSend(ev);
         if (hpAfter <= 0) hostKill(ev.attackerId, targetId, ev.weapon, ev.zone);
@@ -30626,6 +31414,11 @@
           G.regenerating = false;
           G.invulnUntil = G.elapsed + 650;
           $("hudHealthBox").classList.remove("regenerating");
+          if (data.weapon === "grenade" && data.knock &&
+              finNum(data.knock.x, -20, 20) &&
+              finNum(data.knock.z, -20, 20) &&
+              finNum(data.knock.up, 0, 12))
+            applyKnockPlayer(data.knock);
           playerHitFeedback(data.dmg, data.fromX, data.fromZ, attacker);
         } else {
           var r = rivalById(data.targetId);
@@ -31544,6 +32337,36 @@
           }
         });
       }
+      /* V9.6 granada: dano maximo metade da vida (50) e
+         empurrao conforme a posicao da explosao — longe do
+         centro, pra cima se explodiu embaixo dos pes */
+      var GRENADE_DMG_MAX = 50;
+      function grenadeKnock(bx, by, bz, tx, tFeetY, tz, dist, radius){
+        var dx = tx - bx, dz = tz - bz;
+        var horiz = Math.hypot(dx, dz);
+        if (horiz < 0.05){ dx = rand(-1, 1); dz = rand(-1, 1);
+                           horiz = Math.hypot(dx, dz) || 1; }
+        var k = clamp(1 - dist / radius, 0, 1);
+        var push = 2.5 + 9.5 * k;
+        var dy = (tFeetY + 1) - by;   // explosao abaixo = voa mais
+        var up = clamp(1.2 + 4.6 * k + dy * 0.9, 0.6, 7.5);
+        return { x:dx / horiz * push, z:dz / horiz * push, up:up };
+      }
+      function applyKnockPlayer(kn){
+        if (!kn || G.deadUntil) return;
+        player.vx += kn.x; player.vz += kn.z;
+        player.vy = Math.max(player.vy, kn.up);
+        player.onGround = false;
+        player.knockUntil = G.elapsed + 480;
+      }
+      function applyKnockBot(r, kn){
+        if (!kn || r.dead) return;
+        var mul = r.boss ? 0.35 : 1;   // chefao pesado
+        r.vx += kn.x * mul; r.vz += kn.z * mul;
+        r.vy = Math.max(r.vy, kn.up * mul);
+        r.onGround = false;
+        r.knockUntil = G.elapsed + 480;
+      }
       function explodeGrenade(pr){
         explosionVisual(pr.x, pr.y, pr.z, "grenade");
         var dPlayer = Math.hypot(pr.x - player.x, pr.z - player.z);
@@ -31557,7 +32380,8 @@
         function areaDmg(dist){
           if (dist >= RADIUS) return 0;
           return Math.max(1, Math.round(
-            115 * Math.pow(1 - dist / RADIUS, 1.35)));
+            GRENADE_DMG_MAX *
+            Math.pow(1 - dist / RADIUS, 1.1)));
         }
         /* jogador (inclusive quem jogou) */
         if (!G.deadUntil){
@@ -31575,6 +32399,10 @@
           if (pDmg > 0){
             if (lineOfSight(pr.x, pr.y + 0.25, pr.z,
                             player.x, player.feetY + 1.05, player.z)){
+              pDmg = Math.min(GRENADE_DMG_MAX, pDmg);
+              applyKnockPlayer(grenadeKnock(
+                pr.x, pr.y, pr.z, player.x, player.feetY,
+                player.z, pd, RADIUS));
               damagePlayer(pDmg, pr.x, pr.z, attacker);
             } else if (pd < 6.5){
               showDamageDirection(pr.x, pr.z, "granada", null);
@@ -31596,7 +32424,10 @@
                            r.x, r.feetY + 1.05, r.z)) return;
           damagePop(new THREE.Vector3(r.x, r.feetY + 1.5, r.z),
                     rDmg, null, null);
-          authorityApplyHit(r.id, rDmg, attacker, pr.x, pr.z);
+          var kn = grenadeKnock(pr.x, pr.y, pr.z, r.x, r.feetY,
+                                r.z, rd, RADIUS);
+          if (r.bot) applyKnockBot(r, kn);
+          authorityApplyHit(r.id, rDmg, attacker, pr.x, pr.z, kn);
         });
       }
       function detonateProjectile(pr){
@@ -31719,7 +32550,8 @@
         }
       }
       function handlePlayerDeath(attacker, alreadyCredited){
-        /* some do mapa um instante: camera em quem abateu */
+        /* V9.6: meu corpo cai no chão e fica até eu renascer */
+        showMyCorpse();
         startDeathCam(attacker);
         G.deadUntil = G.elapsed + RESPAWN_MS;
         G.regenerating = false;
@@ -31762,6 +32594,7 @@
         sendVersusState(true);
       }
       function respawnPlayer(hostPoint){
+        hideMyCorpse();
         /* volta num ponto sorteado longe dos adversários vivos
            (mínimo 16 do mais perto, fora da vista se der; na sala
            online, quem sorteia é o host) */
@@ -31870,7 +32703,8 @@
           botPhysics(r, dt);
           return;
         }
-        var accel = r.onGround ? 9 : 2.6;
+        var accel = G.elapsed < (r.knockUntil || 0) ? 2.4
+          : r.onGround ? 9 : 2.6;
         var blend = 1 - Math.exp(-accel * dt);
         /* V7.8 agua da piscina NAO freia o bot (nem o
            jogador): velocidade cheia, so o respingo leve
@@ -33118,7 +33952,6 @@
             r.dead = true; r.hp = 0;
             r.respawnAt = Math.max(G.elapsed + 400,
               G.elapsed + (AUTH[id].respawnAt - G.elapsed));
-            r.group.visible = false;
           }
           r.botAmmo = WEAPONS[r.weapon].mag;
           r.botReloadUntil = 0;
@@ -33155,6 +33988,7 @@
         r.protRemote = true;
         r.faceYaw = Math.atan2(-data.x, -data.z);
         r.group.position.set(r.x, 0, r.z);
+        clearFallen(r);
         r.group.visible = true;
         spawnBurst(new THREE.Vector3(r.x, 1, r.z), 0xffd93b);
         renderVersusBoard();
@@ -33305,7 +34139,6 @@
             if (victim){
               victim.dead = true; victim.hp = 0; victim.regenerating = false;
               victim.respawnAt = G.elapsed + RESPAWN_MS;
-              victim.group.visible = false;
               if (victim.rope) victim.rope.visible = false;
             }
           }
@@ -33634,12 +34467,23 @@
             sendVersusState(true);
           });
         }
+        if (myCorpse && myCorpse.group.visible){
+          var crig = myCorpse.char.rig;
+          var ck = 1 - Math.exp(-dt * 7);
+          crig.rotation.x += (-1.5 - crig.rotation.x) * ck;
+          crig.position.y += (0.17 - crig.position.y) * ck;
+          var cGround = groundHeightFor(
+            myCorpse.group.position.x, myCorpse.group.position.z,
+            myCorpse.group.position.y);
+          if (myCorpse.group.position.y > cGround)
+            myCorpse.group.position.y = Math.max(cGround,
+              myCorpse.group.position.y - dt * 7);
+          if (!G.deadUntil) hideMyCorpse();
+        }
         G.rivals.forEach(function(r){
           if (r.dead){
             r.crouchAmt = 0;
-            r.group.visible = false;
-            if (r.petState) r.petState.group.visible = false;
-            if (r.rope) r.rope.visible = false;
+            poseFallen(r, dt);   /* V9.6 corpo caído até respawn */
             if (r.bot && rivalAuthority() && G.elapsed >= r.respawnAt &&
                 !(G.mode === "ondas" && !G.versus)){
               /* depois dos 3s fora do mapa, volta num ponto longe
@@ -33666,6 +34510,7 @@
               refillBotWeapon(r);
               r.nextShot = G.elapsed + rand(900, 1600);
               r.group.position.set(r.x, 0, r.z);
+              clearFallen(r);
               r.group.visible = true;
               spawnBurst(new THREE.Vector3(r.x, 1, r.z), 0xffd93b);
               renderVersusBoard();

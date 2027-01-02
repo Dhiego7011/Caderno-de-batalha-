@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.35.0'; // V9.5: Dust A (3 mapas), pronto no lobby, reentrada na mesma partida
+const SERVER_VERSION = '1.36.0'; // V9.6: regen logo ao parar, granada max 50 + empurrao
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -44,10 +44,12 @@ const MINUTES_OPTS = [3, 5, 10, 12];
 const KILL_OPTS = [5, 10, 15, 20, 30];
 const REMATCH_SECONDS = 5;
 const RESPAWN_SECONDS = 3;
-const REGEN_DELAY_MS = 3200;   // 3,2s sem dano (igual ao cliente V8.0)
+const REGEN_DELAY_MS = 650;    // V9.6: logo ao parar (igual ao cliente)
 const REGEN_MAX_SPEED = 0.6;   // V8.0: acima disso (correndo/andando) não regenera
 const REGEN_STILL_MS = 300;    // precisa estar parado há 300ms (bot anda a cada 200ms)
-const REGEN_PER_SECOND = 20;   // 20 pontos por segundo
+const REGEN_PER_SECOND = 16;   // V9.6: gradual, 16 pontos por segundo
+const GRENADE_RADIUS = 5.2;    // V9.6: igual ao cliente
+const GRENADE_DMG_MAX = 50;    // V9.6: metade da vida, no maximo
 // V9.5: 3 mapas (mesma ordem/ids das ARENAS do cliente).
 const MAPS = ['Praça do Relógio', 'Piscina', 'Dust II — Lado A'];
 const MAP_IDS = ['relogio', 'piscina', 'dust'];
@@ -1273,7 +1275,7 @@ function endMatch(room, winner) {
   room.rematchAt = Date.now() + REMATCH_SECONDS * 1000;
 }
 
-function applyDamage(room, attacker, victim, damage, weapon, zone, reflected) {
+function applyDamage(room, attacker, victim, damage, weapon, zone, reflected, knock) {
   if (!victim.alive || room.phase !== 'playing') return;
   if (!victim.bot && victim.connected !== true) return; // vaga guardada: intocável
   if (!Number.isFinite(damage)) return; // dano NaN deixaria a vítima imortal
@@ -1283,6 +1285,7 @@ function applyDamage(room, attacker, victim, damage, weapon, zone, reflected) {
     type: 'hit', targetId: victim.id, byId: attacker ? attacker.id : null,
     damage, zone, weapon, hp: Math.max(0, Math.round(victim.hp)),
     ...(reflected ? { reflected: true } : {}),
+    ...(knock ? { knock } : {}),
   });
   if (victim.hp <= 0) {
     victim.alive = false;
@@ -1457,7 +1460,7 @@ setInterval(() => {
         p.lastMoveAt = now;
       }
       p.prevX = p.x; p.prevZ = p.z;
-      // Regeneração: 3,2s sem dano E parado -> +20/s até 100.
+      // Regeneração V9.6: 650ms sem dano E parado -> +16/s até 100.
       if (p.alive && p.hp < 100 && now - p.lastDamageAt > REGEN_DELAY_MS &&
           now - (p.lastMoveAt || 0) >= REGEN_STILL_MS) {
         p.hp = Math.min(100, p.hp + REGEN_PER_SECOND * TICK_MS / 1000);
@@ -1469,6 +1472,11 @@ setInterval(() => {
         p.grenades = 6; p.flashes = 2; p.lastStateAt = now;
         p.prevX = p.x; p.prevZ = p.z; p.lastMoveAt = 0;
         broadcast(room, { type: 'respawn', id: p.id, x: p.x, z: p.z });
+      }
+      if (p.bot && p.knockUntil && now < p.knockUntil) {
+        p.x = Math.max(-MAP_BOUND, Math.min(MAP_BOUND, p.x + (p.knockVx || 0) * TICK_MS / 1000));
+        p.z = Math.max(-MAP_BOUND, Math.min(MAP_BOUND, p.z + (p.knockVz || 0) * TICK_MS / 1000));
+        p.knockVx *= 0.82; p.knockVz *= 0.82;
       }
       if (p.bot) botThink(room, p, now);
     }
@@ -1499,9 +1507,27 @@ function explode(room, g, now) {
   for (const p of room.players.values()) {
     if (!p.alive || (!p.bot && p.connected !== true)) continue;
     const d = Math.hypot(p.x - g.x, p.z - g.z);
-    if (g.kind === 'grenade' && d < 7) {
-      const damage = Math.round(100 * (1 - d / 7)); // perto elimina, longe machuca pouco
-      if (damage > 0) applyDamage(room, owner, p, damage, 'granada', 'torso');
+    if (g.kind === 'grenade') {
+      // V9.6 igual ao cliente: raio 5,2, dano max 50 (metade da
+      // vida) caindo com a distancia 3D, empurrao conforme a
+      // posicao da explosao (longe do centro, pra cima).
+      const dist3 = Math.hypot(p.x - g.x, (p.y + 1) - Math.max(0, g.y), p.z - g.z);
+      if (dist3 < GRENADE_RADIUS) {
+        const damage = Math.max(1, Math.round(GRENADE_DMG_MAX *
+          Math.pow(1 - dist3 / GRENADE_RADIUS, 1.1)));
+        let dx = p.x - g.x, dz = p.z - g.z;
+        let horiz = Math.hypot(dx, dz);
+        if (horiz < 0.05) { dx = Math.random() * 2 - 1; dz = Math.random() * 2 - 1; horiz = Math.hypot(dx, dz) || 1; }
+        const k = Math.max(0, Math.min(1, 1 - dist3 / GRENADE_RADIUS));
+        const push = 2.5 + 9.5 * k;
+        const dy = (p.y + 1) - Math.max(0, g.y);
+        const up = Math.max(0.6, Math.min(7.5, 1.2 + 4.6 * k + dy * 0.9));
+        const knock = { x: Math.round(dx / horiz * push * 100) / 100,
+          z: Math.round(dz / horiz * push * 100) / 100,
+          up: Math.round(up * 100) / 100 };
+        if (p.bot) { p.knockVx = knock.x; p.knockVz = knock.z; p.knockUntil = now + 480; }
+        applyDamage(room, owner, p, damage, 'granada', 'torso', false, knock);
+      }
     }
     if (g.kind === 'flash' && d < 18) {
       // Cega mais quem está perto (o cliente reduz se estiver de costas).
