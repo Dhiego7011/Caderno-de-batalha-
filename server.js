@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.39.0'; // V9.9 Dust menor, teto tuneis
+const SERVER_VERSION = '1.41.0'; // V10.1 Poseidon/Nuke FFA/AIM Map
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -50,11 +50,12 @@ const REGEN_STILL_MS = 300;    // precisa estar parado há 300ms (bot anda a cad
 const REGEN_PER_SECOND = 16;   // V9.6: gradual, 16 pontos por segundo
 const GRENADE_RADIUS = 5.2;    // V9.6: igual ao cliente
 const GRENADE_DMG_MAX = 50;    // V9.6: metade da vida, no maximo
-// V9.5: 3 mapas (mesma ordem/ids das ARENAS do cliente).
-const MAPS = ['Praça do Relógio', 'Piscina', 'Dust II — Lado A'];
-const MAP_IDS = ['relogio', 'piscina', 'dust'];
+// V10.1: 6 mapas (mesma ordem/ids das ARENAS do cliente).
+const MAPS = ['Praça do Relógio', 'Piscina', 'Dust II — Lado A', 'Poseidon', 'Nuke FFA', 'AIM Map'];
+const MAP_IDS = ['relogio', 'piscina', 'dust', 'poseidon', 'nuke', 'aim'];
 const MAP_ALIASES = { relogio:0, 'praca do relogio':0, 'torre do relogio':0, piscina:1,
-  dust:2, 'dust ii':2, 'dust ii lado a':2, 'dust ii - lado a':2, 'dust ii — lado a':2, 'dust a':2, 'lado a':2, dust2:2 };
+  dust:2, 'dust ii':2, 'dust ii lado a':2, 'dust ii - lado a':2, 'dust ii — lado a':2, 'dust a':2, 'lado a':2, dust2:2,
+  poseidon:3, nuke:4, 'nuke ffa':4, aim:5, 'aim map':5, aim_map:5 };
 const MAP_BOUND = 45;          // mapas maiores: -45..45 nos eixos x/z
 const MAX_SPEED = 14;          // unidades/s (validação leve de movimento)
 // Tetos anti-DoS simples: sem eles, um script abre centenas de salas
@@ -1797,7 +1798,7 @@ wss.on('connection', (ws, req) => {
         if (!room || !me) return fail('Entre numa sala primeiro.');
         if (room.hostId !== me.id) return fail('Só quem criou a sala pode escolher o mapa.');
         if (room.phase === 'playing') return fail('Troque o mapa no lobby, antes de começar.');
-        if (!applyMapChoice(room, msg)) return fail('Mapa inválido. Escolha Praça do Relógio, Piscina ou Dust II — Lado A.');
+        if (!applyMapChoice(room, msg)) return fail('Mapa inválido. Escolha Praça do Relógio, Piscina, Dust II — Lado A, Poseidon, Nuke FFA ou AIM Map.');
         broadcast(room, roomState(room));
         break;
       }
