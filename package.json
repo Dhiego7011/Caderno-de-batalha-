@@ -29,5 +29,5 @@
     "test:v103": "node test/teste-v103.js"
   },
   "type": "commonjs",
-  "version": "1.43.0"
+  "version": "1.44.0"
 }

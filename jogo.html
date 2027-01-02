@@ -12,8 +12,24 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V10.3";
-      /* V10.3 Portas em TODOS os mapas (pedido do Diego):
+      window.CADERNO_VERSION = "V10.4";
+      /* V10.4 Poseidon: piscina/canal RECONSTRUIDOS (print
+         do Diego: agua flutuando no ar, faltando parte da
+         piscina). A agua era so uma lamina fina sem fundo:
+         nas entradas e na ponta leste do canal ela acabava
+         no ar, aberta pro corredor. Agora bacia completa
+         nos dois lugares (canal da ponte e piscina do
+         terraco): fundo de azulejo com raias, paredes/
+         margens revestidas por dentro, borda azul por cima,
+         parede fechando a ponta leste do canal (oeste e a
+         parede do terraco) e agua como VOLUME do fundo ate
+         a cintura (0,82), so dentro da bacia — nada fora.
+         Entradas a pe com degraus submersos (x +-8 no canal,
+         sul na piscina do terraco), ponte acima da agua e
+         arma levantada, como antes. Rotas e colisores de
+         passagem iguais; zona de agua do canal acompanha a
+         bacia nova (planta x -9,5..11,5).
+         V10.3 Portas em TODOS os mapas (pedido do Diego):
          containers do Nuke afastados da escada leste (pilha
          vermelho/azul desceu pro patio, passagem larga pra
          escada/heaven/garagem) e sempre com portas nas duas
@@ -5944,12 +5960,12 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">≈</span><span><b>Piscina do Poseidon consertada</b>Nada de água flutuando: <b>bacia completa</b> com fundo, paredes e borda no canal e na piscina do terraço. Água <b>meio cheia, na cintura</b>, arma acima, ponte por cima e degraus pra entrar e sair.</span></li>
             <li><span class="news-ico" aria-hidden="true">💬</span><span><b>Chat e voz com os amigos</b>No lobby e na partida: botão <b>Chat</b> pequeno pra conversar e botão <b>🎤 segurar pra falar</b> — microfone só com sua permissão, <b>mudo por padrão</b>, e aparece quem está falando.</span></li>
             <li><span class="news-ico" aria-hidden="true">▯</span><span><b>Portas nos contêineres e nas casas</b>Contêineres do <b>Nuke</b> longe da escada, com portas: <b>um atravessa dos dois lados</b>, um abre <b>um lado só</b> e outro é <b>fechado</b>. Casas de todos os mapas: <b>só um lado aberto</b>, o outro fechado — umas abertas, outras fechadas.</span></li>
             <li><span class="news-ico" aria-hidden="true">✚</span><span><b>Maletinha de cura + adrenalina</b>Maletinhas com <b>cruz vermelha</b> flutuam perto do chão: <b>4 por mapa</b> curam <b>+40</b>. Inimigo morto dropa maletinha de adrenalina <b>raramente (15% das mortes)</b>: +40 e <b>mais rápido por 5s</b>. As fixas continuam.</span></li>
             <li><span class="news-ico" aria-hidden="true">▭</span><span><b>Agachou atrás da caixa, sumiu</b>Agachar agora desce fundo: a <b>cabeça fica abaixo do topo da caixa</b> — bot não acerta sua cabeça escondido. Levanta ou sai do lado pra atirar.</span></li>
             <li><span class="news-ico" aria-hidden="true">◉</span><span><b>Bots diferentes de verdade</b>Cabelos, cores, roupas, <b>magro, gordo, alto e baixinho</b> — nenhum bot igual ao outro na partida.</span></li>
-            <li><span class="news-ico" aria-hidden="true">≈</span><span><b>Água na cintura, arma fora</b>Piscina e Poseidon: água <b>meio cheia, na cintura</b>, e a arma <b>levantada acima da água</b> pra você e pros outros.</span></li>
             <li><span class="news-ico" aria-hidden="true">↩</span><span><b>Saiu, volta pra mesma partida</b>Entra de novo pelo código e cai <b>na mesma partida</b>, com vaga e placar. No lobby tem botão <b>Voltar pra partida</b>.</span></li>
           </ul>
           <p class="news-old">Antes: escadas realistas em todos os mapas, PRONTO no lobby, Yan sniper e Joalysson anjo, explosão da granada, caixas do Dust fora da passagem, tudo cabe na tela, granada com pavio na mão, prédios da Praça fora do mapa, casa da Piscina sem prender, quem te eliminou quantas vezes, câmera panorâmica no lobby, Dust menor com teto dos túneis alto.</p>
@@ -11315,14 +11331,15 @@
           : null;
         /* V10.2 zonas de agua na cintura (coordenadas do mundo,
            planta x MAP_SCALE): Piscina central; Poseidon canal
-           da ponte (planta x +-12,5 / z 4..7, fundo 0) e piscina
-           do terraco (planta x 11..20 / z -20,75..-16,25, fundo
-           no plato 1,25). Superficie = fundo + 0,82 sempre. */
+           da ponte (V10.4 bacia planta x -9,5..11,5 / z 4..7,
+           fundo 0) e piscina do terraco (planta x 11..20 /
+           z -20,75..-16,25, fundo no plato 1,25). Superficie
+           = fundo + 0,82 sempre, so dentro da bacia. */
         waterZones = arena.id === "piscina"
           ? [{ minX:poolRect.minX, maxX:poolRect.maxX,
                minZ:poolRect.minZ, maxZ:poolRect.maxZ, floorY:0 }]
           : arena.id === "poseidon"
-          ? [{ minX:-12.5 * MAP_SCALE, maxX:12.5 * MAP_SCALE,
+          ? [{ minX:-9.5 * MAP_SCALE, maxX:11.5 * MAP_SCALE,
                minZ:4 * MAP_SCALE, maxZ:7 * MAP_SCALE, floorY:0 },
              { minX:11 * MAP_SCALE, maxX:20 * MAP_SCALE,
                minZ:-20.75 * MAP_SCALE, maxZ:-16.25 * MAP_SCALE,
@@ -13858,19 +13875,43 @@
                  0, { cast:true });
             visB(-11.2, 12.5, 4.6, 0.6, 0.55, blueB, 3.0);
             /* plataforma A + terraco da piscina (norte):
-               V10.2 piscina MEIO CHEIA, agua na cintura
-               (superficie 1,25+0,82=2,07), paredinhas segurando
-               a agua e entrada pelo sul no nivel do terraco */
+               V10.4 piscina RECONSTRUIDA (bug do print: lamina
+               de agua flutuando, sem fundo, acabando no ar na
+               entrada). Bacia completa: fundo de azulejo com
+               raias, paredes revestidas por dentro, borda azul
+               por cima e agua como VOLUME do fundo do plato
+               (1,25) ate a cintura (2,07), so dentro da bacia.
+               Entrada pelo sul com degraus submersos: entra e
+               sai andando, sem prender. */
             blockB(-9, 22, -22, -14, 1.25, stoneB);
             var waterT = lambert({ color:0x7fd4e8, transparent:true,
-                                   opacity:0.85, depthWrite:false });
-            visB(15.5, -18.5, 9, 4.5, 0.08, waterT, 1.99)
+                                   opacity:0.78, depthWrite:false });
+            var poolTileB = lambert({ color:0xa8dcea });
+            visB(15.5, -18.5, 9.75, 5.15, 0.06, poolTileB, 1.25);
+            [-19.6, -18.5, -17.4].forEach(function(lz){
+              visB(15.5, lz, 8.8, 0.16, 0.02, deepBlueB, 1.31);
+            });
+            visB(15.5, -18.5, 9, 4.5, POOL_WATER_Y, waterT, 1.25)
               .renderOrder = 3;
             boxB(10.8, -18.5, 0.35, 4.8, 0.95, whiteB, 1.25);
             boxB(20.2, -18.5, 0.35, 4.8, 0.95, whiteB, 1.25);
             boxB(15.5, -20.9, 9.4, 0.35, 0.95, whiteB, 1.25);
             boxB(13.2, -16.1, 4.4, 0.35, 0.95, whiteB, 1.25);
             boxB(18.9, -16.1, 2.6, 0.35, 0.95, whiteB, 1.25);
+            /* revestimento interno das paredes + borda azul */
+            visB(11.03, -18.5, 0.06, 4.5, 0.95, poolTileB, 1.25);
+            visB(19.97, -18.5, 0.06, 4.5, 0.95, poolTileB, 1.25);
+            visB(15.5, -20.72, 9, 0.06, 0.95, poolTileB, 1.25);
+            visB(13.2, -16.28, 4.4, 0.06, 0.95, poolTileB, 1.25);
+            visB(18.9, -16.28, 2.6, 0.06, 0.95, poolTileB, 1.25);
+            visB(10.8, -18.5, 0.55, 5.0, 0.1, blueB, 2.2);
+            visB(20.2, -18.5, 0.55, 5.0, 0.1, blueB, 2.2);
+            visB(15.5, -20.9, 9.95, 0.55, 0.1, blueB, 2.2);
+            visB(13.2, -16.1, 4.55, 0.55, 0.1, blueB, 2.2);
+            visB(18.9, -16.1, 2.75, 0.55, 0.1, blueB, 2.2);
+            /* degraus submersos da entrada sul */
+            boxB(16.5, -16.6, 2.0, 0.7, 0.45, poolTileB, 1.25);
+            boxB(16.5, -17.25, 2.0, 0.6, 0.22, poolTileB, 1.25);
             /* templo: colunas + viga + parede do fundo */
             [-6, -3, 0, 3, 6].forEach(function(cx){
               addCylinder(cx, -20, 0.32, 3.0, whiteB,
@@ -13902,16 +13943,46 @@
                  { cast:true });
             boxB(8, -10, 0.45, 4.2, 1.1, whiteB, 0,
                  { cast:true });
-            /* canal de agua MEIO CHEIO (V10.2): superficie na
-               cintura (0,82), margens segurando a agua com
-               entradas pra atravessar a pe (x +-8) e ponte
-               ACIMA da agua com degraus nas pontas */
-            visB(0, 5.5, 25, 3, 0.08, waterT, 0.74).renderOrder = 3;
-            [[-10.75, 3.5], [-4.6, 4.8], [4.6, 4.8], [10.75, 3.5]]
+            /* V10.4 canal RECONSTRUIDO (bug do print: agua
+               flutuando no ar, faltando parte da piscina — a
+               lamina acabava aberta na ponta leste e nas
+               entradas, sem fundo nem parede segurando).
+               Bacia completa de x -9,5 (parede do terraco
+               oeste) ate x 11,5: fundo de azulejo com raias,
+               margens revestidas por dentro com borda azul,
+               parede fechando a ponta leste (corredor ate o
+               predio continua largo) e agua como VOLUME do
+               fundo ate a cintura (0,82), so dentro da bacia.
+               Entradas pra atravessar a pe (x +-8) com degraus
+               submersos e ponte ACIMA da agua, como antes. */
+            visB(1.0, 5.5, 21.6, 3.6, 0.06, poolTileB, 0);
+            [4.75, 6.25].forEach(function(lz){
+              visB(1.0, lz, 20.6, 0.16, 0.02, deepBlueB, 0.06);
+            });
+            visB(1.0, 5.5, 21, 3, POOL_WATER_Y, waterT, 0)
+              .renderOrder = 3;
+            [[-9.25, 0.5], [-4.6, 4.8], [4.6, 4.8], [10.4, 2.8]]
               .forEach(function(seg){
                 boxB(seg[0], 3.85, seg[1], 0.3, 0.92, whiteB, 0);
                 boxB(seg[0], 7.15, seg[1], 0.3, 0.92, whiteB, 0);
+                visB(seg[0], 4.03, seg[1], 0.06, 0.92, poolTileB, 0);
+                visB(seg[0], 6.97, seg[1], 0.06, 0.92, poolTileB, 0);
+                visB(seg[0], 3.85, seg[1] + 0.12, 0.52, 0.1, blueB, 0.92);
+                visB(seg[0], 7.15, seg[1] + 0.12, 0.52, 0.1, blueB, 0.92);
               });
+            /* parede da ponta leste + revestimento das pontas
+               (oeste: face do terraco, ja e a parede da bacia) */
+            boxB(11.65, 5.5, 0.3, 3.6, 0.92, whiteB, 0);
+            visB(11.47, 5.5, 0.06, 3, 0.92, poolTileB, 0);
+            visB(11.65, 5.5, 0.52, 3.72, 0.1, blueB, 0.92);
+            visB(-9.47, 5.5, 0.06, 3, 0.92, poolTileB, 0);
+            /* degraus submersos nas entradas x +-8 */
+            [-8, 8].forEach(function(ex){
+              boxB(ex, 4.35, 1.9, 0.7, 0.45, poolTileB, 0);
+              boxB(ex, 4.95, 1.9, 0.5, 0.22, poolTileB, 0);
+              boxB(ex, 6.65, 1.9, 0.7, 0.45, poolTileB, 0);
+              boxB(ex, 6.05, 1.9, 0.5, 0.22, poolTileB, 0);
+            });
             blockB(-2.2, 2.2, 3.4, 7.6, 0.98, stoneB);
             boxB(0, 3.05, 4.4, 0.7, 0.49, stoneB, 0);
             boxB(0, 7.95, 4.4, 0.7, 0.49, stoneB, 0);
