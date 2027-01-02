@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.45.0'; // V10.5 borda piscina rente ao chao
+const SERVER_VERSION = '1.46.0'; // V10.6 Rose Robert C4
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -50,6 +50,7 @@ const REGEN_STILL_MS = 300;    // precisa estar parado há 300ms (bot anda a cad
 const REGEN_PER_SECOND = 16;   // V9.6: gradual, 16 pontos por segundo
 const GRENADE_RADIUS = 5.2;    // V9.6: igual ao cliente
 const GRENADE_DMG_MAX = 50;    // V9.6: metade da vida, no maximo
+const C4_RADIUS = 6.5, C4_DMG_MAX = 85; // V10.6 igual cliente
 // V10.1: 6 mapas (mesma ordem/ids das ARENAS do cliente).
 const MAPS = ['Praça do Relógio', 'Piscina', 'Dust II — Lado A', 'Poseidon', 'Nuke FFA', 'AIM Map'];
 const MAP_IDS = ['relogio', 'piscina', 'dust', 'poseidon', 'nuke', 'aim'];
@@ -190,7 +191,7 @@ const BOT_COLORS = ['#d64541', '#2e86de', '#27ae60', '#8e44ad', '#e67e22', '#16a
 // vira 'aluno'. Cosmético: não muda dano, vida nem caixa de acerto.
 const SKINS = ['aluno', 'borracha', 'lapis', 'robo', 'ninja', 'pirata',
   'astronauta', 'mago', 'roboflash', 'atleta', 'gigante', 'alien',
-  'miguel', 'yan', 'diego', 'rodrigo', 'joalysson']; // V8.4 Joalysson furtivo/P90
+  'miguel', 'yan', 'diego', 'rodrigo', 'joalysson', 'rose', 'robert']; // V10.6 Rose/Robert
 const BOT_SKINS = SKINS.slice(1); // desbloqueáveis: sala mais viva
 
 function sanitizeSkin(raw) {
@@ -1015,7 +1016,7 @@ function newPlayer(ws, name, skin, pet) {
     hp: 100, alive: true, kills: 0, deaths: 0, ready: false, // V9.5 PRONTO do lobby
     lastDamageAt: 0, lastShotAt: 0, respawnAt: 0, lastReflectAt: 0,
     moveCredit: 4, yCredit: 2, // baldes anti-teleporte (ciclo 2)
-    grenades: 6, flashes: 2,
+    grenades: 6, flashes: 2, c4: 2, c4Planted: null, roseSpeedUntil: 0,
     // estado dos bots
     coverTarget: null, nextThinkAt: 0, blindUntil: 0,
     color: BOT_COLORS[Math.floor(Math.random() * BOT_COLORS.length)],
@@ -1063,7 +1064,8 @@ function publicPlayer(p) {
     hp: Number.isFinite(p.hp) ? Math.max(0, Math.round(p.hp)) : 0,
     alive: p.alive,
     kills: p.kills, deaths: p.deaths, ready: p.ready === true,
-    grenades: p.grenades, flashes: p.flashes,
+    grenades: p.grenades, flashes: p.flashes, c4: p.c4 ?? 2,
+    c4Planted: p.c4Planted ? { id:p.c4Planted.id, x:finiteRounded(p.c4Planted.x,2), y:finiteRounded(p.c4Planted.y,2), z:finiteRounded(p.c4Planted.z,2), yaw:finiteRounded(p.c4Planted.yaw||0,3) } : null,
     connected: p.bot || p.connected === true,
     // Campos só quando caiu (snapshot enxuto = menos bytes/ping).
     ...((!p.bot && p.connected !== true)
@@ -1199,6 +1201,7 @@ function removePlayer(room, player, now) {
     broadcast(room, roomState(room));
     return true;
   }
+  clearC4(room, player);
   if (!room.players.delete(player.id)) return false;
   // V9.5 reentrada: saiu no meio (leave/vaga vencida) e volta pelo
   // codigo na MESMA partida — placar guardado pelo nome ate a revanche.
@@ -1224,6 +1227,7 @@ function removePlayer(room, player, now) {
 // nem bot mira), host migra já e os outros são avisados.
 function dropPlayer(room, player, now) {
   if (player.spectator) { removePlayer(room, player, now); return; }
+  clearC4(room, player);
   player.connected = false;
   player.ready = false; // caiu no lobby: nao conta como pronto
   player.ws = null;
@@ -1307,7 +1311,7 @@ function startMatch(room) {
     const s = pickSpawn(room, p);
     p.x = s.x; p.z = s.z; p.y = 0;
     p.hp = 100; p.alive = p.bot || p.connected === true; p.kills = 0; p.deaths = 0;
-    p.grenades = 6; p.flashes = 2; p.blindUntil = 0;
+    p.grenades = 6; p.flashes = 2; p.c4 = p.skin==='rose'?3:2; p.c4Planted=null; p.roseSpeedUntil=0; p.blindUntil = 0;
     p.lastStateAt = Date.now(); p.lastShotAt = 0; p.lastDamageAt = 0; p.lastReflectAt = 0;
     p.prevX = p.x; p.prevZ = p.z; p.lastMoveAt = 0;
   }
@@ -1322,6 +1326,7 @@ function endMatch(room, winner) {
   room.phase = 'ended';
   for (const p of room.players.values()) p.ready = false; // V9.5 pronto zera no fim
   room.projectiles.clear(); // nada em voo sobrevive ao fim da partida
+  for (const p of room.players.values()) p.c4Planted=null;
   if (room.kits) room.kits.clear();
   const scores = [...room.players.values()]
     .map(p => ({ id: p.id, name: p.name, kills: p.kills, deaths: p.deaths }))
@@ -1344,6 +1349,7 @@ function applyDamage(room, attacker, victim, damage, weapon, zone, reflected, kn
   if (!Number.isFinite(damage)) return; // dano NaN deixaria a vítima imortal
   victim.hp -= damage;
   victim.lastDamageAt = Date.now();
+  if (weapon==='escopeta' && victim.skin==='rose' && victim.hp>0) victim.roseSpeedUntil=Date.now()+4000; // V10.6 +5% corrida
   broadcast(room, {
     type: 'hit', targetId: victim.id, byId: attacker ? attacker.id : null,
     damage, zone, weapon, hp: Math.max(0, Math.round(victim.hp)),
@@ -1352,6 +1358,7 @@ function applyDamage(room, attacker, victim, damage, weapon, zone, reflected, kn
   });
   if (victim.hp <= 0) {
     victim.alive = false;
+    if (victim.c4Planted) { victim.c4Planted=null; broadcast(room,{type:'c4Clear',ownerId:victim.id,byId:victim.id,id:victim.id}); }
     victim.deaths++;
     victim.respawnAt = Date.now() + RESPAWN_SECONDS * 1000;
     if (attacker && attacker !== victim) attacker.kills++;
@@ -1534,7 +1541,7 @@ setInterval(() => {
       if (!p.alive && now >= p.respawnAt) {
         const s = pickSpawn(room, p);
         p.x = s.x; p.z = s.z; p.y = 0; p.hp = 100; p.alive = true;
-        p.grenades = 6; p.flashes = 2; p.lastStateAt = now;
+        p.grenades = 6; p.flashes = 2; p.c4 = p.skin==='rose'?3:2; p.c4Planted=null; p.roseSpeedUntil=0; p.lastStateAt = now;
         p.prevX = p.x; p.prevZ = p.z; p.lastMoveAt = 0;
         broadcast(room, { type: 'respawn', id: p.id, x: p.x, z: p.z });
       }
@@ -1584,9 +1591,40 @@ setInterval(() => {
   }
 }, TICK_MS);
 
+
+function clearC4(room, player) {
+  if (!player.c4Planted) return;
+  player.c4Planted = null;
+  broadcast(room, { type:'c4Clear', ownerId:player.id, byId:player.id, id:player.id });
+}
+function explodeC4(room, owner, charge, now) {
+  const rose = owner.skin === 'rose';
+  const radius = C4_RADIUS * (rose ? 1.2 : 1);
+  const dmgMax = Math.round(C4_DMG_MAX * (rose ? 1.2 : 1));
+  broadcast(room, { type:'c4Explode', ownerId:owner.id, byId:owner.id, id:owner.id,
+    chargeId:charge.id, c4Id:charge.id, x:charge.x, y:charge.y, z:charge.z,
+    ownerSkin:owner.skin, left:owner.c4, c4:owner.c4 });
+  broadcast(room, { type:'explosion', kind:'c4', x:charge.x, y:charge.y, z:charge.z, byId:owner.id });
+  for (const p of [...room.players.values()]) {
+    if (!p.alive || (!p.bot && p.connected !== true)) continue;
+    const dist3 = Math.hypot(p.x-charge.x, (p.y+0.6)-charge.y, p.z-charge.z);
+    if (dist3 >= radius) continue;
+    const damage = Math.max(1, Math.round(dmgMax * Math.pow(1-dist3/radius, 1.05)));
+    let dx=p.x-charge.x, dz=p.z-charge.z, horiz=Math.hypot(dx,dz);
+    if (horiz<0.05){dx=Math.random()*2-1;dz=Math.random()*2-1;horiz=Math.hypot(dx,dz)||1;}
+    const k=Math.max(0,Math.min(1,1-dist3/radius)), push=2.5+9.5*k;
+    const knock={x:Math.round(dx/horiz*push*100)/100,z:Math.round(dz/horiz*push*100)/100,
+      up:Math.round(Math.max(0.6,Math.min(7.5,1.2+4.6*k+((p.y+1)-charge.y)*0.9))*100)/100};
+    if (p.bot){p.knockVx=knock.x;p.knockVz=knock.z;p.knockUntil=now+480;}
+    applyDamage(room, owner, p, damage, 'c4', 'torso', false, knock);
+  }
+}
+
 function explode(room, g, now) {
   broadcast(room, { type: 'explosion', kind: g.kind, x: g.x, y: Math.max(0, g.y), z: g.z, byId: g.ownerId });
   const owner = room.players.get(g.ownerId);
+  const robert = g.kind==='grenade' && owner && owner.skin==='robert';
+  const gRadius = GRENADE_RADIUS*(robert?1.2:1), gDmg = Math.round(GRENADE_DMG_MAX*(robert?1.2:1));
   for (const p of room.players.values()) {
     if (!p.alive || (!p.bot && p.connected !== true)) continue;
     const d = Math.hypot(p.x - g.x, p.z - g.z);
@@ -1595,13 +1633,12 @@ function explode(room, g, now) {
       // vida) caindo com a distancia 3D, empurrao conforme a
       // posicao da explosao (longe do centro, pra cima).
       const dist3 = Math.hypot(p.x - g.x, (p.y + 1) - Math.max(0, g.y), p.z - g.z);
-      if (dist3 < GRENADE_RADIUS) {
-        const damage = Math.max(1, Math.round(GRENADE_DMG_MAX *
-          Math.pow(1 - dist3 / GRENADE_RADIUS, 1.1)));
+      if (dist3 < gRadius) {
+        const damage = Math.max(1, Math.round(gDmg * Math.pow(1 - dist3 / gRadius, 1.1)));
         let dx = p.x - g.x, dz = p.z - g.z;
         let horiz = Math.hypot(dx, dz);
         if (horiz < 0.05) { dx = Math.random() * 2 - 1; dz = Math.random() * 2 - 1; horiz = Math.hypot(dx, dz) || 1; }
-        const k = Math.max(0, Math.min(1, 1 - dist3 / GRENADE_RADIUS));
+        const k = Math.max(0, Math.min(1, 1 - dist3 / gRadius));
         const push = 2.5 + 9.5 * k;
         const dy = (p.y + 1) - Math.max(0, g.y);
         const up = Math.max(0.6, Math.min(7.5, 1.2 + 4.6 * k + dy * 0.9));
@@ -1929,7 +1966,7 @@ wss.on('connection', (ws, req) => {
         const nx = Math.max(-MAP_BOUND, Math.min(MAP_BOUND, +msg.x || 0));
         const nz = Math.max(-MAP_BOUND, Math.min(MAP_BOUND, +msg.z || 0));
         const elapsed = Math.max(0, (now - (me.lastStateAt || now)) / 1000);
-        me.moveCredit = Math.min(4, (me.moveCredit ?? 4) + MAX_SPEED * elapsed);
+        me.moveCredit = Math.min(4, (me.moveCredit ?? 4) + MAX_SPEED * (me.skin==='rose' && now<(me.roseSpeedUntil||0)?1.05:1) * elapsed);
         me.yCredit = Math.min(2, (me.yCredit ?? 2) + 14 * elapsed);
         me.lastStateAt = now;
         const dist = Math.hypot(nx - me.x, nz - me.z);
@@ -2062,6 +2099,24 @@ wss.on('connection', (ws, req) => {
         });
         broadcast(room, { type: 'thrown', kind, byId: me.id,
           ...(fuseMs != null ? { fuseMs } : {}), ...(hand ? { hand: true } : {}) });
+        break;
+      }
+
+
+      case 'c4': {
+        if (!room || !me || me.spectator || room.phase !== 'playing' || !me.alive) return;
+        if (msg.action === 'plant') {
+          if (me.c4Planted || (me.c4 ?? 2) <= 0) return;
+          me.c4--;
+          const charge={id:me.id+':c4srv:'+Date.now(),x:me.x,y:me.y||0,z:me.z,yaw:me.yaw||0};
+          me.c4Planted=charge;
+          broadcast(room,{type:'c4Plant',ownerId:me.id,byId:me.id,id:me.id,chargeId:charge.id,c4Id:charge.id,
+            x:charge.x,y:charge.y,z:charge.z,yaw:charge.yaw,ownerName:me.name,ownerSkin:me.skin,left:me.c4,c4:me.c4});
+        } else if (msg.action === 'detonate') {
+          if (!me.c4Planted) return;
+          const charge=me.c4Planted; me.c4Planted=null;
+          explodeC4(room, me, charge, now);
+        }
         break;
       }
 
