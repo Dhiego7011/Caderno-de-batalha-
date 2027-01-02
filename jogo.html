@@ -12,8 +12,17 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V9.7";
-      /* V9.7 Dust REFEITO simples e fiel a maquete (retangulo
+      window.CADERNO_VERSION = "V9.8";
+      /* V9.8 Dust II COMPLETO pelo video (minuto 2): rua
+         longa estreita a direita com muro baixo e predios
+         de areia, curva e rampa larga pro plato A (caixas,
+         sacos, barris azuis, palmeiras, arcos e varanda de
+         grade verde), meio diagonal com portas e escadaria
+         larga, varanda do meio pro A, tuneis escuros
+         baixo/alto com escada curta, patio B fechado, TR
+         embaixo, CT em cima e caminho da morte de teto
+         baixo. Blocos macicos e poucos objetos: leve.
+         V9.7 Dust REFEITO simples e fiel a maquete (retangulo
          compacto, rua estreita a direita plana/subida, patio
          de areia com muros baixos e 3 caixas azuis, predio A
          branco de arcos/grades azuis com palmeiras pequenas,
@@ -5785,7 +5794,7 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
-            <li><span class="news-ico" aria-hidden="true">A</span><span><b>Dust II refeito igual à maquete</b>Mapa <b>compacto</b>: rua estreita à direita <b>plana até o meio, subida depois</b>, pátio de areia com <b>3 caixas azuis</b>, prédio A branco de <b>arcos e grades azuis</b> com palmeiras pequenas, fortaleza, torre branca, carro e barris azuis. <b>Sem prédio inventado</b> ao fundo e bem mais leve: <b>FPS de volta</b>.</span></li>
+            <li><span class="news-ico" aria-hidden="true">A</span><span><b>Dust II completo</b><b>Rua longa</b> estreita com muro baixo, <b>rampa larga pro A</b> elevado, <b>meio diagonal</b> com portas e escadaria, <b>varanda de grade verde</b>, <b>túneis</b> baixo/alto, <b>B fechado</b>, TR embaixo, CT em cima e <b>caminho da morte</b>.</span></li>
             <li><span class="news-ico" aria-hidden="true">🪜</span><span><b>Escadas realistas</b>Em todos os mapas: <b>degraus proporcionais</b> com <b>corrimão lateral</b>, subindo e descendo <b>suave, sem tremer nem prender</b>.</span></li>
             <li><span class="news-ico" aria-hidden="true">↩</span><span><b>Saiu, volta pra mesma partida</b>Voltou pro lobby, caiu ou saiu da sala? Entra de novo pelo código e cai <b>na mesma partida</b>, com vaga e placar. No lobby tem botão <b>Voltar pra partida</b>.</span></li>
             <li><span class="news-ico" aria-hidden="true">✓</span><span><b>PRONTO no lobby</b>Cada jogador marca <b>PRONTO</b> (host também). Todos prontos, <b>contagem de 5s</b> e começa — alguém desmarcou, cancela.</span></li>
@@ -6488,29 +6497,40 @@
           "Vista aérea da Piscina: água com raias no centro, vestiários dos dois lados afastados do muro, mezanino e trampolim ao norte, deck ao sul"),
         dust: svgWrapAerial(
           '<rect x="92" y="12" width="216" height="216" fill="#f7ecd2" stroke-width="4"/>' +
-          '<rect x="250" y="12" width="34" height="216" fill="#9aa3ad"/>' +
-          '<path d="M267 12 v216" stroke="#fff" stroke-width="2.4" stroke-dasharray="9 8"/>' +
-          '<rect x="252" y="150" width="12" height="24" rx="3" fill="#1e9bb8"/>' +
-          '<rect x="120" y="52" width="118" height="82" fill="#efe0ba"/>' +
-          '<rect x="120" y="52" width="118" height="82" fill="none" stroke-width="3"/>' +
-          '<g fill="#19b8c9"><rect x="196" y="108" width="15" height="15"/><rect x="214" y="100" width="15" height="15"/><rect x="205" y="120" width="15" height="15"/></g>' +
-          '<rect x="140" y="14" width="98" height="38" fill="#fff"/>' +
-          '<path d="M150 44 v-16 M172 44 v-16 M194 44 v-16 M216 44 v-16" stroke="#19a7c9" stroke-width="7"/>' +
-          '<rect x="112" y="8" width="28" height="44" fill="#fff"/>' +
-          '<rect x="117" y="14" width="18" height="18" fill="#bfe8ea"/>' +
-          '<text x="126" y="29" font-size="16" font-weight="900" fill="#d63a2f" text-anchor="middle" stroke="none">A</text>' +
-          '<rect x="94" y="14" width="18" height="44" fill="#e3b96e"/>' +
-          '<g fill="#2eaa5e"><circle cx="160" cy="24" r="8"/><circle cx="205" cy="24" r="8"/><circle cx="228" cy="62" r="8"/><circle cx="196" cy="78" r="8"/></g>' +
-          '<rect x="104" y="140" width="42" height="46" fill="#fff"/>' +
-          '<rect x="104" y="140" width="42" height="12" fill="#8b939c"/>' +
-          '<rect x="156" y="192" width="66" height="34" fill="#e8cf9e"/>' +
-          '<rect x="156" y="192" width="66" height="10" fill="#8b939c"/>' +
-          '<rect x="288" y="20" width="18" height="70" fill="#fff"/>' +
-          '<rect x="288" y="98" width="18" height="52" fill="#e8cf9e"/>' +
-          '<rect x="288" y="158" width="18" height="68" fill="#fff"/>' +
-          '<rect x="288" y="206" width="18" height="20" fill="#2e8b57"/>' +
-          '<path d="M112 134 v52" stroke="#5a4632" stroke-width="7"/>',
-          "Vista aérea da Dust II lado A: rua longa à direita com carro azul, prédio A com palmeiras no topo, pátio de areia com caixas azuis, fortaleza, torre branca e casas dos lados"),
+          /* B fechado (noroeste) e A elevado (nordeste) */
+          '<rect x="96" y="14" width="52" height="54" fill="#efe0ba" stroke-width="3"/>' +
+          '<rect x="96" y="14" width="24" height="26" fill="#e3cf9e"/>' +
+          '<text x="122" y="46" font-size="19" font-weight="900" fill="#d63a2f" text-anchor="middle" stroke="none">B</text>' +
+          '<rect x="232" y="14" width="50" height="68" fill="#efe0ba" stroke-width="3"/>' +
+          '<rect x="232" y="14" width="50" height="14" fill="#fff"/>' +
+          '<path d="M240 28 v-9 M254 28 v-9 M268 28 v-9" stroke="#19a7c9" stroke-width="5"/>' +
+          '<text x="257" y="58" font-size="19" font-weight="900" fill="#d63a2f" text-anchor="middle" stroke="none">A</text>' +
+          '<g fill="#19b8c9"><rect x="240" y="62" width="10" height="10"/><rect x="262" y="66" width="10" height="10"/></g>' +
+          '<g fill="#2eaa5e"><circle cx="238" cy="38" r="6"/><circle cx="276" cy="38" r="6"/><circle cx="104" cy="60" r="6"/></g>' +
+          /* CT em cima, caminho da morte, varanda verde */
+          '<rect x="174" y="14" width="34" height="44" fill="#fff" stroke-width="2.6"/>' +
+          '<text x="191" y="40" font-size="13" font-weight="900" fill="#1599c2" text-anchor="middle" stroke="none">CT</text>' +
+          '<rect x="148" y="28" width="26" height="16" fill="#8a764f"/>' +
+          '<rect x="208" y="70" width="24" height="12" fill="#cdeeda"/>' +
+          '<path d="M208 82 h24" stroke="#1e7a4c" stroke-width="4"/>' +
+          /* rua longa estreita + rampa + carro */
+          '<rect x="282" y="82" width="18" height="104" fill="#9aa3ad"/>' +
+          '<path d="M291 82 v104" stroke="#fff" stroke-width="2.2" stroke-dasharray="8 7"/>' +
+          '<path d="M262 82 h38 M262 90 h38 M262 98 h38" stroke="#b89b62" stroke-width="4"/>' +
+          '<rect x="286" y="128" width="11" height="20" rx="3" fill="#1e9bb8"/>' +
+          '<path d="M282 168 h18" stroke="#1e7a4c" stroke-width="5"/>' +
+          /* meio diagonal com portas */
+          '<path d="M186 58 L196 186 h-24 L184 92 Z" fill="#9aa3ad"/>' +
+          '<path d="M178 92 h24" stroke="#1e7a4c" stroke-width="5"/>' +
+          /* tuneis escuros + ramal */
+          '<rect x="102" y="68" width="18" height="118" fill="#6b5a44"/>' +
+          '<rect x="120" y="132" width="58" height="14" fill="#6b5a44"/>' +
+          /* predios de areia preenchendo os quarteiroes */
+          '<g fill="#e8cf9e"><rect x="120" y="68" width="58" height="60"/><rect x="120" y="148" width="58" height="38"/><rect x="200" y="92" width="62" height="58"/><rect x="96" y="196" width="70" height="30"/></g>' +
+          /* base TR embaixo */
+          '<rect x="166" y="186" width="116" height="40" fill="#efe0ba" stroke-width="2.6"/>' +
+          '<text x="210" y="212" font-size="15" font-weight="900" fill="#e07b24" text-anchor="middle" stroke="none">TR</text>',
+          "Vista aérea da Dust II completa: B fechado e túneis à esquerda, meio diagonal com portas, CT em cima, rua longa à direita com rampa pro A elevado e base TR embaixo"),
         telhado: svgWrap(
           '<path d="M322 30 a26 26 0 1 0 18 44 a32 32 0 1 1-18-44Z" fill="' + YEL + '"/>' +
           '<path d="M52 40 l2.5 6.5 7 .7 -5.3 4.7 1.5 6.9 -5.7-3.5 -5.6 3.6 1.3-7 -5.4-4.6 7-.8 Z" fill="#fff"/>' +
@@ -6544,12 +6564,12 @@
           desc:"Piscina meio cheia no meio, água na cintura, vestiários e trampolim.",
           meta:["Casas fechadas","Trampolim","Pontos +35%"],
           size:1, life:1, points:1.35 },
-        { id:"dust", name:"Dust II — Lado A", short:"Dust A", tag:"rua longa e pátio A",
-          desc:"Igual à maquete: rua estreita plana até o meio e subida depois, pátio A de caixas azuis, prédios acessíveis com escada interna.",
-          meta:["Rua longa","Pátio A","Pontos +40%"],
+        { id:"dust", name:"Dust II", short:"Dust II", tag:"rua longa, meio, túneis, A e B",
+          desc:"Mapa completo: rua longa e rampa pro A, meio diagonal com portas, túneis pro B fechado, TR embaixo e CT em cima.",
+          meta:["A e B","Túneis","Pontos +40%"],
           size:1, life:1, points:1.4 }
       ];
-      /* rotacao das Ondas: gira Praca, Piscina e Dust A a cada onda */
+      /* rotacao das Ondas: gira Praca, Piscina e Dust II a cada onda */
       var WAVE_ARENA_IDS = ["relogio", "piscina", "dust"];
       function arenaById(id){
         for (var i = 0; i < ARENAS.length; i++)
@@ -6559,7 +6579,7 @@
 
       var MODES = {
         solo:  { name:"Solo",  desc:"Poucos bots, calma e mira — ideal pra treinar." },
-        ondas: { name:"Ondas", desc:"Sem tempo: 20 inimigos por onda, chefão da papelaria por último, girando Praça, Piscina e Dust A." },
+        ondas: { name:"Ondas", desc:"Sem tempo: 20 inimigos por onda, chefão da papelaria por último, girando Praça, Piscina e Dust II." },
         amigos:{ name:"Multiplayer", desc:"Até 8 pessoas. O host escolhe tempo e meta de abates. Terminou, gira pro próximo mapa." }
       };
       var DIFFS = {
@@ -6965,13 +6985,15 @@
          V9.4 piscina meio cheia: agua na cintura do personagem
          (quadril em 0,84), abaixo da arma levantada ao
          atravessar — vale pra respingo e pra pose de travessia */
-      /* V9.7 Dust compacto: spawns na rua plana, patio A,
-         praca do sul, saida do tunel — chao livre, longe
-         das caixas/carro/casas e da subida alta */
-      var DUST_SPAWN_POINTS = [[16.4, 23.2], [0, -8.2],
-                                [-5.5, 8.2], [16.4, 4.1],
-                                [9.5, -12.3], [2.7, 13.6],
-                                [-12.3, 4.8], [-8.2, -14.3]];
+      /* V9.8 Dust II completo: spawns no chao livre da base
+         TR, rua longa, meio baixo, boca dos tuneis, patio B,
+         pe da rampa do A e caminho da morte. Coordenadas do
+         MUNDO (planta x MAP_SCALE 1,36): muros do retangulo
+         em x +-28,6 / z +-29,3, todos dentro do mapa. */
+      var DUST_SPAWN_POINTS = [[-1.4, 25.9], [23.7, 12.3],
+                                [0, 13.6], [-15.7, 19.8],
+                                [-20.5, -16.8], [23.2, -2],
+                                [-10.2, -23.2], [23.7, 20.5]];
       var POOL_WATER_Y = 0.82;
       var poolRect = null;
       function inPoolWater(x, z, feetY){
@@ -9622,29 +9644,38 @@
             ctx.strokeRect(368, 130, 92, 252);
             ctx.strokeRect(140, 42, 232, 52);
           } else if (arenaId === "dust"){
-            /* V9.7 chao da maquete: base de areia, retangulo
-               do mapa, patio de areia e rua estreita a direita
+            /* V9.8 chao do Dust II completo: retangulo, rua
+               longa a direita, meio, tuneis e patios A/B
                (planta -24..24 -> 512px; topo = norte) */
             function gx(bx){ return (bx + 24) / 48 * w; }
             function gz(bz){ return (bz + 24) / 48 * h; }
             ctx.fillStyle = "#f0dfba";
             ctx.fillRect(0, 0, w, h);
             ctx.fillStyle = "#eed9ab";
-            ctx.fillRect(gx(-16.5), gz(-19.5),
-                         gx(16.5) - gx(-16.5), gz(19.5) - gz(-19.5));
+            ctx.fillRect(gx(-21), gz(-21.5),
+                         gx(21) - gx(-21), gz(21.5) - gz(-21.5));
             ctx.fillStyle = "rgba(214,190,140,.45)";
             for (var di = 0; di < 320; di++)
-              ctx.fillRect(gx(-16.5) + Math.random() * (gx(16.5) - gx(-16.5)),
-                           gz(-19.5) + Math.random() * (gz(19.5) - gz(-19.5)), 3, 3);
+              ctx.fillRect(gx(-21) + Math.random() * (gx(21) - gx(-21)),
+                           gz(-21.5) + Math.random() * (gz(21.5) - gz(-21.5)), 3, 3);
             ctx.fillStyle = "#f3e3ba";
-            ctx.fillRect(gx(-7.5), gz(-13.5),
-                         gx(9.8) - gx(-7.5), gz(1.5) - gz(-13.5));
+            ctx.fillRect(gx(6), gz(-21.5),
+                         gx(15.8) - gx(6), gz(-8) - gz(-21.5));
+            ctx.fillRect(gx(-19.5), gz(-21.5),
+                         gx(-10) - gx(-19.5), gz(-11) - gz(-21.5));
+            ctx.fillStyle = "#6b5a44";
+            ctx.fillRect(gx(-19), gz(-11),
+                         gx(-15.5) - gx(-19), gz(13) - gz(-11));
+            ctx.fillRect(gx(-15.5), gz(2.5),
+                         gx(-2.2) - gx(-15.5), gz(5.5) - gz(2.5));
             ctx.fillStyle = "#878f98";
-            ctx.fillRect(gx(9.8), gz(-19.5),
-                         gx(14.2) - gx(9.8), gz(19.5) - gz(-19.5));
+            ctx.fillRect(gx(15.8), gz(-3.5),
+                         gx(19.2) - gx(15.8), gz(17) - gz(-3.5));
+            ctx.fillRect(gx(-2.2), gz(-13),
+                         gx(2.2) - gx(-2.2), gz(13) - gz(-13));
             ctx.strokeStyle = "rgba(125,90,56,.55)"; ctx.lineWidth = 5;
-            ctx.strokeRect(gx(-16.5), gz(-19.5),
-                           gx(16.5) - gx(-16.5), gz(19.5) - gz(-19.5));
+            ctx.strokeRect(gx(-21), gz(-21.5),
+                           gx(21) - gx(-21), gz(21.5) - gz(-21.5));
           } else if (arenaId === "telhado"){
             ctx.strokeStyle = "rgba(92,144,224,.5)"; ctx.lineWidth = 4;
             ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
@@ -12614,23 +12645,25 @@
                       rails:[[0, 1]] });
         }
         else if (arena.id === "dust"){
-          /* V9.7 DUST II LADO A REFEITO SIMPLES, fiel a
-             maquete: retangulo compacto (x -16,5..16,5,
-             z -19,5..19,5 na planta), rua cinza ESTREITA a
-             direita plana ate o meio e subindo ate o fim,
-             patio de areia no centro com muros cinza baixos
-             e 3 caixas azuis, predio A branco alto no fundo
-             com arcos/grades azuis e palmeiras pequenas,
-             fortaleza de areia a esquerda no fundo, torre
-             branca a esquerda, casas bege/branco dos dois
-             lados da rua, carro azul, barris no fim da rua
-             e tunel. SEM predio de fundo inventado, sem
-             palmeira gigante: poucos objetos, quase nada
-             projeta sombra, sem sombra de contato — FPS.
-             Predios entraveis por porta/janela com escada
-             interna realista (makeStair) ate o telhado. */
+          /* V9.8 DUST II COMPLETO pelo video do Diego
+             (minuto 2): retangulo x -21..21 / z -21,5..21,5.
+             Direita = rua longa reta e estreita, predios de
+             areia a leste e muro baixo a oeste, portoes da
+             rua, curva com rampa larga subindo pro plato A
+             (caixas, sacos, barris azuis, palmeiras, predio
+             de arcos com varanda de grade verde). Meio
+             diagonal com portas duplas e escadaria larga
+             pro CT em cima; varanda/escada larga do meio
+             pro A. Esquerda = tuneis escuros baixo/alto com
+             escada curta e ramal pro meio, saindo no patio
+             B fechado (caixas, barris, cobertura). Base TR
+             embaixo (sul), CT em cima (norte), caminho da
+             morte de teto baixo com caixas ligando CT ao B.
+             Predios sao blocos macicos de fachada (igual ao
+             CS): poucos objetos, quase nada projeta sombra,
+             sem sombra de contato — leve pros 60 FPS. */
           var sandMat = lambert({ color:0xe9d29f });
-          var sandDark = lambert({ color:0xd9bd82 });
+          var sandDark = lambert({ color:0xcdb27e });
           var tanMat = lambert({ color:0xe0b878 });
           var beigeMat = lambert({ color:0xf2e2ba });
           var grayRoof = lambert({ color:0x8f979f });
@@ -12639,10 +12672,13 @@
           var blueMat = lambert({ color:0x1599c2 });
           var tealMat = lambert({ color:0x12b5c4 });
           var darkWin = lambert({ color:0x2c5a78 });
-          var greenMat = lambert({ color:0x2e8b57 });
+          var greenMat = lambert({ color:0x1e7a4c });
           var palmLeaf = lambert({ color:0x2fae4e, flatShading:true });
           var trunkMatD = lambert({ color:0x7d5a38 });
           var asphaltMat = lambert({ color:0x878f98 });
+          var darkMat = lambert({ color:0x8a764f });
+          var darkerMat = lambert({ color:0x5f4f38 });
+          var woodMatD = lambert({ color:0xc79a5b });
           function boxD(x, z, w, d, h, mat, baseY, opts){
             opts = opts || {};
             if (opts.cast == null) opts.cast = false;
@@ -12655,7 +12691,17 @@
             return boxD(x, z, w, d, h, mat, baseY,
                         { collide:false });
           }
-          /* janela/quadro desenhado na fachada (1 objeto) */
+          /* bloco macico por cantos: predio/plataforma/muro */
+          function block(x0, x1, z0, z1, top, mat, baseY){
+            return boxD((x0 + x1) / 2, (z0 + z1) / 2,
+                        x1 - x0, z1 - z0, top - (baseY || 0),
+                        mat, baseY || 0, { cast:true });
+          }
+          function roofCap(x0, x1, z0, z1, top, mat){
+            visD((x0 + x1) / 2, (z0 + z1) / 2,
+                 x1 - x0 + 0.24, z1 - z0 + 0.24, 0.18,
+                 mat || sandDark, top);
+          }
           function winD(face, at, fixed, y, mat, w, h){
             w = w || 0.85; h = h || 1.25;
             if (face === "S") visD(at, fixed + 0.06, w, 0.1, h, mat, y);
@@ -12663,19 +12709,18 @@
             else if (face === "E") visD(fixed + 0.06, at, 0.1, w, h, mat, y);
             else visD(fixed - 0.06, at, 0.1, w, h, mat, y);
           }
-          /* parede com porta/janela DE VERDADE, sem moldura:
-             segmentos + verga/peitoril, nada alem disso */
+          /* parede com vao de porta de verdade + verga */
           function wallD(axis, fixed, center, length, baseY, height,
                          openings, mat){
-            function seg(from, to, y0, y1, main){
+            function seg(from, to, y0, y1){
               if (to - from < 0.05 || y1 - y0 < 0.05) return;
               var mid = center + (from + to) / 2, len = to - from;
               if (axis === "x")
-                boxD(mid, fixed, len, 0.32, y1 - y0, mat, y0,
-                     { cast:!!main });
+                boxD(mid, fixed, len, 0.36, y1 - y0, mat, y0,
+                     { cast:true });
               else
-                boxD(fixed, mid, 0.32, len, y1 - y0, mat, y0,
-                     { cast:!!main });
+                boxD(fixed, mid, 0.36, len, y1 - y0, mat, y0,
+                     { cast:true });
             }
             var ops = (openings || []).slice().sort(function(a, b){
               return a.at - b.at; });
@@ -12683,34 +12728,14 @@
             ops.forEach(function(op){
               var c = op.at - center;
               var a = c - op.w / 2, b = c + op.w / 2;
-              seg(cursor, a, baseY, baseY + height, true);
-              if (op.kind === "door"){
-                seg(a, b, baseY + (op.doorH || 2.35),
-                    baseY + height, false);
-              } else {
-                seg(a, b, baseY, baseY + (op.sill || 0.9), false);
-                seg(a, b, baseY + (op.top || 2.3),
-                    baseY + height, false);
-              }
+              seg(cursor, a, baseY, baseY + height);
+              seg(a, b, baseY + (op.doorH || 2.4),
+                  baseY + height);
               cursor = b;
             });
-            seg(cursor, length / 2, baseY, baseY + height, true);
+            seg(cursor, length / 2, baseY, baseY + height);
           }
-          function slabD(x0, x1, z0, z1, topY, mat, hole){
-            function piece(px0, px1, pz0, pz1){
-              if (px1 - px0 < 0.06 || pz1 - pz0 < 0.06) return;
-              boxD((px0 + px1) / 2, (pz0 + pz1) / 2,
-                   px1 - px0, pz1 - pz0, 0.3, mat, topY - 0.3,
-                   { cast:true });
-            }
-            if (!hole){ piece(x0, x1, z0, z1); return; }
-            piece(x0, hole.x0, z0, z1);
-            piece(hole.x1, x1, z0, z1);
-            piece(hole.x0, hole.x1, z0, hole.z0);
-            piece(hole.x0, hole.x1, hole.z1, z1);
-          }
-          /* grade baixa: trilho de cima com colisor, trilho
-             do meio e postes espacados (so desenho) */
+          /* grade: trilho de cima com colisor + postes */
           function railD(axis, fixed, center, length, baseY, mat, gaps){
             var cuts = [[center - length / 2, center + length / 2]];
             (gaps || []).forEach(function(g){
@@ -12728,102 +12753,26 @@
               if (len < 0.15) return;
               var mid = (pt[0] + pt[1]) / 2;
               if (axis === "x"){
-                boxD(mid, fixed, len, 0.14, 0.12, mat, baseY + 0.8);
-                visD(mid, fixed, len, 0.08, 0.07, mat, baseY + 0.42);
+                boxD(mid, fixed, len, 0.14, 0.12, mat, baseY + 0.82);
+                visD(mid, fixed, len, 0.08, 0.07, mat, baseY + 0.44);
               } else {
-                boxD(fixed, mid, 0.14, len, 0.12, mat, baseY + 0.8);
-                visD(fixed, mid, 0.08, len, 0.07, mat, baseY + 0.42);
+                boxD(fixed, mid, 0.14, len, 0.12, mat, baseY + 0.82);
+                visD(fixed, mid, 0.08, len, 0.07, mat, baseY + 0.44);
               }
-              var posts = Math.max(2, Math.round(len / 2.1) + 1);
+              var posts = Math.max(2, Math.round(len / 2.2) + 1);
               for (var pi = 0; pi < posts; pi++){
                 var pp = pt[0] + len * pi / (posts - 1);
-                if (axis === "x") visD(pp, fixed, 0.09, 0.09, 0.85, mat, baseY);
-                else visD(fixed, pp, 0.09, 0.09, 0.85, mat, baseY);
+                if (axis === "x") visD(pp, fixed, 0.09, 0.09, 0.88, mat, baseY);
+                else visD(fixed, pp, 0.09, 0.09, 0.88, mat, baseY);
               }
             });
           }
-          /* predio entravel enxuto: paredes por andar,
-             laje com buraco da escada, escada interna de
-             dois lances com corrimao, telhado jogavel */
-          function houseD(cfg){
-            var cx = (cfg.x0 + cfg.x1) / 2, cz = (cfg.z0 + cfg.z1) / 2;
-            var w = cfg.x1 - cfg.x0, d = cfg.z1 - cfg.z0;
-            var st = cfg.stair, tread = 0.44;
-            var perpX = st.dirX ? 0 : (st.lane || 1);
-            var perpZ = st.dirX ? (st.lane || 1) : 0;
-            var flights = [];
-            for (var l = 0; l < cfg.floors.length; l++){
-              var y0 = cfg.floors[l];
-              var y1 = l + 1 < cfg.floors.length
-                ? cfg.floors[l + 1] : cfg.roofY;
-              var n = Math.max(3, Math.ceil((y1 - y0) / 0.36));
-              var run = n * tread;
-              var back = l % 2 === 1;
-              var fx = st.x, fz = st.z;
-              if (back){
-                fx += st.dirX * (flights[l - 1].run - tread) +
-                      perpX * (st.width + 0.12);
-                fz += st.dirZ * (flights[l - 1].run - tread) +
-                      perpZ * (st.width + 0.12);
-              }
-              var fdirX = st.dirX * (back ? -1 : 1);
-              var fdirZ = st.dirZ * (back ? -1 : 1);
-              flights.push({ x:fx, z:fz, dirX:fdirX, dirZ:fdirZ,
-                             run:run, n:n });
-              var height = y1 - 0.3 - y0;
-              function ops(face){
-                return (cfg.openings[face] || []).filter(function(op){
-                  return (op.level || 0) === l; });
-              }
-              wallD("x", cfg.z1 - 0.16, cx, w, y0, height, ops("S"), cfg.mat);
-              wallD("x", cfg.z0 + 0.16, cx, w, y0, height, ops("N"), cfg.mat);
-              wallD("z", cfg.x1 - 0.16, cz, d, y0, height, ops("E"), cfg.mat);
-              wallD("z", cfg.x0 + 0.16, cz, d, y0, height, ops("W"), cfg.mat);
-              if (l > 0){
-                var pf = flights[l - 1];
-                slabD(cfg.x0, cfg.x1, cfg.z0, cfg.z1, y0,
-                      cfg.floorMat || beigeMat, holeOf(pf, st.width));
-              }
-              makeStair({ x:fx, z:fz, dirX:fdirX, dirZ:fdirZ,
-                          width:st.width, rise:y1 - y0, baseY:y0,
-                          mat:whiteMat, matAlt:cfg.floorMat || beigeMat,
-                          railMat:cfg.railMat || capGray,
-                          rails:[st.rail] });
-            }
-            function holeOf(f, width){
-              var hcx = f.x + f.dirX * (f.run - tread) / 2;
-              var hcz = f.z + f.dirZ * (f.run - tread) / 2;
-              var hw = f.dirX ? f.run + 0.1 : width + 0.16;
-              var hd = f.dirZ ? f.run + 0.1 : width + 0.16;
-              return { x0:hcx - hw / 2, x1:hcx + hw / 2,
-                       z0:hcz - hd / 2, z1:hcz + hd / 2 };
-            }
-            slabD(cfg.x0 - 0.18, cfg.x1 + 0.18,
-                  cfg.z0 - 0.18, cfg.z1 + 0.18, cfg.roofY,
-                  cfg.roofMat || grayRoof,
-                  holeOf(flights[flights.length - 1], st.width));
-            if (cfg.railRoof){
-              var rm = cfg.railMat || blueMat;
-              railD("x", cfg.z1 - 0.2, cx, w - 0.3, cfg.roofY, rm);
-              railD("x", cfg.z0 + 0.2, cx, w - 0.3, cfg.roofY, rm);
-              railD("z", cfg.x1 - 0.2, cz, d - 0.3, cfg.roofY, rm);
-              railD("z", cfg.x0 + 0.2, cz, d - 0.3, cfg.roofY, rm);
-            } else if (cfg.parapetH !== 0){
-              var ph = cfg.parapetH || 0.55, pm = cfg.mat;
-              boxD(cx, cfg.z1 - 0.14, w, 0.28, ph, pm, cfg.roofY);
-              boxD(cx, cfg.z0 + 0.14, w, 0.28, ph, pm, cfg.roofY);
-              boxD(cfg.x1 - 0.14, cz, 0.28, d, ph, pm, cfg.roofY);
-              boxD(cfg.x0 + 0.14, cz, 0.28, d, ph, pm, cfg.roofY);
-            }
-          }
-          /* palmeira pequena da maquete: tronco fino e
-             copa curta caindo, nada de disco gigante */
           function palmD(x, z, baseY, hgt){
-            addCylinder(x, z, 0.1, hgt, trunkMatD,
+            addCylinder(x, z, 0.11, hgt, trunkMatD,
                         { baseY:baseY, rTop:0.07, seg:7,
                           cast:false, contact:false });
-            for (var fi = 0; fi < 6; fi++){
-              var fa = fi / 6 * Math.PI * 2 + 0.4;
+            for (var fi = 0; fi < 5; fi++){
+              var fa = fi / 5 * Math.PI * 2 + 0.4;
               var frond = addSphere(
                 x + Math.cos(fa) * 0.58, baseY + hgt + 0.16,
                 z + Math.sin(fa) * 0.58, 0.52, palmLeaf,
@@ -12835,46 +12784,57 @@
             }
           }
           function barrelD(x, z, baseY){
-            addCylinder(x, z, 0.27, 0.78, tealMat,
+            addCylinder(x, z, 0.28, 0.8, tealMat,
                         { seg:10, baseY:baseY || 0,
                           cast:false, contact:false });
           }
-          function crateD(x, z, baseY, s){
-            s = s || 1.0;
-            boxD(x, z, s, s, 0.85, tealMat, baseY || 0,
+          function crateD(x, z, baseY, s, mat){
+            s = s || 1.05;
+            boxD(x, z, s, s, 0.88, mat || woodMatD, baseY || 0,
                  { cast:true, edges:true });
-            visD(x, z, s + 0.08, s + 0.08, 0.12, blueMat,
-                 (baseY || 0) + 0.85);
+          }
+          /* fileira de sacos de areia (cobertura baixa) */
+          function sandbags(x, z, len, alongX, baseY){
+            var n = Math.max(2, Math.round(len / 0.85));
+            for (var si = 0; si < n; si++){
+              var off = -len / 2 + (si + 0.5) * len / n;
+              boxD(alongX ? x + off : x, alongX ? z : z + off,
+                   alongX ? len / n - 0.05 : 0.62,
+                   alongX ? 0.62 : len / n - 0.05,
+                   0.55, sandDark, baseY || 0, { cast:true });
+            }
+            boxD(x, z, alongX ? len - 0.4 : 0.5,
+                 alongX ? 0.5 : len - 0.4, 0.34, tanMat,
+                 (baseY || 0) + 0.55, { cast:true });
+          }
+          /* arcos azuis numa fachada sul (janela + topo curvo) */
+          function archesS(xs, fixedZ, baseY, mat){
+            xs.forEach(function(ax){
+              winD("S", ax, fixedZ, baseY + 0.25, mat, 0.95, 1.9);
+              var arch = addSphere(ax, baseY + 2.22, fixedZ + 0.1,
+                0.5, mat, { cast:false, seg:10,
+                            scale:[1, 0.62, 0.18] });
+              arch.userData.noGrapple = true;
+            });
           }
 
-          /* ----- base da maquete + muro do retangulo ----- */
-          boxD(0, 0, 34.6, 40.6, 0.35, sandDark, -0.35,
+          /* ----- base do retangulo + muros do perimetro -- */
+          boxD(0, 0, 43.4, 44.4, 0.35, sandDark, -0.35,
                { collide:false, edges:true });
           var baseTop = new THREE.Mesh(
-            new THREE.PlaneGeometry(34.6, 40.6),
+            new THREE.PlaneGeometry(43.4, 44.4),
             lambert({ color:0xeed9ab }));
           baseTop.rotation.x = -Math.PI / 2;
           baseTop.position.y = 0.012;
           baseTop.receiveShadow = true;
           baseTop.userData.noGrapple = true;
           scene.add(baseTop);
-          boxD(0, -19.85, 34.2, 0.35, 1.5, wallGray, 0, { cast:true });
-          boxD(0, 19.85, 34.2, 0.35, 1.5, wallGray, 0, { cast:true });
-          boxD(-16.85, 0, 0.35, 39.4, 1.5, wallGray, 0, { cast:true });
-          boxD(16.85, 0, 0.35, 39.4, 1.5, wallGray, 0, { cast:true });
-          visD(0, -19.85, 34.2, 0.55, 0.14, capGray, 1.5);
-          visD(0, 19.85, 34.2, 0.55, 0.14, capGray, 1.5);
-          visD(-16.85, 0, 0.55, 39.4, 0.14, capGray, 1.5);
-          visD(16.85, 0, 0.55, 39.4, 0.14, capGray, 1.5);
+          block(-21.4, 21.4, -21.9, -21.5, 3.4, wallGray);
+          block(-21.4, 21.4, 21.5, 21.9, 3.4, wallGray);
+          block(-21.4, -21, -21.5, 21.5, 3.4, wallGray);
+          block(21, 21.4, -21.5, 21.5, 3.4, wallGray);
 
-          /* ----- RUA estreita a direita: plana ate o meio
-             (z 1..19,5), subida (z 1..-13, topo 1,5) e
-             trecho alto plano ate o fim ----- */
-          function roadY(z){
-            if (z >= 1) return 0;
-            if (z <= -13) return 1.5;
-            return (1 - z) / 14 * 1.5;
-          }
+          /* ----- chao das rotas: rua, meio, praca TR ------ */
           var roadTex = makeTexture(128, 256, function(ctx, w, h){
             ctx.fillStyle = "#878f98"; ctx.fillRect(0, 0, w, h);
             ctx.fillStyle = "rgba(255,255,255,.9)";
@@ -12882,364 +12842,246 @@
             for (var dy = 10; dy < h; dy += 64)
               ctx.fillRect(w / 2 - 2, dy, 4, 30);
             ctx.fillStyle = "rgba(60,70,85,.28)";
-            for (var di = 0; di < 220; di++)
+            for (var di = 0; di < 160; di++)
               ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
           });
           roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping;
-          roadTex.repeat.set(1, 5);
+          roadTex.repeat.set(1, 6);
           var roadMat = lambert({ map:roadTex });
-          visD(12, 10.25, 4.4, 18.5, 0.05, roadMat, 0);
-          visD(12, -16.25, 4.4, 6.5, 0.12, roadMat, 1.38);
-          var slope = new THREE.Mesh(
-            new THREE.BoxGeometry(4.4, 0.18, Math.hypot(14, 1.5)),
-            roadMat);
-          slope.rotation.x = Math.atan2(1.5, 14);
-          slope.position.set(12, 0.66, -6);
-          slope.receiveShadow = true;
-          slope.userData.noGrapple = true;
-          scene.add(slope);
-          /* colisores da subida/top em degraus baixos: o pe
-             desliza suave, sem tremer nem prender */
-          for (var rz = 0.25; rz > -13; rz -= 1.4){
-            var segM = boxD(12, rz, 4.4, 1.45, roadY(rz - 0.7),
-                            asphaltMat, 0);
-            segM.visible = false;
+          visD(17.5, 6.75, 3.4, 20.5, 0.05, roadMat, 0);
+          visD(0, 3, 4.4, 20, 0.05, asphaltMat, 0);
+          visD(3.5, 17.25, 23, 8.5, 0.05, sandMat, 0);
+
+          /* ----- PLATO A (nordeste, elevado 1,5) ---------- */
+          block(7.3, 15.8, -21.5, -8, 1.5, sandMat);
+          block(6, 7.3, -21.5, -10.5, 1.5, sandMat);
+          visD(10.9, -14.75, 9.8, 13.5, 0.06, beigeMat, 1.5);
+          /* predio A ao fundo: arcos azuis + varanda verde */
+          block(6, 15.8, -21.5, -19, 6.4, whiteMat, 1.5);
+          roofCap(6, 15.8, -21.5, -19, 6.4);
+          archesS([7.6, 9.8, 12, 14.2], -19, 1.5, blueMat);
+          archesS([7.6, 9.8, 12, 14.2], -19, 4.1, blueMat);
+          boxD(10.9, -18.55, 9.8, 0.95, 0.26, whiteMat, 3.85);
+          railD("x", -18.12, 10.9, 9.8, 4.11, greenMat);
+          wallPlane(signTexture("A", "#d63a2f"), 1.7, 1.7,
+                    10.9, 5.6, -18.9, 0);
+          palmD(7, -17.8, 1.5, 2.7);
+          palmD(14.9, -17.9, 1.5, 3.0);
+          palmD(14.9, -9.2, 1.5, 2.5);
+          crateD(8.2, -16.8, 1.5, 1.15, tealMat);
+          crateD(9.5, -16.8, 1.5, 1.15, tealMat);
+          crateD(8.85, -16.8, 2.38, 1.05, blueMat);
+          crateD(13.2, -13.5, 1.5, 1.15);
+          crateD(13.2, -12.2, 1.5, 1.15);
+          crateD(12, -12.85, 1.5, 1.05);
+          sandbags(10.5, -10.6, 3.4, true, 1.5);
+          barrelD(7.1, -11.2, 1.5); barrelD(7.75, -11.05, 1.5);
+          barrelD(14.8, -15.2, 1.5);
+          /* grade verde na beira sul da varanda do A */
+          railD("x", -8.15, 10.6, 5.2, 1.5, greenMat);
+          /* predio leste atras da curva da rua */
+          block(15.8, 21, -21.5, -10, 6, tanMat);
+          roofCap(15.8, 21, -21.5, -10, 6);
+          winD("W", -18, 15.8, 3.6, blueMat);
+          winD("W", -14.5, 15.8, 3.6, blueMat);
+          winD("W", -12, 15.8, 3.6, blueMat);
+
+          /* ----- CURVA + RAMPA LARGA da rua pro A --------- */
+          for (var ri = 0; ri < 7; ri++){
+            var rTop = (ri + 1) * 1.5 / 7;
+            boxD(16.1, -3.95 - ri * 0.93, 6.2, 0.98, rTop,
+                 ri % 2 ? sandMat : sandDark, 0, { cast:true });
           }
-          var topM = boxD(12, -16.25, 4.4, 6.5, 1.5, asphaltMat, 0);
-          topM.visible = false;
-          /* calcadas dos dois lados acompanhando a rua */
-          [9.55, 14.45].forEach(function(curbX){
-            visD(curbX, 10.25, 0.5, 18.5, 0.1, wallGray, 0);
-            visD(curbX, -16.25, 0.5, 6.5, 0.1, wallGray, 1.5);
-            var curb = new THREE.Mesh(
-              new THREE.BoxGeometry(0.5, 0.1, Math.hypot(14, 1.5)),
-              wallGray);
-            curb.rotation.x = Math.atan2(1.5, 14);
-            curb.position.set(curbX, 0.78, -6);
-            curb.receiveShadow = true;
-            curb.userData.noGrapple = true;
-            scene.add(curb);
-          });
-          /* carro azul estacionado na parte plana */
-          boxD(13.35, 5.8, 1.35, 3.1, 0.6, tealMat, 0.3,
+          crateD(13.9, -2.6, 0, 1.15);
+          crateD(13.9, -1.4, 0, 1.15);
+          barrelD(18.6, -2.4, 0); barrelD(18.6, -1.6, 0);
+          /* predio ao sul do A (beco entre ele e a varanda) */
+          block(6, 13, -6.5, -3, 4.2, beigeMat);
+          roofCap(6, 13, -6.5, -3, 4.2);
+          winD("N", 8, -6.5, 2.4, blueMat);
+          winD("N", 11, -6.5, 2.4, blueMat);
+          crateD(8, -7.3, 0, 1.05);
+          barrelD(11.8, -7.3, 0);
+
+          /* ----- RUA LONGA (direita, reta e estreita) ----- */
+          /* muro baixo a oeste, predios de areia a leste */
+          block(15.15, 15.8, -3.5, 12.5, 1.1, wallGray);
+          visD(15.47, 4.5, 0.85, 16, 0.14, capGray, 1.1);
+          block(19.2, 21, -10, 0, 5, tanMat);
+          block(19.2, 21, 0, 9, 5.8, beigeMat);
+          block(19.2, 21, 9, 17, 4.6, tanMat);
+          block(15.8, 21, 17, 21.5, 4.2, beigeMat);
+          roofCap(15.8, 21, 17, 21.5, 4.2);
+          [-7, -4, -1].forEach(function(wz){
+            winD("W", wz, 19.2, 2.8, darkWin); });
+          [2, 5, 8].forEach(function(wz){
+            winD("W", wz, 19.2, 3.4, blueMat); });
+          [11, 14].forEach(function(wz){
+            winD("W", wz, 19.2, 2.6, darkWin); });
+          /* portoes da rua longa (abertos) */
+          wallD("x", 12.5, 17.5, 4.6, 0, 3.1,
+                [{ at:17.5, w:2.2, doorH:2.5 }], sandDark);
+          visD(16.15, 11.9, 0.12, 1.05, 2.5, greenMat, 0);
+          visD(18.85, 11.9, 0.12, 1.05, 2.5, greenMat, 0);
+          /* carro azul estacionado encostado no leste */
+          boxD(18.35, 6, 1.3, 3, 0.6, tealMat, 0.3,
                { cast:true, edges:true });
-          boxD(13.35, 5.65, 1.15, 1.5, 0.55, darkWin, 0.9);
-          visD(13.35, 5.65, 1.25, 1.6, 0.12, tealMat, 1.45);
-          [[12.75, 4.7], [13.95, 4.7], [12.75, 6.9], [13.95, 6.9]]
-            .forEach(function(wp){
-              var wheel = addCylinder(wp[0], wp[1], 0.3, 0.22,
-                lambert({ color:0x22304d }),
-                { seg:10, collide:false, cast:false,
-                  contact:false });
-              wheel.rotation.z = Math.PI / 2;
-              wheel.position.y = 0.3;
-            });
-          /* barris azuis no fim da rua (mesmo lugar) */
-          barrelD(10.35, -18.6, 1.5);
-          barrelD(10.35, -17.7, 1.5);
+          boxD(18.35, 5.85, 1.1, 1.45, 0.55, darkWin, 0.9);
+          visD(18.35, 5.85, 1.2, 1.55, 0.12, tealMat, 1.45);
+          /* predio oeste da rua + patio dos portoes */
+          block(7, 15.15, -3, 9, 4.8, tanMat);
+          roofCap(7, 15.15, -3, 9, 4.8);
+          winD("E", 0, 15.15, 2.9, blueMat);
+          winD("E", 4, 15.15, 2.9, blueMat);
+          winD("E", 7.5, 15.15, 2.9, blueMat);
+          crateD(10, 11, 0, 1.15); crateD(11.3, 11, 0, 1.15);
+          barrelD(13.8, 10.6, 0);
 
-          /* ----- PREDIO A (fundo, branco/azul) + torre do
-             quadro A; arcos azuis, varanda de grades,
-             terraco com grades e 2 palmeiras ----- */
-          houseD({
-            x0:-5.5, x1:8.5, z0:-19.5, z1:-13.5,
-            mat:whiteMat, roofMat:grayRoof, railMat:blueMat,
-            floors:[0, 3.3], roofY:6.6, railRoof:true,
-            stair:{ x:-4.6, z:-14.3, dirX:0, dirZ:-1,
-                    width:1.15, lane:1, rail:[-1, 0] },
-            openings:{
-              S:[{ at:0, w:1.25, kind:"door" },
-                 { at:5, w:1.25, kind:"door" },
-                 { level:1, at:0, w:1.15, kind:"door" },
-                 { level:1, at:5, w:1.15, kind:"door" }],
-              N:[{ at:1.5, w:1.2, kind:"door" }],
-              W:[{ level:1, at:-16, w:1.15, kind:"door" }],
-              E:[{ at:-16.5, w:1.0, kind:"window" }]
-            }
-          });
-          /* arcos azuis da fachada (terreo + andar) */
-          [-2.5, 0, 2.5, 5, 7.3].forEach(function(ax){
-            if (ax !== 0 && ax !== 5){
-              winD("S", ax, -13.5, 0.15, blueMat, 1.0, 2.2);
-              winD("S", ax, -13.5, 3.45, blueMat, 0.95, 2.1);
-            } else {
-              visD(ax - 0.68, -13.42, 0.16, 0.14, 2.35, blueMat, 0);
-              visD(ax + 0.68, -13.42, 0.16, 0.14, 2.35, blueMat, 0);
-              visD(ax - 0.64, -13.42, 0.15, 0.14, 2.25, blueMat, 3.3);
-              visD(ax + 0.64, -13.42, 0.15, 0.14, 2.25, blueMat, 3.3);
-            }
-            var arch = addSphere(ax, 2.42, -13.38, 0.52, blueMat,
-              { cast:false, seg:10, scale:[1, 0.62, 0.18] });
-            arch.userData.noGrapple = true;
-            var arch2 = addSphere(ax, 5.62, -13.38, 0.5, blueMat,
-              { cast:false, seg:10, scale:[1, 0.62, 0.18] });
-            arch2.userData.noGrapple = true;
-          });
-          visD(1.5, -13.42, 14.2, 0.22, 0.35, blueMat, 3.05);
-          /* varanda baixa de grades na frente do andar */
-          boxD(1.5, -13.05, 13.6, 0.95, 0.24, whiteMat, 3.06);
-          railD("x", -12.62, 1.5, 13.6, 3.3, blueMat,
-                [{ at:7.6, w:1.6 }]);
-          palmD(-2, -17.6, 6.6, 2.5);
-          palmD(4.5, -17.9, 6.6, 2.8);
-          houseD({
-            x0:-8.5, x1:-5.5, z0:-19.5, z1:-13,
-            mat:whiteMat, roofMat:grayRoof, railMat:blueMat,
-            floors:[0, 3.3, 6.6], roofY:9.6, railRoof:true,
-            stair:{ x:-7.9, z:-13.9, dirX:0, dirZ:-1,
-                    width:1.05, lane:1, rail:[-1, 0] },
-            openings:{
-              S:[{ at:-7, w:1.2, kind:"door" }],
-              E:[{ level:1, at:-16, w:1.15, kind:"door" }],
-              W:[{ at:-16, w:0.9, kind:"window" }]
-            }
-          });
-          visD(-7, -12.94, 1.9, 0.12, 1.9,
-               lambert({ color:0xbfe8ea }), 6.95);
-          wallPlane(signTexture("A", "#d63a2f"), 1.6, 1.6,
-                    -7, 7.9, -12.86, 0);
-          winD("S", -7, -13, 3.9, blueMat, 0.85, 1.3);
+          /* ----- MEIO diagonal + portas + escadaria ------- */
+          block(-8, -2.2, -13, 2.5, 5, beigeMat);
+          block(-8, -2.2, 5.5, 13, 4.6, tanMat);
+          roofCap(-8, -2.2, -13, 2.5, 5);
+          roofCap(-8, -2.2, 5.5, 13, 4.6);
+          block(2.2, 7, -6.5, 13, 5, beigeMat);
+          roofCap(2.2, 7, -6.5, 13, 5);
+          /* saliências que entortam o meio (diagonal) */
+          block(-2.2, -1.35, 8, 11, 3.4, sandDark);
+          block(1.35, 2.2, -2, 1, 3.4, sandDark);
+          winD("E", -9, -2.2, 3, blueMat);
+          winD("E", -4, -2.2, 3, blueMat);
+          winD("E", 9.5, -2.2, 2.8, darkWin);
+          winD("W", 3.5, 2.2, 3, blueMat);
+          winD("W", 8, 2.2, 3, blueMat);
+          winD("W", 11.5, 2.2, 3, darkWin);
+          crateD(-1.5, 5.8, 0, 1.05);
+          barrelD(1.6, 12.2, 0);
+          /* escadaria larga subindo pras portas do meio */
+          makeStair({ x:0, z:-4.9, dirX:0, dirZ:-1, width:3.6,
+                      rise:0.75, baseY:0, tread:0.52,
+                      mat:whiteMat, matAlt:sandMat,
+                      railMat:greenMat, rails:[[-1, 0], [1, 0]] });
+          block(-2.2, 2.2, -13, -6.4, 0.75, sandMat);
+          /* portas duplas do meio (abertas, no alto) */
+          wallD("x", -6.8, 0, 4.4, 0.75, 2.9,
+                [{ at:0, w:2.2, doorH:2.45 }], sandDark);
+          visD(-1.55, -7.35, 0.95, 0.12, 2.45, greenMat, 0.75);
+          visD(1.55, -7.35, 0.95, 0.12, 2.45, greenMat, 0.75);
+          wallPlane(signTexture("MEIO", "#1e7a4c"), 2.2, 0.55,
+                    0, 3.42, -6.55, 0);
 
-          /* ----- FORTALEZA DE AREIA (esquerda, fundo) --- */
-          houseD({
-            x0:-16.5, x1:-9.5, z0:-19.5, z1:-12.5,
-            mat:tanMat, roofMat:tanMat, railMat:tanMat,
-            floorMat:sandMat, floors:[0, 2.9], roofY:5.8,
-            parapetH:0,
-            stair:{ x:-15.7, z:-13.3, dirX:0, dirZ:-1,
-                    width:1.1, lane:1, rail:[-1, 0] },
-            openings:{
-              S:[{ at:-12, w:1.3, kind:"door" },
-                 { at:-14.5, w:0.8, kind:"window", sill:1.3, top:2.2 }],
-              E:[{ at:-16, w:1.2, kind:"door" }]
-            }
-          });
-          for (var mi = 0; mi < 6; mi++){
-            visD(-15.9 + mi * 1.25, -12.72, 0.6, 0.4, 0.55,
-                 tanMat, 5.8);
-            visD(-15.9 + mi * 1.25, -19.28, 0.6, 0.4, 0.55,
-                 tanMat, 5.8);
-          }
-          winD("S", -11, -12.5, 3.7, darkWin, 0.7, 0.9);
-          winD("E", -14.5, -9.5, 3.7, darkWin, 0.7, 0.9);
+          /* ----- VARANDA do meio pro A (arcos + grade) ---- */
+          block(2.2, 6, -14, -10.5, 5, whiteMat);
+          roofCap(2.2, 6, -14, -10.5, 5);
+          /* quarteirao fechado entre CT e A (sem quintal) */
+          block(1.5, 6, -21.5, -14, 5.5, beigeMat);
+          roofCap(1.5, 6, -21.5, -14, 5.5);
+          archesS([3.1, 4.4, 5.6], -10.5, 0.75, blueMat);
+          block(1.5, 6, -10.5, -8, 0.75, sandMat);
+          railD("x", -8.15, 3.75, 4.5, 0.75, greenMat);
+          /* escada larga da varanda pro plato A */
+          makeStair({ x:6.35, z:-9.25, dirX:1, dirZ:0, width:2.3,
+                      rise:0.75, baseY:0.75, tread:0.55,
+                      mat:whiteMat, matAlt:sandMat,
+                      railMat:greenMat, rails:[[0, 1], [0, -1]] });
 
-          /* ----- PATIO DE AREIA: muros cinza baixos, muro
-             do meio com porta, entrada grande no canto com
-             caixotes empilhados, 3 caixas azuis ----- */
-          boxD(1.15, -6, 17.3, 15, 0.22, sandMat, 0,
-               { edges:true });
-          var patioTop = new THREE.Mesh(
-            new THREE.PlaneGeometry(17.3, 15),
-            lambert({ color:0xf3e3ba }));
-          patioTop.rotation.x = -Math.PI / 2;
-          patioTop.position.set(1.15, 0.232, -6);
-          patioTop.receiveShadow = true;
-          patioTop.userData.noGrapple = true;
-          scene.add(patioTop);
-          function lowWall(x, z, w, d, h){
-            boxD(x, z, w, d, h, wallGray, 0.22, { cast:true });
-            visD(x, z, w === 0.4 ? 0.62 : w, d === 0.4 ? 0.62 : d,
-                 0.15, capGray, 0.22 + h);
-          }
-          lowWall(9.55, -7.75, 0.4, 11.5, 1.0);   /* leste p/ rua */
-          lowWall(-7.55, -8.75, 0.4, 9.5, 1.0);   /* oeste */
-          /* muro do meio (sul) BAIXO igual a maquete, com
-             portao de altura total no meio (acessivel) */
-          wallD("x", 1.5, -1, 13, 0.22, 1.3,
-                [{ at:0.5, w:1.5, kind:"door", doorH:1.3 }],
-                wallGray);
-          visD(-4.35, 1.5, 6.3, 0.62, 0.15, capGray, 1.52);
-          visD(3.35, 1.5, 4.3, 0.62, 0.15, capGray, 1.52);
-          visD(-0.32, 1.5, 0.18, 0.5, 1.55, capGray, 0.22);
-          visD(1.32, 1.5, 0.18, 0.5, 1.55, capGray, 0.22);
-          crateD(3.2, -4.5, 0.22);
-          crateD(4.7, -6.3, 0.22);
-          crateD(2.5, -7.9, 0.22);
-          /* caixotes empilhados no canto da entrada grande:
-             sobe ate o topo do muro do meio */
-          crateD(7.6, -1.6, 0.22, 1.1);
-          crateD(7.6, -0.45, 0.6, 1.1);
-          crateD(7.6, 0.7, 0.98, 1.1);
-          /* caixotes subindo pra varanda do A (canto leste) */
-          crateD(8.3, -11.2, 0.22, 1.05);
-          crateD(8.3, -12.2, 0.95, 1.05);
-          crateD(8.3, -13.0, 1.75, 1.05);
-          barrelD(6.7, -12.5, 0.22);
-          barrelD(7.45, -12.3, 0.22);
-          boxD(-5.6, -12.3, 1.0, 1.0, 0.85, beigeMat, 0.22);
-          boxD(-4.5, -12.45, 0.85, 0.85, 0.65, beigeMat, 0.22);
-          /* palmeiras de baixo do A + a da direita da rua */
-          palmD(-3.4, -12.1, 0.22, 3.1);
-          palmD(5.9, -11.9, 0.22, 3.4);
-          palmD(8.95, -15.9, 1.5, 3.0);
+          /* ----- BASE CT (norte, em cima) ----------------- */
+          block(-5, 1.5, -21.5, -13, 0.75, sandMat);
+          block(-5, -2.2, -13, -10.5, 4, beigeMat);
+          block(-5, 1.5, -21.5, -19.3, 5.6, whiteMat, 0.75);
+          roofCap(-5, 1.5, -21.5, -19.3, 5.6);
+          archesS([-3.8, -1.8, 0.2], -19.3, 0.75, blueMat);
+          wallPlane(signTexture("CT", "#1599c2"), 1.6, 0.95,
+                    -1.8, 4.6, -19.2, 0);
+          crateD(-4, -15.5, 0.75, 1.1);
+          crateD(0.6, -16.8, 0.75, 1.1);
+          sandbags(-1.8, -13.6, 3.2, true, 0.75);
+          barrelD(0.8, -14.2, 0.75);
 
-          /* ----- TUNEL baixo (oeste do patio) ----- */
-          boxD(-10.35, -1.5, 0.4, 7, 2.6, sandDark, 0, { cast:true });
-          boxD(-7.75, -1.5, 0.4, 7, 2.6, sandDark, 0, { cast:true });
-          boxD(-9.05, -1.5, 3.0, 7, 0.35, tanMat, 2.6, { cast:true });
-          visD(-9.05, -1.5, 2.2, 6.9, 0.05,
-               lambert({ color:0x6b5a44 }), 0.01);
-          boxD(-9.7, -3.6, 0.95, 0.95, 0.85, capGray, 0);
-          boxD(-9.65, -2.5, 0.8, 0.8, 0.65, capGray, 0);
-          boxD(-9.7, -3.55, 0.75, 0.75, 0.6, capGray, 0.85);
+          /* ----- CAMINHO DA MORTE (CT -> B, teto baixo) --- */
+          block(-10, -5, -21.5, -18.5, 5, tanMat);
+          block(-10, -5, -15.5, -11, 5, beigeMat);
+          roofCap(-10, -5, -21.5, -18.5, 5);
+          roofCap(-10, -5, -15.5, -11, 5);
+          block(-10, -5, -18.5, -15.5, 2.85, darkMat, 2.45);
+          visD(-7.5, -17, 5, 3, 0.05, darkerMat, 0);
+          crateD(-8.6, -18, 0, 1.05);
+          crateD(-6.4, -15.95, 0, 1.05);
+          barrelD(-9.3, -16, 0);
+          /* degraus do CT descendo pro caminho */
+          makeStair({ x:-6.15, z:-17, dirX:1, dirZ:0, width:2.3,
+                      rise:0.75, baseY:0, tread:0.52,
+                      mat:whiteMat, matAlt:sandMat,
+                      railMat:capGray, rails:[[0, 1], [0, -1]] });
 
-          /* ----- TORRE BRANCA da esquerda + anexo baixo -- */
-          houseD({
-            x0:-16.5, x1:-10.5, z0:3, z1:10.5,
-            mat:whiteMat, roofMat:grayRoof,
-            floors:[0, 3.4], roofY:6.8,
-            stair:{ x:-15.7, z:9.7, dirX:0, dirZ:-1,
-                    width:1.15, lane:1, rail:[-1, 0] },
-            openings:{
-              E:[{ at:7, w:1.3, kind:"door" },
-                 { at:4.6, w:0.95, kind:"window" }],
-              S:[{ at:-13, w:1.25, kind:"door" }]
-            }
-          });
-          visD(-13.5, 6.75, 6.6, 8.1, 0.22, grayRoof, 6.8);
-          winD("E", 5.2, -10.5, 4.3, blueMat, 0.85, 1.25);
-          winD("E", 8.6, -10.5, 4.3, blueMat, 0.85, 1.25);
-          winD("S", -14.6, 10.5, 4.3, redMat, 0.95, 1.9);
-          winD("S", -11.8, 10.5, 1.15, greenMat, 0.8, 1.1);
-          houseD({
-            x0:-16.5, x1:-11, z0:10.5, z1:14,
-            mat:whiteMat, roofMat:grayRoof,
-            floors:[0], roofY:3.4,
-            stair:{ x:-15.8, z:12.2, dirX:1, dirZ:0,
-                    width:1.1, lane:1, rail:[0, 1] },
-            openings:{
-              E:[{ at:13.1, w:1.2, kind:"door" }],
-              S:[{ at:-13.5, w:0.9, kind:"window" }]
-            }
-          });
+          /* ----- PATIO B (noroeste, fechado) -------------- */
+          block(-21, -19.5, -21.5, -11, 5.5, tanMat);
+          wallD("x", -11.2, -13.75, 11.5, 0, 3.4,
+                [{ at:-17, w:3, doorH:2.55 }], sandDark);
+          wallD("z", -10.2, -16.25, 10.5, 0, 3.4,
+                [{ at:-17, w:2.4, doorH:2.45 }], sandDark);
+          wallPlane(signTexture("B", "#d63a2f"), 1.7, 1.7,
+                    -14.5, 2.6, -21.4, 0);
+          /* plato do fundo do B com escada curta */
+          block(-19.5, -15, -21.5, -16.5, 0.72, sandMat);
+          makeStair({ x:-14.35, z:-19, dirX:-1, dirZ:0, width:2.6,
+                      rise:0.72, baseY:0, tread:0.52,
+                      mat:whiteMat, matAlt:sandMat,
+                      railMat:capGray, rails:[[0, 1], [0, -1]] });
+          crateD(-18.2, -20.2, 0.72, 1.15);
+          crateD(-16.8, -20.2, 0.72, 1.15);
+          crateD(-17.5, -20.2, 1.6, 1.05);
+          crateD(-12.8, -19.5, 0, 1.15);
+          crateD(-12.8, -18.2, 0, 1.15);
+          crateD(-14.5, -13.8, 0, 1.1);
+          block(-13.1, -12.65, -16, -12, 1.2, wallGray);
+          sandbags(-16.5, -14.8, 3, false, 0);
+          barrelD(-11.2, -12.4, 0); barrelD(-11.85, -12.25, 0);
+          palmD(-11.3, -20.3, 0, 2.8);
 
-          /* ----- casas do sul/oeste da rua ----- */
-          houseD({
-            x0:-9, x1:0, z0:13, z1:19.5,
-            mat:beigeMat, roofMat:grayRoof,
-            floors:[0, 2.9], roofY:5.8,
-            stair:{ x:-8.2, z:18.7, dirX:0, dirZ:-1,
-                    width:1.1, lane:1, rail:[-1, 0] },
-            openings:{
-              N:[{ at:-4.5, w:1.3, kind:"door" },
-                 { at:-7, w:0.95, kind:"window" },
-                 { at:-2, w:0.95, kind:"window" }],
-              E:[{ at:16.5, w:1.2, kind:"door" }]
-            }
-          });
-          winD("N", -7, 13, 3.8, blueMat);
-          winD("N", -4.5, 13, 3.8, blueMat);
-          winD("N", -2, 13, 3.8, blueMat);
-          /* lojinha azul na frente da rua (fotos) */
-          houseD({
-            x0:5, x1:9.8, z0:8, z1:14,
-            mat:beigeMat, roofMat:grayRoof,
-            floors:[0], roofY:4.0,
-            stair:{ x:5.8, z:13.2, dirX:0, dirZ:-1,
-                    width:1.05, lane:1, rail:[-1, 0] },
-            openings:{
-              E:[{ at:11, w:1.25, kind:"door" },
-                 { at:9.2, w:0.95, kind:"window" }],
-              N:[{ at:7.4, w:1.2, kind:"door" }]
-            }
-          });
-          visD(9.86, 9.25, 0.14, 2.1, 2.5, blueMat, 0);
-          visD(9.86, 12.75, 0.14, 2.1, 2.5, blueMat, 0);
-          visD(9.86, 11, 0.14, 1.5, 0.35, blueMat, 2.35);
-          winD("E", 12.6, 9.8, 1.0, darkWin, 0.9, 1.4);
-          houseD({
-            x0:3, x1:9.8, z0:14, z1:19.5,
-            mat:tanMat, roofMat:grayRoof,
-            floors:[0, 3.1], roofY:6.2,
-            stair:{ x:3.8, z:18.7, dirX:0, dirZ:-1,
-                    width:1.1, lane:1, rail:[-1, 0] },
-            openings:{
-              E:[{ at:16.8, w:1.25, kind:"door" },
-                 { at:15.2, w:0.9, kind:"window" }],
-              N:[{ at:6.4, w:1.2, kind:"door" }]
-            }
-          });
-          winD("E", 15.4, 9.8, 4.0, blueMat);
-          winD("E", 18, 9.8, 4.0, blueMat);
-          /* garagem branca do sudoeste */
-          houseD({
-            x0:-16.5, x1:-11, z0:15, z1:19.5,
-            mat:whiteMat, roofMat:grayRoof,
-            floors:[0], roofY:3.4,
-            stair:{ x:-15.8, z:16.2, dirX:1, dirZ:0,
-                    width:1.1, lane:1, rail:[0, -1] },
-            openings:{
-              E:[{ at:18.2, w:1.6, kind:"door", doorH:2.25 }],
-              N:[{ at:-13.5, w:0.9, kind:"window" }]
-            }
-          });
+          /* ----- TUNEIS (esquerda, escuros baixo/alto) ---- */
+          block(-21, -19, -11, 16, 5.5, tanMat);
+          block(-15.5, -8, -11, 2.5, 5, beigeMat);
+          block(-15.5, -8, 5.5, 13, 5, tanMat);
+          roofCap(-15.5, -8, -11, 2.5, 5);
+          roofCap(-15.5, -8, 5.5, 13, 5);
+          /* teto baixo e escuro sobre o tunel principal */
+          block(-19, -15.5, -11, 10, 2.92, darkMat, 2.55);
+          visD(-17.25, 1.5, 3.5, 25, 0.05, darkerMat, 0);
+          /* tunel alto: plato + escada curta do tunel baixo */
+          block(-19, -15.5, -11, -0.8, 0.72, sandDark);
+          makeStair({ x:-17.25, z:0.15, dirX:0, dirZ:-1, width:3.3,
+                      rise:0.72, baseY:0, tread:0.52,
+                      mat:whiteMat, matAlt:sandDark,
+                      railMat:capGray, rails:[[-1, 0], [1, 0]] });
+          crateD(-18.35, 7.5, 0, 1.0);
+          crateD(-18.35, -5.5, 0.72, 1.0);
+          barrelD(-16.1, 9.3, 0);
+          /* ramal baixo pro meio (teto baixo com caixas) */
+          block(-15.5, -2.2, 2.5, 5.5, 2.9, darkMat, 2.5);
+          visD(-8.85, 4, 13.3, 3, 0.05, darkerMat, 0);
+          crateD(-11, 3.1, 0, 1.0);
+          crateD(-5.5, 4.9, 0, 1.0);
+          /* boca do tunel + patio de entrada */
+          block(-19, -15.5, 12.7, 13.1, 4.1, sandDark, 2.55);
+          wallPlane(signTexture("TÚNEIS", "#5f4f38"), 2.6, 0.95,
+                    -17.25, 3.35, 13.16, 0);
+          crateD(-10, 14.6, 0, 1.1);
+          barrelD(-14.6, 15.2, 0);
+          block(-21, -8, 16, 21.5, 4.6, beigeMat);
+          roofCap(-21, -8, 16, 21.5, 4.6);
+          winD("N", -18, 16, 2.8, darkWin);
+          winD("N", -12, 16, 2.8, darkWin);
 
-          /* ----- casas do lado leste da rua ----- */
-          boxD(15.35, -14.25, 2.3, 10.5, 1.5, beigeMat, 0,
-               { cast:true });
-          houseD({
-            x0:14.2, x1:16.5, z0:-19.5, z1:-9,
-            mat:whiteMat, roofMat:grayRoof,
-            floors:[1.5, 4.4], roofY:7.3,
-            stair:{ x:14.85, z:-9.8, dirX:0, dirZ:-1,
-                    width:1.0, lane:1, rail:[-1, 0] },
-            openings:{
-              W:[{ at:-16, w:1.2, kind:"door" },
-                 { at:-12.5, w:0.9, kind:"window" }]
-            }
-          });
-          winD("W", -17.8, 14.2, 5.3, blueMat);
-          winD("W", -14, 14.2, 5.3, blueMat);
-          winD("W", -10.8, 14.2, 5.3, blueMat);
-          houseD({
-            x0:14.2, x1:16.5, z0:-8, z1:1,
-            mat:beigeMat, roofMat:grayRoof,
-            floors:[0], roofY:4.4,
-            stair:{ x:14.85, z:0.2, dirX:0, dirZ:-1,
-                    width:1.0, lane:1, rail:[-1, 0] },
-            openings:{
-              W:[{ at:-0.2, w:1.25, kind:"door" },
-                 { at:-6, w:0.9, kind:"window" },
-                 { at:-3.4, w:0.9, kind:"window" }]
-            }
-          });
-          boxD(13.85, -0.2, 0.7, 1.4, 0.3, wallGray, 0);
-          winD("W", -5, 14.2, 2.9, tealMat, 0.85, 1.15);
-          winD("W", -1.8, 14.2, 2.9, tealMat, 0.85, 1.15);
-          houseD({
-            x0:14.2, x1:16.5, z0:2, z1:12,
-            mat:whiteMat, roofMat:grayRoof,
-            floors:[0, 2.9], roofY:5.8,
-            stair:{ x:14.85, z:11.2, dirX:0, dirZ:-1,
-                    width:1.0, lane:1, rail:[-1, 0] },
-            openings:{
-              W:[{ at:11.3, w:1.25, kind:"door" },
-                 { at:4.5, w:0.95, kind:"window" },
-                 { at:7.5, w:0.9, kind:"window" }]
-            }
-          });
-          /* base verde + venezianas vermelhas (fotos) */
-          visD(14.14, 5.4, 0.12, 6.4, 1.45, greenMat, 0);
-          visD(14.14, 9.9, 0.12, 1.4, 1.45, greenMat, 0);
-          [4.5, 7, 10].forEach(function(wz){
-            winD("W", wz, 14.2, 3.8, darkWin, 0.85, 1.3);
-            winD("W", wz - 0.75, 14.2, 3.8, redMat, 0.38, 1.3);
-            winD("W", wz + 0.75, 14.2, 3.8, redMat, 0.38, 1.3);
-          });
-          houseD({
-            x0:14.2, x1:16.5, z0:13, z1:19.5,
-            mat:whiteMat, roofMat:grayRoof,
-            floors:[0], roofY:4.6,
-            stair:{ x:14.85, z:18.7, dirX:0, dirZ:-1,
-                    width:1.0, lane:1, rail:[-1, 0] },
-            openings:{
-              W:[{ at:18.6, w:1.25, kind:"door" },
-                 { at:14.2, w:0.9, kind:"window" },
-                 { at:16.2, w:0.9, kind:"window" }]
-            }
-          });
-          winD("W", 15.2, 14.2, 3.0, blueMat);
-          winD("W", 17.6, 14.2, 3.0, blueMat);
+          /* ----- BASE TR (sul, embaixo) ------------------- */
+          wallPlane(signTexture("TR", "#e07b24"), 1.6, 0.95,
+                    3.5, 2.7, 21.4, Math.PI);
+          crateD(-5.5, 18.5, 0, 1.15);
+          crateD(-4.2, 18.5, 0, 1.15);
+          crateD(8.5, 19.5, 0, 1.15);
+          sandbags(1.5, 15.2, 3.4, true, 0);
+          barrelD(12.5, 18.8, 0); barrelD(13.15, 18.65, 0);
+          palmD(-7.2, 20.2, 0, 2.9);
+          palmD(14.2, 14.2, 0, 2.6);
         }
         else { /* telhado */
           var brickMat = lambert({ map: brickTexture() });
@@ -22596,7 +22438,7 @@
         if (/^https:\/\//i.test(raw) && parsed &&
             !isPrivateLanHost(parsed.ip)){
           roomNote("Abrindo o <b>link do anfitrião</b>…");
-          window.location.href = raw;
+          window.location.assign(raw);
           return true;
         }
         if (!parsed){
@@ -22610,7 +22452,7 @@
            : validRoomCode(code) ? "?sala=" + code : "");
         roomNote("Abrindo o <b>anfitrião</b> em <b>" +
           escapeHtml(parsed.addr) + "</b>…");
-        window.location.href = url;
+        window.location.assign(url);
         return true;
       }
       var detectedLocalAddr = null;  // jogo servido pelo servidor local
