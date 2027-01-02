@@ -12,8 +12,25 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V11.4";
-      /* V11.4 NUKE (print do Diego) + CONTEINERES (pedido
+      window.CADERNO_VERSION = "V11.5";
+      /* V11.5 CORRIGE ENTRADA NO FFA/VERSUS (Diego: "Tenta
+         entrar no FFA"; navegador: tela creme, HUD de Ondas,
+         timer 0:45, FPS --, controles mortos). Causa: a
+         folha da porta do conteiner (V11.4) clonava o
+         material do corpo; o clone copia userData via JSON
+         e o cache surfaceMats virava objeto puro, sem
+         onBeforeRender/dispose. A previa do lobby quebrava
+         desenhando o Nuke e o lobbyCamTeardown lancava
+         "m.map.dispose is not a function" dentro do
+         startGame, antes de montar HUD/loop — Versus e
+         Ondas no Nuke morriam igual. Correcao: leafMat
+         nasce com userData limpo, o cache de superficie so
+         reaproveita material de verdade, os dispose ignoram
+         material invalido e erro ao montar a partida volta
+         pro lobby em vez de tela creme. Nenhum mapa muda
+         (portas dos conteineres como na V11.4). Sem mudanca
+         de rede/servidor.
+         V11.4 NUKE (print do Diego) + CONTEINERES (pedido
          dele: "add portas abertas para fora nos
          conteineres/todos"). Escada GRANDE do A: corrimao
          CENTRAL visivel (mais grosso, postes a cada 2
@@ -6426,6 +6443,7 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
+            <li><span class="news-ico" aria-hidden="true">🛠️</span><span><b>FFA/Versus entrando de novo!</b>Corrigida a <b>tela creme</b> ao entrar no <b>Nuke FFA</b> — partida abre normal, com HUD e controles.</span></li>
             <li><span class="news-ico" aria-hidden="true">🪜</span><span><b>Nuke: escada do A + contêineres abertos!</b>Escada grande com <b>corrimão central visível</b>, laterais <b>finos</b>, <b>patamar curto</b> e subida <b>contínua</b>. <b>Todos os contêineres</b> com <b>portas abertas para fora</b> — folhas e dobradiças visíveis, entrada livre, um ou dois lados.</span></li>
             <li><span class="news-ico" aria-hidden="true">🕰️</span><span><b>Praça do Relógio sem portas!</b>Saíram <b>todas as folhas de porta</b> das <b>casas e da torre</b> — aberturas <b>livres</b> como antes, entra por qualquer lado. Janelas como estavam. Só o Relógio mudou.</span></li>
             <li><span class="news-ico" aria-hidden="true">🪜</span><span><b>Nuke FFA: escadas como o original!</b>Escada grande do <b>A</b> com <b>patamar</b> e corrimão dos dois lados + central, ligado na grade da plataforma. Escada pequena <b>inteira</b>, corrimão dos dois lados e <b>saída livre</b> no topo — nada batendo na parede. Heaven com patamar encostando na passarela e grade na beira. Só o Nuke mudou.</span></li>
@@ -12091,7 +12109,8 @@
         if (!material.userData) material.userData = {};
         var cache = material.userData.surfaceMats ||
                     (material.userData.surfaceMats = {});
-        if (cache[role]) return cache[role];
+        if (cache[role] && cache[role].isMaterial)
+          return cache[role];
         var tex = surfaceTextures()[role];
         var color = material.color ? material.color.clone()
                                    : new THREE.Color(0xffffff);
@@ -15191,6 +15210,11 @@
             /* V11.4 folha um tom mais escura que o corpo,
                pra ler como porta aberta de longe */
             var leafMat = mat.clone();
+            /* V11.5: clone copia userData via JSON — o cache
+               surfaceMats viraria objeto puro (sem
+               onBeforeRender/dispose) e quebrava o desenho
+               da previa e o inicio da partida no Nuke */
+            leafMat.userData = {};
             leafMat.color.multiplyScalar(0.8);
             if (horiz){
               boxB(cx, cz - d / 2 + t / 2, w, t, H, mat, baseY,
@@ -22847,7 +22871,10 @@
           if (obj.material){
             var mats = Array.isArray(obj.material) ? obj.material : [obj.material];
             mats.forEach(function(m){
-              if (m.map && !(m.map.userData && m.map.userData.shared)) m.map.dispose();
+              if (!m || !m.isMaterial) return;
+              if (m.map && m.map.dispose &&
+                  !(m.map.userData && m.map.userData.shared))
+                m.map.dispose();
               m.dispose();
             });
           }
@@ -23097,8 +23124,9 @@
             var mats = Array.isArray(obj.material)
               ? obj.material : [obj.material];
             mats.forEach(function(m){
-              if (m.map && !(m.map.userData &&
-                             m.map.userData.shared))
+              if (!m || !m.isMaterial) return;
+              if (m.map && m.map.dispose &&
+                  !(m.map.userData && m.map.userData.shared))
                 m.map.dispose();
               m.dispose();
             });
@@ -23189,6 +23217,14 @@
             hideRotatePrompt();
             startGame();
           }
+        }).catch(function(err){
+          /* V11.5: erro ao montar a partida nunca deixa a
+             tela creme com HUD morto — volta pro lobby */
+          startInFlight = false;
+          hideMatchLoad(true);
+          backToLobby();
+          if (typeof showFpsError === "function")
+            showFpsError(err);
         });
       }
 
@@ -23260,8 +23296,8 @@
         clearBossProjectiles();
         lobbyCamMatchEnded = false;
         resetReadyState();   /* V9.5 pronto zera a cada partida */
-        lobbyCamTeardown();   /* V9.0: previa nao pesa no jogo */
-        disposeScene();
+        try { lobbyCamTeardown(); } catch (e) {}   /* V9.0/V11.5: previa nao pesa nem trava o jogo */
+        try { disposeScene(); } catch (e) {}
         buildMap(matchArena);
 
         /* nasce num canto sorteado do mapa, olhando pro centro
