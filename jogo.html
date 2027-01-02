@@ -12,8 +12,42 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V10.9";
-      /* V10.9 DIVISORIAS SEM SAIDA (video do Diego no Nuke:
+      window.CADERNO_VERSION = "V11.0";
+      /* V11.0 ESCADAS COMPLETAS + PORTAS/JANELAS NOS
+         GALPOES (prints do Diego no Nuke/Poseidon: escada
+         incompleta sem patamar, corrimao solto flutuando
+         ao lado dos degraus, falta pedaco; galpoes/casas
+         sem porta/janela, algumas fechadas com painel
+         azul chapado). Auditoria em TODOS os mapas
+         (divisorias da Praca do Relogio intactas, como
+         ele pediu): makeStair refeito — postes PLANTADOS
+         nos degraus (antes fora da largura, flutuando),
+         corrimao duplo alinhado ligando o topo dos
+         postes do pe ao patamar, poste de chegada e
+         trecho horizontal sobre o patamar (sem ponta
+         solta), viga lateral inclinada fechando o flanco
+         e patamar mais fundo encostando no piso de cima.
+         shellB (galpoes/casas do Poseidon e do Nuke)
+         ganha porta e janelas DE VERDADE em toda face
+         visivel: UM lado aberto (folhas abertas por
+         dentro), demais lados com porta FECHADA visivel
+         por fora e por dentro (folha, moldura, macaneta)
+         e janelas com moldura/peitoril — abertas com
+         veneziana encostada e peitoril baixo (0,68,
+         atravessa andando/pulando), fechadas com vidro
+         azul e travessa. Poseidon: os 3 predios macicos
+         viram galpoes entraveis iguais aos outros (um
+         lado aberto, divisoria em loop sem beco); somem
+         os paineis azuis chapados. Nuke: garagem e hut
+         com janelas/portas fechadas, grade na beira da
+         plataforma A e do heaven. Dust: janela/porta
+         com moldura e fachadas que faltavam (casa ao sul
+         do A por fora, B, TR, rua). Piscina: janela com
+         travessa e peitoril. AIM: arcos/portas com
+         moldura. Sem mudanca de rede/servidor: geometria
+         e colisores locais iguais em todas as telas pela
+         mesma versao (interiores novos sao so mapa).
+         V10.9 DIVISORIAS SEM SAIDA (video do Diego no Nuke:
          preso no vao entre a escada larga do A e a escada do
          heaven — 0,6 na planta, mais estreito que o corpo —
          com FPS 37-50). Auditoria de TODAS as divisorias
@@ -6328,7 +6362,7 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
-            <li><span class="news-ico" aria-hidden="true">🚪</span><span><b>Divisórias com saída!</b>Acabou o beco: casa/galpão com divisória agora tem <b>duas portas largas</b> — entra por uma, sai pela outra, em <b>loop</b>. O <b>vão entre as escadas do Nuke</b> abriu, e se cair num vão estreito o jogo <b>te tira de lá</b> sozinho. <b>FPS mais leve</b> nas Ondas. Praça do Relógio intacta, como você pediu.</span></li>
+            <li><span class="news-ico" aria-hidden="true">🪜</span><span><b>Escadas completas + portas e janelas nos galpões!</b>Escada agora tem <b>patamar</b> encostando no piso de cima e <b>corrimão alinhado</b>, com postes plantados nos degraus — nada solto nem faltando pedaço, em <b>todos os mapas</b>. Galpão/casa tem <b>porta e janela de verdade</b> em toda parede: <b>um lado aberto</b>, os outros com <b>porta fechada</b> e janela com moldura — janela <b>aberta atravessa</b> andando! No <b>Poseidon</b> todos os prédios agora entram. Praça do Relógio como estava.</span></li>
             <li><span class="news-ico" aria-hidden="true">🧨</span><span><b>C4 gruda na parede!</b>Mira de perto na <b>parede, teto, chão ou objeto</b> e aperta <b>C4</b> (PC: <b>B</b>): ela <b>cola na superfície</b>, virada pra fora. Mirando longe, planta no chão na frente. Aperta de novo e <b>DETONA</b> pelo controle!</span></li>
             <li><span class="news-ico" aria-hidden="true">✏️</span><span><b>Editor de HUD compacto</b>O painel virou uma <b>faixinha embaixo</b>, acima da barra de armas — <b>não tampa mais os botões</b>: <b>C4, chat e microfone</b> visíveis e editáveis. Se tampar o selecionado, ele <b>pula pra cima</b> sozinho.</span></li>
             <li><span class="news-ico" aria-hidden="true">🧍</span><span><b>Palco do personagem corrigido</b>Personagem <b>grande e centralizado</b> no palco 3D, <b>um só por vez</b> (sem outro sobreposto atrás). <b>Agachar/Levantar</b> alterna limpo na pose de <b>joelho no chão</b>, igual à partida, segurando a arma com as duas mãos.</span></li>
@@ -6337,7 +6371,7 @@
             <li><span class="news-ico" aria-hidden="true">💬</span><span><b>Robert desbloqueável ★ granada</b>Desafio: <b>eliminar 12 com granada</b>. Granada <b>+20% de dano/área</b> e balão flutuante ao eliminar/jogar granada: <b>“O QUE É ISSO AÍ MEU IRMÃO?”</b> Toca num personagem e vê ele <b>grande girando em 3D</b> do lado.</span></li>
             <li><span class="news-ico" aria-hidden="true">💬</span><span><b>Chat e voz com os amigos</b>No lobby e na partida: botão <b>Chat</b> pequeno pra conversar e botão <b>🎤 segurar pra falar</b> — microfone só com sua permissão, <b>mudo por padrão</b>. <b>Chat e 🎤 editáveis no HUD</b>: arrasta, muda o tamanho e salva na nuvem.</span></li>
           </ul>
-          <p class="news-old">Antes: contêineres altos com portas e divisórias, bordas das piscinas fechadas rente ao chão, maletinha de cura + adrenalina rara (15% das mortes, agora <b>só nas Ondas</b>), agachou atrás da caixa a cabeça some, bots todos diferentes, saiu volta pra mesma partida, escadas realistas em todos os mapas, PRONTO no lobby, Yan sniper e Joalysson anjo, explosão da granada, caixas do Dust fora da passagem, tudo cabe na tela, granada com pavio na mão, prédios da Praça fora do mapa, casa da Piscina sem prender, quem te eliminou quantas vezes, câmera panorâmica no lobby, Dust menor com teto dos túneis alto.</p>
+          <p class="news-old">Antes: divisórias com saída em loop (duas portas largas, sem beco) e anti-entalo, contêineres altos com portas e divisórias, bordas das piscinas fechadas rente ao chão, maletinha de cura + adrenalina rara (15% das mortes, agora <b>só nas Ondas</b>), agachou atrás da caixa a cabeça some, bots todos diferentes, saiu volta pra mesma partida, escadas realistas em todos os mapas, PRONTO no lobby, Yan sniper e Joalysson anjo, explosão da granada, caixas do Dust fora da passagem, tudo cabe na tela, granada com pavio na mão, prédios da Praça fora do mapa, casa da Piscina sem prender, quem te eliminou quantas vezes, câmera panorâmica no lobby, Dust menor com teto dos túneis alto.</p>
         </div>
       </div>
 
@@ -12706,44 +12740,96 @@
                    { baseY:baseY, cast:false, edges:false,
                      contact:false });
           }
-          var run = (n - 1) * tread + tread;
-          /* V10.6 patamar de chegada: o ultimo degrau encosta
-             no piso de cima sem buraco (faltava um pedaco
-             entre a escada e a plataforma do Nuke) */
-          addBox(o.x + o.dirX * (run + tread * 0.35),
-                 o.z + o.dirZ * (run + tread * 0.35),
-                 o.dirX ? tread * 1.7 : o.width,
-                 o.dirZ ? tread * 1.7 : o.width,
+          var run = (n - 1) * tread;   // centro do 1o ao ultimo degrau
+          /* V11.0 patamar de chegada FUNDO e completo: do
+             ultimo degrau ate 1,5 pisada alem, topo rente
+             ao piso de cima — sem buraco nem pedaco faltando
+             entre a escada e a plataforma/telhado */
+          addBox(o.x + o.dirX * (run + tread * 1.0),
+                 o.z + o.dirZ * (run + tread * 1.0),
+                 o.dirX ? tread * 2.0 : o.width,
+                 o.dirZ ? tread * 2.0 : o.width,
                  o.rise, o.mat,
                  { baseY:baseY, cast:false, edges:false,
                    contact:false });
+          var railH = 0.92;
+          /* altura do corrimao a uma distancia s do centro
+             do primeiro degrau (sobe com os degraus e fica
+             horizontal sobre o patamar) */
+          function railY(s){
+            if (s >= run) return baseY + o.rise + railH;
+            return baseY + riser + railH +
+                   (o.rise - riser) * s / Math.max(run, 0.01);
+          }
           (o.rails || []).forEach(function(side){
-            var off = o.width / 2 + 0.07;
-            var rx = o.x + o.dirX * (run - tread) / 2 + side[0] * off;
-            var rz = o.z + o.dirZ * (run - tread) / 2 + side[1] * off;
-            var railLen = Math.hypot(run, o.rise);
-            var rail = new THREE.Mesh(
-              o.dirX ? new THREE.BoxGeometry(railLen, 0.09, 0.09)
-                     : new THREE.BoxGeometry(0.09, 0.09, railLen),
-              o.railMat || inkMat);
-            var ang = Math.atan2(o.rise, run);
-            if (o.dirX) rail.rotation.z = ang * o.dirX;
-            else rail.rotation.x = -ang * o.dirZ;
-            rail.position.set(rx, baseY + o.rise / 2 + 0.88, rz);
-            rail.userData.noGrapple = true;
-            scene.add(rail);
-            [0, 0.5, 1].forEach(function(f){
-              var px = o.x + o.dirX * (run - tread) * f + side[0] * off;
-              var pz = o.z + o.dirZ * (run - tread) * f + side[1] * off;
-              var stepTop = baseY + riser *
-                Math.min(n, Math.floor(f * n) + 1);
-              addBox(px, pz, 0.09, 0.09, 0.88,
+            /* V11.0 postes PLANTADOS nos degraus, perto da
+               borda (antes fora da largura: flutuavam no ar
+               ao lado da escada, corrimao solto) */
+            var off = Math.max(0.12, o.width / 2 - 0.1);
+            function postAt(s, footY){
+              var px = o.x + o.dirX * s + side[0] * off;
+              var pz = o.z + o.dirZ * s + side[1] * off;
+              addBox(px, pz, 0.09, 0.09,
+                     Math.max(0.2, railY(s) - footY),
                      o.railMat || inkMat,
-                     { baseY:stepTop, collide:false, cast:false,
+                     { baseY:footY, collide:false, cast:false,
                        edges:false, contact:false });
-            });
+            }
+            /* viga lateral inclinada fechando o flanco da
+               escada (sem vao entre degrau e plataforma) */
+            var strLen = Math.hypot(run, o.rise - riser) + 0.4;
+            var strAng = Math.atan2(o.rise - riser,
+                                    Math.max(run, 0.01));
+            var stringer = new THREE.Mesh(
+              o.dirX ? new THREE.BoxGeometry(strLen, 0.44, 0.1)
+                     : new THREE.BoxGeometry(0.1, 0.44, strLen),
+              o.railMat || inkMat);
+            if (o.dirX) stringer.rotation.z = strAng * o.dirX;
+            else stringer.rotation.x = -strAng * o.dirZ;
+            stringer.position.set(
+              o.x + o.dirX * run / 2 + side[0] * (o.width / 2 + 0.02),
+              baseY + (riser + o.rise) / 2 - 0.26,
+              o.z + o.dirZ * run / 2 + side[1] * (o.width / 2 + 0.02));
+            stringer.userData.noGrapple = true;
+            scene.add(stringer);
+            /* postes: pe (no chao, antes do 1o degrau), nos
+               degraus a cada 3, no ultimo degrau e no fim
+               do patamar */
+            var footS = -tread * 0.95;
+            postAt(footS, baseY);
+            for (var pi = 0; pi < n; pi += 3)
+              postAt(pi * tread, baseY + riser * (pi + 1));
+            if ((n - 1) % 3 !== 0)
+              postAt(run, baseY + o.rise);
+            var landS = run + tread * 1.55;
+            postAt(landS, baseY + o.rise);
+            /* corrimao duplo ALINHADO: trecho inclinado do
+               poste do pe ao do ultimo degrau (topo com
+               topo, sem ponta solta) + trecho horizontal
+               sobre o patamar ate o poste de chegada */
+            function railSeg(s0, s1, drop){
+              var y0 = railY(s0) - drop, y1 = railY(s1) - drop;
+              var len = Math.hypot(s1 - s0, y1 - y0);
+              var seg = new THREE.Mesh(
+                o.dirX ? new THREE.BoxGeometry(len, 0.09, 0.09)
+                       : new THREE.BoxGeometry(0.09, 0.09, len),
+                o.railMat || inkMat);
+              var ang = Math.atan2(y1 - y0, s1 - s0);
+              if (o.dirX) seg.rotation.z = ang * o.dirX;
+              else seg.rotation.x = -ang * o.dirZ;
+              seg.position.set(
+                o.x + o.dirX * (s0 + s1) / 2 + side[0] * off,
+                (y0 + y1) / 2,
+                o.z + o.dirZ * (s0 + s1) / 2 + side[1] * off);
+              seg.userData.noGrapple = true;
+              scene.add(seg);
+            }
+            railSeg(footS, run, 0);
+            railSeg(footS, run, 0.46);
+            railSeg(run, landS, 0);
+            railSeg(run, landS, 0.46);
           });
-          return { n:n, riser:riser, run:run };
+          return { n:n, riser:riser, run:run + tread };
         }
 
         if (arena.id === "patio"){
@@ -13246,6 +13332,27 @@
                   glass.rotation.y = Math.PI / 2;
                 }
                 scene.add(glass);
+                /* V11.0 travessa + peitoril: janela le como
+                   janela, nao como buraco no vidro */
+                if (axis === "x"){
+                  visualBox(center + op.at, fixed, 0.09, 0.44,
+                            winTop - sillH, inkMat,
+                            baseY + sillH);
+                  visualBox(center + op.at, fixed, op.w + 0.24,
+                            0.5, 0.1, inkMat,
+                            baseY + sillH - 0.1);
+                  visualBox(center + op.at, fixed, op.w, 0.44,
+                            0.09, inkMat, gy - 0.045);
+                } else {
+                  visualBox(fixed, center + op.at, 0.44, 0.09,
+                            winTop - sillH, inkMat,
+                            baseY + sillH);
+                  visualBox(fixed, center + op.at, 0.5,
+                            op.w + 0.24, 0.1, inkMat,
+                            baseY + sillH - 0.1);
+                  visualBox(fixed, center + op.at, 0.44, op.w,
+                            0.09, inkMat, gy - 0.045);
+                }
                 if (axis === "x")
                   visualBox(center + op.at, fixed, 0.09, 0.42,
                             winTop - sillH, inkMat, baseY + sillH);
@@ -14066,19 +14173,49 @@
                  x1 - x0 + 0.24, z1 - z0 + 0.24, 0.18,
                  mat || sandDark, top);
           }
+          /* V11.0 janela com moldura, travessa e peitoril
+             (antes retangulo chapado na fachada) */
           function winD(face, at, fixed, y, mat, w, h){
             w = w || 0.85; h = h || 1.25;
-            if (face === "S") visD(at, fixed + 0.06, w, 0.1, h, mat, y);
-            else if (face === "N") visD(at, fixed - 0.06, w, 0.1, h, mat, y);
-            else if (face === "E") visD(fixed + 0.06, at, 0.1, w, h, mat, y);
-            else visD(fixed - 0.06, at, 0.1, w, h, mat, y);
+            var out = face === "S" || face === "E" ? 1 : -1;
+            if (face === "S" || face === "N"){
+              visD(at, fixed + out * 0.06, w, 0.1, h, mat, y);
+              visD(at, fixed + out * 0.1, w + 0.18, 0.14, 0.12,
+                   darkWin, y + h);
+              visD(at, fixed + out * 0.12, w + 0.24, 0.2, 0.1,
+                   darkWin, y - 0.1);
+              visD(at, fixed + out * 0.11, 0.09, 0.08, h,
+                   darkWin, y);
+              visD(at, fixed + out * 0.11, w, 0.08, 0.09,
+                   darkWin, y + h / 2 - 0.045);
+            } else {
+              visD(fixed + out * 0.06, at, 0.1, w, h, mat, y);
+              visD(fixed + out * 0.1, at, 0.14, w + 0.18, 0.12,
+                   darkWin, y + h);
+              visD(fixed + out * 0.12, at, 0.2, w + 0.24, 0.1,
+                   darkWin, y - 0.1);
+              visD(fixed + out * 0.11, at, 0.08, 0.09, h,
+                   darkWin, y);
+              visD(fixed + out * 0.11, at, 0.08, w, 0.09,
+                   darkWin, y + h / 2 - 0.045);
+            }
           }
           /* V10.3 porta FECHADA na fachada: folha colorida,
              costura no meio e macaneta (predio macico atras,
              nao entra — so a casa ao sul do A abre, um lado) */
           function doorD(face, at, fixed, baseY, mat, w, h){
             w = w || 1.5; h = h || 2.4;
-            winD(face, at, fixed, baseY, mat, w, h);
+            /* V11.0 folha com moldura/batente em volta */
+            var outD = face === "S" || face === "E" ? 1 : -1;
+            if (face === "S" || face === "N"){
+              visD(at, fixed + outD * 0.05, w + 0.3, 0.1,
+                   h + 0.16, darkWin, baseY);
+              visD(at, fixed + outD * 0.09, w, 0.1, h, mat, baseY);
+            } else {
+              visD(fixed + outD * 0.05, at, 0.1, w + 0.3,
+                   h + 0.16, darkWin, baseY);
+              visD(fixed + outD * 0.09, at, 0.1, w, h, mat, baseY);
+            }
             if (face === "S" || face === "N"){
               var fz = fixed + (face === "S" ? 0.14 : -0.14);
               visD(at, fz, 0.09, 0.08, h - 0.2, darkWin, baseY + 0.1);
@@ -14276,6 +14413,9 @@
           winD("W", -14.5, 15.8, 3.6, blueMat);
           winD("W", -12, 15.8, 3.6, blueMat);
           doorD("W", -16, 15.8, 1.5, greenMat, 1.5, 2.4);
+          /* V11.0 face sul pra curva da rua */
+          winD("S", 17.2, -10, 2.9, blueMat);
+          winD("S", 19.6, -10, 2.9, blueMat);
 
           /* ----- CURVA + RAMPA LARGA da rua pro A --------- */
           for (var ri = 0; ri < 7; ri++){
@@ -14305,6 +14445,9 @@
           visD(10.1, -3.56, 0.13, 0.1, 0.13, darkWin, 1.15);
           winD("N", 8, -6.5, 2.75, blueMat, 0.85, 1.0);
           winD("N", 11, -6.5, 2.75, blueMat, 0.85, 1.0);
+          /* V11.0 lateral leste da casa por FORA (sul/oeste
+             encostam nos predios vizinhos, sem face visivel) */
+          winD("E", -4.75, 13, 1.5, blueMat);
           /* V10.0 beco ao sul do A totalmente livre */
 
           /* ----- RUA LONGA (direita, reta e estreita) ----- */
@@ -14343,6 +14486,11 @@
           winD("E", 4, 15.15, 2.9, blueMat);
           winD("E", 7.5, 15.15, 2.9, blueMat);
           doorD("E", 5.8, 15.15, 0, greenMat);
+          /* V11.0 face sul (patio dos portoes; a norte
+             encosta na casa ao sul do A) */
+          doorD("S", 11, 9, 0, woodMatD);
+          winD("S", 8.6, 9, 2.7, blueMat);
+          winD("S", 13.4, 9, 2.7, blueMat);
           crateD(8.2, 9.5, 0, 1.15); crateD(9.15, 9.5, 0, 1.15);
           barrelD(14.7, 9.45, 0);
 
@@ -14434,6 +14582,12 @@
           wallD("z", -10.2, -16.25, 10.5, 0, 3.4,
                 [{ at:-17, w:2.4, doorH:2.45 }], sandDark);
           doorD("E", -16, -19.5, 0.72, greenMat, 1.4, 2.2);
+          /* V11.0 janelas no bloco oeste e nas paredes do B */
+          winD("E", -19.8, -19.5, 2.7, darkWin);
+          winD("E", -13.2, -19.5, 2.7, darkWin);
+          winD("S", -13.5, -11.02, 1.7, blueMat);
+          winD("S", -10.3, -11.02, 1.7, blueMat);
+          winD("E", -13.6, -10.02, 1.7, blueMat);
           wallPlane(signTexture("B", "#d63a2f"), 1.7, 1.7,
                     -14.5, 2.6, -21.4, 0);
           /* plato do fundo do B com escada curta */
@@ -14501,6 +14655,14 @@
           winD("N", -18, 16, 2.8, darkWin);
           winD("N", -12, 16, 2.8, darkWin);
           doorD("N", -15, 16, 0, greenMat);
+          /* V11.0 fachadas norte da base TR (parede pelada
+             atras dos spawns): portas fechadas + janelas */
+          doorD("S", -11.5, 13, 0, greenMat);
+          winD("S", -13.8, 13, 2.7, darkWin);
+          winD("S", -9.2, 13, 2.7, darkWin);
+          doorD("S", -5, 13, 0, woodMatD);
+          winD("S", -7, 13, 2.7, blueMat);
+          winD("S", -3.2, 13, 2.7, blueMat);
 
           /* ----- BASE TR (sul, embaixo) ------------------- */
           wallPlane(signTexture("TR", "#e07b24"), 1.6, 0.95,
@@ -14561,13 +14723,33 @@
             visB((x0 + x1) / 2, (z0 + z1) / 2,
                  x1 - x0 + 0.24, z1 - z0 + 0.24, 0.18, mat, top);
           }
-          /* janela/porta desenhada na fachada (so desenho) */
+          /* V11.0 janela na fachada com moldura, travessa e
+             peitoril (antes era um retangulo azul chapado,
+             nao lia como janela) */
           function winB(face, at, fixed, y, mat, w, h){
             w = w || 0.85; h = h || 1.25;
-            if (face === "S") visB(at, fixed + 0.06, w, 0.1, h, mat, y);
-            else if (face === "N") visB(at, fixed - 0.06, w, 0.1, h, mat, y);
-            else if (face === "E") visB(fixed + 0.06, at, 0.1, w, h, mat, y);
-            else visB(fixed - 0.06, at, 0.1, w, h, mat, y);
+            var out = face === "S" || face === "E" ? 1 : -1;
+            if (face === "S" || face === "N"){
+              visB(at, fixed + out * 0.06, w, 0.1, h, mat, y);
+              visB(at, fixed + out * 0.1, w + 0.18, 0.14, 0.12,
+                   darkB, y + h);
+              visB(at, fixed + out * 0.12, w + 0.24, 0.2, 0.1,
+                   darkB, y - 0.1);
+              visB(at, fixed + out * 0.11, 0.09, 0.08, h,
+                   darkB, y);
+              visB(at, fixed + out * 0.11, w, 0.08, 0.09,
+                   darkB, y + h / 2 - 0.045);
+            } else {
+              visB(fixed + out * 0.06, at, 0.1, w, h, mat, y);
+              visB(fixed + out * 0.1, at, 0.14, w + 0.18, 0.12,
+                   darkB, y + h);
+              visB(fixed + out * 0.12, at, 0.2, w + 0.24, 0.1,
+                   darkB, y - 0.1);
+              visB(fixed + out * 0.11, at, 0.08, 0.09, h,
+                   darkB, y);
+              visB(fixed + out * 0.11, at, 0.08, w, 0.09,
+                   darkB, y + h / 2 - 0.045);
+            }
           }
           /* caixa na proporcao do personagem (cobertura) */
           function crateB(x, z, baseY, s){
@@ -14593,7 +14775,17 @@
              costura e macaneta (nao entra) */
           function doorPanelB(face, at, fixed, baseY, mat, w, h){
             w = w || 1.6; h = h || 2.4;
-            winB(face, at, fixed, baseY, mat, w, h);
+            /* V11.0 folha com moldura/batente em volta */
+            var outB = face === "S" || face === "E" ? 1 : -1;
+            if (face === "S" || face === "N"){
+              visB(at, fixed + outB * 0.05, w + 0.3, 0.1,
+                   h + 0.16, darkB, baseY);
+              visB(at, fixed + outB * 0.09, w, 0.1, h, mat, baseY);
+            } else {
+              visB(fixed + outB * 0.05, at, 0.1, w + 0.3,
+                   h + 0.16, darkB, baseY);
+              visB(fixed + outB * 0.09, at, 0.1, w, h, mat, baseY);
+            }
             if (face === "S" || face === "N"){
               var fz = fixed + (face === "S" ? 0.14 : -0.14);
               visB(at, fz, 0.09, 0.08, h - 0.2, darkB, baseY + 0.1);
@@ -14612,47 +14804,201 @@
              oposta (vista por dentro), interior vazio com
              piso — entrar e sair sem prender */
           function shellB(x0, x1, z0, z1, top, mat, baseY,
-                          doorFace, doorAt, doorMat, doorW, doorH){
-            doorW = doorW || 1.9; doorH = doorH || 2.4;
+                          doorFace, doorAt, doorMat, doorW, doorH,
+                          opts){
+            opts = opts || {};
+            doorW = doorW || 1.9;
             var t = 0.35, wallH = top - 0.3 - baseY;
+            doorH = Math.min(doorH || 2.4, wallH - 0.12);
             var cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-            function wall(axis, fixed, center, len, openAt){
-              if (openAt == null){
-                if (axis === "x")
-                  boxB(center, fixed, len, t, wallH, mat, baseY,
-                       { cast:true });
-                else
-                  boxB(fixed, center, t, len, wallH, mat, baseY,
-                       { cast:true });
-                return;
+            /* V11.0 janela de verdade: peitoril baixo (0,68,
+               sobe andando) e verga alta (2,6) — janela
+               ABERTA atravessa sem prender; fechada tem
+               vidro azul com travessa e colisor */
+            var winSill = Math.min(0.68, wallH * 0.32);
+            var winTop = Math.min(2.6, wallH - 0.28);
+            var winW = 1.35;
+            var oppFace = { N:"S", S:"N", W:"E", E:"W" }[doorFace];
+            /* faces: parede, centro, comprimento, plano de
+               fora e se encosta no muro do mapa (sem face
+               visivel, nao ganha porta/janela) */
+            var faces = [
+              { face:"N", axis:"x", fixed:z0 + t / 2, center:cx,
+                len:x1 - x0, outer:z0, edge:z0 <= -21.8 },
+              { face:"S", axis:"x", fixed:z1 - t / 2, center:cx,
+                len:x1 - x0, outer:z1, edge:z1 >= 21.8 },
+              { face:"W", axis:"z", fixed:x0 + t / 2, center:cz,
+                len:z1 - z0, outer:x0, edge:x0 <= -21.8 },
+              { face:"E", axis:"z", fixed:x1 - t / 2, center:cz,
+                len:z1 - z0, outer:x1, edge:x1 >= 21.8 }
+            ];
+            faces.forEach(function(F){
+              var skip = F.edge ||
+                (opts.skip && opts.skip.indexOf(F.face) >= 0);
+              var openings = [];   // {at,w,kind}
+              var closedDoorAt = null;
+              if (!skip){
+                var doorC, doorHalf;
+                if (F.face === doorFace){
+                  doorC = doorAt; doorHalf = doorW / 2;
+                  openings.push({ at:doorAt, w:doorW,
+                                  kind:"door" });
+                } else if (F.len >= 5 && !(opts.noDoor &&
+                           opts.noDoor.indexOf(F.face) >= 0)){
+                  /* porta FECHADA visivel neste lado (so um
+                     lado aberto, o da porta) */
+                  doorC = F.center; doorHalf = 0.85;
+                  closedDoorAt = F.center;
+                } else {
+                  doorC = F.center; doorHalf = 0;
+                  /* face curta (hut): uma janela no meio */
+                  if (F.len < 5 && !(opts.noWin &&
+                      opts.noWin.indexOf(F.face) >= 0) &&
+                      winTop - winSill > 0.7)
+                    openings.push({ at:F.center, w:winW,
+                      kind:(doorFace === "S" ||
+                            doorFace === "N"
+                            ? F.face === "E"
+                            : F.face === "N")
+                           ? "winOpen" : "winClosed",
+                      sill:winSill });
+                }
+                if (!(opts.noWin &&
+                      opts.noWin.indexOf(F.face) >= 0) &&
+                    winTop - winSill > 0.7){
+                  var high = opts.highWin &&
+                    opts.highWin.indexOf(F.face) >= 0;
+                  [1, -1].forEach(function(sd, wi){
+                    for (var k = 0; k < 2; k++){
+                      var at = doorC + sd * (doorHalf + 1.7 +
+                                             k * 2.9);
+                      if (Math.abs(at - F.center) >
+                          F.len / 2 - 0.8) continue;
+                      /* lateral: uma janela aberta (atravessa)
+                         e o resto fechado; face da porta e a
+                         oposta: janelas fechadas */
+                      var open = F.face !== doorFace &&
+                                 F.face !== oppFace &&
+                                 sd > 0 && k === 0 && !high;
+                      openings.push({ at:at, w:winW,
+                        kind:open ? "winOpen" : "winClosed",
+                        sill:high ? Math.min(1.4, winSill + 0.72)
+                                  : winSill });
+                    }
+                  });
+                }
               }
-              var a = openAt - doorW / 2, b = openAt + doorW / 2;
-              var lo = center - len / 2, hi = center + len / 2;
-              [[lo, a], [b, hi]].forEach(function(pt){
-                if (pt[1] - pt[0] < 0.05) return;
-                var mid = (pt[0] + pt[1]) / 2, segLen = pt[1] - pt[0];
-                if (axis === "x")
-                  boxB(mid, fixed, segLen, t, wallH, mat, baseY,
-                       { cast:true });
-                else
-                  boxB(fixed, mid, t, segLen, wallH, mat, baseY,
-                       { cast:true });
+              if (opts.extra) opts.extra.forEach(function(ex){
+                if (ex.face === F.face)
+                  openings.push({ at:ex.at, w:ex.w || winW,
+                                  kind:ex.kind || "winClosed",
+                                  sill:winSill });
               });
-              if (axis === "x")
-                boxB(openAt, fixed, doorW, t, wallH - doorH, mat,
-                     baseY + doorH, { cast:true });
-              else
-                boxB(fixed, openAt, t, doorW, wallH - doorH, mat,
-                     baseY + doorH, { cast:true });
-            }
-            wall("x", z0 + t / 2, cx, x1 - x0,
-                 doorFace === "N" ? doorAt : null);
-            wall("x", z1 - t / 2, cx, x1 - x0,
-                 doorFace === "S" ? doorAt : null);
-            wall("z", x0 + t / 2, cz, z1 - z0,
-                 doorFace === "W" ? doorAt : null);
-            wall("z", x1 - t / 2, cz, z1 - z0,
-                 doorFace === "E" ? doorAt : null);
+              /* parede com os vaos cortados de verdade */
+              openings.sort(function(a, b){ return a.at - b.at; });
+              var lo = F.center - F.len / 2;
+              var hi = F.center + F.len / 2;
+              var cursor = lo;
+              function seg(from, to, y0, y1, segMat, collide){
+                if (to - from < 0.05 || y1 - y0 < 0.05) return;
+                var mid = (from + to) / 2, len = to - from;
+                var o2 = { cast:true };
+                if (!collide) o2.collide = false;
+                if (F.axis === "x")
+                  boxB(mid, F.fixed, len, t, y1 - y0, segMat,
+                       baseY + y0, o2);
+                else
+                  boxB(F.fixed, mid, t, len, y1 - y0, segMat,
+                       baseY + y0, o2);
+              }
+              openings.forEach(function(op){
+                var a = op.at - op.w / 2, b = op.at + op.w / 2;
+                seg(cursor, a, 0, wallH, mat, true);
+                if (op.kind === "door"){
+                  seg(a, b, doorH, wallH, mat, true);
+                  /* batentes da porta aberta */
+                  [-1, 1].forEach(function(sd){
+                    var at2 = op.at + sd * op.w / 2;
+                    if (F.axis === "x")
+                      visB(at2, F.fixed, 0.16, t + 0.14, doorH,
+                           doorMat, baseY);
+                    else
+                      visB(F.fixed, at2, t + 0.14, 0.16, doorH,
+                           doorMat, baseY);
+                  });
+                } else {
+                  var sill = op.sill == null ? winSill : op.sill;
+                  seg(a, b, 0, sill, mat, true);
+                  seg(a, b, winTop, wallH, mat, true);
+                  var out = F.face === "S" || F.face === "E"
+                            ? 1 : -1;
+                  /* peitoril que sai da parede + verga */
+                  if (F.axis === "x"){
+                    visB(op.at, F.outer + out * 0.08, op.w + 0.3,
+                         0.24, 0.1, doorMat, baseY + sill - 0.1);
+                    visB(op.at, F.outer + out * 0.05, op.w + 0.3,
+                         0.16, 0.14, doorMat, baseY + winTop);
+                  } else {
+                    visB(F.outer + out * 0.08, op.at, 0.24,
+                         op.w + 0.3, 0.1, doorMat,
+                         baseY + sill - 0.1);
+                    visB(F.outer + out * 0.05, op.at, 0.16,
+                         op.w + 0.3, 0.14, doorMat,
+                         baseY + winTop);
+                  }
+                  if (op.kind === "winClosed"){
+                    /* vidro azul com colisor + travessa */
+                    seg(a, b, sill, winTop, doorMat, true);
+                    if (F.axis === "x"){
+                      visB(op.at, F.outer + out * 0.04, 0.09,
+                           0.08, winTop - sill, darkB,
+                           baseY + sill);
+                      visB(op.at, F.outer + out * 0.04, op.w,
+                           0.08, 0.09, darkB,
+                           baseY + (sill + winTop) / 2 - 0.045);
+                    } else {
+                      visB(F.outer + out * 0.04, op.at, 0.08,
+                           0.09, winTop - sill, darkB,
+                           baseY + sill);
+                      visB(F.outer + out * 0.04, op.at, 0.08,
+                           op.w, 0.09, darkB,
+                           baseY + (sill + winTop) / 2 - 0.045);
+                    }
+                  } else {
+                    /* venezianas abertas encostadas por fora,
+                       vao livre pra atravessar */
+                    [-1, 1].forEach(function(sd){
+                      var at3 = op.at + sd * (op.w / 2 + 0.34);
+                      if (F.axis === "x")
+                        visB(at3, F.outer + out * 0.09, 0.64,
+                             0.09, winTop - sill, doorMat,
+                             baseY + sill);
+                      else
+                        visB(F.outer + out * 0.09, at3, 0.09,
+                             0.64, winTop - sill, doorMat,
+                             baseY + sill);
+                    });
+                  }
+                }
+                cursor = b;
+              });
+              seg(cursor, hi, 0, wallH, mat, true);
+              if (closedDoorAt != null){
+                /* folha fechada por FORA e por dentro, com
+                   moldura e macaneta (doorPanelB) */
+                doorPanelB(F.face, closedDoorAt, F.outer, baseY,
+                           doorMat, 1.7,
+                           Math.min(2.4, wallH - 0.2));
+                var inFace = oppFace === F.face ? doorFace
+                  : { N:"S", S:"N", W:"E", E:"W" }[F.face];
+                var inFixed = F.axis === "x"
+                  ? (F.face === "N" ? z0 + t : z1 - t)
+                  : (F.face === "W" ? x0 + t : x1 - t);
+                doorPanelB(inFace, closedDoorAt, inFixed, baseY,
+                           doorMat, 1.7,
+                           Math.min(2.4, wallH - 0.2));
+              }
+            });
             boxB(cx, cz, x1 - x0, z1 - z0, 0.3, mat, top - 0.3,
                  { cast:true });
             visB(cx, cz, x1 - x0 - 0.6, z1 - z0 - 0.6, 0.05,
@@ -14662,7 +15008,7 @@
                parede da porta com DUAS portas largas (2,3 na
                planta = 3,1m no mundo), uma de cada lado do
                meio — sala da frente e fundo formam LOOP:
-               entra por uma porta, sai pela outra, e bot
+               entra por uma e sai pela outra, e bot
                bloqueando uma nao prende ninguem. A segunda
                divisoria da V10.6 (comodos de fundo estreitos
                com porta unica) foi REMOVIDA. Interior pequeno
@@ -14742,6 +15088,7 @@
                         [cx - gapOff, cx + gapOff]);
               }
             })();
+            /* folhas da porta aberta encostadas por dentro */
             var leaf = doorW / 2;
             if (doorFace === "S" || doorFace === "N"){
               var wz = doorFace === "S" ? z1 - t - 0.07 : z0 + t + 0.07;
@@ -14749,20 +15096,12 @@
                    doorH, doorMat, baseY);
               visB(doorAt + doorW / 2 + leaf / 2, wz, leaf, 0.12,
                    doorH, doorMat, baseY);
-              var oz = doorFace === "S" ? z0 + t + 0.07 : z1 - t - 0.07;
-              visB(doorAt, oz, doorW, 0.12, doorH, doorMat, baseY);
-              visB(doorAt, oz + (doorFace === "S" ? 0.09 : -0.09),
-                   0.09, 0.08, doorH - 0.2, darkB, baseY + 0.1);
             } else {
               var wx = doorFace === "W" ? x0 + t + 0.07 : x1 - t - 0.07;
               visB(wx, doorAt - doorW / 2 - leaf / 2, 0.12, leaf,
                    doorH, doorMat, baseY);
               visB(wx, doorAt + doorW / 2 + leaf / 2, 0.12, leaf,
                    doorH, doorMat, baseY);
-              var ox = doorFace === "W" ? x1 - t - 0.07 : x0 + t + 0.07;
-              visB(ox, doorAt, 0.12, doorW, doorH, doorMat, baseY);
-              visB(ox + (doorFace === "W" ? -0.09 : 0.09), doorAt,
-                   0.08, 0.09, doorH - 0.2, darkB, baseY + 0.1);
             }
           }
           /* V10.3 container com portas nas DUAS pontas,
@@ -14877,34 +15216,37 @@
                templo ao norte. Rotas: ponte/meio, beco oeste,
                beco leste (escada pro terraco) e terraco
                oeste — tudo em loop, sem beco sem saida. */
-            /* predios brancos encostados no muro */
-            blockB(-22, -9, -22, -15, 3.8, whiteB);
+            /* V11.0 TODOS os predios/galpoes ENTRAVEIS, um
+               lado aberto e os demais com porta fechada +
+               janelas de verdade (antes 3 eram blocos
+               macicos com painel azul chapado e os entraveis
+               nao tinham janela nas laterais/fundo).
+               Noroeste: porta sul no trecho livre (o resto
+               encosta no predio oeste), janelas altas
+               fechadas pra plataforma do A. Oeste: porta
+               leste, norte encostado no vizinho. Leste e
+               sudoeste como ja eram, agora com janelas e
+               portas fechadas nas outras faces. Sudeste:
+               porta oeste. Divisoria em loop em todos. */
+            shellB(-22, -9, -22, -15, 3.8, whiteB, 0,
+                   "S", -11, deepBlueB, 1.9, 2.4,
+                   { noWin:["S"], noDoor:["E"],
+                     highWin:["E"],
+                     extra:[{ face:"S", at:-12.85, w:1.1 }] });
             capB(-22, -9, -22, -15, 3.8, blueB);
-            blockB(-22, -13.5, -15, 1, 4.4, whiteB);
+            shellB(-22, -13.5, -15, 1, 4.4, whiteB, 0,
+                   "E", -3.5, deepBlueB, 1.9, 2.4,
+                   { skip:["N"] });
             capB(-22, -13.5, -15, 1, 4.4, blueB);
-            /* V10.3 predio leste e casa sudoeste ENTRAVEIS,
-               so um lado aberto (oeste/leste); os demais
-               predios tem porta fechada na fachada */
             shellB(13.5, 22, -1, 13, 4.4, whiteB, 0,
                    "W", 4, deepBlueB);
             capB(13.5, 22, -1, 13, 4.4, blueB);
             shellB(-22, -14, 11, 22, 3.6, whiteB, 0,
                    "E", 16.5, deepBlueB);
             capB(-22, -14, 11, 22, 3.6, blueB);
-            blockB(14, 22, 15, 22, 3.8, whiteB);
+            shellB(14, 22, 15, 22, 3.8, whiteB, 0,
+                   "W", 18.5, deepBlueB);
             capB(14, 22, 15, 22, 3.8, blueB);
-            [-11, -6, -1].forEach(function(wz){
-              winB("E", wz, -13.5, 1.6, deepBlueB);
-              winB("E", wz, -13.5, 3.0, deepBlueB, 0.7, 0.9);
-            });
-            [2, 6, 10].forEach(function(wz){
-              winB("W", wz, 13.5, 1.6, deepBlueB);
-              winB("W", wz, 13.5, 3.0, deepBlueB, 0.7, 0.9);
-            });
-            winB("S", -15.5, -15, 1.7, deepBlueB);
-            doorPanelB("S", -17.2, -15, 0, deepBlueB);
-            doorPanelB("E", -3.5, -13.5, 0, deepBlueB);
-            doorPanelB("W", 18.5, 14, 0, deepBlueB);
             /* arco do cafe na boca do beco oeste */
             boxB(-13.2, 12.5, 0.55, 0.55, 3.0, whiteB,
                  0, { cast:true });
@@ -14979,6 +15321,22 @@
             /* escadas do A: centro larga + leste pro terraco */
             stairB(0, -12.45, 0, -1, 4.5, 1.25, 0);
             stairB(17, -13.4, 0, -1, 2.4, 1.25, 0);
+            /* V11.0 grade na beira sul da plataforma, com
+               vaos nas duas escadas (beira pelada no print) */
+            [[-9, -2.55], [2.55, 15.45], [18.55, 22]]
+              .forEach(function(rg){
+                var rLen = rg[1] - rg[0], rMid = (rg[0] + rg[1]) / 2;
+                boxB(rMid, -14.18, rLen, 0.14, 0.1, blueB, 1.82);
+                visB(rMid, -14.18, rLen, 0.08, 0.07, blueB, 1.5);
+                var rPosts = Math.max(2, Math.round(rLen / 2.4) + 1);
+                for (var rp = 0; rp < rPosts; rp++)
+                  visB(rg[0] + rLen * rp / (rPosts - 1), -14.18,
+                       0.09, 0.09, 0.62, blueB, 1.25);
+              });
+            /* janelas na parede do fundo do templo */
+            [-4.5, 0, 4.5].forEach(function(wx2){
+              winB("S", wx2, -21.2, 2.1, deepBlueB, 1.1, 1.5);
+            });
             /* meio: pilar central + muros baixos de cobertura */
             addCylinder(0, -3, 1.0, 3.8, whiteB,
                         { seg:14, cast:false, contact:false });
@@ -15105,6 +15463,17 @@
                vao de 0,6, mais estreito que o corpo, onde o
                Diego ficou preso no video */
             stairB(2.2, -10.9, 0, -1, 10.6, 2.2, 0, concB);
+            /* V11.0 grade na beira sul da plataforma A, com
+               vao na escada larga (beira pelada no print) */
+            [[-11, -3.45], [7.85, 11]].forEach(function(rg){
+              var rLen = rg[1] - rg[0], rMid = (rg[0] + rg[1]) / 2;
+              boxB(rMid, -14.18, rLen, 0.14, 0.1, yellowB, 2.78);
+              visB(rMid, -14.18, rLen, 0.08, 0.07, yellowB, 2.48);
+              var rPosts = Math.max(2, Math.round(rLen / 2.4) + 1);
+              for (var rp = 0; rp < rPosts; rp++)
+                visB(rg[0] + rLen * rp / (rPosts - 1), -14.18,
+                     0.09, 0.09, 0.62, yellowB, 2.2);
+            });
             blockB(-16, -11, -16, -13.5, 2.2, concB);
             /* V10.9 fecha o bolso entre o silo grande e o
                flanco da escada oeste (vao afunilado que
@@ -15121,6 +15490,13 @@
             });
             boxB(16.5, -19.85, 9, 0.25, 0.6, yellowB, 3.25);
             boxB(20.85, -18.5, 0.25, 3, 0.6, yellowB, 3.25);
+            /* V11.0 grade tambem na beira sul do heaven,
+               livre so na chegada da escada (oeste) */
+            boxB(18, -17.15, 6, 0.14, 0.1, yellowB, 3.82);
+            visB(18, -17.15, 6, 0.08, 0.07, yellowB, 3.52);
+            [15.1, 17, 19, 20.9].forEach(function(rx2){
+              visB(rx2, -17.15, 0.09, 0.09, 0.62, yellowB, 3.25);
+            });
             stairB(11, -13.3, 0, -1, 1.8, 3.25, 0, concB);
             /* silos a oeste */
             addCylinder(-17, -9, 3.0, 8.6, metalB,
@@ -15134,6 +15510,9 @@
                         { seg:16, baseY:6.5, collide:false,
                           cast:false, contact:false });
             visB(-13.9, -9, 0.18, 0.7, 8.6, darkB, 0);
+            /* V11.0 porta fechada de servico nos silos */
+            doorPanelB("E", -9, -14.05, 0, darkB, 1.2, 2.2);
+            doorPanelB("E", 3, -14.85, 0, darkB, 1.1, 2.1);
             /* garagem a leste: V10.3 entravel pelo portao
                aberto do oeste (so um lado; fundo fechado),
                interior vazio com maletinha dentro */
