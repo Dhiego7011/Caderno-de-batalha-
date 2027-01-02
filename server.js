@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.41.0'; // V10.1 Poseidon/Nuke FFA/AIM Map
+const SERVER_VERSION = '1.42.0'; // V10.2 maletinha cura/adrenalina + cabeca agachada
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -85,6 +85,56 @@ const WEAPONS = {
   ak47:        { head: 54,  torso: 18, limb: 9,  minIntervalMs: 90, range: 70, magazine: 50 }, // V7.7 rajada forte 10/s
   p90:         { head: 36,  torso: 12, limb: 6,  minIntervalMs: 60, range: 65, magazine: 50 }, // V8.4 FN P90 5,7x28mm ~15/s
 };
+
+// V10.2 maletinhas: 4 fixas por mapa (cura +40, volta em 18s) e
+// drop de adrenalina de quem morre (+40, some em 25s, max 8).
+// Cliente manda {type:'pickup',kitId,kind,x,z} e ja aplicou local;
+// servidor valida (posicao/vida/disponibilidade), cura oficial e
+// devolve {type:'kit',action:'taken'} pros OUTROS (quem pegou ja
+// aplicou: eco pra ele curaria dobrado).
+const KIT_HEAL = 40, KIT_RESPAWN_MS = 18000, KIT_DROP_LIFE_MS = 25000;
+const KIT_PICK_R = 2.6, KIT_MAX_DROPS = 8; // folga de latencia (cliente: 1,2)
+const KIT_SPOTS = {
+  relogio: [[-16,10],[16,-10],[-10,-16],[10,16]],
+  piscina: [[-16,8],[16,-8],[0,21],[0,-21]],
+  dust: [[0,12],[13,2],[-8,-4],[0,-14]],
+  poseidon: [[0,20],[-14,14],[14,14],[0,-8]],
+  nuke: [[0,18],[-14,8],[14,4],[0,-8]],
+  aim: [[0,14],[0,-14],[-14,0],[14,0]],
+};
+function resetKits(room) {
+  room.kits = new Map();
+  const spots = KIT_SPOTS[MAP_IDS[room.mapIdx]] || KIT_SPOTS.relogio;
+  spots.forEach((sp, i) => room.kits.set('fix-' + i,
+    { id: 'fix-' + i, kind: 'fix', x: sp[0], z: sp[1], y: 0, available: true, respawnAt: 0, expireAt: 0 }));
+}
+function ensureKits(room) { if (!room.kits) resetKits(room); return room.kits; }
+function dropKit(room, victim) {
+  const kits = ensureKits(room);
+  const drops = [...kits.values()].filter(k => k.kind === 'drop');
+  if (drops.length >= KIT_MAX_DROPS) {
+    kits.delete(drops[0].id);
+    broadcast(room, { type: 'kit', action: 'expire', kitId: drops[0].id });
+  }
+  const id = 'drop-' + victim.id + '-' + victim.deaths;
+  kits.set(id, { id, kind: 'drop', x: victim.x, z: victim.z, y: victim.y || 0,
+    available: true, respawnAt: 0, expireAt: Date.now() + KIT_DROP_LIFE_MS });
+}
+function takeKit(room, player, kit, now, exceptPicker) {
+  const healed = Math.min(KIT_HEAL, 100 - player.hp);
+  if (healed <= 0) return false;
+  player.hp = Math.min(100, player.hp + healed);
+  if (kit.kind === 'fix') { kit.available = false; kit.respawnAt = now + KIT_RESPAWN_MS; }
+  else room.kits.delete(kit.id);
+  const msg = { type: 'kit', action: 'taken', kitId: kit.id, byId: player.id,
+    healed: Math.round(healed * 10) / 10, adrenaline: kit.kind === 'drop' ? 1 : 0 };
+  if (exceptPicker) {
+    const data = JSON.stringify(msg);
+    for (const p of [...room.players.values(), ...spectatorsOf(room).values()])
+      if (p !== player) wsSend(p.ws, data);
+  } else broadcast(room, msg);
+  return true;
+}
 
 // Só arma da tabela oficial: WEAPONS['constructor']/'toString'/etc.
 // são herdados do protótipo do objeto e passariam num teste simples
@@ -1235,6 +1285,7 @@ function startMatch(room) {
   // Granada da partida anterior NÃO atravessa pra revanche: sem isto,
   // o projétil congelava no fim e explodia no spawn da partida nova.
   room.projectiles.clear();
+  resetKits(room); // V10.2 maletinhas frescas da partida
   room.phase = 'playing';
   if (room.departed) room.departed.clear();
   for (const p of room.players.values()) p.ready = false; // V9.5 pronto zera no start
@@ -1261,6 +1312,7 @@ function endMatch(room, winner) {
   room.phase = 'ended';
   for (const p of room.players.values()) p.ready = false; // V9.5 pronto zera no fim
   room.projectiles.clear(); // nada em voo sobrevive ao fim da partida
+  if (room.kits) room.kits.clear();
   const scores = [...room.players.values()]
     .map(p => ({ id: p.id, name: p.name, kills: p.kills, deaths: p.deaths }))
     .sort((a, b) => b.kills - a.kills);
@@ -1293,6 +1345,7 @@ function applyDamage(room, attacker, victim, damage, weapon, zone, reflected, kn
     victim.deaths++;
     victim.respawnAt = Date.now() + RESPAWN_SECONDS * 1000;
     if (attacker && attacker !== victim) attacker.kills++;
+    dropKit(room, victim); // V10.2 morto deixa adrenalina
     broadcast(room, {
       type: 'kill', killerId: attacker ? attacker.id : null, victimId: victim.id,
       weapon, headshot: zone === 'head',
@@ -1397,7 +1450,8 @@ function botThink(room, bot, now) {
     bot.lastShotAt = now;
     const accuracy = Math.max(0.12, 0.55 - targetDist / 70); // longe = erra mais
     if (targetDist <= w.range && Math.random() < accuracy) {
-      const zone = Math.random() < 0.12 ? 'head' : (Math.random() < 0.65 ? 'torso' : 'limb');
+      // V10.2 agachado atras da caixa: cabeca baixa, bot nao acerta head
+      const zone = (!target.crouch && Math.random() < 0.12) ? 'head' : (Math.random() < 0.65 ? 'torso' : 'limb');
       const pellets = bot.weapon === 'escopeta' ? 1 + Math.floor(Math.random() * 4) : 1;
       const botDamage = Math.max(1, Math.round(w[zone] * pellets * weaponFalloff(w, targetDist)));
       if (!tryKatanaReflect(room, bot, target, bot.weapon, zone, botDamage, targetDist)) {
@@ -1490,6 +1544,24 @@ setInterval(() => {
       if (g.y <= 0 || now >= g.explodeAt) {
         room.projectiles.delete(g);
         explode(room, g, now);
+      }
+    }
+
+    // V10.2 maletinhas: fixa volta, drop expira, bot ferido pega.
+    for (const kit of [...ensureKits(room).values()]) {
+      if (kit.kind === 'fix' && !kit.available && now >= kit.respawnAt) {
+        kit.available = true;
+        broadcast(room, { type: 'kit', action: 'respawn', kitId: kit.id });
+      } else if (kit.kind === 'drop' && now >= kit.expireAt) {
+        room.kits.delete(kit.id);
+        broadcast(room, { type: 'kit', action: 'expire', kitId: kit.id });
+      }
+    }
+    for (const p of room.players.values()) {
+      if (!p.bot || !p.alive || p.hp >= 100) continue;
+      for (const kit of [...room.kits.values()]) {
+        if (kit.available && Math.hypot(p.x - kit.x, p.z - kit.z) <= 1.2 &&
+            Math.abs((p.y || 0) - kit.y) <= 2.1) { takeKit(room, p, kit, now, false); break; }
       }
     }
 
@@ -1908,7 +1980,11 @@ wss.on('connection', (ws, req) => {
             Math.atan2(1.2, Math.max(1, dist));
           validHit = dist <= w.range && dyaw <= cone;
         }
-        const zone = ['head', 'torso', 'limb'].includes(msg.zone) ? msg.zone : 'torso';
+        // V10.2 cabeca agachada baixa (atras da caixa some): claim de
+        // head em alvo agachado vira torso, sem headshot gratis.
+        const zone = (['head', 'torso', 'limb'].includes(msg.zone) ? msg.zone : 'torso')
+          === 'head' && victim && victim.crouch ? 'torso'
+          : (['head', 'torso', 'limb'].includes(msg.zone) ? msg.zone : 'torso');
         let damage = w[zone];
         if (weaponName === 'caneta') {
           // V8.8: pistola longe perde forca (ate a cabeca nao e fatal)
@@ -1929,6 +2005,21 @@ wss.on('connection', (ws, req) => {
         if (!validHit) return;
         if (tryKatanaReflect(room, me, victim, weaponName, zone, damage, dist)) return;
         applyDamage(room, me, victim, damage, weaponName, zone);
+        break;
+      }
+
+      case 'pickup': {
+        // V10.2 maletinha: valida sala/vida/posicao/disponibilidade.
+        if (!room || !me || me.spectator || room.phase !== 'playing' || !me.alive) return;
+        if (me.hp >= 100) return; // vida cheia nao consome
+        const kitId = typeof msg.kitId === 'string' ? msg.kitId.slice(0, 40) : '';
+        const kit = ensureKits(room).get(kitId);
+        if (!kit || !kit.available) return;
+        if (msg.kind && msg.kind !== kit.kind) return;
+        if (kit.kind === 'drop' && now >= kit.expireAt) { room.kits.delete(kitId); return; }
+        if (Math.hypot(me.x - kit.x, me.z - kit.z) > KIT_PICK_R) return;
+        if (Math.abs((me.y || 0) - kit.y) > 2.6) return;
+        takeKit(room, me, kit, now, true);
         break;
       }
 

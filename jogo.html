@@ -12,8 +12,25 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V10.1";
-      /* V10.1 Tres mapas mata-mata do CS, mesma planta/
+      window.CADERNO_VERSION = "V10.2";
+      /* V10.2 Agachar FUNDO atras da caixa: cabeca (visual,
+         hitbox, camera e placa) abaixo do topo da caixa/
+         cobertura baixa (~1,05) — bot mira/ve na altura
+         agachada, entao atras da caixa nao acerta a cabeca.
+         Bots variados de verdade: 14 visuais (cabelos,
+         cores, roupas, magro/gordo, alturas) deterministicos
+         pelo id do bot, iguais em todas as telas. Maletinhas
+         de cura flutuando perto do chao com cruz vermelha,
+         girando e brilhando: 4 fixas por mapa (+40 de vida,
+         voltam em 18s) e inimigo morto dropa maletinha de
+         adrenalina (+40 e +18% de velocidade por 5s); host
+         valida e sincroniza no P2P/local. Agua SEMPRE meio
+         cheia na cintura (0,82): Piscina e Poseidon (canal
+         com ponte acima e piscina do terraco), arma levantada
+         acima da agua em 1a e 3a pessoa. Servidor dedicado:
+         precisa validar "pickup" (maletinha) e a cabeca
+         agachada baixa; cliente ja manda os dois.
+         V10.1 Tres mapas mata-mata do CS, mesma planta/
          escala do personagem dos outros mapas (planta
          +-22 esticada igual Praca/Piscina) e SO o que tem
          na referencia, nada alem: Poseidon (vila/resort
@@ -829,6 +846,13 @@
         background:var(--yellow);border:2.5px solid var(--ink);border-radius:12px 4px 14px 5px;
         box-shadow:var(--shadow-sm);padding:3px 13px;
       }
+      .adrenaline-chip{
+        position:absolute;left:50%;top:calc(50% + 78px);transform:translateX(-50%) rotate(1.5deg);z-index:6;
+        pointer-events:none;white-space:nowrap;font-family:var(--hand);font-weight:700;font-size:.92rem;
+        background:#dff3e4;border:2.5px solid var(--green);border-radius:12px 4px 14px 5px;
+        box-shadow:var(--shadow-sm);padding:3px 13px;color:#175c36;
+      }
+      #game.dead .adrenaline-chip{display:none}
       .crosshair.crouched{transform:translate(-50%,-50%) scale(calc(var(--ch,1) * .82))}
       .crosshair.reloading{opacity:.45}
       .pause-controls{
@@ -5752,7 +5776,7 @@
                 <span>Tronco <b>50</b></span>
                 <span>Braços e pernas <b>25</b></span>
               </div>
-              <span class="how-small">100 de vida. Pistola tira menos (tronco 34). Parado sem tomar dano, a vida volta.</span>
+              <span class="how-small">100 de vida. <b>Maletinha ✚ cura +40</b>; a do inimigo morto dá <b>adrenalina</b> (rápido por 5s). Agachado atrás da caixa, a cabeça some.</span>
             </article>
 
             <article class="how-card wide">
@@ -5807,7 +5831,7 @@
             <article class="how-card">
               <svg class="how-ico" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="17" r="11" fill="#dff3e4"/><path d="M20 28 v15 M13 46 h14" stroke="#8a5a33" stroke-width="3.4"/><circle cx="38" cy="24" r="6" fill="#f2c49b"/><path d="M32.5 21 q5.5-5 11 0" stroke="#d63a2f" stroke-width="3.2"/><circle cx="36" cy="24" r="1.1" fill="#173a7d" stroke="none"/><circle cx="40.5" cy="24" r="1.1" fill="#173a7d" stroke="none"/><path d="M38 30 v9 M38 34 l9-3" stroke-width="3.2"/></g></svg>
               <h3>Bots se escondem</h3>
-              <p>Eles usam <b>cobertura</b>, espreitam pra atirar e fogem de gancho quando apanham.</p>
+              <p>Cada bot tem <b>cabelo, roupa e corpo próprios</b> (magro, gordo, alto…). Eles usam <b>cobertura</b>, espreitam pra atirar e fogem de gancho quando apanham.</p>
               <span class="how-small">Granada tira bot escondido. Parede entre você e o tiro salva.</span>
             </article>
 
@@ -5846,15 +5870,15 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
-            <li><span class="news-ico" aria-hidden="true">3</span><span><b>3 mapas novos do CS</b><b>Poseidon</b> (vila grega), <b>Nuke FFA</b> (silos e caixas) e <b>AIM Map</b> (pátio murado) — mesma medida dos outros, no menu, multiplayer e Ondas. Agora são <b>6 mapas</b> na rotação.</span></li>
+            <li><span class="news-ico" aria-hidden="true">✚</span><span><b>Maletinha de cura + adrenalina</b>Maletinhas com <b>cruz vermelha</b> flutuam perto do chão: <b>4 por mapa</b> curam <b>+40</b>. Inimigo morto <b>dropa maletinha de adrenalina</b>: +40 e <b>mais rápido por 5s</b>.</span></li>
+            <li><span class="news-ico" aria-hidden="true">▭</span><span><b>Agachou atrás da caixa, sumiu</b>Agachar agora desce fundo: a <b>cabeça fica abaixo do topo da caixa</b> — bot não acerta sua cabeça escondido. Levanta ou sai do lado pra atirar.</span></li>
+            <li><span class="news-ico" aria-hidden="true">◉</span><span><b>Bots diferentes de verdade</b>Cabelos, cores, roupas, <b>magro, gordo, alto e baixinho</b> — nenhum bot igual ao outro na partida.</span></li>
+            <li><span class="news-ico" aria-hidden="true">≈</span><span><b>Água na cintura, arma fora</b>Piscina e Poseidon: água <b>meio cheia, na cintura</b>, e a arma <b>levantada acima da água</b> pra você e pros outros.</span></li>
+            <li><span class="news-ico" aria-hidden="true">3</span><span><b>3 mapas novos do CS</b><b>Poseidon</b> (vila grega), <b>Nuke FFA</b> (silos e caixas) e <b>AIM Map</b> (pátio murado) — mesma medida dos outros. Agora são <b>6 mapas</b> na rotação.</span></li>
             <li><span class="news-ico" aria-hidden="true">🪜</span><span><b>Escadas realistas</b>Em todos os mapas: <b>degraus proporcionais</b> com <b>corrimão lateral</b>, subindo e descendo <b>suave, sem tremer nem prender</b>.</span></li>
-            <li><span class="news-ico" aria-hidden="true">↩</span><span><b>Saiu, volta pra mesma partida</b>Voltou pro lobby, caiu ou saiu da sala? Entra de novo pelo código e cai <b>na mesma partida</b>, com vaga e placar. No lobby tem botão <b>Voltar pra partida</b>.</span></li>
-            <li><span class="news-ico" aria-hidden="true">✓</span><span><b>PRONTO no lobby</b>Cada jogador marca <b>PRONTO</b> (host também). Todos prontos, <b>contagem de 5s</b> e começa — alguém desmarcou, cancela.</span></li>
-            <li><span class="news-ico" aria-hidden="true">◎</span><span><b>Yan sniper • Joalysson anjo</b>Yan camuflado <b>ghillie</b> com óculos de mira; Joalysson com <b>asas e auréola</b> que batem no voo e no paraquedas.</span></li>
-            <li><span class="news-ico" aria-hidden="true">💣</span><span><b>Explosão da granada</b>Bola de fogo e fumaça. Dano <b>até 50 (metade da vida)</b> e <b>empurra</b> quem tá perto, conforme o lugar da explosão.</span></li>
-            <li><span class="news-ico" aria-hidden="true">♥</span><span><b>Personagem igual ao preview • vida volta logo</b>Em jogo é o <b>mesmo rosto, roupa, acessório e cor</b> da escolha. Parou de correr, a vida <b>regenera logo e aos poucos</b>. Quem morre <b>cai no chão e fica até renascer</b>.</span></li>
+            <li><span class="news-ico" aria-hidden="true">↩</span><span><b>Saiu, volta pra mesma partida</b>Entra de novo pelo código e cai <b>na mesma partida</b>, com vaga e placar. No lobby tem botão <b>Voltar pra partida</b>.</span></li>
           </ul>
-          <p class="news-old">Antes: caixas do Dust fora da passagem, tudo cabe na tela, granada com pavio na mão, prédios da Praça fora do mapa, casa da Piscina sem prender, quem te eliminou quantas vezes, câmera panorâmica no lobby, Dust menor com teto dos túneis alto.</p>
+          <p class="news-old">Antes: PRONTO no lobby, Yan sniper e Joalysson anjo, explosão da granada, caixas do Dust fora da passagem, tudo cabe na tela, granada com pavio na mão, prédios da Praça fora do mapa, casa da Piscina sem prender, quem te eliminou quantas vezes, câmera panorâmica no lobby, Dust menor com teto dos túneis alto.</p>
         </div>
       </div>
 
@@ -6127,7 +6151,8 @@
           <div class="weapon-bar" id="weaponBar" role="group" aria-label="Trocar de arma"></div>
           <svg class="crosshair" id="crosshair" viewBox="0 0 44 44" aria-hidden="true"><g fill="none" stroke="#d63a2f" stroke-linecap="round"><circle cx="22" cy="22" r="8.6" stroke-width="1.6" stroke-dasharray="11 7" transform="rotate(-24 22 22)"/><path stroke-width="2.3" d="M22 2.6Q22.8 7.4 22 11.6M22 41.4Q21.2 36.6 22 32.4M2.6 22Q7.4 21.2 11.6 22M41.4 22Q36.6 22.8 32.4 22"/></g><circle class="ch-dot" cx="22" cy="22" r="1.8" fill="#d63a2f"/></svg>
           <div class="throw-chip" id="throwChip" hidden><span id="throwChipText">granada • cai a 0 m</span><span class="throw-bar"><i id="throwChipBar"></i></span></div>
-          <div class="crouch-chip" id="crouchChip" hidden>agachado — mira firme</div>
+          <div class="crouch-chip" id="crouchChip" hidden>agachado — cabeça escondida</div>
+          <div class="adrenaline-chip" id="adrenalineChip" hidden>✚ adrenalina — rápido!</div>
           <button class="drop-jump-btn" id="dropJumpBtn" type="button" hidden
             aria-label="Saltar de paraquedas do aviãozinho de papel">🪂 SALTAR</button>
           <div class="spec-bar" id="specBar" hidden>
@@ -7106,12 +7131,30 @@
       var AIM_SPAWN_POINTS = [[0, 25.9], [-10.9, 24.5],
         [10.9, 24.5], [-20.5, 19.1], [0, -25.9],
         [-10.9, -24.5], [10.9, -24.5], [20.5, -19.1]];
+      /* V10.2 REGRA DA AGUA (Diego): sempre meio cheia, na
+         CINTURA (0,82 acima do fundo), em todo mapa com agua —
+         Piscina e Poseidon (canal da ponte + piscina do
+         terraco). Arma levantada acima da agua em 1a e 3a
+         pessoa (weaponWadeK / pose do rival). A agua nao freia
+         ninguem: so respingo, arma erguida e maletinha boiando. */
       var POOL_WATER_Y = 0.82;
       var poolRect = null;
+      var waterZones = [];   // {minX,maxX,minZ,maxZ,floorY} mundo
+      function waterZoneAt(x, z, feetY){
+        for (var i = 0; i < waterZones.length; i++){
+          var w = waterZones[i];
+          if (x > w.minX && x < w.maxX && z > w.minZ && z < w.maxZ &&
+              feetY < w.floorY + 0.5 && feetY > w.floorY - 0.7)
+            return w;
+        }
+        return null;
+      }
       function inPoolWater(x, z, feetY){
-        return !!poolRect && feetY < 0.5 &&
-          x > poolRect.minX && x < poolRect.maxX &&
-          z > poolRect.minZ && z < poolRect.maxZ;
+        return !!waterZoneAt(x, z, feetY);
+      }
+      function waterSurfaceY(x, z, feetY){
+        var w = waterZoneAt(x, z, feetY);
+        return w ? w.floorY + POOL_WATER_Y : null;
       }
       var activeSpawnPoints = SPAWN_POINTS;
       var RESPAWN_MS = 2000;       // V7.3: volta pra ação rapidinho
@@ -8512,7 +8555,7 @@
          pedindo pulo. Vale igual pra jogador e bots. */
       var STEP_UP = 0.78;
       var EYE = 1.7;               // altura dos olhos em pé
-      var EYE_CROUCH = 1.22;       // olhos agachado (cabeça da pose articulada)
+      var EYE_CROUCH = 0.8;        // V10.2 olhos agachado FUNDO: cabeca abaixo do topo da caixa (~1,05)
       var MAG_SIZE = 12;           // tracinhos do HUD (proporção do pente)
       var GRAPPLE_RANGE = 42;      // alcance do gancho
       var GRAPPLE_COOLDOWN = 1000; // V4.5: recarga de 1s do gancho — vale pra todos os controles (E, botão do meio e GANCHO), que chamam o mesmo tryGrapple
@@ -9093,6 +9136,8 @@
         botDie:    function(){ tone(620, 0.2, "sawtooth", 0.07, 110); tone(990, 0.12, "triangle", 0.08, 1400, 0.05); },
         hurt:  function(){ tone(160, 0.22, "sawtooth", 0.12, 70); tone(90, 0.26, "sine", 0.14, 55, 0.02); },
         crouch:function(){ tone(260, 0.08, "sine", 0.04, 190); },
+        heal:function(){ tone(660, 0.12, "sine", 0.09, 880);
+          tone(990, 0.16, "triangle", 0.09, 1320, 0.09); },
         /* V7.1 respingo da piscina: curtinho e baixo */
         splash:function(){ tone(900, 0.09, "sine", 0.035, 420);
           tone(1400, 0.06, "triangle", 0.02, 700, 0.02); },
@@ -11173,6 +11218,21 @@
           ? { minX:-5.9 * MAP_SCALE, maxX:5.9 * MAP_SCALE,
               minZ:-9.9 * MAP_SCALE, maxZ:9.9 * MAP_SCALE }
           : null;
+        /* V10.2 zonas de agua na cintura (coordenadas do mundo,
+           planta x MAP_SCALE): Piscina central; Poseidon canal
+           da ponte (planta x +-12,5 / z 4..7, fundo 0) e piscina
+           do terraco (planta x 11..20 / z -20,75..-16,25, fundo
+           no plato 1,25). Superficie = fundo + 0,82 sempre. */
+        waterZones = arena.id === "piscina"
+          ? [{ minX:poolRect.minX, maxX:poolRect.maxX,
+               minZ:poolRect.minZ, maxZ:poolRect.maxZ, floorY:0 }]
+          : arena.id === "poseidon"
+          ? [{ minX:-12.5 * MAP_SCALE, maxX:12.5 * MAP_SCALE,
+               minZ:4 * MAP_SCALE, maxZ:7 * MAP_SCALE, floorY:0 },
+             { minX:11 * MAP_SCALE, maxX:20 * MAP_SCALE,
+               minZ:-20.75 * MAP_SCALE, maxZ:-16.25 * MAP_SCALE,
+               floorY:1.25 }]
+          : [];
         var theme = THEMES[arena.id];
         var night = arena.id === "telhado";
         var indoor = arena.id === "sala" || arena.id === "cantina" ||
@@ -13400,11 +13460,20 @@
             boxB(-9.2, 12.5, 0.55, 0.55, 3.0, whiteB,
                  0, { cast:true });
             visB(-11.2, 12.5, 4.6, 0.6, 0.55, blueB, 3.0);
-            /* plataforma A + terraco da piscina (norte) */
+            /* plataforma A + terraco da piscina (norte):
+               V10.2 piscina MEIO CHEIA, agua na cintura
+               (superficie 1,25+0,82=2,07), paredinhas segurando
+               a agua e entrada pelo sul no nivel do terraco */
             blockB(-9, 22, -22, -14, 1.25, stoneB);
-            visB(15.5, -18.5, 9, 4.5, 0.08, waterB, 1.25);
-            boxB(10.8, -18.5, 0.35, 4.8, 0.55, whiteB, 1.25);
-            boxB(20.2, -18.5, 0.35, 4.8, 0.55, whiteB, 1.25);
+            var waterT = lambert({ color:0x7fd4e8, transparent:true,
+                                   opacity:0.85, depthWrite:false });
+            visB(15.5, -18.5, 9, 4.5, 0.08, waterT, 1.99)
+              .renderOrder = 3;
+            boxB(10.8, -18.5, 0.35, 4.8, 0.95, whiteB, 1.25);
+            boxB(20.2, -18.5, 0.35, 4.8, 0.95, whiteB, 1.25);
+            boxB(15.5, -20.9, 9.4, 0.35, 0.95, whiteB, 1.25);
+            boxB(13.2, -16.1, 4.4, 0.35, 0.95, whiteB, 1.25);
+            boxB(18.9, -16.1, 2.6, 0.35, 0.95, whiteB, 1.25);
             /* templo: colunas + viga + parede do fundo */
             [-6, -3, 0, 3, 6].forEach(function(cx){
               addCylinder(cx, -20, 0.32, 3.0, whiteB,
@@ -13436,11 +13505,21 @@
                  { cast:true });
             boxB(8, -10, 0.45, 4.2, 1.1, whiteB, 0,
                  { cast:true });
-            /* faixa de agua + ponte no meio */
-            visB(0, 5.5, 25, 3, 0.07, waterB, 0.02);
-            blockB(-2.2, 2.2, 3.4, 7.6, 0.38, stoneB);
-            boxB(-2.05, 5.5, 0.3, 3.4, 0.55, whiteB, 0.38);
-            boxB(2.05, 5.5, 0.3, 3.4, 0.55, whiteB, 0.38);
+            /* canal de agua MEIO CHEIO (V10.2): superficie na
+               cintura (0,82), margens segurando a agua com
+               entradas pra atravessar a pe (x +-8) e ponte
+               ACIMA da agua com degraus nas pontas */
+            visB(0, 5.5, 25, 3, 0.08, waterT, 0.74).renderOrder = 3;
+            [[-10.75, 3.5], [-4.6, 4.8], [4.6, 4.8], [10.75, 3.5]]
+              .forEach(function(seg){
+                boxB(seg[0], 3.85, seg[1], 0.3, 0.92, whiteB, 0);
+                boxB(seg[0], 7.15, seg[1], 0.3, 0.92, whiteB, 0);
+              });
+            blockB(-2.2, 2.2, 3.4, 7.6, 0.98, stoneB);
+            boxB(0, 3.05, 4.4, 0.7, 0.49, stoneB, 0);
+            boxB(0, 7.95, 4.4, 0.7, 0.49, stoneB, 0);
+            boxB(-2.05, 5.5, 0.3, 3.4, 0.55, whiteB, 0.98);
+            boxB(2.05, 5.5, 0.3, 3.4, 0.55, whiteB, 0.98);
             /* terraco oeste e terraco leste (escadas reais) */
             blockB(-13.5, -9.5, 2, 9, 1.5, stoneB);
             stairB(-11.5, 10.6, 0, -1, 2.2, 1.5, 0);
@@ -16474,7 +16553,7 @@
           /* V5.6: laje/teto acima da cabeca nao barra quem
              esta embaixo (interior das casas da praca) */
           if (c.bottom != null &&
-              player.feetY + (player.crouch ? 1.35 : 1.8) <= c.bottom) continue;
+              player.feetY + (player.crouch ? 1.02 : 1.8) <= c.bottom) continue;
           if (player.onGround && c.top <= player.feetY + STEP_UP) continue;
           var nx = clamp(x, c.minX, c.maxX), nz = clamp(z, c.minZ, c.maxZ);
           var dx = x - nx, dz = z - nz;
@@ -17340,6 +17419,8 @@
         }
         var speed = player.crouch ? 3.4 : sprint ? 9.9 : 6.9;   // V7.3 ritmo mais vivo
         speed *= cw.moveMul || 1;   // metralhadora pesa: anda mais devagar
+        if (G.adrenalineUntil && G.elapsed < G.adrenalineUntil)
+          speed *= KIT_SPEED_MUL;   // V10.2 adrenalina da maletinha
         if (specBonus(cw.id)) speed *= 1.05;   // V7.7 especialista: +5% corrida
         if (G && G.elapsed < (G.glueUntil || 0)) speed *= 0.45;   // cola do chefão
         /* V7.8 agua da piscina NAO freia mais: mesma
@@ -17515,7 +17596,7 @@
 
         var ground = groundHeightAt(player.x, player.z);
         var prevFeetY = player.feetY;
-        var bodyH = player.crouch ? 1.35 : PLAYER_H;
+        var bodyH = player.crouch ? 1.02 : PLAYER_H;   // V10.2 topo da cabeca agachada
         if (anchorArc){
           /* posicao vertical ja veio da curva do arco */
         } else if (pulling){
@@ -17577,18 +17658,19 @@
 
         /* V7.1 respingo leve andando/caindo na agua (poucas
            particulas do pool, com freio — sem esquentar) */
-        var inWaterNow = player.onGround &&
-          inPoolWater(player.x, player.z, player.feetY);
+        var waterSurfNow = player.onGround
+          ? waterSurfaceY(player.x, player.z, player.feetY) : null;
+        var inWaterNow = waterSurfNow != null;
         if (inWaterNow && G){
           var wSpeed = Math.hypot(player.vx, player.vz);
           if (!player.wasInWater && player.vy <= 0 && wSpeed < 9){
             spawnBurst(new THREE.Vector3(player.x,
-                       POOL_WATER_Y + 0.06, player.z), 0x9fd4f2, 9);
+                       waterSurfNow + 0.06, player.z), 0x9fd4f2, 9);
             SFX.splash();
             player.splashAt = G.elapsed + 300;
           } else if (wSpeed > 1.3 && G.elapsed >= (player.splashAt || 0)){
             spawnBurst(new THREE.Vector3(player.x,
-                       POOL_WATER_Y + 0.05, player.z), 0x9fd4f2, 4);
+                       waterSurfNow + 0.05, player.z), 0x9fd4f2, 4);
             SFX.splash();
             player.splashAt = G.elapsed + 300;
           }
@@ -17726,14 +17808,14 @@
             adsY - swayY * (1 - aimAmount) + recoil * 0.03 +
               runK * (0.035 + Math.sin(player.bobPhase) * 0.018) +
               reloadK * 0.03 - switchK * 0.3 -
-              0.035 * crouchEase + wadeK * 0.075,
+              0.035 * crouchEase + wadeK * 0.11,
             weaponBase.z + recoil * 0.09 + reloadK * 0.05 + switchK * 0.08
           );
           /* inclinação menor que antes: quem trabalha é a mão */
           /* corrida: cano sobe ~16 graus, arma deita um pouco
              de lado e balanca no ritmo da passada */
           weapon.rotation.x = 0.05 + recoil * 0.16 + reloadK * 0.42 +
-            switchK * 0.7 + wadeK * 0.14 + runK * (0.28 +
+            switchK * 0.7 + wadeK * 0.18 + runK * (0.28 +
               Math.sin(player.bobPhase * 2) * 0.035);
           weapon.rotation.z = 0.02 + reloadK * 0.18 + switchK * 0.25 +
             runK * (0.10 + Math.sin(player.bobPhase) * 0.07) +
@@ -19360,6 +19442,395 @@
         $("hudHealthBox").classList.toggle("low", hp <= 25 && hp > 0);
         $("game").classList.toggle("low-hp", hp <= 25 && hp > 0 && !G.over);
       }
+
+      /* ===== V10.2 maletinhas de cura + adrenalina =====
+         Maletinha branca de papel com cruz vermelha flutuando
+         perto do chao, girando e brilhando (anel + halo, sem
+         luz nova pra nao esquentar o celular):
+         - FIXA: 4 por mapa, cura +40, volta 18s depois de pega;
+         - DROP: inimigo morto deixa maletinha de ADRENALINA
+           (faixa amarela): +40 e +18% de velocidade por 5s,
+           some em 25s se ninguem pegar.
+         So pega quem esta ferido (vida cheia nao consome).
+         Multiplayer P2P/local: o HOST valida distancia/vida e
+         sincroniza spawn/pegar/volta; convidado pede (kitTake).
+         Servidor dedicado: cliente manda {type:"pickup"} e
+         aplica local; o servidor precisa validar e devolver o
+         evento "kit" pra todo mundo (ver handleKitMessage). */
+      var KIT_HEAL = 40, KIT_ADREN_MS = 5000, KIT_SPEED_MUL = 1.18;
+      var KIT_RESPAWN_MS = 18000, KIT_DROP_LIFE_MS = 25000;
+      var KIT_PICK_R = 1.2, KIT_MAX_DROPS = 8;
+      var KIT_SPOTS = {
+        relogio:[[-16,10],[16,-10],[-10,-16],[10,16]],
+        piscina:[[-16,8],[16,-8],[0,21],[0,-21]],
+        dust:[[0,12],[13,2],[-8,-4],[0,-14]],
+        poseidon:[[0,20],[-14,14],[14,14],[0,-8]],
+        nuke:[[0,18],[-14,8],[14,4],[0,-8]],
+        aim:[[0,14],[0,-14],[-14,0],[14,0]]
+      };
+      var kits = [], kitSeq = 0, kitMats = null, kitGlowTex = null;
+      function kitMaterials(){
+        if (kitMats) return kitMats;
+        kitMats = {
+          paper:lambert({ color:0xfffdf1 }),
+          red:lambert({ color:0xd63a2f, emissive:0x5a0f08 }),
+          yellow:lambert({ color:0xffd93b, emissive:0x6b4e00 }),
+          green:lambert({ color:0x2e8b57, emissive:0x0d3a22 }),
+          ink:lambert({ color:0x173a7d })
+        };
+        return kitMats;
+      }
+      function kitGlowTexture(){
+        if (kitGlowTex) return kitGlowTex;
+        var cv = document.createElement("canvas");
+        cv.width = cv.height = 128;
+        var ctx = cv.getContext("2d");
+        var g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+        g.addColorStop(0, "rgba(255,255,255,.95)");
+        g.addColorStop(0.35, "rgba(255,255,255,.45)");
+        g.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+        kitGlowTex = new THREE.CanvasTexture(cv);
+        kitGlowTex.userData.shared = true;
+        return kitGlowTex;
+      }
+      function buildKitMesh(kind){
+        var m = kitMaterials();
+        var group = new THREE.Group();
+        var spin = new THREE.Group();
+        group.add(spin);
+        function part(geo, mat, x, y, z, shadow){
+          var mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(x, y, z);
+          mesh.castShadow = !!shadow;   // so a caixa projeta (FPS)
+          spin.add(mesh);
+          return mesh;
+        }
+        var accent = kind === "drop" ? m.yellow : m.green;
+        part(new THREE.BoxGeometry(0.66, 0.44, 0.26), m.paper, 0, 0, 0, true);
+        part(new THREE.BoxGeometry(0.68, 0.09, 0.28), accent, 0, 0.2, 0);
+        part(new THREE.BoxGeometry(0.68, 0.07, 0.28), m.ink, 0, -0.2, 0);
+        [0.145, -0.145].forEach(function(fz){
+          part(new THREE.BoxGeometry(0.15, 0.36, 0.03), m.red, 0, 0, fz);
+          part(new THREE.BoxGeometry(0.36, 0.15, 0.03), m.red, 0, 0, fz);
+        });
+        /* alcinha da maleta */
+        part(new THREE.BoxGeometry(0.06, 0.16, 0.06), m.ink, -0.14, 0.3, 0);
+        part(new THREE.BoxGeometry(0.06, 0.16, 0.06), m.ink, 0.14, 0.3, 0);
+        part(new THREE.BoxGeometry(0.36, 0.06, 0.07), m.ink, 0, 0.39, 0);
+        if (kind === "drop"){
+          /* seringa de adrenalina espetada na tampa */
+          var syr = part(new THREE.CylinderGeometry(0.045, 0.045, 0.34, 8),
+                         m.yellow, 0.24, 0.34, 0);
+          syr.rotation.z = -0.7;
+          var needle = part(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 6),
+                            m.ink, 0.35, 0.24, 0);
+          needle.rotation.z = -0.7;
+        }
+        var ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.42, 0.56, 28),
+          new THREE.MeshBasicMaterial({
+            color:kind === "drop" ? 0xffd93b : 0x35c47a,
+            transparent:true, opacity:0.75, depthWrite:false,
+            side:THREE.DoubleSide }));
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.05;
+        ring.renderOrder = 2;
+        group.add(ring);
+        var glow = new THREE.Sprite(new THREE.SpriteMaterial({
+          map:kitGlowTexture(),
+          color:kind === "drop" ? 0xffd93b : 0x7be3a8,
+          transparent:true, opacity:0.55, depthWrite:false,
+          blending:THREE.AdditiveBlending }));
+        glow.scale.set(1.7, 1.7, 1);
+        glow.position.y = 0.5;
+        glow.renderOrder = 4;
+        group.add(glow);
+        group.userData.spin = spin;
+        group.userData.ring = ring;
+        group.userData.glow = glow;
+        return group;
+      }
+      function kitById(id){
+        for (var i = 0; i < kits.length; i++)
+          if (kits[i].id === id) return kits[i];
+        return null;
+      }
+      function removeKit(kit){
+        var i = kits.indexOf(kit);
+        if (i >= 0) kits.splice(i, 1);
+        if (kit.group && kit.group.parent)
+          kit.group.parent.remove(kit.group);
+      }
+      function clearKits(){
+        kits.slice().forEach(removeKit);
+        kits = [];
+      }
+      function spawnKit(id, kind, x, z, baseY){
+        if (!scene) return null;
+        var old = kitById(id);
+        if (old) removeKit(old);
+        var y = baseY == null ? 0 : baseY;
+        var wz = waterZoneAt(x, z, y);
+        if (wz) y = wz.floorY + POOL_WATER_Y - 0.38;  // boia na agua
+        var group = buildKitMesh(kind);
+        group.position.set(x, y, z);
+        scene.add(group);
+        var kit = { id:id, kind:kind, x:x, z:z, baseY:y,
+                    group:group, available:true,
+                    phase:Math.random() * 6.28,
+                    respawnAt:0,
+                    expireAt:kind === "drop"
+                      ? (G ? G.elapsed : 0) + KIT_DROP_LIFE_MS : 0,
+                    askAt:0 };
+        kits.push(kit);
+        return kit;
+      }
+      function spawnFixedKits(arenaId){
+        clearKits();
+        var spots = KIT_SPOTS[arenaId] || KIT_SPOTS.relogio;
+        spots.forEach(function(sp, i){
+          var free = cornerFreePoint([sp[0], sp[1]]);
+          spawnKit("fix-" + i, "fix", free[0], free[1], 0);
+        });
+      }
+      /* inimigo morto dropa a maletinha de adrenalina no lugar
+         onde caiu. So a autoridade cria (host/solo); no servidor
+         todo cliente cria a mesma (id deterministico) e o
+         servidor valida o pegar. */
+      function dropKitAt(x, z, feetY, victimId){
+        if (!G || !scene) return;
+        if (G.versus && !ROOM.viaServer && !versusAuthority()) return;
+        var drops = kits.filter(function(k){ return k.kind === "drop"; });
+        if (drops.length >= KIT_MAX_DROPS) removeKit(drops[0]);
+        var id;
+        if (ROOM.viaServer && G.versus){
+          var deaths = G.board && G.board[victimId]
+            ? G.board[victimId].deaths : 0;
+          id = "drop-" + victimId + "-" + deaths;
+          if (kitById(id)) return;
+        } else {
+          id = "drop-" + (++kitSeq) + "-" + victimId;
+        }
+        var kit = spawnKit(id, "drop", x, z, feetY || 0);
+        if (!kit) return;
+        spawnBurst(new THREE.Vector3(x, kit.baseY + 0.6, z),
+                   0xffd93b, 8);
+        if (G.versus && !ROOM.viaServer)
+          channelSend({ t:"kit", action:"drop", kitId:id,
+                        x:roundTo(x, 2), z:roundTo(z, 2),
+                        y:roundTo(kit.baseY, 2) });
+      }
+      function kitFeedback(kit, healed, adrenaline){
+        scorePop("✚ +" + Math.round(healed) + " de vida" +
+                 (adrenaline ? " • ADRENALINA!" : ""), false);
+        SFX.heal();
+        spawnBurst(new THREE.Vector3(kit.x, kit.baseY + 0.7, kit.z),
+                   adrenaline ? 0xffd93b : 0x35c47a, 14);
+        updateHealthHud(true);
+      }
+      function applyKitTaken(kit, byId, healed, adrenaline){
+        if (kit.kind === "fix"){
+          kit.available = false;
+          kit.respawnAt = (G ? G.elapsed : 0) + KIT_RESPAWN_MS;
+          kit.group.visible = false;
+        } else {
+          removeKit(kit);
+        }
+        if (byId === ROOM.myId && G){
+          if (adrenaline) G.adrenalineUntil = G.elapsed + KIT_ADREN_MS;
+          kitFeedback(kit, healed, adrenaline);
+        }
+      }
+      /* autoridade valida e aplica o pegar (eu, convidado ou bot) */
+      function authorityTakeKit(kit, actor){
+        if (!kit || !kit.available || !actor) return false;
+        if (actor.hp <= 0 || actor.hp >= actor.maxHp) return false;
+        if (Math.hypot(actor.x - kit.x, actor.z - kit.z) > KIT_PICK_R)
+          return false;
+        if (actor.feetY < kit.baseY - 0.6 ||
+            actor.feetY > kit.baseY + 2.1) return false;
+        var healed = Math.min(KIT_HEAL, actor.maxHp - actor.hp);
+        var adrenaline = kit.kind === "drop";
+        actor.hp += healed;
+        if (actor.id === ROOM.myId){
+          G.hp = actor.hp;
+          if (AUTH[actor.id]) AUTH[actor.id].hp = actor.hp;
+        } else if (actor.rival && actor.rival.bot){
+          actor.rival.hp = actor.hp;
+          if (adrenaline)
+            actor.rival.adrenalineUntil = G.elapsed + KIT_ADREN_MS;
+        } else if (AUTH[actor.id]){
+          AUTH[actor.id].hp = actor.hp;
+          if (adrenaline)
+            AUTH[actor.id].adrenalineUntil = G.elapsed + KIT_ADREN_MS;
+          if (actor.rival) actor.rival.hp = actor.hp;
+        }
+        if (G.versus && !ROOM.viaServer)
+          channelSend({ t:"kit", action:"taken", kitId:kit.id,
+                        byId:actor.id, healed:roundTo(healed, 1),
+                        adrenaline:adrenaline ? 1 : 0 });
+        applyKitTaken(kit, actor.id, healed, adrenaline);
+        return true;
+      }
+      function myKitActor(){
+        return { id:ROOM.myId, x:player.x, z:player.z,
+                 feetY:player.feetY, hp:G.hp, maxHp:MAX_HP };
+      }
+      function updateKits(dt){
+        var chip = $("adrenalineChip");
+        var adrenLeft = G && G.adrenalineUntil
+          ? G.adrenalineUntil - G.elapsed : 0;
+        if (chip){
+          var showChip = adrenLeft > 0 && !G.deadUntil && !G.over;
+          if (chip.hidden === showChip) chip.hidden = !showChip;
+          if (showChip)
+            chip.textContent = "✚ adrenalina — rápido! " +
+              Math.ceil(adrenLeft / 1000) + "s";
+        }
+        if (!scene || !kits.length) return;
+        var now = G ? G.elapsed : 0;
+        for (var i = kits.length - 1; i >= 0; i--){
+          var kit = kits[i];
+          if (!kit.available){
+            if (kit.kind === "fix" && G && now >= kit.respawnAt){
+              kit.available = true;
+              kit.group.visible = true;
+              spawnBurst(new THREE.Vector3(kit.x, kit.baseY + 0.6,
+                                           kit.z), 0x35c47a, 8);
+              if (G.versus && !ROOM.viaServer && versusAuthority())
+                channelSend({ t:"kit", action:"respawn",
+                              kitId:kit.id });
+            }
+            continue;
+          }
+          if (kit.kind === "drop" && G && now >= kit.expireAt){
+            if (G.versus && !ROOM.viaServer && versusAuthority())
+              channelSend({ t:"kit", action:"expire", kitId:kit.id });
+            removeKit(kit);
+            continue;
+          }
+          /* flutua perto do chao, girando, anel pulsando */
+          var spin = kit.group.userData.spin;
+          spin.rotation.y += dt * 1.7;
+          spin.position.y = 0.48 +
+            Math.sin(now / 380 + kit.phase) * 0.08;
+          var pulse = 1 + Math.sin(now / 300 + kit.phase) * 0.16;
+          kit.group.userData.ring.scale.set(pulse, pulse, 1);
+          kit.group.userData.ring.material.opacity =
+            0.55 + Math.sin(now / 300 + kit.phase) * 0.2;
+          kit.group.userData.glow.material.opacity =
+            0.45 + Math.sin(now / 420 + kit.phase) * 0.15;
+        }
+        if (!G || G.over || G.deadUntil || G.spectator) return;
+        var authority = !G.versus || versusAuthority();
+        for (var j = kits.length - 1; j >= 0; j--){
+          var k2 = kits[j];
+          if (!k2.available) continue;
+          if (authority){
+            if (authorityTakeKit(k2, myKitActor())) continue;
+            /* bots pegam se passarem por cima feridos */
+            if (rivalAuthority()){
+              for (var b = 0; b < G.rivals.length; b++){
+                var r = G.rivals[b];
+                if (!r.bot || r.dead || r.boss) continue;
+                if (authorityTakeKit(k2, {
+                      id:r.id, x:r.x, z:r.z, feetY:r.feetY,
+                      hp:r.hp, maxHp:r.maxHp || MAX_HP, rival:r }))
+                  break;
+              }
+            }
+            /* convidados humanos: host valida pela posicao deles */
+            if (G.versus && !ROOM.viaServer){
+              for (var h = 0; h < G.rivals.length; h++){
+                var hr = G.rivals[h];
+                if (hr.bot || hr.dead || !AUTH[hr.id]) continue;
+                if (authorityTakeKit(k2, {
+                      id:hr.id, x:hr.x, z:hr.z, feetY:hr.feetY,
+                      hp:AUTH[hr.id].hp, maxHp:MAX_HP, rival:hr }))
+                  break;
+              }
+            }
+          } else if (G.versus && ROOM.viaServer){
+            /* servidor: pede validacao e aplica local (a vida
+               oficial volta no snapshot; adrenalina e local) */
+            var me = myKitActor();
+            if (me.hp > 0 && me.hp < me.maxHp &&
+                Math.hypot(me.x - k2.x, me.z - k2.z) <= KIT_PICK_R &&
+                me.feetY >= k2.baseY - 0.6 &&
+                me.feetY <= k2.baseY + 2.1){
+              var healed2 = Math.min(KIT_HEAL, me.maxHp - me.hp);
+              G.hp += healed2;
+              srvSend({ type:"pickup", kitId:k2.id, kind:k2.kind,
+                        x:roundTo(k2.x, 2), z:roundTo(k2.z, 2) });
+              applyKitTaken(k2, ROOM.myId, healed2,
+                            k2.kind === "drop");
+            }
+          } else if (G.versus){
+            /* convidado P2P: pede pro host validar */
+            if (G.hp > 0 && G.hp < MAX_HP &&
+                Math.hypot(player.x - k2.x, player.z - k2.z) <=
+                  KIT_PICK_R + 0.25 &&
+                now >= k2.askAt){
+              k2.askAt = now + 250;
+              channelSend({ t:"kitTake", kitId:k2.id });
+            }
+          }
+        }
+      }
+      /* mensagens de maletinha (host -> todos; servidor pode
+         mandar o mesmo formato com type:"kit") */
+      function handleKitMessage(data){
+        if (!data || !G) return;
+        var kit = data.kitId ? kitById(String(data.kitId)) : null;
+        if (data.action === "drop"){
+          if (!kit && finNum(data.x, -45, 45) && finNum(data.z, -45, 45))
+            spawnKit(String(data.kitId), "drop", data.x, data.z,
+                     finNum(data.y, -2, 12) ? data.y : 0);
+        } else if (data.action === "taken" && kit){
+          var healed = finNum(data.healed, 0, KIT_HEAL)
+            ? data.healed : KIT_HEAL;
+          if (data.byId === ROOM.myId)
+            G.hp = Math.min(MAX_HP, G.hp + healed);
+          applyKitTaken(kit, data.byId, healed, !!data.adrenaline);
+        } else if (data.action === "respawn" && kit){
+          kit.available = true;
+          kit.group.visible = true;
+        } else if (data.action === "expire" && kit){
+          removeKit(kit);
+        }
+      }
+      function kitsSyncData(){
+        return kits.map(function(k){
+          return { id:k.id, kind:k.kind,
+                   x:roundTo(k.x, 2), z:roundTo(k.z, 2),
+                   y:roundTo(k.baseY, 2),
+                   on:k.available ? 1 : 0,
+                   back:k.available ? 0
+                     : Math.max(0, Math.round(k.respawnAt - G.elapsed)) };
+        });
+      }
+      function reconcileKitsSync(list){
+        if (!Array.isArray(list)) return;
+        var seen = {};
+        list.slice(0, 24).forEach(function(e){
+          if (!e || typeof e.id !== "string") return;
+          seen[e.id] = true;
+          var kit = kitById(e.id);
+          if (!kit && finNum(e.x, -45, 45) && finNum(e.z, -45, 45))
+            kit = spawnKit(e.id, e.kind === "drop" ? "drop" : "fix",
+                           e.x, e.z, finNum(e.y, -2, 12) ? e.y : 0);
+          if (!kit) return;
+          kit.available = !!e.on;
+          kit.group.visible = kit.available;
+          if (!kit.available && e.back)
+            kit.respawnAt = G.elapsed + clamp(e.back, 0, 60000);
+        });
+        kits.slice().forEach(function(k){
+          if (k.kind === "drop" && !seen[k.id]) removeKit(k);
+        });
+      }
+
       /* regeneração no loop: jogador e bots (quem
          simula os bots é o host; rival de outra aba regenera no
          aparelho dele e manda a vida pelo estado da sala) */
@@ -19980,6 +20451,7 @@
               updateGrapple(dt);
               updateRivals(dt);
               updateProjectiles(dt);
+              updateKits(dt);
               updateThrowPreview();   // V7.3 arco da granada
               updateBossProjectiles(dt);
               maintainWave();
@@ -20540,7 +21012,7 @@
                 bossesDown:0, lastBossDown:null, botSeq:0, botsToSpawn:0,
                 bossSpawned:false, bossEnterAt:0, waveClearAt:0, glueUntil:0,
                 duration:sel.mode === "amigos" ? VERSUS_MS : GAME_MS, deadUntil:0,
-                hp:100, lastDamageAt:-1e9, regenerating:false,
+                hp:100, lastDamageAt:-1e9, regenerating:false, adrenalineUntil:0,
                 ammo:WEAPONS.mg.mag, reloading:false, grappleReadyAt:0, invulnUntil:0,
                 spawnProtectUntil:0, weapon:"mg", weapons:freshWeaponState(), switchUntil:0,
                 paused:false, over:true,
@@ -20595,7 +21067,7 @@
           board:{}, deaths:0, deadUntil:0, lastStateSent:0, lastBoardAt:0,
           killedBy:{},   /* V8.9 vezes que cada um te eliminou */
           arenaIdx:Math.max(0, ARENAS.indexOf(matchArena)), ending:false,
-          hp:100, lastDamageAt:-1e9, regenerating:false,
+          hp:100, lastDamageAt:-1e9, regenerating:false, adrenalineUntil:0,
           ammo:WEAPONS[isJoalysson() ? "p90" : "mg"].mag,
           reloading:false, reloadStart:0, reloadEnd:0,
           grappleReadyAt:0, invulnUntil:0, spawnProtectUntil:0,
@@ -20617,6 +21089,7 @@
           versusNextIdx = G.arenaIdx;
           sel.arena = matchArena;
           setupVersus();
+          spawnFixedKits(matchArena.id);   // V10.2 maletinhas do mapa
         } else {
           /* Solo/Ondas: os MESMOS bots do multiplayer (personagem
              articulado, nome, cor, arma variada, cobertura) */
@@ -20625,6 +21098,7 @@
             G.waveArenaIdx = wai >= 0 ? wai : 0;
           }
           setupSoloBots();
+          spawnFixedKits(matchArena.id);   // V10.2 maletinhas do mapa
         }
         setWeaponModel(G.weapon);
         buildWeaponBar();
@@ -24588,6 +25062,7 @@
         else if (msg.type === "explosion") srvExplosion(msg);
         else if (msg.type === "blind") srvBlind(msg);
         else if (msg.type === "reflect") srvReflect(msg);
+        else if (msg.type === "kit") handleKitMessage(msg);
       }
       function srvRoom(msg){
         var prevPhase = ROOM.phase;
@@ -25971,7 +26446,7 @@
       }
       /* tipos que so o host manda: convidado nao forja placar,
          relogio, dano, morte, respawn nem fim de partida */
-      var HOST_ONLY_TYPES = { roster:1, full:1, playerLeft:1, start:1,
+      var HOST_ONLY_TYPES = { kit:1, roster:1, full:1, playerLeft:1, start:1,
         sync:1, damage:1, death:1, respawn:1, "throw":1, explode:1,
         blind:1, matchEnd:1, playerAway:1, playerBack:1, resume:1 };
       /* anti-teleporte (só host, só estado do próprio dono):
@@ -25995,7 +26470,9 @@
         if (!prevAt || r.dead || data.dead) return;
         var dtSec = Math.min(1.25, Math.max(0, (now - prevAt) / 1000));
         var maxSpeed = (data.grapple || r.grappleRemote) ? 26
-          : data.slide ? 15.5 : 11;   // V8.1 deslize e rapido mesmo
+          : data.slide ? 15.5
+          : (AUTH[data.id] && AUTH[data.id].adrenalineUntil &&
+             G.elapsed < AUTH[data.id].adrenalineUntil) ? 12.6 : 11;
         var maxDist = maxSpeed * dtSec + 2;
         var dx = data.x - r.tx, dz = data.z - r.tz;
         var dist = Math.hypot(dx, dz);
@@ -27297,8 +27774,126 @@
          altura, mesma caixa de acerto e mesmas juntas de sempre:
          andar/correr/pular/agachar/mirar continuam coerentes e
          leves pro celular. */
-      function buildCharacter(colorIdx, skinId){
-        var def = charDef(skinId || "aluno");
+      /* V10.2 bots variados de verdade (pedido do Diego: "muito
+         parecido uns com os outros"): 22 visuais proprios —
+         cabelo (curto/cacheado/longo/coque/penteado/calvo/
+         careca/moicano/afro), cor de cabelo, roupa, tom de
+         pele, acessorio (bone de lado/frente/tras, gorro,
+         oculos, barba, bigode) e CORPO: magro, normal, gordo,
+         alto e baixinho (largura/altura do modelo). O visual
+         sai do id do bot (bot-3, bot-7...), entao e o MESMO em
+         todas as telas sem mandar nada pela rede, e bots vivos
+         juntos nunca repetem o visual. */
+      var BOT_LOOKS = [
+        { outfit:"moletom", hair:"cacheado", hairColor:"#141e30",
+          shirt:"#d63a2f", pants:"#22304d", shoe:"#ffffff",
+          skin:"#8a5a3b", accent:"#ffd93b", hat:"#ffd93b",
+          acc:"capD", buildW:1.0, buildH:1.0 },
+        { outfit:"camiseta", hair:"longo", hairColor:"#7a4a21",
+          shirt:"#ff7a00", pants:"#2c4f9e", shoe:"#d63a2f",
+          skin:"#f2c49b", accent:"#2c4f9e", hat:"#ff7a00",
+          acc:"none", buildW:0.82, buildH:1.04 },
+        { outfit:"jaqueta", hair:"calvo", hairColor:"#4a3220",
+          shirt:"#4a5d23", pants:"#3d3325", shoe:"#141e30",
+          skin:"#e8b088", accent:"#e07b24", hat:"#4a5d23",
+          acc:"beard", buildW:1.3, buildH:0.96 },
+        { outfit:"esporte", hair:"coque", hairColor:"#141e30",
+          shirt:"#00b8c9", pants:"#173a7d", shoe:"#ffffff",
+          skin:"#c98a5a", accent:"#ffd93b", hat:"#00b8c9",
+          acc:"none", buildW:0.85, buildH:1.02 },
+        { outfit:"social", hair:"penteado", hairColor:"#241a12",
+          shirt:"#fffdf1", pants:"#22304d", shoe:"#141e30",
+          skin:"#d99a68", accent:"#d63a2f", hat:"#22304d",
+          acc:"glasses", buildW:0.95, buildH:1.06 },
+        { outfit:"moletom", hair:"moicano", hairColor:"#2e8b57",
+          shirt:"#7b3fa0", pants:"#141e30", shoe:"#ffd93b",
+          skin:"#f6c9a0", accent:"#b6ff5e", hat:"#7b3fa0",
+          acc:"none", buildW:0.8, buildH:1.0 },
+        { outfit:"uniforme", hair:"curto", hairColor:"#3a2a1c",
+          shirt:"#2e8b57", pants:"#24427c", shoe:"#ffffff",
+          skin:"#6e4525", accent:"#ffd93b", hat:"#d63a2f",
+          acc:"capF", buildW:1.22, buildH:0.98 },
+        { outfit:"vestido", hair:"cacheado", hairColor:"#b85c14",
+          shirt:"#ff3ea5", pants:"#7b3fa0", shoe:"#ffffff",
+          skin:"#f2c49b", accent:"#ffd93b", hat:"#ff3ea5",
+          acc:"none", buildW:0.9, buildH:0.94 },
+        { outfit:"terno", hair:"branco", hairColor:"#f4f6f8",
+          shirt:"#33475c", pants:"#22304d", shoe:"#141e30",
+          skin:"#e8b088", accent:"#c94a42", hat:"#33475c",
+          acc:"mustache", buildW:1.12, buildH:0.93 },
+        { outfit:"camiseta", hair:"afro", hairColor:"#141e30",
+          shirt:"#ffd93b", pants:"#d63a2f", shoe:"#173a7d",
+          skin:"#5b3a22", accent:"#2c4f9e", hat:"#ffd93b",
+          acc:"none", buildW:1.0, buildH:1.05 },
+        { outfit:"jaqueta", hair:"longo", hairColor:"#2c4f9e",
+          shirt:"#141e30", pants:"#33475c", shoe:"#ff3ea5",
+          skin:"#f6c9a0", accent:"#35c4b5", hat:"#141e30",
+          acc:"beanie", buildW:0.84, buildH:1.0 },
+        { outfit:"moletom", hair:"careca", hairColor:"#3a2a1c",
+          shirt:"#e07b24", pants:"#4a3220", shoe:"#ffffff",
+          skin:"#c98a5a", accent:"#173a7d", hat:"#e07b24",
+          acc:"beardGlasses", buildW:1.32, buildH:0.95 },
+        { outfit:"esporte", hair:"curto", hairColor:"#d63a2f",
+          shirt:"#ffffff", pants:"#2e8b57", shoe:"#d63a2f",
+          skin:"#8a5a3b", accent:"#2e8b57", hat:"#2e8b57",
+          acc:"capB", buildW:0.92, buildH:1.07 },
+        { outfit:"tech", hair:"penteado", hairColor:"#ff3ea5",
+          shirt:"#bcd6f5", pants:"#5b7ba8", shoe:"#173a7d",
+          skin:"#d99a68", accent:"#d63a2f", hat:"#8fb4dd",
+          acc:"glasses", buildW:1.18, buildH:0.97 },
+        { outfit:"camiseta", hair:"coque", hairColor:"#e07b24",
+          shirt:"#2c4f9e", pants:"#ffffff", shoe:"#2e8b57",
+          skin:"#6e4525", accent:"#ffd93b", hat:"#2c4f9e",
+          acc:"none", buildW:1.26, buildH:1.0 },
+        { outfit:"jaqueta", hair:"curto", hairColor:"#f4f6f8",
+          shirt:"#8a5a33", pants:"#141e30", shoe:"#8a5a33",
+          skin:"#f2c49b", accent:"#ffd93b", hat:"#8a5a33",
+          acc:"mustache", buildW:0.88, buildH:0.92 },
+        { outfit:"moletom", hair:"longo", hairColor:"#141e30",
+          shirt:"#35c4b5", pants:"#7b3fa0", shoe:"#ffffff",
+          skin:"#c98a5a", accent:"#ff3ea5", hat:"#35c4b5",
+          acc:"capD", buildW:1.05, buildH:1.03 },
+        { outfit:"social", hair:"cacheado", hairColor:"#5b3a22",
+          shirt:"#bcd6f5", pants:"#8a5a33", shoe:"#141e30",
+          skin:"#8a5a3b", accent:"#2e8b57", hat:"#bcd6f5",
+          acc:"beard", buildW:1.34, buildH:1.01 },
+        { outfit:"esporte", hair:"moicano", hairColor:"#ffd93b",
+          shirt:"#d63a2f", pants:"#173a7d", shoe:"#ffffff",
+          skin:"#e8b088", accent:"#ffffff", hat:"#d63a2f",
+          acc:"none", buildW:0.79, buildH:0.95 },
+        { outfit:"uniforme", hair:"afro", hairColor:"#3a2a1c",
+          shirt:"#24427c", pants:"#33475c", shoe:"#141e30",
+          skin:"#5b3a22", accent:"#e07b24", hat:"#24427c",
+          acc:"glasses", buildW:1.1, buildH:0.99 },
+        { outfit:"vestido", hair:"penteado", hairColor:"#7a4a21",
+          shirt:"#00b8c9", pants:"#173a7d", shoe:"#ff3ea5",
+          skin:"#d99a68", accent:"#ffffff", hat:"#00b8c9",
+          acc:"none", buildW:1.24, buildH:0.96 },
+        { outfit:"camiseta", hair:"calvo", hairColor:"#141e30",
+          shirt:"#4a5d23", pants:"#e07b24", shoe:"#ffffff",
+          skin:"#f6c9a0", accent:"#d63a2f", hat:"#2e8b57",
+          acc:"beanie", buildW:0.86, buildH:1.08 }
+      ];
+      function botLookFor(entry, idx){
+        if (!entry || !entry.bot || entry.bossInfo) return null;
+        var seed = 0;
+        var m = /(\d+)\s*$/.exec(String(entry.id || ""));
+        if (m) seed = parseInt(m[1], 10);
+        else {
+          var str = String(entry.id || "") + "|" +
+                    String(entry.name || "");
+          for (var i = 0; i < str.length; i++)
+            seed = (seed * 31 + str.charCodeAt(i)) >>> 0;
+          seed = seed % 97;
+        }
+        if (!seed) seed = (idx || 1);
+        return BOT_LOOKS[(seed * 5 + 2) % BOT_LOOKS.length];
+      }
+      function buildCharacter(colorIdx, skinId, botLook){
+        var def = botLook
+          ? Object.assign({}, charDef("aluno"), botLook,
+                          { id:"botlook" })
+          : charDef(skinId || "aluno");
         function hex(s2){ return parseInt(String(s2).slice(1), 16); }
         /* V9.6: em jogo IGUAL ao preview da escolha — mesmo
            rosto, roupa, acessório e cores do personagem, em
@@ -27636,6 +28231,20 @@
             top.rotation.z = -0.05;
             var fringe = hairSlab(0.54, 0.11, 0.07, 0.04, 1.9, 0.25);
             fringe.rotation.z = -0.13;
+          } else if (hairStyle === "moicano"){
+            /* crista de papel no meio da cabeca */
+            var crest = hairSlab(0.14, 0.34, 0.56, 0, 2.08, -0.02);
+            crest.rotation.x = -0.08;
+            [-1, 1].forEach(function(sd){
+              hairSlab(0.06, 0.16, 0.4, sd * 0.3, 1.8, -0.03);
+            });
+          } else if (hairStyle === "afro"){
+            [[-0.2,2.0,0.05],[0,2.08,0.05],[0.2,2.0,0.05],
+             [-0.14,2.04,-0.16],[0.14,2.04,-0.16],[0,2.02,0.2],
+             [-0.3,1.88,0],[0.3,1.88,0]].forEach(function(p2){
+              if (!covered) markHead(ball(0.14, hairMat, p2[0],
+                                          p2[1], p2[2], body));
+            });
           } else { /* curto */
             if (!covered){
               hairSlab(0.64, 0.18, 0.54, 0, 1.94, -0.01);
@@ -27737,7 +28346,20 @@
         /* ----- cabeça: acessório + cabelo + barba por personagem.
            Bots/amigos (Aluno) variam por vaga; desbloqueável
            mantém o acessório dele sobre a mesma silhueta. ----- */
-        if (def.id === "aluno" || def.id === "gigante"){
+        if (def.id === "botlook"){
+          /* V10.2 acessorio do visual do bot */
+          var acc = def.acc || "none";
+          if (acc === "capD"){ buildHair(true); buildCap("ladoD", hatMat); }
+          else if (acc === "capF"){ buildHair(true); buildCap("frente", hatMat); }
+          else if (acc === "capB"){ buildHair(true); buildCap("tras", hatMat); }
+          else if (acc === "beanie"){ buildHair(true); buildBeanie(hatMat); }
+          else buildHair(false);
+          if (acc === "beard" || acc === "beardGlasses")
+            buildBeard("curta");
+          if (acc === "mustache") buildMustache();
+          if (acc === "glasses" || acc === "beardGlasses")
+            buildGlasses();
+        } else if (def.id === "aluno" || def.id === "gigante"){
           buildCap("ladoD", hatMat);
         } else if (def.id === "borracha"){
           buildHair(false);
@@ -28309,6 +28931,15 @@
             head.add(ch);
           }
         });
+        /* V10.2 corpo do bot: magro/gordo (largura do tronco,
+           bracos e pernas) e alto/baixo (altura do rig, junto
+           com a hitbox que mora nele). Personagem do jogador
+           segue no tamanho de sempre. */
+        if (botLook){
+          body.scale.x = botLook.buildW || 1;
+          body.scale.z = 1 + ((botLook.buildW || 1) - 1) * 0.75;
+          rig.scale.y = botLook.buildH || 1;
+        }
         return { rig:rig, body:body, head:head, legL:legL, legR:legR,
                  armL:armL, armR:armR,
                  elbowL:armPartsL.elbow, elbowR:armPartsR.elbow,
@@ -28523,10 +29154,15 @@
         var slideAmt = r.slideAmt || 0;
         var shoeLx = 0, shoeRx = 0;
         if (e > 0.001){
-          var crouchBob = -0.36 + Math.abs(cs) * 0.02 * amp;
+          /* V10.2 agachar FUNDO (pedido do Diego): quadril bem
+             baixo, tronco dobrado e cabeca recolhida — topo do
+             bone/cabelo ~1,03, ABAIXO do topo da caixa e da
+             cobertura baixa (~1,05). Atras da caixa a cabeca
+             some de verdade (visual, hitbox e placa juntos). */
+          var crouchBob = -0.44 + Math.abs(cs) * 0.02 * amp;
           bodyY = bodyY * (1 - e) + crouchBob * e;
-          bodyZ = -0.46 * e;
-          lean = lean * (1 - e) + 0.35 * e;
+          bodyZ = -0.85 * e;
+          lean = lean * (1 - e) + 0.75 * e;
           roll = roll * (1 - e) + sn * 0.03 * amp * e;
           /* IK: alvo do tornozelo interpola entre onde a passada
              normal colocaria o pé e o pé plantado do agachamento
@@ -28641,8 +29277,8 @@
           if (r.wadeAmt > 0.003){
             var wadeK = r.wadeAmt *
                         (1 + e * 0.85 + slideAmt * 0.6);
-            pose.armRx -= 0.55 * wadeK;
-            pose.armLx -= 0.5 * wadeK;
+            pose.armRx -= 0.62 * wadeK;
+            pose.armLx -= 0.57 * wadeK;
             pose.elbowR += 0.2 * wadeK;
             pose.elbowL += 0.15 * wadeK;
           }
@@ -28721,7 +29357,16 @@
         if (c.legL.shoe) c.legL.shoe.rotation.x = shoeLx;
         if (c.legR.shoe) c.legR.shoe.rotation.x = shoeRx;
         if (c.head){
-          c.head.rotation.x = -0.24 * e - aimPitch * 0.45 +
+          /* V10.2 cabeca recolhida no agachamento fundo: desce
+             pro nivel dos ombros e olha pra frente por baixo
+             do topo da caixa, sem levantar o bone */
+          if (c.head.userData.baseY == null){
+            c.head.userData.baseY = c.head.position.y;
+            c.head.userData.baseZ = c.head.position.z;
+          }
+          c.head.position.y = c.head.userData.baseY - 0.2 * e;
+          c.head.position.z = c.head.userData.baseZ + 0.02 * e;
+          c.head.rotation.x = -0.35 * e - aimPitch * 0.45 +
             (1 - amp) * Math.sin(G.elapsed / 900 + r.phase) * 0.025;
           c.head.rotation.y = -(r.stanceCur || 0) * 0.85;
           c.head.rotation.z = -roll * 0.45;
@@ -28892,7 +29537,7 @@
            centrados no mesmo eixo; agachado desce junto */
         var ck = clamp(r.crouchAmt || 0, 0, 1);
         var e = ck * ck * (3 - 2 * ck);
-        var anchorY = (r.boss ? 2.16 : 2.12) - 0.42 * e;
+        var anchorY = (r.boss ? 2.16 : 2.12 * (r.baseScale || 1)) - 1.15 * (r.baseScale || 1) * e;   // V10.2 placa desce junto: nao entrega quem ta atras da caixa
         var barH = 0.19, gap = 0.07;
         if (r.barGroup)
           r.barGroup.position.y = anchorY + barH * local / 2;
@@ -29590,8 +30235,10 @@
         protRing.visible = false;
         protRing.renderOrder = 3;
         group.add(protRing);
+        var botLook = botLookFor(entry, idx);
         var char = entry.bossInfo ? buildBossCharacter(entry.bossInfo.def)
-                                : buildCharacter(idx, entry.skin || "aluno");
+                                : buildCharacter(idx, entry.skin || "aluno",
+                                                 botLook);
         group.add(char.rig);
         /* caixas de acerto invisíveis por parte do corpo:
            cabeça (fatal), tronco (50), braços e pernas (25).
@@ -29604,8 +30251,8 @@
           m.position.set(x, y, z);
           m.visible = false;   // fora do render; o raycast acerta igual
           m.userData.zone = zone;
-          /* V3.9: a caixa desce/avança junto com a pose agachada
-             (cabeça 1.72->1.25, tronco 1.12->0.72 etc.) */
+          /* V10.2: a caixa desce junto com a pose FUNDA
+             (cabeca 1.72->0.69, topo 0.97: abaixo da caixa) */
           m.userData.baseY = y;
           m.userData.baseZ = z;
           m.userData.crouchDY = crouchDY || 0;
@@ -29623,12 +30270,13 @@
           hitbox("limb", 0.36, 0.8, 0.4, -0.22, 0.4, 0);
           hitbox("limb", 0.36, 0.8, 0.4, 0.22, 0.4, 0);
         } else {
-          hitbox("head", 0.62, 0.62, 0.62, 0, 1.72, 0, -0.47, 0.06);
-          hitbox("torso", 0.72, 0.82, 0.46, 0, 1.12, 0, -0.4, -0.06);
-          hitbox("limb", 0.26, 0.9, 0.34, -0.5, 1.1, 0, -0.24, 0.04);
-          hitbox("limb", 0.26, 0.9, 0.34, 0.5, 1.1, 0, -0.24, 0.04);
-          hitbox("limb", 0.32, 0.86, 0.38, -0.2, 0.42, 0, -0.04, 0.05);
-          hitbox("limb", 0.32, 0.86, 0.38, 0.2, 0.42, 0, -0.04, 0.05);
+          var bw2 = botLook ? (botLook.buildW || 1) : 1;
+          hitbox("head", 0.6, 0.56, 0.6, 0, 1.72, 0, -1.03, 0.1);
+          hitbox("torso", 0.72 * bw2, 0.82, 0.46, 0, 1.12, 0, -0.68, 0.02);
+          hitbox("limb", 0.26, 0.9, 0.34, -0.5 * bw2, 1.1, 0, -0.58, 0.04);
+          hitbox("limb", 0.26, 0.9, 0.34, 0.5 * bw2, 1.1, 0, -0.58, 0.04);
+          hitbox("limb", 0.32, 0.86, 0.38, -0.2, 0.42, 0, -0.08, 0.1);
+          hitbox("limb", 0.32, 0.86, 0.38, 0.2, 0.42, 0, -0.08, 0.1);
         }
         /* V4.0: placa do nome + barra de vida como um conjunto
            só acima da cabeça (bot, amigo e chefão igual — a
@@ -29729,7 +30377,9 @@
           bossDmg:entry.bossInfo ? entry.bossInfo.dmg : 0,
           bossCdMul:entry.bossInfo ? (entry.bossInfo.cdMul || 1) : 1,
           bossSpeed:entry.bossInfo ? entry.bossInfo.speed : 0,
-          baseScale:entry.bossInfo ? entry.bossInfo.scale : 1,
+          baseScale:entry.bossInfo ? entry.bossInfo.scale
+                    : (botLook ? (botLook.buildH || 1) : 1),
+          botLook:botLook,
           nextAttackAt:0, nextThrowBossAt:0, nextGrenadeAt:0,
           bossSecondAt:0, burstLeft:0, burstNextAt:0,
           dashWindupUntil:0, dashUntil:0, dashHitDone:false,
@@ -30987,6 +31637,7 @@
         G.invulnUntil = G.elapsed + SPAWN_PROTECT_MS;
         G.spawnProtectUntil = G.invulnUntil;
         setupWave(w);
+        spawnFixedKits(nextArena.id);   // V10.2 maletinhas da onda
         setWeaponModel(G.weapon);
         $("gameArenaName").textContent = nextArena.name;
         resize();
@@ -31427,6 +32078,8 @@
         r.vx = 0; r.vz = 0; r.vy = 0; r.grappleUntil = 0; r.hookPull = null;
         if (r.rope) r.rope.visible = false;
         spawnBurst(r.group.position.clone().add(new THREE.Vector3(0, 1, 0)), 0xffd93b);
+        /* V10.2 inimigo morto deixa maletinha de adrenalina */
+        dropKitAt(r.x, r.z, r.feetY, r.id);
         if (r.boss){
           /* chefão caindo: festa de papel picado */
           var bp = r.group.position.clone();
@@ -31703,6 +32356,16 @@
           AUTH[victimId].respawnAt = G.elapsed + RESPAWN_MS;
         }
         creditKill(killerId, victimId, weaponId, zone);
+        /* V10.2 jogador humano morto tambem dropa adrenalina
+           (bot ja dropou no killRival) */
+        if (!(victim && victim.bot)){
+          if (victimId === ROOM.myId)
+            dropKitAt(player.x, player.z, player.feetY, victimId);
+          else {
+            var vr = rivalById(victimId);
+            if (vr) dropKitAt(vr.x, vr.z, vr.feetY, victimId);
+          }
+        }
         if (victimId === ROOM.myId)
           handlePlayerDeath({ id:killerId,
             name:killerId && G.board[killerId] ? G.board[killerId].name : null,
@@ -32805,10 +33468,15 @@
         }
       }
       function handlePlayerDeath(attacker, alreadyCredited){
+        /* V10.2 no servidor, minha morte dropa a maletinha na
+           minha tela igual nas outras (id deterministico) */
+        if (G.versus && ROOM.viaServer)
+          dropKitAt(player.x, player.z, player.feetY, ROOM.myId);
         /* V9.6: meu corpo cai no chão e fica até eu renascer */
         showMyCorpse();
         startDeathCam(attacker);
         G.deadUntil = G.elapsed + RESPAWN_MS;
+        G.adrenalineUntil = 0;
         G.regenerating = false;
         $("hudHealthBox").classList.remove("regenerating");
         G.invulnUntil = G.deadUntil + SPAWN_PROTECT_MS;
@@ -32862,6 +33530,7 @@
         player.pitch = -0.02;
         clearDeathCam();
         G.hp = 100;
+        G.adrenalineUntil = 0;
         G.lastDamageAt = -1e9;
         G.regenerating = false;
         G.deadUntil = 0;
@@ -32974,7 +33643,8 @@
         if (r.onGround && inPoolWater(r.x, r.z, r.feetY) &&
             Math.hypot(r.vx, r.vz) > 1.5 &&
             Math.random() < dt * 2.2)
-          spawnBurst(new THREE.Vector3(r.x, POOL_WATER_Y + 0.05,
+          spawnBurst(new THREE.Vector3(r.x,
+                     (waterSurfaceY(r.x, r.z, r.feetY) || POOL_WATER_Y) + 0.05,
                      r.z), 0x9fd4f2, 3);
         r.vx += ((r.cmdX || 0) - r.vx) * blend;
         r.vz += ((r.cmdZ || 0) - r.vz) * blend;
@@ -33180,7 +33850,7 @@
             var score = -dBot * 1.15
               - Math.max(0, dThr - bw.botRange[1]) * 0.55
               - Math.max(0, bw.botRange[0] - dThr) * 1.2
-              + (c.top >= 1.45 ? 2.2 : 1.1)
+              + (c.top >= 1.0 ? 2.2 : 1.1)   // V10.2 caixa ja esconde agachado
               + Math.random() * (1 - skill) * 3.2;
             if (purpose === "advance") score += (distThreat - dThr) * 0.9;
             if (purpose === "hide") score += Math.min(dThr, 16) * 0.16;
@@ -33248,9 +33918,10 @@
            vivo, passeia pelo mapa em vez de congelar. Os objetos
            de candidato sao reaproveitados (sem lixo por frame). */
         var candidates = _candPool, candN = 0;
-        function cand(kind, x, z, y, rival){
+        function cand(kind, x, z, y, rival, crouched){
           var c = candidates[candN] || (candidates[candN] = {});
           c.kind = kind; c.x = x; c.z = z; c.y = y; c.rival = rival;
+          c.crouch = !!crouched;
           candN++;
         }
         /* V8.4 furtivo: Joalysson (eu ou amigo) so vira alvo de
@@ -33262,7 +33933,11 @@
             : G.elapsed < (G.stealthBrokenUntil || 0) ? 1e9
             : player.crouch ? 13 : 19;
           if (meDist <= meRange)
-            cand("me", player.x, player.z, player.feetY + 1.15, null);
+            /* V10.2 alvo na altura real: agachado atras da caixa,
+               o bot mira/ve a 0,72 — a caixa barra a visao dele */
+            cand("me", player.x, player.z,
+                 player.feetY + (player.crouch ? 0.72 : 1.15), null,
+                 player.crouch);
         }
         G.rivals.forEach(function(o){
           if (o !== r && !o.dead && !o.boss &&
@@ -33271,7 +33946,8 @@
                 G.elapsed >= (o.stealthBrokenUntil || 0) &&
                 Math.hypot(o.x - r.x, o.z - r.z) > 19) return;
             if (o.dropPhase) return;   // descendo de paraquedas
-            cand("rival", o.x, o.z, o.feetY + 1.05, o);
+            cand("rival", o.x, o.z,
+                 o.feetY + (o.crouch ? 0.72 : 1.05), o, o.crouch);
           }
         });
         candidates.length = candN;
@@ -33302,7 +33978,8 @@
         if (wandering) r.hasLos = false;
         else if (G.elapsed - r.losAt >= losEvery){
           r.losAt = G.elapsed;
-          r.hasLos = lineOfSight(r.x, r.feetY + 1.3, r.z,
+          r.hasLos = lineOfSight(r.x,
+                                 r.feetY + (r.crouch ? 0.85 : 1.3), r.z,
                                  target.x, target.y, target.z);
         }
         r.targetDist = dist;
@@ -33405,7 +34082,7 @@
                 }
               }
             } else {  // peek: espreita e atira de cobertura
-              r.crouch = r.coverTop < 1.35;
+              r.crouch = r.coverTop < 0.95;   // V10.2 atras de caixa ~1,05 agachado some: pra atirar, levanta
               dest = { x:r.peekX, z:r.peekZ };
               holdPos = Math.hypot(r.peekX - r.x, r.peekZ - r.z) < 0.55;
               if (G.elapsed >= r.peekUntil ||
@@ -33597,6 +34274,8 @@
         }
         var speed = G.diff.botSpeed * (bw.moveMul || 1) *
           (r.hp < 35 ? 1.14 : 1) * (escaping ? 1.2 : 1) *
+          (r.adrenalineUntil && G.elapsed < r.adrenalineUntil
+            ? KIT_SPEED_MUL : 1) *
           destSpeedMul * waveMul * (r.crouch ? 0.62 : 1);
         if (wandering && dist <= 1.2) speed = 0;
         if (holdPos) speed = 0;
@@ -33818,7 +34497,9 @@
             if (zone === "head") hitZone = "head";
             else if (zone === "torso" && hitZone !== "head") hitZone = "torso";
             else if (!hitZone) hitZone = "limb";
-            var aimY = zone === "head" ? 0.62 : zone === "limb" ? -0.55 : 0;
+            var aimY = target.crouch
+              ? (zone === "head" ? -0.03 : zone === "limb" ? -0.45 : -0.28)
+              : (zone === "head" ? 0.62 : zone === "limb" ? -0.55 : 0);
             var jit = bw.pellets > 1 ? 0.35 : humanTarget ? 0.18 : 0;
             hitPoint = new THREE.Vector3(
               target.x + rand(-jit, jit),
@@ -34155,7 +34836,8 @@
               if (r.bot) hpMap[r.id] = Math.round(r.hp);
             });
             channelSend({ t:"sync", elapsed:Math.round(G.elapsed),
-                          board:boardSnapshot(), ping:ROOM.ping, hp:hpMap });
+                          board:boardSnapshot(), ping:ROOM.ping, hp:hpMap,
+                          kits:kitsSyncData() });
           }
         }
       }
@@ -34257,7 +34939,23 @@
       }
       function handleVersusMessage(data){
         if (!G || !G.versus) return;
-        var fromHost = ROOM.hostId && data.from === ROOM.hostId;
+        if (data.t === "kit"){ handleKitMessage(data); return; }
+        if (data.t === "kitTake"){
+          /* convidado pede a maletinha: host valida posicao/vida
+             pela posicao que ele conhece do convidado */
+          if (!ROOM.isHost || ROOM.viaServer) return;
+          var sender = rivalById(data.from);
+          var wantKit = kitById(String(data.kitId || ""));
+          if (!sender || sender.dead || !AUTH[data.from] || !wantKit)
+            return;
+          var nowAsk = G.elapsed;
+          if (sender.kitAskAt && nowAsk - sender.kitAskAt < 200) return;
+          sender.kitAskAt = nowAsk;
+          authorityTakeKit(wantKit, {
+            id:data.from, x:sender.x, z:sender.z, feetY:sender.feetY,
+            hp:AUTH[data.from].hp, maxHp:MAX_HP, rival:sender });
+          return;
+        }
         if (data.t === "state"){
           if (G.over) return;
           /* coordenada/vida fora da faixa: mensagem inteira fora
@@ -34420,6 +35118,7 @@
             ROOM.ping = syncPing;
           }
           applyBoardSnapshot(data.board);
+          reconcileKitsSync(data.kits);   // V10.2 maletinhas do host
           if (data.hp && typeof data.hp === "object" && !G.over){
             Object.keys(data.hp).slice(0, 32).forEach(function(id){
               if (!finNum(data.hp[id], 0, 100)) return;
