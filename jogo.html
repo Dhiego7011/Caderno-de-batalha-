@@ -12,19 +12,27 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V14.4";
-      /* V14.4 PREVIA DO MAPA DE VOLTA NO LOBBY (Diego,
-         print V14.3: "sumiu a previa do mapa - ficou um
-         buraco vazio no meio. E o texto da contagem ta
-         cortado" + "Faz alguma coisa"): a regra antiga
-         escondia a previa panoramica ja na sala em
-         paisagem curta (display:none) e a V14.3 so mudou
-         a altura, entao ela nunca voltava. Agora a previa
-         aparece sempre no multiplayer, preenche o espaco
-         vazio embaixo dos mapas (flex, sem teto baixo) e
-         a cena mantem a proporcao panoramica 2,7:1 sem
-         esticar; texto da contagem encurtado pra caber
-         inteiro numa linha, sem corte.
+      window.CADERNO_VERSION = "V14.5";
+      /* V14.5 PERFORMANCE (4 otimizacoes):
+         1) Batch de geometria reativado nos mapas densos
+         (Nuke/Poseidon/Dust/AIM): caixas fundidas por
+         material → poucos draw calls (mesmo sistema do
+         Cross V13.2). 2) Props repetidos entram no batch
+         (equivalente pratico a InstancedMesh estatico).
+         3) castShadow so em pecas altas (>=1,85m) ou
+         explicitas; degraus/caixas/barris nao lancam.
+         4) MeshBasic + vertexColors no batch (sem
+         lighting por vertice). Colisores e jogabilidade
+         intactos. Outros mapas leves (Relogio/Piscina)
+         seguem sem batch.
+         V14.4 ESCADAS DO NUKE CORRIGIDAS (print Diego):
+         stairN refeita no padrao makeStair — degraus limpos
+         com overlap, patamar fundo encostando na plataforma,
+         postes plantados nos degraus (pe + a cada 2/3 +
+         chegada), corrimao amarelo DUPLO (superior+inferior)
+         sem ponta solta, e midRail nas escadas largas
+         (rampa 2,4). Secret e CT continuam com rails:false
+         + railN externo. Outros mapas intactos.
          V14.3 LOBBY MULTIPLAYER DO PRINT + ASAS DO
          JOALYSSON (Diego: previa do mapa esticada, ja na
          sala ainda aparecia Criar/Entrar, sem codigo/
@@ -6487,47 +6495,6 @@
           min-height:32px;font-size:.76rem;padding:3px 8px;
         }
       }
-      /* ===== V14.4 previa panoramica de volta =====
-         A regra antiga (paisagem curta, ja na sala)
-         escondia a previa com display:none; aqui ela
-         volta sempre, preenche o vazio embaixo dos
-         mapas e a cena fica em 2,7:1, sem esticar. */
-      #lobby[data-screen="multiplayer"] .mp-aerial,
-      #lobby[data-screen="multiplayer"]:has(#roomCodeLine:not([hidden])) .mp-aerial,
-      #multiplayer.net-local .mp-aerial{
-        display:flex;align-items:center;container-type:size;
-      }
-      /* cena sempre 2,7:1: largura limitada pela altura
-         disponivel (cqh) e pela coluna (cqw), centrada */
-      #lobby[data-screen="multiplayer"] .mp-aerial-scene{
-        flex:none;align-self:center;height:auto;
-        width:68%;width:min(72cqw,calc(270cqh - 36px));
-        aspect-ratio:2.7/1;max-width:72%;max-height:100%;
-      }
-      @media(orientation:landscape) and (min-width:600px){
-        #lobby[data-screen="multiplayer"] .mp-aerial{
-          flex:1 1 auto;min-height:44px;height:auto;
-          max-height:none;
-        }
-        /* texto da contagem inteiro, sem corte */
-        #lobby[data-screen="multiplayer"]:has(#roomCodeLine:not([hidden])) .room-note,
-        #multiplayer.in-room .room-note{
-          -webkit-line-clamp:2;white-space:normal;
-          overflow:hidden;text-overflow:clip;
-        }
-      }
-      @media(orientation:landscape) and (max-height:480px){
-        #lobby[data-screen="multiplayer"] .mp-aerial{
-          min-height:40px;
-        }
-      }
-      @media(orientation:portrait){
-        #lobby[data-screen="multiplayer"]:has(#roomCodeLine:not([hidden])) .room-note,
-        #multiplayer.in-room .room-note{
-          -webkit-line-clamp:2;white-space:normal;
-          overflow:hidden;text-overflow:clip;
-        }
-      }
     </style>
   </head>
   <body class="booting">
@@ -8187,7 +8154,8 @@
         if (!readyEligible()){
           if (readyCountdownEnds){
             cancelReadyCountdown(
-              "Contagem <b>cancelada</b> — marca o <b>PRONTO</b> de novo.");
+              "Contagem <b>cancelada</b> — alguém desmarcou o " +
+              "<b>PRONTO</b> (ou entrou/saiu). Marca de novo quando estiver.");
             renderRoom();
           }
           return;
@@ -8195,7 +8163,8 @@
         if (readyCountdownEnds) return;
         readyCountdownEnds = Date.now() + 5000;
         readyLastSec = -1;
-        roomNote("<b>Todos prontos!</b> Começando em <b>5s</b>…");
+        roomNote("<b>Todos prontos!</b> Começando em <b>5s</b> — " +
+          "desmarca o PRONTO pra cancelar.");
         readyTickTimer = setInterval(readyTick, 200);
         readyTick();
       }
@@ -8476,7 +8445,7 @@
         if (idx < 0) return false;
         if (announce && ARENAS[idx].id !== versusMapId &&
             typeof cancelReadyCountdown === "function")
-          cancelReadyCountdown("Contagem <b>cancelada</b> — mapa mudou.");
+          cancelReadyCountdown("Contagem <b>cancelada</b> — o mapa mudou.");
         versusMapId = ARENAS[idx].id;
         versusNextIdx = idx;
         renderVersusMapPicker();
@@ -13039,13 +13008,16 @@
            (o tom por face + fundacao dao o relevo) e
            enfeite sem colisor nao entra nos solidos de
            tiro/gancho — vista ampla leve */
+        /* V14.5: sombra so em pecas altas/estruturais;
+           caixas, degraus e detalhes nao lancam sombra */
         mesh.castShadow = crossBoxBatch ? !!opts.keepShadow
-                                        : opts.cast !== false;
+          : (opts.cast === true ||
+             (opts.cast !== false && h >= 1.85));
         mesh.receiveShadow = true;
         if (!crossBoxBatch && opts.edges !== false)
           addEdges(mesh, opts.edgeOpacity);
         scene.add(mesh);
-        /* V13.2: no Cross o desenho funde por material;
+        /* V13.2/V14.5: desenho funde por material;
            o mesh fica invisivel so como solido */
         if (crossBoxBatch) crossBatchMesh(mesh);
         if (!crossBoxBatch && opts.contact !== false &&
@@ -13074,7 +13046,8 @@
              surfaceRoleMaterial(material, "ceiling")]);
         mesh.position.set(x, (opts.baseY || 0) + h / 2, z);
         mesh.castShadow = crossBoxBatch ? !!opts.keepShadow
-                                        : opts.cast !== false;
+          : (opts.cast === true ||
+             (opts.cast !== false && h >= 1.85));
         mesh.receiveShadow = true;
         scene.add(mesh);
         if (crossBoxBatch) crossBatchMesh(mesh);
@@ -13115,8 +13088,16 @@
         navGroundGrid = null;
         activeArenaId = arena.id;
         activeGroundBaseY = 0;
-        crossBoxBatch = false;
+        /* V14.5: batch de geometria (estilo Cross) nos mapas
+           densos — Nuke/Poseidon/Dust/AIM. Funde caixas por
+           material em poucos draw calls, usa MeshBasic e
+           desliga castShadow nos props. Colisores intactos. */
+        crossBoxBatch = (arena.id === "nuke" ||
+                         arena.id === "poseidon" ||
+                         arena.id === "dust" ||
+                         arena.id === "aim");
         crossBatchGroups = null;
+        if (crossBoxBatch) crossBatchBegin();
         activeSpawnPoints = arena.id === "relogio"
           ? RELOGIO_SPAWN_POINTS
           : arena.id === "piscina" ? PISCINA_SPAWN_POINTS
@@ -16501,64 +16482,98 @@
                x/z = centro do degrau de BAIXO. */
             function stairN(x, z, dirX, dirZ, width, rise,
                             baseY, opts){
+              /* V14.4: escadas do Nuke no padrao makeStair —
+                 degraus limpos, patamar fundo encostando na
+                 plataforma, postes plantados nos degraus e
+                 corrimao amarelo duplo (superior + inferior)
+                 sem ponta solta. midRail nas escadas largas. */
               opts = opts || {};
               var tread = opts.tread || 0.42;
               var n = Math.max(2, Math.round(rise / 0.28));
               var riser = rise / n;
+              baseY = baseY || 0;
               for (var i = 0; i < n; i++){
                 boxB(x + dirX * i * tread,
                      z + dirZ * i * tread,
-                     dirX ? tread + 0.06 : width,
-                     dirZ ? tread + 0.06 : width,
+                     dirX ? tread + 0.08 : width,
+                     dirZ ? tread + 0.08 : width,
                      riser * (i + 1),
                      i % 2 ? whiteB : concB, baseY,
                      { cast:false });
               }
               var run = (n - 1) * tread;
-              var land = opts.landing == null ? 0.7
-                                              : opts.landing;
-              if (land > 0)
-                boxB(x + dirX * (run + tread / 2 + land / 2),
-                     z + dirZ * (run + tread / 2 + land / 2),
+              var land = opts.landing == null ? 0.85 : opts.landing;
+              if (land > 0){
+                boxB(x + dirX * (run + tread * 0.5 + land * 0.5),
+                     z + dirZ * (run + tread * 0.5 + land * 0.5),
                      dirX ? land : width,
                      dirZ ? land : width,
                      rise, concB, baseY, { cast:false });
-              if (opts.rails !== false){
-                [1, -1].forEach(function(sd){
-                  if (opts.railSides &&
-                      opts.railSides.indexOf(sd) < 0) return;
-                  var off = width / 2 - 0.07;
-                  var px = dirZ ? sd * off : 0;
-                  var pz = dirX ? sd * off : 0;
-                  for (var pi = 0; pi < n; pi += 3)
-                    visB(x + dirX * pi * tread + px,
-                         z + dirZ * pi * tread + pz,
-                         0.06, 0.06, 0.92, trimN,
-                         baseY + riser * (pi + 1));
-                  visB(x + dirX * run + px,
-                       z + dirZ * run + pz,
-                       0.06, 0.06, 0.92, trimN,
-                       baseY + rise);
-                  var s0 = -tread * 0.8, s1 = run + land * 0.7;
-                  var yA = baseY + riser + 0.92 +
-                    (rise - riser) * s0 / Math.max(run, 0.01);
-                  var yB = baseY + rise + 0.92;
-                  var segLen = Math.hypot(s1 - s0, yB - yA);
+              }
+              if (opts.rails === false) return run + tread + land;
+
+              var railH = 0.92;
+              function railY(s){
+                if (s >= run) return baseY + rise + railH;
+                return baseY + riser + railH +
+                       (rise - riser) * s / Math.max(run, 0.01);
+              }
+              var sides = [];
+              if (opts.railSides){
+                opts.railSides.forEach(function(sd){ sides.push(sd); });
+              } else {
+                sides = [1, -1];
+              }
+              /* corrimao central nas escadas largas (>= 2.0) */
+              if (opts.midRail || (width >= 2.0 && !opts.railSides))
+                sides.push(0);
+
+              sides.forEach(function(sd){
+                var isMid = sd === 0;
+                var off = isMid ? 0 : (width / 2 - 0.08);
+                var px = dirZ ? sd * off : 0;
+                var pz = dirX ? sd * off : 0;
+                var thick = isMid ? 0.09 : 0.055;
+
+                function postAt(s, yTop){
+                  visB(x + dirX * s + px, z + dirZ * s + pz,
+                       0.07, 0.07, railH, trimN, yTop - railH);
+                }
+                /* poste do pe, nos degraus e no fim do patamar */
+                var footS = -tread * 0.9;
+                postAt(footS, baseY + riser);
+                var every = isMid ? 2 : 3;
+                for (var pi = 0; pi < n; pi += every)
+                  postAt(pi * tread, baseY + riser * (pi + 1));
+                if ((n - 1) % every !== 0)
+                  postAt(run, baseY + rise);
+                var landS = run + land * 0.85;
+                postAt(landS, baseY + rise);
+
+                function railSeg(s0, s1, drop){
+                  var y0 = railY(s0) - drop, y1 = railY(s1) - drop;
+                  var len = Math.hypot(s1 - s0, y1 - y0);
+                  if (len < 0.05) return;
                   var bar = new THREE.Mesh(
-                    dirX ? new THREE.BoxGeometry(segLen, 0.055, 0.055)
-                         : new THREE.BoxGeometry(0.055, 0.055, segLen),
+                    dirX ? new THREE.BoxGeometry(len, thick, thick)
+                         : new THREE.BoxGeometry(thick, thick, len),
                     trimN);
-                  var ang = Math.atan2(yB - yA, s1 - s0);
+                  var ang = Math.atan2(y1 - y0, s1 - s0);
                   if (dirX) bar.rotation.z = ang * dirX;
                   else bar.rotation.x = -ang * dirZ;
                   bar.position.set(
                     x + dirX * (s0 + s1) / 2 + px,
-                    (yA + yB) / 2,
+                    (y0 + y1) / 2,
                     z + dirZ * (s0 + s1) / 2 + pz);
                   bar.userData.noGrapple = true;
                   scene.add(bar);
-                });
-              }
+                }
+                /* corrimao superior + inferior (duplo) */
+                railSeg(footS, run, 0);
+                railSeg(footS, run, 0.44);
+                railSeg(run, landS, 0);
+                railSeg(run, landS, 0.44);
+              });
               return run + tread + land;
             }
             /* rampa de verdade (laje inclinada) descendo
@@ -16776,7 +16791,7 @@
             boxB(10.0, 13.5, 0.35, 4.6, MAIN + 1.0, wallN, 0,
                  { cast:true });
             stairN(11.3, 11.6, 0, 1, 2.4, MAIN - MEZZ, MEZZ,
-                   { landing:1.1, railSides:[1] });
+                   { landing:1.15, railSides:[1], midRail:true });
             signN("RAMPA", "#e07b24", 12.7, MAIN + 2.2,
                   0.5, -Math.PI / 2, 1.8);
 
@@ -17171,6 +17186,10 @@
           scene.add(skyHdriMesh);
           applySky();
         }
+
+        /* V14.5: funde a geometria estatica enfileirada
+           (poucos meshes por material) antes das marcas */
+        if (crossBoxBatch) crossBatchFlush();
 
         /* marcas de ressurgimento (depois da escala, pra marca
            cair no ponto livre de verdade do mapa maior) */

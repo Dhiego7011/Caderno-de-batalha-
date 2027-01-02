@@ -33,5 +33,5 @@
     "test:v142": "node test/teste-v142.js"
   },
   "type": "commonjs",
-  "version": "1.66.0"
+  "version": "1.67.0"
 }
