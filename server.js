@@ -19,7 +19,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVER_VERSION = '1.61.0'; // V13.3 visual 5A Cross fiel as fotos
+const SERVER_VERSION = '1.62.0'; // V14.0 5A Cross reconstruido do original, alturas reais
 // Máximo de 8 jogadores por sala, local e online. O "sem limite" do
 // local é o TEMPO de espera: no modo LOCAL (mesma rede Wi-Fi) o lobby
 // NUNCA expira — fica aguardando jogadores até o host começar ou sair.
@@ -112,7 +112,7 @@ const KIT_SPOTS = {
   poseidon: [[0,20],[-14,14],[14,14],[0,-8]],
   nuke: [[0,18],[-14,8],[24,2],[0,-8]],
   aim: [[0,14],[0,-14],[-14,0],[14,0]],
-  cross: [[0,0],[5.6,-19.7],[-4.7,16.9],[15,0]],
+  cross: [[6.1,-23.5,-0.41],[-8.2,11.2,0],[12.9,0,0],[-18.8,-9.4,0]],
 };
 function resetKits(room) {
   // V10.7 maletinha SO nas Ondas (modo local do cliente):
@@ -275,12 +275,14 @@ const NUKE_SPAWNS = [
   [4.3,-0.5,3.34],[-5.8,8.6,3.34],[2.9,2.4,0],
   [22.6,1.4,3.95],[0,13.9,3.34],
 ].map(([x,z,y]) => ({ x: x*30/22, z: z*30/22, y }));
-// V13.0 5A Cross: mesmos 8 pontos do cliente [x,z,altura]
-// (base norte, base sul, pontas da rua central, 2 telhados
-// baixos y=3,8), x/z na escala do servidor (30/22), y direto.
+// V14.0 5A Cross reconstruido: mesmos 8 pontos do cliente
+// [x,z,altura real do piso] (norte grama -0,41, sul pedra 0,
+// ferrovia 0, mercado oeste 0, laje baixa +3,25, telhado
+// medio oeste +9,75, nordeste -0,41, faixa sul -0,41),
+// x/z na escala do servidor (30/22), y direto.
 const CROSS_SPAWNS = [
-  [5.6,-22.6,0],[0.9,-25.4,0],[-5.6,13.2,0],[-2.8,8.5,0],
-  [-23.5,-1.9,0],[24.4,-4.2,0],[-18.8,-18.8,3.8],[18.8,13.2,3.8],
+  [6.1,-23.5,-0.41],[-8.2,11.2,0],[12.9,0,0],[-18.8,-9.4,0],
+  [-0.8,-6.6,3.25],[-15,3.3,9.75],[21.6,-18.8,-0.41],[3.8,25.9,-0.41],
 ].map(([x,z,y]) => ({ x: x*30/22, z: z*30/22, y }));
 
 // Pontos de "cobertura" genéricos que os bots usam para se esconder.
