@@ -12,8 +12,27 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V10.4";
-      /* V10.4 Poseidon: piscina/canal RECONSTRUIDOS (print
+      window.CADERNO_VERSION = "V10.5";
+      /* V10.5 Bordas das piscinas FECHADAS rente ao chao
+         (print do Diego: abertura lateral na borda com a
+         agua vazando pra fora). Poseidon: os vaos de
+         entrada do canal (x +-8, margens sul/norte) e da
+         piscina do terraco (sul) fecharam com soleira
+         macica rente ao chao/piso (topo 0,78 = STEP_UP,
+         capa azul ate 0,92 segurando a agua de 0,82) e
+         degraus rente a borda dos DOIS lados (fora
+         0,26/0,52, dentro submersos 0,52/0,26): entra e
+         sai andando pela escadinha, sem abertura lateral
+         e sem agua fora da bacia; bots acham a entrada
+         (soleira nao bloqueia a grade de navegacao).
+         Piscina: borda continua fechada rente ao chao
+         como ja era, agora com degraus rente por fora
+         nas pontas sul/norte alinhados aos de dentro
+         (0,26/0,52 ate a borda de 0,78), revestimento
+         azul por dentro e agua em VOLUME recuado da
+         borda (superficie com ondas por cima), meio
+         cheia na cintura (0,82) so dentro da piscina.
+         V10.4 Poseidon: piscina/canal RECONSTRUIDOS (print
          do Diego: agua flutuando no ar, faltando parte da
          piscina). A agua era so uma lamina fina sem fundo:
          nas entradas e na ponta leste do canal ela acabava
@@ -5960,7 +5979,7 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
-            <li><span class="news-ico" aria-hidden="true">≈</span><span><b>Piscina do Poseidon consertada</b>Nada de água flutuando: <b>bacia completa</b> com fundo, paredes e borda no canal e na piscina do terraço. Água <b>meio cheia, na cintura</b>, arma acima, ponte por cima e degraus pra entrar e sair.</span></li>
+            <li><span class="news-ico" aria-hidden="true">≈</span><span><b>Bordas das piscinas fechadas</b>Poseidon e Piscina: borda <b>fechada rente ao chão</b>, sem abertura vazando água. Entrada por <b>degraus rente à borda</b>, dos dois lados, e água <b>meio cheia, na cintura</b>, só dentro da piscina.</span></li>
             <li><span class="news-ico" aria-hidden="true">💬</span><span><b>Chat e voz com os amigos</b>No lobby e na partida: botão <b>Chat</b> pequeno pra conversar e botão <b>🎤 segurar pra falar</b> — microfone só com sua permissão, <b>mudo por padrão</b>, e aparece quem está falando.</span></li>
             <li><span class="news-ico" aria-hidden="true">▯</span><span><b>Portas nos contêineres e nas casas</b>Contêineres do <b>Nuke</b> longe da escada, com portas: <b>um atravessa dos dois lados</b>, um abre <b>um lado só</b> e outro é <b>fechado</b>. Casas de todos os mapas: <b>só um lado aberto</b>, o outro fechado — umas abertas, outras fechadas.</span></li>
             <li><span class="news-ico" aria-hidden="true">✚</span><span><b>Maletinha de cura + adrenalina</b>Maletinhas com <b>cruz vermelha</b> flutuam perto do chão: <b>4 por mapa</b> curam <b>+40</b>. Inimigo morto dropa maletinha de adrenalina <b>raramente (15% das mortes)</b>: +40 e <b>mais rápido por 5s</b>. As fixas continuam.</span></li>
@@ -12795,11 +12814,15 @@
             visualBox(x, z, 1.1, 1.1, 0.04, blueMat, 0);
           }
 
-          /* ----- piscina central meio cheia (V9.4): agua na
-             cintura (POOL_WATER_Y), borda sobe andando (0,78 =
+          /* ----- piscina central meio cheia (V9.4/V10.5):
+             agua na cintura (POOL_WATER_Y), borda CONTINUA
+             fechada rente ao chao nos 4 lados (0,78 =
              STEP_UP, colisor) com capa azul por cima (so
-             desenho, topo 0,92) segurando a agua sem travar a
-             entrada de ninguem — fundo azul com raias ----- */
+             desenho, topo 0,92) segurando a agua — nenhuma
+             abertura lateral. Entrada pelas pontas sul/
+             norte com degraus rente a borda dos dois lados
+             (fora e dentro 0,26/0,52), fundo azul com raias
+             e revestimento azul por dentro ----- */
           addBox(-6.2, 0, 0.6, 21, 0.78, whiteMat);
           addBox(6.2, 0, 0.6, 21, 0.78, whiteMat);
           addBox(0, -10.2, 13, 0.6, 0.78, whiteMat);
@@ -12809,6 +12832,11 @@
           visualBox(0, -10.2, 13.2, 0.8, 0.14, blueMat, 0.78);
           visualBox(0, 10.2, 13.2, 0.8, 0.14, blueMat, 0.78);
           visualBox(0, 0, 11.8, 19.8, 0.04, blueMat, 0);
+          /* V10.5 revestimento interno da borda fechada */
+          visualBox(-5.87, 0, 0.06, 19.8, 0.78, blueMat, 0);
+          visualBox(5.87, 0, 0.06, 19.8, 0.78, blueMat, 0);
+          visualBox(0, -9.87, 11.8, 0.06, 0.78, blueMat, 0);
+          visualBox(0, 9.87, 11.8, 0.06, 0.78, blueMat, 0);
           [-3, 0, 3].forEach(function(lx){
             visualBox(lx, 0, 0.3, 18.4, 0.05, deepBlueMat, 0.04);
           });
@@ -12827,8 +12855,15 @@
               ctx.stroke();
             }
           });
+          /* V10.5 agua em volume recuado da borda (so
+             dentro da bacia) + superficie com ondas */
+          var waterVol = visualBox(0, 0, 11.6, 19.6,
+            POOL_WATER_Y,
+            lambert({ color:0x7fd4e8, transparent:true,
+                      opacity:0.45, depthWrite:false }), 0);
+          waterVol.renderOrder = 2;
           var water = new THREE.Mesh(
-            new THREE.PlaneGeometry(11.8, 19.8),
+            new THREE.PlaneGeometry(11.6, 19.6),
             lambert({ map:waterTex, transparent:true, opacity:0.9,
                       depthWrite:false }));
           water.rotation.x = -Math.PI / 2;
@@ -12841,13 +12876,29 @@
             visualBox(rx, 0, 0.18, 18.8, 0.07, yellowMat2,
                       POOL_WATER_Y);
           });
-          /* degraus submersos na ponta sul + escadinhas de metal */
-          addBox(0, 9.45, 5, 0.85, 0.26, whiteMat,
-                 { cast:false, contact:false });
-          addBox(0, 8.75, 5, 0.7, 0.5, whiteMat,
-                 { cast:false, contact:false });
-          addBox(0, 8.1, 5, 0.65, 0.72, whiteMat,
-                 { cast:false, contact:false });
+          /* V10.5 degraus rente a borda nas pontas sul e
+             norte: fora 0,26 -> 0,52 -> borda 0,78, dentro
+             submersos 0,52 -> 0,26 -> fundo. Borda fechada,
+             entrada so pela escadinha (ou pulando) */
+          [-1, 1].forEach(function(sz){
+            addBox(0, sz * 10.78, 3.4, 0.56, 0.52, whiteMat,
+                   { cast:false, contact:false });
+            addBox(0, sz * 11.34, 3.4, 0.56, 0.26, whiteMat,
+                   { cast:false, contact:false });
+            visualBox(0, sz * 10.78, 3.4, 0.56, 0.04,
+                      deepBlueMat, 0.48);
+            visualBox(0, sz * 11.34, 3.4, 0.56, 0.04,
+                      deepBlueMat, 0.22);
+            addBox(0, sz * 9.62, 3.4, 0.56, 0.52, whiteMat,
+                   { cast:false, contact:false });
+            addBox(0, sz * 9.06, 3.4, 0.56, 0.26, whiteMat,
+                   { cast:false, contact:false });
+            visualBox(0, sz * 9.62, 3.4, 0.56, 0.04,
+                      deepBlueMat, 0.48);
+            visualBox(0, sz * 9.06, 3.4, 0.56, 0.04,
+                      deepBlueMat, 0.22);
+          });
+          /* escadinhas de metal nas laterais */
           [[6.2, -5], [-6.2, 5]].forEach(function(lp){
             [-0.35, 0.35].forEach(function(off){
               addCylinder(lp[0], lp[1] + off, 0.05, 1.35, inkMat,
@@ -13909,9 +13960,21 @@
             visB(15.5, -20.9, 9.95, 0.55, 0.1, blueB, 2.2);
             visB(13.2, -16.1, 4.55, 0.55, 0.1, blueB, 2.2);
             visB(18.9, -16.1, 2.75, 0.55, 0.1, blueB, 2.2);
-            /* degraus submersos da entrada sul */
-            boxB(16.5, -16.6, 2.0, 0.7, 0.45, poolTileB, 1.25);
-            boxB(16.5, -17.25, 2.0, 0.6, 0.22, poolTileB, 1.25);
+            /* V10.5 entrada sul FECHADA rente ao piso do
+               plato: soleira macica no vao (topo 2,03 =
+               plato + 0,78, capa azul ate 2,17 segurando a
+               agua de 2,07) com degraus rente dos dois
+               lados — fora 0,26/0,52 sobre o plato, dentro
+               submersos 0,52/0,26. Sem abertura lateral,
+               agua so dentro da bacia */
+            boxB(16.5, -16.1, 2.2, 0.9, 0.78, whiteB, 1.25);
+            visB(16.5, -16.1, 2.32, 1.02, 0.14, blueB, 2.03);
+            boxB(16.5, -15.37, 2.2, 0.56, 0.52, whiteB, 1.25);
+            boxB(16.5, -14.81, 2.2, 0.56, 0.26, whiteB, 1.25);
+            visB(16.5, -15.37, 2.2, 0.56, 0.04, blueB, 1.73);
+            visB(16.5, -14.81, 2.2, 0.56, 0.04, blueB, 1.47);
+            boxB(16.5, -16.83, 2.0, 0.56, 0.52, poolTileB, 1.25);
+            boxB(16.5, -17.39, 2.0, 0.56, 0.26, poolTileB, 1.25);
             /* templo: colunas + viga + parede do fundo */
             [-6, -3, 0, 3, 6].forEach(function(cx){
               addCylinder(cx, -20, 0.32, 3.0, whiteB,
@@ -13976,12 +14039,32 @@
             visB(11.47, 5.5, 0.06, 3, 0.92, poolTileB, 0);
             visB(11.65, 5.5, 0.52, 3.72, 0.1, blueB, 0.92);
             visB(-9.47, 5.5, 0.06, 3, 0.92, poolTileB, 0);
-            /* degraus submersos nas entradas x +-8 */
+            /* V10.5 entradas x +-8 FECHADAS rente ao chao:
+               soleira macica em cada vao das margens (topo
+               0,78 = STEP_UP, capa azul ate 0,92 segurando
+               a agua de 0,82) com degraus rente dos dois
+               lados — fora 0,26/0,52, dentro submersos
+               0,52/0,26. Borda continua nos 4 lados, sem
+               abertura lateral vazando agua; atravessa
+               andando pela escadinha (bots idem) */
             [-8, 8].forEach(function(ex){
-              boxB(ex, 4.35, 1.9, 0.7, 0.45, poolTileB, 0);
-              boxB(ex, 4.95, 1.9, 0.5, 0.22, poolTileB, 0);
-              boxB(ex, 6.65, 1.9, 0.7, 0.45, poolTileB, 0);
-              boxB(ex, 6.05, 1.9, 0.5, 0.22, poolTileB, 0);
+              [3.85, 7.15].forEach(function(mz){
+                var dir = mz < 5.5 ? -1 : 1;  // pra fora
+                boxB(ex, mz, 2.0, 0.9, 0.78, whiteB, 0);
+                visB(ex, mz, 2.12, 1.02, 0.14, blueB, 0.78);
+                boxB(ex, mz + dir * 0.73, 2.0, 0.56, 0.52,
+                     whiteB, 0);
+                boxB(ex, mz + dir * 1.29, 2.0, 0.56, 0.26,
+                     whiteB, 0);
+                visB(ex, mz + dir * 0.73, 2.0, 0.56, 0.04,
+                     blueB, 0.48);
+                visB(ex, mz + dir * 1.29, 2.0, 0.56, 0.04,
+                     blueB, 0.22);
+                boxB(ex, mz - dir * 0.73, 1.9, 0.56, 0.52,
+                     poolTileB, 0);
+                boxB(ex, mz - dir * 1.29, 1.9, 0.56, 0.26,
+                     poolTileB, 0);
+              });
             });
             blockB(-2.2, 2.2, 3.4, 7.6, 0.98, stoneB);
             boxB(0, 3.05, 4.4, 0.7, 0.49, stoneB, 0);
