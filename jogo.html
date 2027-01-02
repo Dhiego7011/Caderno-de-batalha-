@@ -12,8 +12,18 @@
          (V1.0 -> V1.1 -> V1.2 ...) e ela aparece sozinha na
          tela de carregamento, na entrada da partida e no
          rodapé do lobby. */
-      window.CADERNO_VERSION = "V9.8";
-      /* V9.8 Dust II COMPLETO pelo video (minuto 2): rua
+      window.CADERNO_VERSION = "V9.9";
+      /* V9.9 Dust MENOR e compacto como o video: escala do
+         plano 0,88 (antes 1,36) = mapa ~35% menor, rua
+         longa curta e estreita, A/B proximos, predios de
+         areia mais baixos, caixas/barris/palmeiras na
+         proporcao do personagem. Teto dos tuneis MAIS
+         ALTO (pedido do Diego): vao livre de 3,55 no tunel
+         principal, 3,45 no ramal e 3,4 no caminho da
+         morte, com arcos escuros sucessivos sob o teto e
+         paredes internas escuras. Spawns acompanham a
+         escala nova; camera do lobby chega mais perto.
+         V9.8 Dust II COMPLETO pelo video (minuto 2): rua
          longa estreita a direita com muro baixo e predios
          de areia, curva e rampa larga pro plato A (caixas,
          sacos, barris azuis, palmeiras, arcos e varanda de
@@ -5794,7 +5804,7 @@
             <span class="version-chip" data-game-version></span>
           </div>
           <ul class="news-list">
-            <li><span class="news-ico" aria-hidden="true">A</span><span><b>Dust II completo</b><b>Rua longa</b> estreita com muro baixo, <b>rampa larga pro A</b> elevado, <b>meio diagonal</b> com portas e escadaria, <b>varanda de grade verde</b>, <b>túneis</b> baixo/alto, <b>B fechado</b>, TR embaixo, CT em cima e <b>caminho da morte</b>.</span></li>
+            <li><span class="news-ico" aria-hidden="true">A</span><span><b>Dust II menor, igual ao vídeo</b>Mapa <b>compacto</b> (rua longa curta, A e B pertinhos), prédios de areia <b>mais baixos</b> e <b>teto dos túneis mais alto</b>, com arcos escuros um atrás do outro.</span></li>
             <li><span class="news-ico" aria-hidden="true">🪜</span><span><b>Escadas realistas</b>Em todos os mapas: <b>degraus proporcionais</b> com <b>corrimão lateral</b>, subindo e descendo <b>suave, sem tremer nem prender</b>.</span></li>
             <li><span class="news-ico" aria-hidden="true">↩</span><span><b>Saiu, volta pra mesma partida</b>Voltou pro lobby, caiu ou saiu da sala? Entra de novo pelo código e cai <b>na mesma partida</b>, com vaga e placar. No lobby tem botão <b>Voltar pra partida</b>.</span></li>
             <li><span class="news-ico" aria-hidden="true">✓</span><span><b>PRONTO no lobby</b>Cada jogador marca <b>PRONTO</b> (host também). Todos prontos, <b>contagem de 5s</b> e começa — alguém desmarcou, cancela.</span></li>
@@ -6985,15 +6995,15 @@
          V9.4 piscina meio cheia: agua na cintura do personagem
          (quadril em 0,84), abaixo da arma levantada ao
          atravessar — vale pra respingo e pra pose de travessia */
-      /* V9.8 Dust II completo: spawns no chao livre da base
+      /* V9.9 Dust compacto: spawns no chao livre da base
          TR, rua longa, meio baixo, boca dos tuneis, patio B,
          pe da rampa do A e caminho da morte. Coordenadas do
-         MUNDO (planta x MAP_SCALE 1,36): muros do retangulo
-         em x +-28,6 / z +-29,3, todos dentro do mapa. */
-      var DUST_SPAWN_POINTS = [[-1.4, 25.9], [23.7, 12.3],
-                                [0, 13.6], [-15.7, 19.8],
-                                [-20.5, -16.8], [23.2, -2],
-                                [-10.2, -23.2], [23.7, 20.5]];
+         MUNDO (planta x 0,88): muros do retangulo em
+         x +-18,8 / z +-19,3, todos dentro do mapa menor. */
+      var DUST_SPAWN_POINTS = [[-0.9, 16.8], [15.3, 8],
+                                [0, 8.8], [-10.2, 12.8],
+                                [-13.3, -10.9], [15, -1.3],
+                                [-6.6, -15], [15.3, 13.3]];
       var POOL_WATER_Y = 0.82;
       var poolRect = null;
       function inPoolWater(x, z, feetY){
@@ -12768,6 +12778,7 @@
             });
           }
           function palmD(x, z, baseY, hgt){
+            hgt *= 0.82;   /* V9.9 palmeira na proporcao */
             addCylinder(x, z, 0.11, hgt, trunkMatD,
                         { baseY:baseY, rTop:0.07, seg:7,
                           cast:false, contact:false });
@@ -12880,8 +12891,8 @@
           /* grade verde na beira sul da varanda do A */
           railD("x", -8.15, 10.6, 5.2, 1.5, greenMat);
           /* predio leste atras da curva da rua */
-          block(15.8, 21, -21.5, -10, 6, tanMat);
-          roofCap(15.8, 21, -21.5, -10, 6);
+          block(15.8, 21, -21.5, -10, 5, tanMat);
+          roofCap(15.8, 21, -21.5, -10, 5);
           winD("W", -18, 15.8, 3.6, blueMat);
           winD("W", -14.5, 15.8, 3.6, blueMat);
           winD("W", -12, 15.8, 3.6, blueMat);
@@ -12907,9 +12918,9 @@
           /* muro baixo a oeste, predios de areia a leste */
           block(15.15, 15.8, -3.5, 12.5, 1.1, wallGray);
           visD(15.47, 4.5, 0.85, 16, 0.14, capGray, 1.1);
-          block(19.2, 21, -10, 0, 5, tanMat);
-          block(19.2, 21, 0, 9, 5.8, beigeMat);
-          block(19.2, 21, 9, 17, 4.6, tanMat);
+          block(19.2, 21, -10, 0, 4.4, tanMat);
+          block(19.2, 21, 0, 9, 5, beigeMat);
+          block(19.2, 21, 9, 17, 4.2, tanMat);
           block(15.8, 21, 17, 21.5, 4.2, beigeMat);
           roofCap(15.8, 21, 17, 21.5, 4.2);
           [-7, -4, -1].forEach(function(wz){
@@ -12929,8 +12940,8 @@
           boxD(18.35, 5.85, 1.1, 1.45, 0.55, darkWin, 0.9);
           visD(18.35, 5.85, 1.2, 1.55, 0.12, tealMat, 1.45);
           /* predio oeste da rua + patio dos portoes */
-          block(7, 15.15, -3, 9, 4.8, tanMat);
-          roofCap(7, 15.15, -3, 9, 4.8);
+          block(7, 15.15, -3, 9, 4.3, tanMat);
+          roofCap(7, 15.15, -3, 9, 4.3);
           winD("E", 0, 15.15, 2.9, blueMat);
           winD("E", 4, 15.15, 2.9, blueMat);
           winD("E", 7.5, 15.15, 2.9, blueMat);
@@ -12938,12 +12949,12 @@
           barrelD(13.8, 10.6, 0);
 
           /* ----- MEIO diagonal + portas + escadaria ------- */
-          block(-8, -2.2, -13, 2.5, 5, beigeMat);
-          block(-8, -2.2, 5.5, 13, 4.6, tanMat);
-          roofCap(-8, -2.2, -13, 2.5, 5);
-          roofCap(-8, -2.2, 5.5, 13, 4.6);
-          block(2.2, 7, -6.5, 13, 5, beigeMat);
-          roofCap(2.2, 7, -6.5, 13, 5);
+          block(-8, -2.2, -13, 2.5, 4.5, beigeMat);
+          block(-8, -2.2, 5.5, 13, 4.2, tanMat);
+          roofCap(-8, -2.2, -13, 2.5, 4.5);
+          roofCap(-8, -2.2, 5.5, 13, 4.2);
+          block(2.2, 7, -6.5, 13, 4.5, beigeMat);
+          roofCap(2.2, 7, -6.5, 13, 4.5);
           /* saliências que entortam o meio (diagonal) */
           block(-2.2, -1.35, 8, 11, 3.4, sandDark);
           block(1.35, 2.2, -2, 1, 3.4, sandDark);
@@ -12970,11 +12981,11 @@
                     0, 3.42, -6.55, 0);
 
           /* ----- VARANDA do meio pro A (arcos + grade) ---- */
-          block(2.2, 6, -14, -10.5, 5, whiteMat);
-          roofCap(2.2, 6, -14, -10.5, 5);
+          block(2.2, 6, -14, -10.5, 4.5, whiteMat);
+          roofCap(2.2, 6, -14, -10.5, 4.5);
           /* quarteirao fechado entre CT e A (sem quintal) */
-          block(1.5, 6, -21.5, -14, 5.5, beigeMat);
-          roofCap(1.5, 6, -21.5, -14, 5.5);
+          block(1.5, 6, -21.5, -14, 4.8, beigeMat);
+          roofCap(1.5, 6, -21.5, -14, 4.8);
           archesS([3.1, 4.4, 5.6], -10.5, 0.75, blueMat);
           block(1.5, 6, -10.5, -8, 0.75, sandMat);
           railD("x", -8.15, 3.75, 4.5, 0.75, greenMat);
@@ -12987,8 +12998,8 @@
           /* ----- BASE CT (norte, em cima) ----------------- */
           block(-5, 1.5, -21.5, -13, 0.75, sandMat);
           block(-5, -2.2, -13, -10.5, 4, beigeMat);
-          block(-5, 1.5, -21.5, -19.3, 5.6, whiteMat, 0.75);
-          roofCap(-5, 1.5, -21.5, -19.3, 5.6);
+          block(-5, 1.5, -21.5, -19.3, 5, whiteMat, 0.75);
+          roofCap(-5, 1.5, -21.5, -19.3, 5);
           archesS([-3.8, -1.8, 0.2], -19.3, 0.75, blueMat);
           wallPlane(signTexture("CT", "#1599c2"), 1.6, 0.95,
                     -1.8, 4.6, -19.2, 0);
@@ -13002,7 +13013,9 @@
           block(-10, -5, -15.5, -11, 5, beigeMat);
           roofCap(-10, -5, -21.5, -18.5, 5);
           roofCap(-10, -5, -15.5, -11, 5);
-          block(-10, -5, -18.5, -15.5, 2.85, darkMat, 2.45);
+          /* V9.9 teto MAIS ALTO: vao livre de 3,4 */
+          block(-10, -5, -18.5, -15.5, 3.8, darkMat, 3.4);
+          boxD(-7.5, -17, 5, 0.45, 0.5, darkerMat, 2.95);
           visD(-7.5, -17, 5, 3, 0.05, darkerMat, 0);
           crateD(-8.6, -18, 0, 1.05);
           crateD(-6.4, -15.95, 0, 1.05);
@@ -13014,7 +13027,7 @@
                       railMat:capGray, rails:[[0, 1], [0, -1]] });
 
           /* ----- PATIO B (noroeste, fechado) -------------- */
-          block(-21, -19.5, -21.5, -11, 5.5, tanMat);
+          block(-21, -19.5, -21.5, -11, 4.8, tanMat);
           wallD("x", -11.2, -13.75, 11.5, 0, 3.4,
                 [{ at:-17, w:3, doorH:2.55 }], sandDark);
           wallD("z", -10.2, -16.25, 10.5, 0, 3.4,
@@ -13039,14 +13052,23 @@
           palmD(-11.3, -20.3, 0, 2.8);
 
           /* ----- TUNEIS (esquerda, escuros baixo/alto) ---- */
-          block(-21, -19, -11, 16, 5.5, tanMat);
-          block(-15.5, -8, -11, 2.5, 5, beigeMat);
-          block(-15.5, -8, 5.5, 13, 5, tanMat);
-          roofCap(-15.5, -8, -11, 2.5, 5);
-          roofCap(-15.5, -8, 5.5, 13, 5);
-          /* teto baixo e escuro sobre o tunel principal */
-          block(-19, -15.5, -11, 10, 2.92, darkMat, 2.55);
+          block(-21, -19, -11, 16, 4.8, tanMat);
+          block(-15.5, -8, -11, 2.5, 4.5, beigeMat);
+          block(-15.5, -8, 5.5, 13, 4.5, tanMat);
+          roofCap(-15.5, -8, -11, 2.5, 4.5);
+          roofCap(-15.5, -8, 5.5, 13, 4.5);
+          /* V9.9 teto do tunel MAIS ALTO (vao livre 3,55,
+             bem acima da cabeca) com arcos escuros
+             sucessivos sob o teto e paredes internas
+             escuras, igual ao video */
+          block(-19, -15.5, -11, 12.7, 3.95, darkMat, 3.55);
           visD(-17.25, 1.5, 3.5, 25, 0.05, darkerMat, 0);
+          [-9.5, -6, -2.5, 1, 4.5, 8].forEach(function(az){
+            boxD(-17.25, az, 3.5, 0.45, 0.55, darkerMat, 3.0);
+          });
+          visD(-18.93, -0.5, 0.12, 21, 3.55, darkMat, 0);
+          visD(-15.57, -4.25, 0.12, 13.5, 3.55, darkMat, 0);
+          visD(-15.57, 7.75, 0.12, 4.5, 3.55, darkMat, 0);
           /* tunel alto: plato + escada curta do tunel baixo */
           block(-19, -15.5, -11, -0.8, 0.72, sandDark);
           makeStair({ x:-17.25, z:0.15, dirX:0, dirZ:-1, width:3.3,
@@ -13056,19 +13078,24 @@
           crateD(-18.35, 7.5, 0, 1.0);
           crateD(-18.35, -5.5, 0.72, 1.0);
           barrelD(-16.1, 9.3, 0);
-          /* ramal baixo pro meio (teto baixo com caixas) */
-          block(-15.5, -2.2, 2.5, 5.5, 2.9, darkMat, 2.5);
+          /* ramal pro meio: teto alto (vao 3,45) + arcos */
+          block(-15.5, -2.2, 2.5, 5.5, 3.85, darkMat, 3.45);
           visD(-8.85, 4, 13.3, 3, 0.05, darkerMat, 0);
+          [-13, -9.5, -6, -3].forEach(function(ax){
+            boxD(ax, 4, 0.45, 3, 0.5, darkerMat, 2.95);
+          });
+          visD(-8.85, 2.57, 13.3, 0.12, 3.45, darkMat, 0);
+          visD(-8.85, 5.43, 13.3, 0.12, 3.45, darkMat, 0);
           crateD(-11, 3.1, 0, 1.0);
           crateD(-5.5, 4.9, 0, 1.0);
           /* boca do tunel + patio de entrada */
-          block(-19, -15.5, 12.7, 13.1, 4.1, sandDark, 2.55);
+          block(-19, -15.5, 12.7, 13.1, 4.6, sandDark, 3.55);
           wallPlane(signTexture("TÚNEIS", "#5f4f38"), 2.6, 0.95,
-                    -17.25, 3.35, 13.16, 0);
+                    -17.25, 4.08, 13.16, 0);
           crateD(-10, 14.6, 0, 1.1);
           barrelD(-14.6, 15.2, 0);
-          block(-21, -8, 16, 21.5, 4.6, beigeMat);
-          roofCap(-21, -8, 16, 21.5, 4.6);
+          block(-21, -8, 16, 21.5, 4.2, beigeMat);
+          roofCap(-21, -8, 16, 21.5, 4.2);
           winD("N", -18, 16, 2.8, darkWin);
           winD("N", -12, 16, 2.8, darkWin);
 
@@ -13134,21 +13161,25 @@
            camera, luzes, nuvens e estrelas ficam fora do grupo
            (so a posicao delas acompanha). Altura nao muda:
            personagem, pulos e coberturas seguem iguais. */
+        /* V9.9: Dust NAO estica — escala 0,88 deixa o mapa
+           ~35% menor que o 1,36 dos outros (compacto como
+           o video, distancias curtas, A/B proximos). */
+        var arenaScale = arena.id === "dust" ? 0.88 : MAP_SCALE;
         var mapGroup = new THREE.Group();
-        mapGroup.scale.set(MAP_SCALE, 1, MAP_SCALE);
+        mapGroup.scale.set(arenaScale, 1, arenaScale);
         scene.children.slice().forEach(function(ch){
           if (ch === camera) return;
           if (ch.isLight || ch.isSprite || ch.isPoints){
-            ch.position.x *= MAP_SCALE;
-            ch.position.z *= MAP_SCALE;
+            ch.position.x *= arenaScale;
+            ch.position.z *= arenaScale;
             return;
           }
           mapGroup.add(ch);
         });
         scene.add(mapGroup);
         colliders.forEach(function(c){
-          c.minX *= MAP_SCALE; c.maxX *= MAP_SCALE;
-          c.minZ *= MAP_SCALE; c.maxZ *= MAP_SCALE;
+          c.minX *= arenaScale; c.maxX *= arenaScale;
+          c.minZ *= arenaScale; c.maxZ *= arenaScale;
         });
         /* V7.4: lajes/tetos/vergas (bottom acima do chão) numa
            lista própria — é neles que a cabeça bate subindo */
@@ -19789,9 +19820,10 @@
           lobbyCam.updateProjectionMatrix();
         }
         /* voo circular lento, com respiro de raio/altura */
-        var radius = (a < 0.75 ? 57 : a < 1.15 ? 49 :
+        var radius = ((a < 0.75 ? 57 : a < 1.15 ? 49 :
                       a < 1.8 ? 44 : a < 2.6 ? 40 : 37) +
-                     Math.sin(lobbyAngle * 2.3) * 2.5;
+                     Math.sin(lobbyAngle * 2.3) * 2.5) *
+                     (lobbySceneId === "dust" ? 0.7 : 1);
         var height = radius * (a < 2.6 ? 0.54 : 0.5) +
                      Math.sin(lobbyAngle * 3.1) * 2.2;
         lobbyCam.position.set(
